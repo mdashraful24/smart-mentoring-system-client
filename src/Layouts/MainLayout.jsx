@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "../Shared/Navbar";
 import { Outlet } from "react-router-dom";
+import Testing from "../Shared/Testing";
 
 const MainLayout = () => {
   return (
@@ -9,7 +10,9 @@ const MainLayout = () => {
         <Navbar></Navbar>
       </header>
       <Outlet></Outlet>
-      <footer></footer>
+      <footer>
+        <Testing></Testing>
+      </footer>
     </>
   );
 };
