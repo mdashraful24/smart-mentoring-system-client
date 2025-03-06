@@ -9,7 +9,7 @@ const router = createBrowserRouter([
     element: <MainLayout></MainLayout>,
     children: [
       {
-        path: "/login",
+        path: "login",
         element: <Login></Login>,
       },
       {
