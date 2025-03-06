@@ -11,7 +11,7 @@ const MainLayout = () => {
       </header>
       <Outlet></Outlet>
       <footer>
-        <Testing></Testing>
+        {/* <Testing></Testing> */}
       </footer>
     </>
   );

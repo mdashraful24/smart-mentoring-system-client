@@ -5,141 +5,303 @@ import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
 
 const Register = () => {
-  const { createUser, updateProfileInfo, signInWithGoogle, loading } =
-    useContext(AuthContext);
+  const { createUser, updateProfileInfo } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
+
+  // Individual error states for each field
+  const [firstNameError, setFirstNameError] = useState("");
+  const [lastNameError, setLastNameError] = useState("");
+  const [idError, setIdError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [roleError, setRoleError] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [imageError, setImageError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const email = event.target.email.value;
-    const password = event.target.password.value;
-    const photo = event.target.PhotoURL.value;
-    const name = event.target.name.value;
+    const form = event.target;
+    const firstName = form.firstName.value;
+    const lastName = form.lastName.value;
+    const id = form.id.value;
+    const email = form.email.value;
+    const role = form.role.value;
+    const phone = form.phone.value;
+    const password = form.password.value;
+    const confirmPassword = form.confirmPassword.value;
 
-    // Combined validation for uppercase and lowercase
+    // Reset all error messages
+    setFirstNameError("");
+    setLastNameError("");
+    setIdError("");
+    setEmailError("");
+    setRoleError("");
+    setPhoneError("");
+    setImageError("");
+    setPasswordError("");
+    setConfirmPasswordError("");
+
+    // Validation
+    let isValid = true;
+
+    if (!firstName) {
+      setFirstNameError("First Name is required.");
+      isValid = false;
+    }
+    if (!lastName) {
+      setLastNameError("Last Name is required.");
+      isValid = false;
+    }
+    if (!id) {
+      setIdError("ID is required.");
+      isValid = false;
+    }
+    if (!email) {
+      setEmailError("Email is required.");
+      isValid = false;
+    }
+    if (!role) {
+      setRoleError("Role is required.");
+      isValid = false;
+    }
+    if (!phone) {
+      setPhoneError("Phone Number is required.");
+      isValid = false;
+    }
+    if (!imageFile) {
+      setImageError("Image is required.");
+      isValid = false;
+    }
+    if (!password) {
+      setPasswordError("Password is required.");
+      isValid = false;
+    }
+    if (!confirmPassword) {
+      setConfirmPasswordError("Confirm Password is required.");
+      isValid = false;
+    }
+    if (password !== confirmPassword) {
+      setConfirmPasswordError("Passwords do not match.");
+      isValid = false;
+    }
     if (!/^(?=.*[a-z])(?=.*[A-Z]).+$/.test(password)) {
-      setError(
+      setPasswordError(
         "Password must contain at least one uppercase and one lowercase letter."
       );
-      return;
+      isValid = false;
     }
     if (password.length < 6) {
-      setError("Password must be at least 6 characters long.");
-      return;
-    }
-    if (loading) {
-      return (
-        <div className="flex justify-center items-center min-h-screen bg-gray-50">
-          <span className="loading loading-spinner text-info text-5xl"></span>
-        </div>
-      );
+      setPasswordError("Password must be at least 6 characters long.");
+      isValid = false;
     }
 
-    setError(""); // Clear error if the password is valid
+    if (!isValid) {
+      return; // Stop form submission if validation fails
+    }
 
     // Create user and update profile info
     createUser(email, password)
       .then(() => {
-        updateProfileInfo({ displayName: name, photoURL: photo })
+        updateProfileInfo({
+          displayName: `${firstName} ${lastName}`,
+          photoURL: imageFile ? URL.createObjectURL(imageFile) : null,
+          id: id,
+          role: role,
+          phone: phone,
+        })
           .then(() => {
             navigate("/");
-            toast.success("Successfully Created!");
+            toast.success("Successfully Registered!");
           })
           .catch((error) => {
-            setError(`Failed to update profile: ${error.message}`); // Handle profile update errors
+            toast.error(`Failed to update profile: ${error.message}`);
           });
       })
       .catch((error) => {
-        setError(`Failed to register: ${error.message}`); // Display registration errors
+        toast.error(`Failed to register: ${error.message}`);
       });
 
-    event.target.email.value = "";
-    event.target.password.value = "";
-    event.target.PhotoURL.value = "";
-    event.target.name.value = "";
+    // Reset form fields
+    form.reset();
+    setImageFile(null);
   };
 
-  const handleSignInWithGoogle = () => {
-    signInWithGoogle()
-      .then((result) => {
-        toast.success("Successfully Login");
-        navigate("/");
-      })
-      .catch((error) => {
-        toast.success(`Error: ${error.message}`);
-      });
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setImageFile(file);
+      setImageError(""); // Clear image error when a file is selected
+    }
   };
 
   return (
-    <div className="flex justify-center items-center py-10 bg-gray-100 px-4">
-      <div className="w-full max-w-md p-8 border border-gray-200 shadow-lg rounded-lg bg-white">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
-          Register Now
-        </h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Name */}
-          <div className="form-control">
-            <label className="label text-gray-700 font-medium">Name</label>
-            <input
-              name="name"
-              type="text"
-              placeholder="Enter your name"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
+    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-32 md:pt-0 pb-16">
+      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">Register Now</h1>
+      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* First Name and Last Name */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="form-control">
+              <label className="font-medium">First Name</label>
+              <input
+                name="firstName"
+                type="text"
+                placeholder="Enter your first name"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setFirstNameError("")} // Clear error on change
+              />
+              {firstNameError && (
+                <p className="text-red-500 text-sm mt-1">{firstNameError}</p>
+              )}
+            </div>
+            <div className="form-control">
+              <label className="font-medium">Last Name</label>
+              <input
+                name="lastName"
+                type="text"
+                placeholder="Enter your last name"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setLastNameError("")} // Clear error on change
+              />
+              {lastNameError && (
+                <p className="text-red-500 text-sm mt-1">{lastNameError}</p>
+              )}
+            </div>
           </div>
 
-          {/* Photo URL */}
-          <div className="form-control">
-            <label className="label text-gray-700 font-medium">Photo URL</label>
-            <input
-              name="PhotoURL"
-              type="text"
-              placeholder="Enter photo URL"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
+          {/* ID and Email */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="form-control">
+              <label className="font-medium">ID</label>
+              <input
+                name="id"
+                type="text"
+                placeholder="Enter your ID"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setIdError("")} // Clear error on change
+              />
+              {idError && <p className="text-red-500 text-sm mt-1">{idError}</p>}
+            </div>
+            <div className="form-control">
+              <label className="font-medium">Email</label>
+              <input
+                name="email"
+                type="email"
+                placeholder="Enter your email"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setEmailError("")} // Clear error on change
+              />
+              {emailError && (
+                <p className="text-red-500 text-sm mt-1">{emailError}</p>
+              )}
+            </div>
           </div>
 
-          {/* Email */}
-          <div className="form-control">
-            <label className="label text-gray-700 font-medium">Email</label>
-            <input
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
+          {/* Role, Phone Number and Image */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="form-control">
+              <label className="font-medium">Phone Number</label>
+              <input
+                name="phone"
+                type="tel"
+                placeholder="Enter your phone number"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setPhoneError("")} // Clear error on change
+              />
+              {phoneError && (
+                <p className="text-red-500 text-sm mt-1">{phoneError}</p>
+              )}
+            </div>
+
+            <div className="form-control">
+              <label className="font-medium">Role</label>
+              <select
+                name="role"
+                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                onChange={() => setRoleError("")} // Clear error on change
+              >
+                <option value="">Select Role</option>
+                <option value="student">Student</option>
+                <option value="teacher">Teacher</option>
+                <option value="admin">Admin</option>
+              </select>
+              {roleError && (
+                <p className="text-red-500 text-sm mt-1">{roleError}</p>
+              )}
+            </div>
+
+            {/* Image Upload */}
+            <div className="form-control">
+              <label className="font-medium">Upload Image</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleImageUpload}
+                className="w-full py-2 placeholder-black bg-transparent"
+              />
+              {imageError && (
+                <p className="text-red-500 text-sm -mt-1">{imageError}</p>
+              )}
+            </div>
           </div>
 
-          {/* Password */}
-          <div className="form-control relative">
-            <label className="label text-gray-700 font-medium">Password</label>
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter password"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-14 text-gray-500 hover:text-gray-700"
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </button>
-            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+          {/* Password and Confirm Password */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="form-control relative">
+              <label className="font-medium">Password</label>
+              <div className="relative">
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter password"
+                  className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                  onChange={() => setPasswordError("")} // Clear error on change
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+              {passwordError && (
+                <p className="text-red-500 text-sm mt-1">{passwordError}</p>
+              )}
+            </div>
+            <div className="form-control relative">
+              <label className="font-medium">Confirm Password</label>
+              <div className="relative">
+                <input
+                  name="confirmPassword"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Confirm password"
+                  className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                  onChange={() => setConfirmPasswordError("")} // Clear error on change
+                />
+                <button
+                  type="button"
+                  className="absolute inset-y-0 right-0 px-3 flex items-center"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+              {confirmPasswordError && (
+                <p className="text-red-500 text-sm mt-1">{confirmPasswordError}</p>
+              )}
+            </div>
           </div>
 
           {/* Submit Button */}
-          <div className="form-control mt-6">
+          <div className="form-control pt-5">
             <button
               type="submit"
-              className="w-full py-2 rounded-md text-white font-medium bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-md transition-all duration-200"
+              className="w-full bg-teal-800 font-bold text-white py-2 rounded-md hover:shadow-lg"
             >
               Register
             </button>
@@ -147,21 +309,15 @@ const Register = () => {
         </form>
 
         {/* Already have an account? */}
-        <p className="text-center mt-4 text-gray-600">
+        <p className="text-center mt-4">
           Already have an account?{" "}
           <Link
-            to="/auth/login"
-            className="text-indigo-600 font-semibold hover:underline"
+            to="/"
+            className="text-red-600 font-serif hover:underline"
           >
             Login
           </Link>
         </p>
-        <button
-          onClick={handleSignInWithGoogle}
-          className="w-full mt-6 py-2 rounded-md text-white font-medium bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-red-400 shadow-md transition-all duration-200"
-        >
-          Sign in with Google
-        </button>
       </div>
     </div>
   );

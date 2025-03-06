@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { X } from "react-feather"; // Importing close icon
 import { NavLink } from "react-router-dom";
+import { AuthContext } from "../Providers/AuthProviders";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, logOut } = useContext(AuthContext);
 
   // Function to close the menu
   const closeMenu = () => setIsOpen(false);
@@ -18,16 +20,25 @@ const Navbar = () => {
         <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">Settings</NavLink>
       </li>
     </>
-  )
+  );
+
+  // Handle logout
+  const handleLogout = () => {
+    logOut().then(() => {
+      closeMenu(); // Close the menu after logout
+    }).catch((error) => {
+      console.error("Logout Error:", error);
+    });
+  };
 
   return (
     <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white">
       <div className="flex justify-between items-center w-full">
         {/* Hamburger Icon */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => setIsOpen(true)}
-            className="text-white p-2 focus:outline-none"
+            className="text-white focus:outline-none"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -51,12 +62,45 @@ const Navbar = () => {
 
         {/* Auth */}
         <div className="flex items-center gap-5">
-          <>
-            <NavLink to="/login" onClick={closeMenu} className="block text-lg hover:text-gray-300">Login</NavLink>
-          </>
-          <>
-            <NavLink to="/register" onClick={closeMenu} className="block text-lg hover:text-gray-300">Register</NavLink>
-          </>
+          {/* If user is logged in, show profile image and name */}
+          {user ? (
+            <div className="flex items-center gap-2">
+              <img
+                src={user.photoURL || "https://via.placeholder.com/40"}
+                alt="Profile"
+                className="w-10 h-10 rounded-full"
+              />
+              <span className="text-lg">{user.displayName}</span>
+              <button
+                onClick={handleLogout}
+                className="ml-3 text-lg hover:text-gray-300"
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            // If user is not logged in, show Login and Register buttons
+            <>
+              <NavLink
+                to="/"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                }
+              >
+                Login
+              </NavLink>
+              <NavLink
+                to="/register"
+                onClick={closeMenu}
+                className={({ isActive }) =>
+                  `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                }
+              >
+                Register
+              </NavLink>
+            </>
+          )}
         </div>
       </div>
 
@@ -70,7 +114,7 @@ const Navbar = () => {
 
       {/* Side Drawer Menu */}
       <div
-        className={`fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-900 text-white shadow-lg transform ${isOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out`}
+        className={`fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg transform ${isOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out`}
       >
         <div className="p-4 flex justify-between items-center border-b border-gray-700">
           <a className="text-lg font-semibold">Smart Mentoring System</a>

@@ -1,34 +1,39 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
 
 const Login = () => {
-  const { setUser, logIn, signInWithGoogle, setInputEmail, loading } =
-    useContext(AuthContext);
+  const { setUser, logIn, setInputEmail, loading } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [emailOnChange, setEmailOnChange] = useState("");
+  const [employeeId, setEmployeeId] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
   // setting input for reset
-  setInputEmail(emailOnChange);
+  setInputEmail(email);
+
   // loading spinner
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen bg-gray-50">
+      <div className="flex justify-center items-center min-h-screen">
         <span className="loading loading-spinner text-info text-5xl"></span>
       </div>
     );
   }
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    const email = event.target.email.value;
-    const password = event.target.password.value;
 
-    // setInputEmail(email);
-    setError("");
+    if (!employeeId || !email || !password) {
+      setError("Please fill in all fields.");
+      return;
+    }
+
+    setError(""); // Clear previous errors
     logIn(email, password)
       .then((result) => {
         setUser(result.user);
@@ -36,103 +41,98 @@ const Login = () => {
         navigate("/");
       })
       .catch((error) => {
-        setError(`Failed to Login: ${error.message}`);
+        if (error.message.includes("user not found")) {
+          setError("Incorrect Employee ID or Email.");
+        } else if (error.message.includes("wrong password")) {
+          setError("Incorrect Password.");
+        } else {
+          setError(`Failed to Login: ${error.message}`);
+        }
       });
-    event.target.email.value = "";
-    event.target.password.value = "";
-  };
 
-  const handleSignInWithGoogle = () => {
-    setError("");
-    signInWithGoogle()
-      .then((result) => {
-        setUser(result.user);
-        toast.success("Successfully Logged In");
-        navigate("/");
-      })
-      .catch((error) => {
-        setError(`Failed to Login: ${error.message}`);
-      });
+    // Reset the input fields after form submission
+    setEmployeeId("");
+    setEmail("");
+    setPassword("");
   };
 
   return (
-    <div className="flex justify-center items-center py-10 bg-gray-100 px-4">
-      <div className="w-full max-w-md p-8 border border-gray-200 shadow-lg rounded-lg bg-white">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
-          Login Now
-        </h1>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Email Input */}
-          <div className="form-control">
-            <label className="label text-gray-700 font-medium">Email</label>
-            <input
-              name="email"
-              type="email"
-              placeholder="Enter your email"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-              value={emailOnChange}
-              onChange={(e) => setEmailOnChange(e.target.value)}
-            />
+    <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
+      <div className="bg-white p-5 md:p-8 rounded-lg shadow-md w-96">
+        <div className="flex justify-center">
+          <img
+            src="https://upload.wikimedia.org/wikipedia/en/6/6b/Daffodil_International_University_Logo.png"
+            alt="Daffodil International University"
+            className="h-16"
+          />
+        </div>
+        <h2 className="text-center text-xl font-semibold text-teal-800 mb-4">Login Panel</h2>
+        <div className="border-b-2 mb-10"></div>
+        {error && <div className="text-red-500 mb-4">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          {/* Employee ID */}
+          <div className="mb-5 relative">
+            <div className="flex items-center border-b border-black">
+              <input
+                type="text"
+                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
+                placeholder="Employee Id"
+                value={employeeId}
+                onChange={(e) => setEmployeeId(e.target.value)}
+              />
+              <FaUser />
+            </div>
           </div>
 
-          {/* Password Input with Toggle */}
-          <div className="form-control relative">
-            <label className="label text-gray-700 font-medium">Password</label>
-            <input
-              name="password"
-              type={showPassword ? "text" : "password"}
-              placeholder="Enter your password"
-              className="input input-bordered w-full px-4 py-2 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              required
-            />
-            <button
-              type="button"
-              className="absolute right-3 top-14 text-gray-500"
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <FaEyeSlash /> : <FaEye />}
-            </button>
-            <label className="label mt-1">
-              <Link
-                to="/forgot-password"
-                className="label-text-alt text-sm text-indigo-600 font-medium hover:underline"
+          {/* Email */}
+          <div className="mb-5 relative">
+            <div className="flex items-center border-b border-black">
+              <input
+                type="email"
+                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
+                placeholder="Email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+              <FaEnvelope />
+            </div>
+          </div>
+
+          {/* Password */}
+          <div className="mb-6 relative">
+            <div className="flex items-center border-b border-black">
+              <input
+                type={showPassword ? "text" : "password"}
+                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
               >
-                Forgot password?
-              </Link>
-            </label>
-            {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
           </div>
 
-          {/* Submit Button */}
-          <div className="form-control mt-6">
-            <button
-              type="submit"
-              className="w-full py-2 rounded-md text-white font-medium bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-md transition-all duration-200"
-            >
-              Login
-            </button>
-          </div>
+          {/* Login Button */}
+          <button
+            className="w-full bg-teal-800 font-bold text-white py-2 rounded-md flex justify-center items-center gap-2 transition hover:shadow-lg"
+            type="submit"
+          >
+            Login <span className="text-lg text-white"><FaLocationArrow /></span>
+          </button>
         </form>
 
         {/* Register Link */}
-        <p className="text-center mt-4 text-gray-600">
-          Don't have an account?{" "}
-          <Link
-            to="/auth/register"
-            className="text-indigo-600 font-semibold hover:underline"
-          >
-            Register
+        <div className="mt-4 text-center">
+          <span>Don't have an account? </span>
+          <Link to="/register" className="text-red-600 font-serif hover:underline">
+            Register Here
           </Link>
-        </p>
-
-        {/* Google Sign-In Button */}
-        <button
-          onClick={handleSignInWithGoogle}
-          className="w-full mt-6 py-2 rounded-md text-white font-medium bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-red-400 shadow-md transition-all duration-200"
-        >
-          Sign in with Google
-        </button>
+        </div>
       </div>
     </div>
   );
