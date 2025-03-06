@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { X } from "react-feather"; // Importing close icon
+import { X } from "react-feather";
 import { NavLink } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 
@@ -32,7 +32,7 @@ const Navbar = () => {
   };
 
   return (
-    <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white">
+    <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white z-50">
       <div className="flex justify-between items-center w-full">
         {/* Hamburger Icon */}
         <div className="flex items-center gap-3">
