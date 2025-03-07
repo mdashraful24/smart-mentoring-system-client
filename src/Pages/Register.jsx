@@ -15,7 +15,6 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [imageFile, setImageFile] = useState(null);
 
-  // Individual error states for each field
   const [firstNameError, setFirstNameError] = useState("");
   const [lastNameError, setLastNameError] = useState("");
   const [idError, setIdError] = useState("");
@@ -42,7 +41,7 @@ const Register = () => {
     const file = event.target.files[0];
     if (file) {
       setImageFile(file);
-      setImageError("");
+      setImageError(""); // Clear image error when a file is selected
     }
   };
 
@@ -62,20 +61,12 @@ const Register = () => {
       throw new Error("Failed to upload image.");
     }
 
-    return data.data.url;
+    return data.data.url; // Return the uploaded image URL
   };
 
   // Handle form submission
   const handleSubmit = async (event) => {
     event.preventDefault();
-    const form = event.target;
-    const firstName = form.firstName.value;
-    const lastName = form.lastName.value;
-    const id = form.id.value;
-    const email = form.email.value;
-    const phone = form.phone.value;
-    const password = form.password.value;
-    const confirmPassword = form.confirmPassword.value;
 
     // Reset all error messages
     setFirstNameError("");
@@ -87,6 +78,16 @@ const Register = () => {
     setImageError("");
     setPasswordError("");
     setConfirmPasswordError("");
+
+    // Get form values
+    const form = event.target;
+    const firstName = form.firstName.value;
+    const lastName = form.lastName.value;
+    const id = form.id.value;
+    const email = form.email.value;
+    const phone = form.phone.value;
+    const password = form.password.value;
+    const confirmPassword = form.confirmPassword.value;
 
     // Validation
     let isValid = true;
@@ -142,6 +143,7 @@ const Register = () => {
       isValid = false;
     }
 
+    // Stop execution if validation fails
     if (!isValid) {
       return;
     }
@@ -160,8 +162,13 @@ const Register = () => {
         phone: phone,
       });
 
-      navigate("/");
-      toast.success("Successfully Registered!");
+      // Save user data to the backend
+      const data = { firstName, lastName, id, email, role, phone, imageUrl };
+      const response = await axios.post("http://localhost:3000/users", data);
+
+      // Show success message and navigate
+      toast.success("Registration successful");
+      navigate("/private/dashboard");
     } catch (error) {
       toast.error(`Failed to register: ${error.message}`);
     }
@@ -174,8 +181,8 @@ const Register = () => {
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-20 pb-16">
-      <h1 className="text-2xl md:text-4xl font-bold text-center text-gray-800 mb-6">Create an Account</h1>
-      <div className="w-full max-w-3xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
+      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">Register Now</h1>
+      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* First Name and Last Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -218,7 +225,9 @@ const Register = () => {
                 className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setIdError("")}
               />
-              {idError && <p className="text-red-500 text-sm mt-1">{idError}</p>}
+              {idError && (
+                <p className="text-red-500 text-sm mt-1">{idError}</p>
+              )}
             </div>
             <div className="form-control">
               <label className="font-medium">Email</label>
@@ -293,7 +302,7 @@ const Register = () => {
                 className="block text-sm file:mr-4 file:py-2 md:file:py-2.5 file:px-4 file:rounded-md file:border-0 file:bg-base-300 mt-1"
               />
               {imageError && (
-                <p className="text-red-500 text-sm -mt-1">{imageError}</p>
+                <p className="text-red-500 text-sm mt-1">{imageError}</p>
               )}
             </div>
           </div>
@@ -341,7 +350,9 @@ const Register = () => {
                 </button>
               </div>
               {confirmPasswordError && (
-                <p className="text-red-500 text-sm mt-1">{confirmPasswordError}</p>
+                <p className="text-red-500 text-sm mt-1">
+                  {confirmPasswordError}
+                </p>
               )}
             </div>
           </div>
@@ -360,10 +371,7 @@ const Register = () => {
         {/* Already have an account? */}
         <p className="text-center mt-4">
           Already have an account?{" "}
-          <Link
-            to="/"
-            className="text-red-600 font-serif hover:underline"
-          >
+          <Link to="/" className="text-red-600 font-serif hover:underline">
             Login
           </Link>
         </p>

@@ -1,11 +1,12 @@
 import { useState, useContext } from "react";
 import { X } from "react-feather";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logOut } = useContext(AuthContext);
+  const navigate = useNavigate();
 
   // Function to close the menu
   const closeMenu = () => setIsOpen(false);
@@ -16,8 +17,11 @@ const Navbar = () => {
 
     try {
       await logOut();
+      toast.success("Logout Successful!");
+      navigate("/");
     } catch (error) {
       console.error("Logout Error:", error);
+      toast.error("Logout Failed. Please try again."); 
     }
   };
 

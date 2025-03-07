@@ -1,27 +1,25 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
+import {
+  FaUser,
+  FaEye,
+  FaEyeSlash,
+  FaLocationArrow,
+  FaEnvelope,
+} from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
-import diuLogo from "../../src/assets/diuLogo/diuLogo.png"
+import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const Login = () => {
-  const { setUser, logIn, setInputEmail, loading } = useContext(AuthContext);
+  const { logIn, setInputEmail } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-
-  // Loading spinner
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner text-info text-5xl"></span>
-      </div>
-    );
-  }
+  const [loading, setLoading] = useState(false); // Add loading state
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -32,13 +30,13 @@ const Login = () => {
     }
 
     setError(""); // Clear previous errors
-    setInputEmail(email); // Moved inside function to avoid render error
+    setInputEmail(email); // Set the input email
+    setLoading(true); // Start loading
 
     try {
       const result = await logIn(email, password);
-      setUser(result.user);
       toast.success("Successfully Logged In");
-      navigate("/");
+      navigate("/private/dashboard");
     } catch (error) {
       console.error("Login Error:", error);
 
@@ -49,13 +47,23 @@ const Login = () => {
       } else {
         setError("Failed to Login. Please try again.");
       }
+    } finally {
+      setLoading(false); // Stop loading
     }
 
-    // Reset the input fields after form submission
     setEmployeeId("");
     setEmail("");
     setPassword("");
   };
+
+  // Loading spinner
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <span className="loading loading-spinner text-info text-5xl"></span>
+      </div>
+    );
+  }
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
@@ -67,7 +75,9 @@ const Login = () => {
             className="h-10 mb-8"
           />
         </div>
-        <h2 className="text-center text-xl font-bold text-teal-800 mb-3">Login Panel</h2>
+        <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
+          Login Panel
+        </h2>
         <div className="border border-teal-800 mb-10"></div>
         {error && <div className="text-red-500 mb-4">{error}</div>}
         <form onSubmit={handleSubmit}>
@@ -122,15 +132,22 @@ const Login = () => {
           <button
             className="w-full bg-teal-800 font-bold text-white py-2 rounded-md flex justify-center items-center gap-2 transition hover:shadow-lg"
             type="submit"
+            disabled={loading}
           >
-            Login <span className="text-lg text-white"><FaLocationArrow /></span>
+            {loading ? "Logging in..." : "Login"}{" "}
+            <span className="text-lg text-white">
+              <FaLocationArrow />
+            </span>
           </button>
         </form>
 
         {/* Register Link */}
         <div className="mt-4 text-center">
           <span>Don't have an account? </span>
-          <Link to="/register" className="text-red-600 font-serif hover:underline">
+          <Link
+            to="/register"
+            className="text-red-600 font-serif hover:underline"
+          >
             Register Here
           </Link>
         </div>
