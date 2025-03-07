@@ -65,7 +65,6 @@ const Register = () => {
     const phone = form.phone.value;
     const password = form.password.value;
     const confirmPassword = form.confirmPassword.value;
-    
 
     // Reset all error messages
     setFirstNameError("");
@@ -140,27 +139,21 @@ const Register = () => {
       // Upload image to ImgBB
       const imageUrl = await uploadImage(imageFile);
 
-    // Create user and update profile info
-    createUser(email, password)
-      .then(() => {
-        updateProfileInfo({
-          displayName: `${firstName} ${lastName}`,
-          photoURL: imageFile ? URL.createObjectURL(imageFile) : null,
-          id: id,
-          role: role,
-          phone: phone,
-        })
-          .then(() => {
-            navigate("/");
-            toast.success("Successfully Registered!");
-          })
-          .catch((error) => {
-            toast.error(`Failed to update profile: ${error.message}`);
-          });
-      })
-      .catch((error) => {
-        toast.error(`Failed to register: ${error.message}`);
+      // Create user and update profile info
+      await createUser(email, password);
+      await updateProfileInfo({
+        displayName: `${firstName} ${lastName}`,
+        photoURL: imageUrl,
+        id: id,
+        role: role,
+        phone: phone,
       });
+
+      navigate("/");
+      toast.success("Successfully Registered!");
+    } catch (error) {
+      toast.error(`Failed to register: ${error.message}`);
+    }
 
     // Reset form fields
     form.reset();
