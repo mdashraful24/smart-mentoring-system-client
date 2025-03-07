@@ -4,6 +4,9 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
 
+const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
+const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
+
 const Register = () => {
   const { createUser, updateProfileInfo } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -22,7 +25,36 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
-  const handleSubmit = (event) => {
+  // Handle image upload
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      setImageFile(file);
+      setImageError(""); // Clear image error when a file is selected
+    }
+  };
+
+  // Upload image to ImgBB
+  const uploadImage = async (file) => {
+    const formData = new FormData();
+    formData.append("image", file);
+
+    const response = await fetch(image_hosting_api, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!data.success) {
+      throw new Error("Failed to upload image.");
+    }
+
+    return data.data.url; // Return the uploaded image URL
+  };
+
+  // Handle form submission
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const form = event.target;
     const firstName = form.firstName.value;
@@ -104,6 +136,10 @@ const Register = () => {
       return; // Stop form submission if validation fails
     }
 
+    try {
+      // Upload image to ImgBB
+      const imageUrl = await uploadImage(imageFile);
+
     // Create user and update profile info
     createUser(email, password)
       .then(() => {
@@ -115,7 +151,7 @@ const Register = () => {
           phone: phone,
         })
           .then(() => {
-            navigate("/dashboard");
+            navigate("/");
             toast.success("Successfully Registered!");
           })
           .catch((error) => {
@@ -129,14 +165,6 @@ const Register = () => {
     // Reset form fields
     form.reset();
     setImageFile(null);
-  };
-
-  const handleImageUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      setImageFile(file);
-      setImageError(""); // Clear image error when a file is selected
-    }
   };
 
   return (
@@ -153,7 +181,7 @@ const Register = () => {
                 type="text"
                 placeholder="Enter your first name"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setFirstNameError("")} // Clear error on change
+                onChange={() => setFirstNameError("")}
               />
               {firstNameError && (
                 <p className="text-red-500 text-sm mt-1">{firstNameError}</p>
@@ -166,7 +194,7 @@ const Register = () => {
                 type="text"
                 placeholder="Enter your last name"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setLastNameError("")} // Clear error on change
+                onChange={() => setLastNameError("")}
               />
               {lastNameError && (
                 <p className="text-red-500 text-sm mt-1">{lastNameError}</p>
@@ -183,7 +211,7 @@ const Register = () => {
                 type="text"
                 placeholder="Enter your ID"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setIdError("")} // Clear error on change
+                onChange={() => setIdError("")}
               />
               {idError && <p className="text-red-500 text-sm mt-1">{idError}</p>}
             </div>
@@ -194,7 +222,7 @@ const Register = () => {
                 type="email"
                 placeholder="Enter your email"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setEmailError("")} // Clear error on change
+                onChange={() => setEmailError("")}
               />
               {emailError && (
                 <p className="text-red-500 text-sm mt-1">{emailError}</p>
@@ -202,7 +230,7 @@ const Register = () => {
             </div>
           </div>
 
-          {/* Role, Phone Number and Image */}
+          {/* Role, Phone Number, and Image Upload */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="form-control">
               <label className="font-medium">Phone Number</label>
@@ -211,7 +239,7 @@ const Register = () => {
                 type="tel"
                 placeholder="Enter your phone number"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setPhoneError("")} // Clear error on change
+                onChange={() => setPhoneError("")}
               />
               {phoneError && (
                 <p className="text-red-500 text-sm mt-1">{phoneError}</p>
@@ -223,7 +251,7 @@ const Register = () => {
               <select
                 name="role"
                 className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setRoleError("")} // Clear error on change
+                onChange={() => setRoleError("")}
               >
                 <option value="">Select Role</option>
                 <option value="student">Student</option>
@@ -260,7 +288,7 @@ const Register = () => {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter password"
                   className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                  onChange={() => setPasswordError("")} // Clear error on change
+                  onChange={() => setPasswordError("")}
                 />
                 <button
                   type="button"
@@ -282,7 +310,7 @@ const Register = () => {
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm password"
                   className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                  onChange={() => setConfirmPasswordError("")} // Clear error on change
+                  onChange={() => setConfirmPasswordError("")}
                 />
                 <button
                   type="button"
