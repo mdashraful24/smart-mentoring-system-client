@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
+import { IoIosArrowDown } from "react-icons/io";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -25,12 +26,23 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
+  // Role dropdown state
+  const [role, setRole] = useState("");
+  const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
+
+  // Role options
+  const roleOptions = [
+    { value: "student", label: "Student" },
+    { value: "teacher", label: "Teacher" },
+    { value: "admin", label: "Admin" },
+  ];
+
   // Handle image upload
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
       setImageFile(file);
-      setImageError(""); // Clear image error when a file is selected
+      setImageError("");
     }
   };
 
@@ -50,7 +62,7 @@ const Register = () => {
       throw new Error("Failed to upload image.");
     }
 
-    return data.data.url; // Return the uploaded image URL
+    return data.data.url;
   };
 
   // Handle form submission
@@ -61,7 +73,6 @@ const Register = () => {
     const lastName = form.lastName.value;
     const id = form.id.value;
     const email = form.email.value;
-    const role = form.role.value;
     const phone = form.phone.value;
     const password = form.password.value;
     const confirmPassword = form.confirmPassword.value;
@@ -132,7 +143,7 @@ const Register = () => {
     }
 
     if (!isValid) {
-      return; // Stop form submission if validation fails
+      return;
     }
 
     try {
@@ -158,12 +169,13 @@ const Register = () => {
     // Reset form fields
     form.reset();
     setImageFile(null);
+    setRole("");
   };
 
   return (
-    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-32 md:pt-0 pb-16">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">Register Now</h1>
-      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
+    <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-20 pb-16">
+      <h1 className="text-2xl md:text-4xl font-bold text-center text-gray-800 mb-6">Create an Account</h1>
+      <div className="w-full max-w-3xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* First Name and Last Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -173,7 +185,7 @@ const Register = () => {
                 name="firstName"
                 type="text"
                 placeholder="Enter your first name"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setFirstNameError("")}
               />
               {firstNameError && (
@@ -186,7 +198,7 @@ const Register = () => {
                 name="lastName"
                 type="text"
                 placeholder="Enter your last name"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setLastNameError("")}
               />
               {lastNameError && (
@@ -203,7 +215,7 @@ const Register = () => {
                 name="id"
                 type="text"
                 placeholder="Enter your ID"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setIdError("")}
               />
               {idError && <p className="text-red-500 text-sm mt-1">{idError}</p>}
@@ -214,7 +226,7 @@ const Register = () => {
                 name="email"
                 type="email"
                 placeholder="Enter your email"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setEmailError("")}
               />
               {emailError && (
@@ -231,7 +243,7 @@ const Register = () => {
                 name="phone"
                 type="tel"
                 placeholder="Enter your phone number"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                 onChange={() => setPhoneError("")}
               />
               {phoneError && (
@@ -239,21 +251,36 @@ const Register = () => {
               )}
             </div>
 
+            {/* Custom Role Dropdown */}
             <div className="form-control">
               <label className="font-medium">Role</label>
-              <select
-                name="role"
-                className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
-                onChange={() => setRoleError("")}
-              >
-                <option value="">Select Role</option>
-                <option value="student">Student</option>
-                <option value="teacher">Teacher</option>
-                <option value="admin">Admin</option>
-              </select>
-              {roleError && (
-                <p className="text-red-500 text-sm mt-1">{roleError}</p>
-              )}
+              <div className="relative">
+                <div
+                  onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
+                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 cursor-pointer flex items-center justify-between"
+                >
+                  <span className="capitalize">{role || "Select Role"}</span>
+                  <IoIosArrowDown className="text-teal-800 text-xl" />
+                </div>
+                {isRoleDropdownOpen && (
+                  <ul className="absolute z-10 w-full mt-1 bg-white border border-teal-800 rounded-md shadow-lg">
+                    {roleOptions.map((option) => (
+                      <li
+                        key={option.value}
+                        onClick={() => {
+                          setRole(option.value);
+                          setIsRoleDropdownOpen(false);
+                          setRoleError("");
+                        }}
+                        className="px-4 py-2 text-black hover:bg-teal-800 hover:text-white cursor-pointer"
+                      >
+                        {option.label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {roleError && <p className="text-red-500 text-sm mt-1">{roleError}</p>}
             </div>
 
             {/* Image Upload */}
@@ -263,7 +290,7 @@ const Register = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
-                className="w-full py-2 placeholder-black bg-transparent"
+                className="block text-sm file:mr-4 file:py-2 md:file:py-2.5 file:px-4 file:rounded-md file:border-0 file:bg-base-300 mt-1"
               />
               {imageError && (
                 <p className="text-red-500 text-sm -mt-1">{imageError}</p>
@@ -280,7 +307,7 @@ const Register = () => {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter password"
-                  className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                   onChange={() => setPasswordError("")}
                 />
                 <button
@@ -302,7 +329,7 @@ const Register = () => {
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm password"
-                  className="input input-bordered w-full px-4 py-2 rounded-md border focus:outline-none focus:ring-2 focus:ring-indigo-500 placeholder-black bg-transparent"
+                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
                   onChange={() => setConfirmPasswordError("")}
                 />
                 <button
@@ -325,7 +352,7 @@ const Register = () => {
               type="submit"
               className="w-full bg-teal-800 font-bold text-white py-2 rounded-md hover:shadow-lg"
             >
-              Register
+              Register Now
             </button>
           </div>
         </form>

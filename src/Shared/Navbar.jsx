@@ -10,26 +10,43 @@ const Navbar = () => {
   // Function to close the menu
   const closeMenu = () => setIsOpen(false);
 
+  // Handle logout
+  const handleLogout = async () => {
+    closeMenu();
+
+    try {
+      await logOut();
+    } catch (error) {
+      console.error("Logout Error:", error);
+    }
+  };
+
   // Nav Links
   const links = (
     <>
       <li>
-        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">Dashboard</NavLink>
+        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">
+          Dashboard
+        </NavLink>
       </li>
       <li>
-        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">Settings</NavLink>
+        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">
+          Settings
+        </NavLink>
       </li>
+      {/* Logout Button in Side Drawer Menu */}
+      {user && (
+        <li>
+          <button
+            onClick={handleLogout}
+            className="block text-lg hover:text-gray-300 w-full text-left"
+          >
+            Logout
+          </button>
+        </li>
+      )}
     </>
   );
-
-  // Handle logout
-  const handleLogout = () => {
-    logOut().then(() => {
-      closeMenu(); // Close the menu after logout
-    }).catch((error) => {
-      console.error("Logout Error:", error);
-    });
-  };
 
   return (
     <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white z-50">
@@ -57,26 +74,23 @@ const Navbar = () => {
           </button>
 
           {/* Logo */}
-          <a className="text-xl font-semibold">Smart Mentoring System</a>
+          <a className="text-xl font-semibold">
+            <span className="hidden md:inline">Smart Mentoring System</span>
+            <span className="md:hidden">SMS</span>
+          </a>
         </div>
 
         {/* Auth */}
         <div className="flex items-center gap-5">
           {/* If user is logged in, show profile image and name */}
           {user ? (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-row-reverse items-center gap-2">
               <img
                 src={user.photoURL || "https://via.placeholder.com/40"}
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
               />
-              <span className="text-lg">{user.displayName}</span>
-              <button
-                onClick={handleLogout}
-                className="ml-3 text-lg hover:text-gray-300"
-              >
-                Logout
-              </button>
+              <span className="md:text-lg break-keep">{user.displayName}</span>
             </div>
           ) : (
             // If user is not logged in, show Login and Register buttons
@@ -128,7 +142,7 @@ const Navbar = () => {
         </div>
 
         {/* Menu Items */}
-        <ul className="mt-4 space-y-4 p-4">
+        <ul className="mt-4 space-y-3 p-4">
           {links}
         </ul>
       </div>
