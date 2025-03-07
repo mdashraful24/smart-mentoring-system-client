@@ -15,7 +15,6 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [imageFile, setImageFile] = useState(null);
 
-  // Individual error states for each field
   const [firstNameError, setFirstNameError] = useState("");
   const [lastNameError, setLastNameError] = useState("");
   const [idError, setIdError] = useState("");
@@ -50,8 +49,7 @@ const Register = () => {
     if (!data.success) {
       throw new Error("Failed to upload image.");
     }
-
-    return data.data.url; // Return the uploaded image URL
+    return data.data.url;
   };
 
   // Handle form submission
@@ -138,10 +136,6 @@ const Register = () => {
     }
 
     try {
-      // Upload image to ImgBB
-      // const imageUrl = await uploadImage(imageFile);
-
-      // Create user and update profile info
       await createUser(email, password);
       await updateProfileInfo({
         displayName: `${firstName} ${lastName}`,
@@ -153,11 +147,11 @@ const Register = () => {
       try {
         const data = { firstName, lastName, id, email, role, phone, imageUrl };
         const response = await axios.post("http://localhost:3000/users", data);
-        toast.success("Registration successful:", response.data);
+        toast.success("Registration successful");
       } catch (error) {
         toast.error("There was an error registering:", error);
       }
-      navigate("/dashboard");
+      navigate("/private/dashboard");
       toast.success("Successfully Registered!");
     } catch (error) {
       toast.error(`Failed to register: ${error.message}`);

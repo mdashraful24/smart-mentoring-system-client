@@ -11,7 +11,7 @@ import {
 import { AuthContext } from "../Providers/AuthProviders";
 
 const Login = () => {
-  const { setUser, logIn, setInputEmail } = useContext(AuthContext);
+  const { logIn, setInputEmail } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
@@ -19,7 +19,6 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  // setting input for reset
   setInputEmail(email);
 
   const handleSubmit = (event) => {
@@ -33,9 +32,8 @@ const Login = () => {
     setError(""); // Clear previous errors
     logIn(email, password)
       .then((result) => {
-        setUser(result.user);
         toast.success("Successfully Logged In");
-        navigate("/dashboard");
+        navigate("/private/dashboard");
       })
       .catch((error) => {
         if (error.message.includes("user not found")) {
@@ -47,12 +45,10 @@ const Login = () => {
         }
       });
 
-    // Reset the input fields after form submission
     setEmployeeId("");
     setEmail("");
     setPassword("");
   };
-
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
       <div className="bg-white p-5 md:p-8 rounded-lg shadow-md w-96">

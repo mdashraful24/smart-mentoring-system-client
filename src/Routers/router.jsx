@@ -3,6 +3,7 @@ import MainLayout from "../Layouts/MainLayout";
 import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import Dashboard from "../Pages/Dashboard";
+import PrivateRoute from "./PrivateRoute";
 
 const router = createBrowserRouter([
   {
@@ -18,8 +19,14 @@ const router = createBrowserRouter([
         element: <Register></Register>,
       },
       {
-        path: "dashboard",
-        element: <Dashboard></Dashboard>,
+        path: "/private",
+        element: <PrivateRoute></PrivateRoute>,
+        children: [
+          {
+            path: "/private/dashboard",
+            element: <Dashboard></Dashboard>
+          }
+        ]
       },
     ],
   },
