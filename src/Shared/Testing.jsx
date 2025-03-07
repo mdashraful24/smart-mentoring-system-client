@@ -4,8 +4,8 @@ const Testing = () => {
   const [users, setUsers] = useState([]);
 
   const user = {
-    id: 2,
-    name: "sabbir",
+    id: 3,
+    name: "aalga",
     dept: "ice",
   };
 

@@ -1,11 +1,17 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
+import {
+  FaUser,
+  FaEye,
+  FaEyeSlash,
+  FaLocationArrow,
+  FaEnvelope,
+} from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
 
 const Login = () => {
-  const { setUser, logIn, setInputEmail, loading } = useContext(AuthContext);
+  const { setUser, logIn, setInputEmail } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
@@ -15,15 +21,6 @@ const Login = () => {
 
   // setting input for reset
   setInputEmail(email);
-
-  // loading spinner
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner text-info text-5xl"></span>
-      </div>
-    );
-  }
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -38,7 +35,7 @@ const Login = () => {
       .then((result) => {
         setUser(result.user);
         toast.success("Successfully Logged In");
-        navigate("/");
+        navigate("/dashboard");
       })
       .catch((error) => {
         if (error.message.includes("user not found")) {
@@ -66,7 +63,9 @@ const Login = () => {
             className="h-16"
           />
         </div>
-        <h2 className="text-center text-xl font-semibold text-teal-800 mb-4">Login Panel</h2>
+        <h2 className="text-center text-xl font-semibold text-teal-800 mb-4">
+          Login Panel
+        </h2>
         <div className="border-b-2 mb-10"></div>
         {error && <div className="text-red-500 mb-4">{error}</div>}
         <form onSubmit={handleSubmit}>
@@ -122,14 +121,20 @@ const Login = () => {
             className="w-full bg-teal-800 font-bold text-white py-2 rounded-md flex justify-center items-center gap-2 transition hover:shadow-lg"
             type="submit"
           >
-            Login <span className="text-lg text-white"><FaLocationArrow /></span>
+            Login{" "}
+            <span className="text-lg text-white">
+              <FaLocationArrow />
+            </span>
           </button>
         </form>
 
         {/* Register Link */}
         <div className="mt-4 text-center">
           <span>Don't have an account? </span>
-          <Link to="/register" className="text-red-600 font-serif hover:underline">
+          <Link
+            to="/register"
+            className="text-red-600 font-serif hover:underline"
+          >
             Register Here
           </Link>
         </div>

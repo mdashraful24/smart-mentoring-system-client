@@ -82,7 +82,7 @@ const Navbar = () => {
             // If user is not logged in, show Login and Register buttons
             <>
               <NavLink
-                to="/"
+                to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`

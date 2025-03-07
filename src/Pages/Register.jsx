@@ -33,6 +33,7 @@ const Register = () => {
     const phone = form.phone.value;
     const password = form.password.value;
     const confirmPassword = form.confirmPassword.value;
+    
 
     // Reset all error messages
     setFirstNameError("");
@@ -114,7 +115,7 @@ const Register = () => {
           phone: phone,
         })
           .then(() => {
-            navigate("/");
+            navigate("/dashboard");
             toast.success("Successfully Registered!");
           })
           .catch((error) => {
