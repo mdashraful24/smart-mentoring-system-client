@@ -165,7 +165,10 @@ const Register = () => {
 
       // Save user data to the backend
       const data = { firstName, lastName, id, email, role, phone, imageUrl };
-      const response = await axios.post("http://localhost:3000/users", data);
+      const response = await axios.post(
+        "https://smart-mentoring-system-server.vercel.app/users",
+        data
+      );
       console.log(response);
       if (response.statusText === "Created") {
         toast.success("Registration successful");
