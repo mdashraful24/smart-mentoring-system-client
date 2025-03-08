@@ -35,6 +35,9 @@ const Login = () => {
 
     try {
       const result = await logIn(email, password);
+      setEmployeeId("");
+      setEmail("");
+      setPassword("");
       toast.success("Successfully Logged In");
       navigate("/private/dashboard");
     } catch (error) {
@@ -50,10 +53,6 @@ const Login = () => {
     } finally {
       setLoading(false); // Stop loading
     }
-
-    setEmployeeId("");
-    setEmail("");
-    setPassword("");
   };
 
   // Loading spinner

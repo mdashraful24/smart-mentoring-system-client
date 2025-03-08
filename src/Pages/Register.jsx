@@ -4,6 +4,7 @@ import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
+import axios from "axios";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -165,23 +166,25 @@ const Register = () => {
       // Save user data to the backend
       const data = { firstName, lastName, id, email, role, phone, imageUrl };
       const response = await axios.post("http://localhost:3000/users", data);
-
-      // Show success message and navigate
-      toast.success("Registration successful");
-      navigate("/private/dashboard");
+      console.log(response);
+      if (response.statusText === "Created") {
+        toast.success("Registration successful");
+        navigate("/private/dashboard");
+        form.reset();
+        setImageFile(null);
+        setRole("");
+      }
     } catch (error) {
       toast.error(`Failed to register: ${error.message}`);
     }
-
     // Reset form fields
-    form.reset();
-    setImageFile(null);
-    setRole("");
   };
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-20 pb-16">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">Register Now</h1>
+      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+        Register Now
+      </h1>
       <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* First Name and Last Name */}
@@ -289,7 +292,9 @@ const Register = () => {
                   </ul>
                 )}
               </div>
-              {roleError && <p className="text-red-500 text-sm mt-1">{roleError}</p>}
+              {roleError && (
+                <p className="text-red-500 text-sm mt-1">{roleError}</p>
+              )}
             </div>
 
             {/* Image Upload */}

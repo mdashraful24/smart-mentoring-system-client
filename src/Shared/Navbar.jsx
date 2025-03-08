@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { X } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
+import { toast } from "react-toastify";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,7 +91,7 @@ const Navbar = () => {
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
               <img
-                src={user.photoURL || "https://via.placeholder.com/40"}
+                src={user.photoURL || "photo"}
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
               />
