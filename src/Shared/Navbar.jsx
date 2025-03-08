@@ -30,7 +30,7 @@ const Navbar = () => {
   const links = (
     <>
       <li>
-        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">
+        <NavLink onClick={closeMenu} to={"/private/dashboard"} className="block text-lg hover:text-gray-300">
           Dashboard
         </NavLink>
       </li>
