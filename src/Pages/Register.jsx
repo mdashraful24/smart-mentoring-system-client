@@ -1,9 +1,10 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { FaEye, FaEyeSlash, FaCheck, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
+import axios from "axios";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -25,6 +26,13 @@ const Register = () => {
   const [passwordError, setPasswordError] = useState("");
   const [confirmPasswordError, setConfirmPasswordError] = useState("");
 
+  // Password requirements state
+  const [passwordRequirements, setPasswordRequirements] = useState({
+    length: false,
+    uppercase: false,
+    lowercase: false,
+  });
+
   // Role dropdown state
   const [role, setRole] = useState("");
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
@@ -36,12 +44,24 @@ const Register = () => {
     { value: "admin", label: "Admin" },
   ];
 
+  // Handle password change with validation
+  const handlePasswordChange = (e) => {
+    const password = e.target.value;
+    setPasswordError("");
+
+    setPasswordRequirements({
+      length: password.length >= 6,
+      uppercase: /[A-Z]/.test(password),
+      lowercase: /[a-z]/.test(password),
+    });
+  };
+
   // Handle image upload
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
       setImageFile(file);
-      setImageError(""); // Clear image error when a file is selected
+      setImageError("");
     }
   };
 
@@ -61,7 +81,7 @@ const Register = () => {
       throw new Error("Failed to upload image.");
     }
 
-    return data.data.url; // Return the uploaded image URL
+    return data.data.url;
   };
 
   // Handle form submission
@@ -143,16 +163,10 @@ const Register = () => {
       isValid = false;
     }
 
-    // Stop execution if validation fails
-    if (!isValid) {
-      return;
-    }
+    if (!isValid) return;
 
     try {
-      // Upload image to ImgBB
       const imageUrl = await uploadImage(imageFile);
-
-      // Create user and update profile info
       await createUser(email, password);
       await updateProfileInfo({
         displayName: `${firstName} ${lastName}`,
@@ -162,28 +176,31 @@ const Register = () => {
         phone: phone,
       });
 
-      // Save user data to the backend
       const data = { firstName, lastName, id, email, role, phone, imageUrl };
-      const response = await axios.post("http://localhost:3000/users", data);
+      const response = await axios.post(
+        "https://smart-mentoring-system-server.vercel.app/users",
+        data
+      );
 
-      // Show success message and navigate
-      toast.success("Registration successful");
-      navigate("/private/dashboard");
+      if (response.statusText === "Created") {
+        toast.success("Registration successful");
+        navigate("/private/dashboard");
+        form.reset();
+        setImageFile(null);
+        setRole("");
+      }
     } catch (error) {
       toast.error(`Failed to register: ${error.message}`);
     }
-
-    // Reset form fields
-    form.reset();
-    setImageFile(null);
-    setRole("");
   };
 
   return (
     <div className="flex flex-col justify-center items-center min-h-screen bg-gray-100 px-4 pt-20 pb-16">
-      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">Register Now</h1>
-      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
-        <form onSubmit={handleSubmit} className="space-y-6">
+      <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
+        Register Now
+      </h1>
+      <div className="w-full max-w-4xl p-5 border border-gray-200 shadow-md rounded-lg bg-white">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* First Name and Last Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="form-control">
@@ -192,7 +209,7 @@ const Register = () => {
                 name="firstName"
                 type="text"
                 placeholder="Enter your first name"
-                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                 onChange={() => setFirstNameError("")}
               />
               {firstNameError && (
@@ -205,7 +222,7 @@ const Register = () => {
                 name="lastName"
                 type="text"
                 placeholder="Enter your last name"
-                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                 onChange={() => setLastNameError("")}
               />
               {lastNameError && (
@@ -222,7 +239,7 @@ const Register = () => {
                 name="id"
                 type="text"
                 placeholder="Enter your ID"
-                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                 onChange={() => setIdError("")}
               />
               {idError && (
@@ -235,7 +252,7 @@ const Register = () => {
                 name="email"
                 type="email"
                 placeholder="Enter your email"
-                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                 onChange={() => setEmailError("")}
               />
               {emailError && (
@@ -252,7 +269,7 @@ const Register = () => {
                 name="phone"
                 type="tel"
                 placeholder="Enter your phone number"
-                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                 onChange={() => setPhoneError("")}
               />
               {phoneError && (
@@ -260,7 +277,6 @@ const Register = () => {
               )}
             </div>
 
-            {/* Custom Role Dropdown */}
             <div className="form-control">
               <label className="font-medium">Role</label>
               <div className="relative">
@@ -289,17 +305,18 @@ const Register = () => {
                   </ul>
                 )}
               </div>
-              {roleError && <p className="text-red-500 text-sm mt-1">{roleError}</p>}
+              {roleError && (
+                <p className="text-red-500 text-sm mt-1">{roleError}</p>
+              )}
             </div>
 
-            {/* Image Upload */}
             <div className="form-control">
               <label className="font-medium">Upload Image</label>
               <input
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
-                className="block text-sm file:mr-4 file:py-2 md:file:py-2.5 file:px-4 file:rounded-md file:border-0 file:bg-base-300 mt-1"
+                className="block text-sm file:mr-4 file:py-2 md:file:py-2.5 file:px-4 file:rounded-md file:border-0 file:bg-teal-100 hover:file:bg-teal-200 focus:file:bg-teal-300 mt-1 transition-colors duration-200"
               />
               {imageError && (
                 <p className="text-red-500 text-sm mt-1">{imageError}</p>
@@ -316,21 +333,44 @@ const Register = () => {
                   name="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter password"
-                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
-                  onChange={() => setPasswordError("")}
+                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
+                  onChange={handlePasswordChange}
                 />
                 <button
                   type="button"
                   className="absolute inset-y-0 right-0 px-3 flex items-center"
                   onClick={() => setShowPassword(!showPassword)}
                 >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  <span className="text-teal-800">
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </span>
                 </button>
               </div>
+
+              {/* Password strength suggestions */}
+              <div className="mt-2 text-sm text-gray-600">
+                <p className="font-medium mb-1">Password must contain:</p>
+                <ul className="space-y-1">
+                  <li className={`flex items-center ${passwordRequirements.length ? 'text-green-600' : 'text-gray-500'}`}>
+                    {passwordRequirements.length ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                    At least 6 characters
+                  </li>
+                  <li className={`flex items-center ${passwordRequirements.uppercase ? 'text-green-600' : 'text-gray-500'}`}>
+                    {passwordRequirements.uppercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                    At least one uppercase letter
+                  </li>
+                  <li className={`flex items-center ${passwordRequirements.lowercase ? 'text-green-600' : 'text-gray-500'}`}>
+                    {passwordRequirements.lowercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                    At least one lowercase letter
+                  </li>
+                </ul>
+              </div>
+
               {passwordError && (
                 <p className="text-red-500 text-sm mt-1">{passwordError}</p>
               )}
             </div>
+
             <div className="form-control relative">
               <label className="font-medium">Confirm Password</label>
               <div className="relative">
@@ -338,7 +378,7 @@ const Register = () => {
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm password"
-                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1"
+                  className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                   onChange={() => setConfirmPasswordError("")}
                 />
                 <button
@@ -346,7 +386,9 @@ const Register = () => {
                   className="absolute inset-y-0 right-0 px-3 flex items-center"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 >
-                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                  <span className="text-teal-800">
+                    {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                  </span>
                 </button>
               </div>
               {confirmPasswordError && (

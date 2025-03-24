@@ -21,6 +21,21 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false); // Add loading state
 
+  // State to track focus for each input
+  const [inputFocus, setInputFocus] = useState({
+    employeeId: false,
+    email: false,
+    password: false
+  });
+
+  const handleFocus = (field) => {
+    setInputFocus(prev => ({ ...prev, [field]: true }));
+  };
+
+  const handleBlur = (field) => {
+    setInputFocus(prev => ({ ...prev, [field]: false }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -35,6 +50,9 @@ const Login = () => {
 
     try {
       const result = await logIn(email, password);
+      setEmployeeId("");
+      setEmail("");
+      setPassword("");
       toast.success("Successfully Logged In");
       navigate("/private/dashboard");
     } catch (error) {
@@ -50,10 +68,6 @@ const Login = () => {
     } finally {
       setLoading(false); // Stop loading
     }
-
-    setEmployeeId("");
-    setEmail("");
-    setPassword("");
   };
 
   // Loading spinner
@@ -69,11 +83,7 @@ const Login = () => {
     <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4">
       <div className="bg-white p-5 md:p-8 rounded-lg shadow-md w-96">
         <div className="flex justify-center">
-          <img
-            src={diuLogo}
-            alt="Daffodil International University"
-            className="h-10 mb-8"
-          />
+          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-8" />
         </div>
         <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
           Login Panel
@@ -86,10 +96,12 @@ const Login = () => {
             <div className="flex items-center border-b border-teal-800">
               <input
                 type="text"
-                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
-                placeholder="Employee Id"
+                className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.employeeId ? 'placeholder-transparent' : 'placeholder-black'}`}
+                placeholder={inputFocus.employeeId ? '' : 'Employee Id'}
                 value={employeeId}
                 onChange={(e) => setEmployeeId(e.target.value)}
+                onFocus={() => handleFocus('employeeId')}
+                onBlur={() => handleBlur('employeeId')}
               />
               <FaUser />
             </div>
@@ -100,10 +112,12 @@ const Login = () => {
             <div className="flex items-center border-b border-teal-800">
               <input
                 type="email"
-                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
-                placeholder="Email"
+                className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.email ? 'placeholder-transparent' : 'placeholder-black'}`}
+                placeholder={inputFocus.email ? '' : 'Email'}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onFocus={() => handleFocus('email')}
+                onBlur={() => handleBlur('email')}
               />
               <FaEnvelope />
             </div>
@@ -114,21 +128,23 @@ const Login = () => {
             <div className="flex items-center border-b border-teal-800">
               <input
                 type={showPassword ? "text" : "password"}
-                className="w-full py-2 focus:outline-none bg-transparent placeholder-black"
-                placeholder="Password"
+                className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.password ? 'placeholder-transparent' : 'placeholder-black'}`}
+                placeholder={inputFocus.password ? '' : 'Password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => handleFocus('password')}
+                onBlur={() => handleBlur('password')}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
+                className="focus:outline-none"
               >
                 {showPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
           </div>
 
-          {/* Login Button */}
           <button
             className="w-full bg-teal-800 font-bold text-white py-2 rounded-md flex justify-center items-center gap-2 transition hover:shadow-lg"
             type="submit"
@@ -141,7 +157,6 @@ const Login = () => {
           </button>
         </form>
 
-        {/* Register Link */}
         <div className="mt-4 text-center">
           <span>Don't have an account? </span>
           <Link

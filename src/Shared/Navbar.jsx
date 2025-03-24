@@ -2,6 +2,7 @@ import { useState, useContext } from "react";
 import { X } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
+import { toast } from "react-toastify";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,13 +30,7 @@ const Navbar = () => {
   const links = (
     <>
       <li>
-        <NavLink
-          to="/private/dashboard"
-          onClick={closeMenu}
-          className={({ isActive }) =>
-            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-            }`
-          }>
+        <NavLink onClick={closeMenu} to={"/private/dashboard"} className="block text-lg hover:text-gray-300">
           Dashboard
         </NavLink>
       </li>
@@ -112,7 +107,7 @@ const Navbar = () => {
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
               <img
-                src={user.photoURL || "https://via.placeholder.com/40"}
+                src={user.photoURL || "photo"}
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
               />
