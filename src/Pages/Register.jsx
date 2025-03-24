@@ -31,6 +31,7 @@ const Register = () => {
     length: false,
     uppercase: false,
     lowercase: false,
+    hasValue: false,
   });
 
   // Role dropdown state
@@ -53,6 +54,7 @@ const Register = () => {
       length: password.length >= 6,
       uppercase: /[A-Z]/.test(password),
       lowercase: /[a-z]/.test(password),
+      hasValue: password.length > 0,
     });
   };
 
@@ -199,7 +201,7 @@ const Register = () => {
       <h1 className="text-3xl font-bold text-center text-gray-800 mb-6">
         Register Now
       </h1>
-      <div className="w-full max-w-4xl p-5 border border-gray-200 shadow-md rounded-lg bg-white">
+      <div className="w-full max-w-4xl p-6 border border-gray-200 shadow-md rounded-lg bg-white">
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* First Name and Last Name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -347,24 +349,26 @@ const Register = () => {
                 </button>
               </div>
 
-              {/* Password strength suggestions */}
-              <div className="mt-2 text-sm text-gray-600">
-                <p className="font-medium mb-1">Password must contain:</p>
-                <ul className="space-y-1">
-                  <li className={`flex items-center ${passwordRequirements.length ? 'text-green-600' : 'text-gray-500'}`}>
-                    {passwordRequirements.length ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                    At least 6 characters
-                  </li>
-                  <li className={`flex items-center ${passwordRequirements.uppercase ? 'text-green-600' : 'text-gray-500'}`}>
-                    {passwordRequirements.uppercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                    At least one uppercase letter
-                  </li>
-                  <li className={`flex items-center ${passwordRequirements.lowercase ? 'text-green-600' : 'text-gray-500'}`}>
-                    {passwordRequirements.lowercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                    At least one lowercase letter
-                  </li>
-                </ul>
-              </div>
+              {/* Password strength suggestions - only show when password has value */}
+              {passwordRequirements.hasValue && (
+                <div className="mt-2 text-sm text-gray-600">
+                  <p className="font-medium mb-1">Password must contain:</p>
+                  <ul className="space-y-1">
+                    <li className={`flex items-center ${passwordRequirements.length ? 'text-green-600' : 'text-gray-500'}`}>
+                      {passwordRequirements.length ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                      At least 6 characters
+                    </li>
+                    <li className={`flex items-center ${passwordRequirements.uppercase ? 'text-green-600' : 'text-gray-500'}`}>
+                      {passwordRequirements.uppercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                      At least one uppercase letter
+                    </li>
+                    <li className={`flex items-center ${passwordRequirements.lowercase ? 'text-green-600' : 'text-gray-500'}`}>
+                      {passwordRequirements.lowercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
+                      At least one lowercase letter
+                    </li>
+                  </ul>
+                </div>
+              )}
 
               {passwordError && (
                 <p className="text-red-500 text-sm mt-1">{passwordError}</p>
