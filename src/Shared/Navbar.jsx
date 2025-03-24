@@ -21,7 +21,7 @@ const Navbar = () => {
       navigate("/");
     } catch (error) {
       console.error("Logout Error:", error);
-      toast.error("Logout Failed. Please try again."); 
+      toast.error("Logout Failed. Please try again.");
     }
   };
 
@@ -29,13 +29,35 @@ const Navbar = () => {
   const links = (
     <>
       <li>
-        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">
+        <NavLink
+          to="/private/dashboard"
+          onClick={closeMenu}
+          className={({ isActive }) =>
+            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+            }`
+          }>
           Dashboard
         </NavLink>
       </li>
       <li>
-        <NavLink onClick={closeMenu} className="block text-lg hover:text-gray-300">
+        <NavLink
+          to="/register"
+          onClick={closeMenu}
+          className={({ isActive }) =>
+            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+            }`
+          }>
           Settings
+        </NavLink>
+      </li>
+      <li>
+        <NavLink
+          to="myProfile"
+          onClick={closeMenu}
+          className={({ isActive }) =>
+            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+            }`
+          }>My Profile
         </NavLink>
       </li>
       {/* Logout Button in Side Drawer Menu */}
@@ -43,7 +65,7 @@ const Navbar = () => {
         <li>
           <button
             onClick={handleLogout}
-            className="block text-lg hover:text-gray-300 w-full text-left"
+            className="block text-lg hover:text-teal-300 w-full text-left"
           >
             Logout
           </button>
@@ -94,7 +116,8 @@ const Navbar = () => {
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
               />
-              <span className="md:text-lg break-keep">{user.displayName}</span>
+              {/* truncate,  line-clamp-2 */}
+              <span className="md:text-lg truncate">{user.displayName}</span>
             </div>
           ) : (
             // If user is not logged in, show Login and Register buttons
@@ -134,7 +157,7 @@ const Navbar = () => {
       <div
         className={`fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg transform ${isOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out`}
       >
-        <div className="p-4 flex justify-between items-center border-b border-gray-700">
+        <div className="p-4 flex justify-between items-center border-b border-teal-300">
           <a className="text-lg font-semibold">Smart Mentoring System</a>
           {/* Close Button */}
           <button
