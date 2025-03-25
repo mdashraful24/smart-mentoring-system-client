@@ -16,6 +16,7 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [imageFile, setImageFile] = useState(null);
 
+  // Form validation errors
   const [firstNameError, setFirstNameError] = useState("");
   const [lastNameError, setLastNameError] = useState("");
   const [idError, setIdError] = useState("");
@@ -34,18 +35,20 @@ const Register = () => {
     hasValue: false,
   });
 
-  // Role dropdown state
+  // Track password field focus
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+
+  // Role selection state
   const [role, setRole] = useState("");
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
 
-  // Role options
   const roleOptions = [
     { value: "student", label: "Student" },
     { value: "teacher", label: "Teacher" },
     { value: "admin", label: "Admin" },
   ];
 
-  // Handle password change with validation
+  // Handle password input changes
   const handlePasswordChange = (e) => {
     const password = e.target.value;
     setPasswordError("");
@@ -58,6 +61,16 @@ const Register = () => {
     });
   };
 
+  // Handle password field focus
+  const handlePasswordFocus = () => {
+    setIsPasswordFocused(true);
+  };
+
+  // Handle password field blur
+  const handlePasswordBlur = () => {
+    setIsPasswordFocused(false);
+  };
+
   // Handle image upload
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
@@ -67,7 +80,7 @@ const Register = () => {
     }
   };
 
-  // Upload image to ImgBB
+  // Upload image to hosting service
   const uploadImage = async (file) => {
     const formData = new FormData();
     formData.append("image", file);
@@ -90,7 +103,7 @@ const Register = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Reset all error messages
+    // Reset error messages
     setFirstNameError("");
     setLastNameError("");
     setIdError("");
@@ -203,7 +216,7 @@ const Register = () => {
       </h1>
       <div className="w-full max-w-4xl p-6 border border-gray-200 shadow-md rounded-lg bg-white">
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* First Name and Last Name */}
+          {/* Name Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="form-control">
               <label className="font-medium">First Name</label>
@@ -263,7 +276,7 @@ const Register = () => {
             </div>
           </div>
 
-          {/* Role, Phone Number, and Image Upload */}
+          {/* Contact Information */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="form-control">
               <label className="font-medium">Phone Number</label>
@@ -326,7 +339,7 @@ const Register = () => {
             </div>
           </div>
 
-          {/* Password and Confirm Password */}
+          {/* Password Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="form-control relative">
               <label className="font-medium">Password</label>
@@ -337,6 +350,8 @@ const Register = () => {
                   placeholder="Enter password"
                   className="input input-bordered w-full px-4 py-2 border border-teal-800 focus:outline-none focus:ring-1 focus:ring-teal-800 placeholder-black bg-transparent mt-1 focus:placeholder-transparent"
                   onChange={handlePasswordChange}
+                  onFocus={handlePasswordFocus}
+                  onBlur={handlePasswordBlur}
                 />
                 <button
                   type="button"
@@ -349,23 +364,32 @@ const Register = () => {
                 </button>
               </div>
 
-              {/* Password strength suggestions - only show when password has value */}
-              {passwordRequirements.hasValue && (
+              {/* Password requirements - shows when focused or has value */}
+              {(isPasswordFocused || passwordRequirements.hasValue) && (
                 <div className="mt-2 text-sm text-gray-600">
                   <p className="font-medium mb-1">Password must contain:</p>
                   <ul className="space-y-1">
-                    <li className={`flex items-center ${passwordRequirements.length ? 'text-green-600' : 'text-gray-500'}`}>
-                      {passwordRequirements.length ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                      At least 6 characters
-                    </li>
-                    <li className={`flex items-center ${passwordRequirements.uppercase ? 'text-green-600' : 'text-gray-500'}`}>
-                      {passwordRequirements.uppercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                      At least one uppercase letter
-                    </li>
-                    <li className={`flex items-center ${passwordRequirements.lowercase ? 'text-green-600' : 'text-gray-500'}`}>
-                      {passwordRequirements.lowercase ? <FaCheck className="mr-1" /> : <FaTimes className="mr-1" />}
-                      At least one lowercase letter
-                    </li>
+                    {!passwordRequirements.length ? (
+                      <li className="flex items-center text-gray-500">
+                        <FaTimes className="mr-1" />
+                        At least 6 characters
+                      </li>
+                    ) : !passwordRequirements.uppercase ? (
+                      <li className="flex items-center text-gray-500">
+                        <FaTimes className="mr-1" />
+                        At least one uppercase letter
+                      </li>
+                    ) : !passwordRequirements.lowercase ? (
+                      <li className="flex items-center text-gray-500">
+                        <FaTimes className="mr-1" />
+                        At least one lowercase letter
+                      </li>
+                    ) : (
+                      <li className="flex items-center text-green-600">
+                        <FaCheck className="mr-1" />
+                        Password meets all requirements
+                      </li>
+                    )}
                   </ul>
                 </div>
               )}
@@ -414,7 +438,7 @@ const Register = () => {
           </div>
         </form>
 
-        {/* Already have an account? */}
+        {/* Login Link */}
         <p className="text-center mt-4">
           Already have an account?{" "}
           <Link to="/" className="text-red-600 font-serif hover:underline">
