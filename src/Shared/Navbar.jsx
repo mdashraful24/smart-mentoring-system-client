@@ -30,7 +30,13 @@ const Navbar = () => {
   const links = (
     <>
       <li>
-        <NavLink onClick={closeMenu} to={"/private/dashboard"} className="block text-lg hover:text-gray-300">
+        <NavLink
+          onClick={closeMenu}
+          to={"/private/dashboard"}
+          className={({ isActive }) =>
+            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+            }`
+          }>
           Dashboard
         </NavLink>
       </li>
@@ -60,7 +66,7 @@ const Navbar = () => {
         <li>
           <button
             onClick={handleLogout}
-            className="block text-lg hover:text-teal-300 w-full text-left"
+            className="block text-lg hover:text-red-500 font-medium w-full text-left"
           >
             Logout
           </button>
@@ -157,7 +163,7 @@ const Navbar = () => {
           {/* Close Button */}
           <button
             onClick={closeMenu}
-            className="text-white focus:outline-none"
+            className="text-white hover:text-red-500 focus:outline-none"
           >
             <X size={24} />
           </button>

@@ -60,25 +60,25 @@ const Register = () => {
     [
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least one number' },
+      { key: 'number', message: 'At least 3 number' },
       { key: 'specialChar', message: 'At least one special character' },
-      { key: 'length', message: 'At least 4 characters' }
+      { key: 'length', message: 'At least 5 characters' }
     ],
     // Sequence 2: length → lowercase → uppercase → number → special
     [
-      { key: 'length', message: 'At least 4 characters' },
+      { key: 'length', message: 'At least 5 characters' },
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least one number' },
+      { key: 'number', message: 'At least 3 number' },
       { key: 'specialChar', message: 'At least one special character' }
     ],
     // Sequence 3: number → special → lowercase → uppercase → length
     [
-      { key: 'number', message: 'At least one number' },
+      { key: 'number', message: 'At least 3 number' },
       { key: 'specialChar', message: 'At least one special character' },
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'length', message: 'At least 4 characters' }
+      { key: 'length', message: 'At least 5 characters' }
     ]
   ];
 
@@ -93,10 +93,11 @@ const Register = () => {
     setPasswordError("");
 
     const newRequirements = {
-      length: password.length >= 8,
+      length: password.length >= 5,
+      minLength: password.length >= 10,
       uppercase: /[A-Z]/.test(password),
       lowercase: /[a-z]/.test(password),
-      number: /[0-9]/.test(password),
+      number: (password.match(/[0-9]/g) || []).length >= 3,
       specialChar: /[!@#$%^&*(),.?":{}|<>]/.test(password),
       hasValue: password.length > 0,
     };
@@ -156,7 +157,7 @@ const Register = () => {
       return (
         <div className="mt-2 text-sm text-green-600 flex items-center">
           <FaCheck className="mr-1" />
-          Strong password
+          Password meets all requirements
         </div>
       );
     }
@@ -164,7 +165,7 @@ const Register = () => {
     // Show initial requirement when field is focused but empty
     if (isPasswordFocused && !passwordRequirements.hasValue) {
       return (
-        <div className="mt-2 text-sm text-gray-600 flex items-center">
+        <div className="mt-2 text-sm text-teal-900 flex items-center">
           {/* <FaTimes className="mr-1" /> */}
           {requirementSequence[0]?.message || 'At least one lowercase letter'}
         </div>
@@ -256,12 +257,12 @@ const Register = () => {
       setConfirmPasswordError("Passwords do not match.");
       isValid = false;
     }
-    if (password.length < 8) {
-      setPasswordError("Password must be at least 8 characters long.");
+    if (password.length < 10) {
+      setPasswordError("Password must be at least 12 characters long.");
       isValid = false;
-    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/.test(password)) {
+    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*(),.?":{}|<>]).{10,}$/.test(password)) {
       setPasswordError(
-        "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character."
+        "Password must contain at least one uppercase letter, one lowercase letter, two number, and one special character."
       );
       isValid = false;
     }
@@ -285,14 +286,19 @@ const Register = () => {
         data
       );
 
-      if (response.statusText === "Created") {
+      if (response.status === 201) {
         toast.success("Registration successful");
-        navigate("/private/dashboard");
+        setTimeout(() => {
+          navigate("/");
+        }, 500);
         form.reset();
         setImageFile(null);
         setRole("");
+      } else {
+        throw new Error("Registration failed with status: " + response.status);
       }
     } catch (error) {
+      console.error("Registration error:", error);
       toast.error(`Failed to register: ${error.message}`);
     }
   };
@@ -519,7 +525,7 @@ export default Register;
 
 
 
-// Another way (⚠️DON'T REMOVE)
+//⚠️DON'T REMOVE, Another way
 // import { useContext, useState } from "react";
 // import { Link, useNavigate } from "react-router-dom";
 // import { FaEye, FaEyeSlash, FaCheck, FaTimes } from "react-icons/fa";
