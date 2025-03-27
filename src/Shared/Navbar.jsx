@@ -3,6 +3,7 @@ import { X } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 import { toast } from "react-toastify";
+import StudentLayout from "../Layouts/StudentLayout";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -32,7 +33,7 @@ const Navbar = () => {
       <li>
         <NavLink
           onClick={closeMenu}
-          to={"/private/dashboard"}
+          to={"/dashboard"}
           className={({ isActive }) =>
             `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
             }`
@@ -48,7 +49,7 @@ const Navbar = () => {
             `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
             }`
           }>
-          Settings
+          Register
         </NavLink>
       </li>
       <li>
@@ -61,6 +62,10 @@ const Navbar = () => {
           }>My Profile
         </NavLink>
       </li>
+      
+      {/* Student Panel */}
+      <StudentLayout></StudentLayout>
+
       {/* Logout Button in Side Drawer Menu */}
       {user && (
         <li>
