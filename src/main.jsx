@@ -16,7 +16,7 @@ createRoot(document.getElementById("root")).render(
       <AuthProvider>
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
-          <ToastContainer position="top-center" autoClose={1700}></ToastContainer>
+          <ToastContainer position="top-right" autoClose={1700}></ToastContainer>
         </QueryClientProvider>
       </AuthProvider>
     </HelmetProvider>

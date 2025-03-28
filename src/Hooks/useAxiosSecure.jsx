@@ -1,11 +1,11 @@
-// import React from 'react';
+import axios from "axios";
 
-// const useAxiosSecure = () => {
-//     return (
-//         <div>
-            
-//         </div>
-//     );
-// };
+const axiosInstance = axios.create({
+    baseURL: "https://smart-mentoring-system-server.vercel.app"
+})
 
-// export default useAxiosSecure;
+const useAxiosSecure = () => {
+    return axiosInstance
+};
+
+export default useAxiosSecure;

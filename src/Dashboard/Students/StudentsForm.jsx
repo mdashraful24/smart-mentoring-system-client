@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { FaCloudUploadAlt, FaPhone, FaUser } from "react-icons/fa";
-import useAxiosPublic from "../../Hooks/useAxiosPublic";
-import blood from "../../assets/Others/blood.png"
+import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import blood from "../../assets/Others/blood.png";
+import { toast } from "react-toastify";
+
+const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
+const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
 const StudentForm = () => {
-    const axiosPublic = useAxiosPublic();
+    const axiosSecure = useAxiosSecure();
     const {
         register,
         handleSubmit,
@@ -47,30 +51,46 @@ const StudentForm = () => {
 
     const onSubmit = async (data) => {
         try {
-            const formData = new FormData();
-            formData.append("fathersName", data.fathersName);
-            formData.append("fathersNumber", data.fathersNumber);
-            formData.append("mothersName", data.mothersName);
-            formData.append("mothersNumber", data.mothersNumber);
-            formData.append("localGuardianName", data.localGuardianName);
-            formData.append("localGuardianNumber", data.localGuardianNumber);
-            formData.append("bloodGroup", data.bloodGroup);
+            // First upload the image to imgBB
+            let imageUrl = "";
             if (data.nidImage) {
-                formData.append("nidImage", data.nidImage);
+                const imageFormData = new FormData();
+                imageFormData.append("image", data.nidImage);
+
+                const imgResponse = await fetch(image_hosting_api, {
+                    method: "POST",
+                    body: imageFormData
+                });
+
+                const imgData = await imgResponse.json();
+
+                if (!imgData.success) {
+                    throw new Error("Image upload failed");
+                }
+
+                imageUrl = imgData.data.url;
             }
 
-            const response = await axiosPublic.post("/students", formData, {
-                headers: {
-                    "Content-Type": "multipart/form-data"
-                }
-            });
+            // Then send all data to your server including the image URL
+            const studentData = {
+                fathersName: data.fathersName,
+                fathersNumber: data.fathersNumber,
+                mothersName: data.mothersName,
+                mothersNumber: data.mothersNumber,
+                localGuardianName: data.localGuardianName,
+                localGuardianNumber: data.localGuardianNumber,
+                bloodGroup: data.bloodGroup,
+                nidImage: imageUrl
+            };
+
+            const response = await axiosSecure.post("/students", studentData);
 
             console.log("Form submitted successfully:", response.data);
-            alert("Student information saved successfully!");
+            toast.success("Student information saved successfully!");
             reset();
         } catch (error) {
             console.error("Error submitting form:", error);
-            alert("Failed to save student information. Please try again.");
+            toast.error("Failed to save student information. Please try again.");
         }
     };
 
@@ -99,7 +119,9 @@ const StudentForm = () => {
                                 <input
                                     type="text"
                                     {...register("fathersName", { required: "Father's name is required" })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
                                     onFocus={() => handleFocus("fathersName")}
                                     onBlur={() => handleBlur("fathersName")}
@@ -123,7 +145,9 @@ const StudentForm = () => {
                                             message: "Invalid Bangladeshi mobile number"
                                         }
                                     })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
                                     onFocus={() => handleFocus("fathersNumber")}
                                     onBlur={() => handleBlur("fathersNumber")}
@@ -144,7 +168,9 @@ const StudentForm = () => {
                                 <input
                                     type="text"
                                     {...register("mothersName", { required: "Mother's name is required" })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
                                     onFocus={() => handleFocus("mothersName")}
                                     onBlur={() => handleBlur("mothersName")}
@@ -168,7 +194,9 @@ const StudentForm = () => {
                                             message: "Invalid Bangladeshi mobile number"
                                         }
                                     })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
                                     onFocus={() => handleFocus("mothersNumber")}
                                     onBlur={() => handleBlur("mothersNumber")}
@@ -191,7 +219,9 @@ const StudentForm = () => {
                                     {...register("localGuardianName", {
                                         required: "Local guardian name is required"
                                     })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
                                     onFocus={() => handleFocus("localGuardianName")}
                                     onBlur={() => handleBlur("localGuardianName")}
@@ -215,7 +245,9 @@ const StudentForm = () => {
                                             message: "Invalid Bangladeshi mobile number"
                                         }
                                     })}
-                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    className="w-full py-2 focus:outline-none bg-transparent 
+               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
                                     onFocus={() => handleFocus("localGuardianNumber")}
                                     onBlur={() => handleBlur("localGuardianNumber")}
@@ -232,7 +264,7 @@ const StudentForm = () => {
                     <div className="mt-6">
                         <div className="flex items-center mb-3">
                             <label className="block">Blood Group</label>
-                            <img src={blood} alt="blood" className="w-5 h-5"/>
+                            <img src={blood} alt="blood" className="w-5 h-5" />
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {bloodGroups.map((group) => (
