@@ -11,14 +11,16 @@ import { ToastContainer } from "react-toastify";
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <HelmetProvider>
-      <AuthProvider>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-          <ToastContainer position="top-right" autoClose={1700}></ToastContainer>
-        </QueryClientProvider>
-      </AuthProvider>
-    </HelmetProvider>
-  </StrictMode>
+  <div className="bg-gray-100">
+    <StrictMode>
+      <HelmetProvider>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <RouterProvider router={router} />
+            <ToastContainer position="top-right" autoClose={1700}></ToastContainer>
+          </QueryClientProvider>
+        </AuthProvider>
+      </HelmetProvider>
+    </StrictMode>
+  </div>
 );

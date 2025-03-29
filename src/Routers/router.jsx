@@ -5,6 +5,7 @@ import Register from "../Pages/Register";
 import Dashboard from "../Pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
 import StudentsForm from "../Dashboard/Students/StudentsForm";
+import StudentsProfile from "../Dashboard/Students/StudentsProfile";
 
 const router = createBrowserRouter([
   {
@@ -29,6 +30,10 @@ const router = createBrowserRouter([
         path:"studentForm",
         element: <StudentsForm></StudentsForm>
       },
+      {
+        path: "studentsProfile",
+        element: <StudentsProfile></StudentsProfile>
+      }
     ],
   },
 ]);

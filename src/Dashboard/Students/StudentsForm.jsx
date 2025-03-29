@@ -1,6 +1,18 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { FaCloudUploadAlt, FaPhone, FaUser } from "react-icons/fa";
+import {
+    FaCloudUploadAlt,
+    FaPhone,
+    FaUser,
+    FaCalendarAlt,
+    FaMapMarkerAlt,
+    FaVenusMars,
+    FaHeart,
+    FaGlobe,
+    FaLink,
+    FaChevronDown,
+    FaChevronUp
+} from "react-icons/fa";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import blood from "../../assets/Others/blood.png";
 import { toast } from "react-toastify";
@@ -26,7 +38,17 @@ const StudentForm = () => {
             localGuardianName: "",
             localGuardianNumber: "",
             bloodGroup: "",
-            nidImage: null
+            nidImage: null,
+            dateOfBirth: "",
+            gender: "",
+            presentAddress: "",
+            permanentAddress: "",
+            nickName: "",
+            maritalStatus: "",
+            religion: "",
+            nationality: "",
+            presentMobile: "",
+            socialNetworkId: ""
         }
     });
 
@@ -36,8 +58,29 @@ const StudentForm = () => {
         mothersName: false,
         mothersNumber: false,
         localGuardianName: false,
-        localGuardianNumber: false
+        localGuardianNumber: false,
+        presentAddress: false,
+        permanentAddress: false,
+        nickName: false,
+        presentMobile: false,
+        socialNetworkId: false
     });
+
+    // State for collapsible sections
+    const [openSections, setOpenSections] = useState({
+        personalInfo: false,
+        addressInfo: false,
+        additionalInfo: false,
+        familyInfo: false,
+        documents: false
+    });
+
+    const toggleSection = (section) => {
+        setOpenSections(prev => ({
+            ...prev,
+            [section]: !prev[section]
+        }));
+    };
 
     const handleFocus = (fieldName) => {
         setFocusedFields(prev => ({ ...prev, [fieldName]: true }));
@@ -48,6 +91,10 @@ const StudentForm = () => {
     };
 
     const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
+    const genders = ["Male", "Female", "Other"];
+    const maritalStatuses = ["Single", "Married"];
+    const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
+    const nationalities = ["Bangladeshi", "Other"];
 
     const onSubmit = async (data) => {
         try {
@@ -80,7 +127,17 @@ const StudentForm = () => {
                 localGuardianName: data.localGuardianName,
                 localGuardianNumber: data.localGuardianNumber,
                 bloodGroup: data.bloodGroup,
-                nidImage: imageUrl
+                nidImage: imageUrl,
+                dateOfBirth: data.dateOfBirth,
+                gender: data.gender,
+                presentAddress: data.presentAddress,
+                permanentAddress: data.permanentAddress,
+                nickName: data.nickName,
+                maritalStatus: data.maritalStatus,
+                religion: data.religion,
+                nationality: data.nationality,
+                presentMobile: data.presentMobile,
+                socialNetworkId: data.socialNetworkId
             };
 
             const response = await axiosSecure.post("/students", studentData);
@@ -111,213 +168,504 @@ const StudentForm = () => {
                 </h2>
 
                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                    {/* Father's Information */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-                        <div>
-                            <label className="block">Father's Name <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("fathersName", { required: "Father's name is required" })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
-                                    onFocus={() => handleFocus("fathersName")}
-                                    onBlur={() => handleBlur("fathersName")}
-                                />
-                                <FaUser className="text-teal-800" />
-                            </div>
-                            {errors.fathersName && (
-                                <p className="text-red-500 text-sm mt-1">{errors.fathersName.message}</p>
-                            )}
+                    {/* Personal Information Section */}
+                    <div className="border border-teal-200 rounded-lg overflow-hidden">
+                        <div
+                            className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                            onClick={() => toggleSection("personalInfo")}
+                        >
+                            <h3 className="text-lg font-semibold text-teal-800">Personal Information</h3>
+                            {openSections.personalInfo ? <FaChevronUp /> : <FaChevronDown />}
                         </div>
 
-                        <div>
-                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("fathersNumber", {
-                                        required: "Father's number is required",
-                                        pattern: {
-                                            value: /^01[3-9]\d{8}$/,
-                                            message: "Invalid Bangladeshi mobile number"
-                                        }
-                                    })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
-                                    onFocus={() => handleFocus("fathersNumber")}
-                                    onBlur={() => handleBlur("fathersNumber")}
-                                />
-                                <FaPhone className="text-teal-800" />
-                            </div>
-                            {errors.fathersNumber && (
-                                <p className="text-red-500 text-sm mt-1">{errors.fathersNumber.message}</p>
-                            )}
-                        </div>
-                    </div>
+                        {openSections.personalInfo && (
+                            <div className="p-6 space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10">
+                                    {/* Nick Name (Optional) */}
+                                    <div>
+                                        <label className="block">Nick Name (Optional)</label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("nickName")}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.nickName ? "" : "Enter your nickname"}
+                                                onFocus={() => handleFocus("nickName")}
+                                                onBlur={() => handleBlur("nickName")}
+                                            />
+                                            <FaUser className="text-teal-800" />
+                                        </div>
+                                    </div>
 
-                    {/* Mother's Information */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-                        <div>
-                            <label className="block">Mother's Name <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("mothersName", { required: "Mother's name is required" })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
-                                    onFocus={() => handleFocus("mothersName")}
-                                    onBlur={() => handleBlur("mothersName")}
-                                />
-                                <FaUser className="text-teal-800" />
-                            </div>
-                            {errors.mothersName && (
-                                <p className="text-red-500 text-sm mt-1">{errors.mothersName.message}</p>
-                            )}
-                        </div>
+                                    {/* Present Mobile */}
+                                    <div>
+                                        <label className="block">Present Mobile Number <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("presentMobile", {
+                                                    required: "Mobile number is required",
+                                                    pattern: {
+                                                        value: /^01[3-9]\d{8}$/,
+                                                        message: "Invalid Bangladeshi mobile number"
+                                                    }
+                                                })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.presentMobile ? "" : "01XXXXXXXXX"}
+                                                onFocus={() => handleFocus("presentMobile")}
+                                                onBlur={() => handleBlur("presentMobile")}
+                                            />
+                                            <FaPhone className="text-teal-800" />
+                                        </div>
+                                        {errors.presentMobile && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.presentMobile.message}</p>
+                                        )}
+                                    </div>
 
-                        <div>
-                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("mothersNumber", {
-                                        required: "Mother's number is required",
-                                        pattern: {
-                                            value: /^01[3-9]\d{8}$/,
-                                            message: "Invalid Bangladeshi mobile number"
-                                        }
-                                    })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
-                                    onFocus={() => handleFocus("mothersNumber")}
-                                    onBlur={() => handleBlur("mothersNumber")}
-                                />
-                                <FaPhone className="text-teal-800" />
-                            </div>
-                            {errors.mothersNumber && (
-                                <p className="text-red-500 text-sm mt-1">{errors.mothersNumber.message}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Local Guardian Information */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-                        <div>
-                            <label className="block">Local Guardian's Name <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("localGuardianName", {
-                                        required: "Local guardian name is required"
-                                    })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
-                                    onFocus={() => handleFocus("localGuardianName")}
-                                    onBlur={() => handleBlur("localGuardianName")}
-                                />
-                                <FaUser className="text-teal-800" />
-                            </div>
-                            {errors.localGuardianName && (
-                                <p className="text-red-500 text-sm mt-1">{errors.localGuardianName.message}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
-                            <div className="flex items-center border-b border-teal-800">
-                                <input
-                                    type="text"
-                                    {...register("localGuardianNumber", {
-                                        required: "Local guardian number is required",
-                                        pattern: {
-                                            value: /^01[3-9]\d{8}$/,
-                                            message: "Invalid Bangladeshi mobile number"
-                                        }
-                                    })}
-                                    className="w-full py-2 focus:outline-none bg-transparent 
-               [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-               [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                    placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
-                                    onFocus={() => handleFocus("localGuardianNumber")}
-                                    onBlur={() => handleBlur("localGuardianNumber")}
-                                />
-                                <FaPhone className="text-teal-800" />
-                            </div>
-                            {errors.localGuardianNumber && (
-                                <p className="text-red-500 text-sm mt-1">{errors.localGuardianNumber.message}</p>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Blood Group */}
-                    <div className="mt-6">
-                        <div className="flex items-center mb-3">
-                            <label className="block">Blood Group</label>
-                            <img src={blood} alt="blood" className="w-5 h-5" />
-                        </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                            {bloodGroups.map((group) => (
-                                <div key={group} className="flex items-center">
-                                    <input
-                                        type="radio"
-                                        id={`blood-${group}`}
-                                        {...register("bloodGroup", { required: "Blood group is required" })}
-                                        value={group}
-                                        className="hidden peer"
-                                    />
-                                    <label
-                                        htmlFor={`blood-${group}`}
-                                        className="w-full py-2 px-3 text-center border border-teal-800 rounded-lg cursor-pointer 
-                                        peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
-                                    >
-                                        {group}
-                                    </label>
+                                    {/* Date of Birth */}
+                                    <div>
+                                        <label className="block">Date of Birth <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="date"
+                                                {...register("dateOfBirth", { required: "Date of birth is required" })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                            />
+                                            {/* <FaCalendarAlt className="text-teal-800" /> */}
+                                        </div>
+                                        {errors.dateOfBirth && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.dateOfBirth.message}</p>
+                                        )}
+                                    </div>
                                 </div>
-                            ))}
-                        </div>
-                        {errors.bloodGroup && (
-                            <p className="text-red-500 text-sm mt-1">{errors.bloodGroup.message}</p>
+
+                                {/* Gender */}
+                                <div>
+                                    <label className="block">Gender <span className="text-red-500">*</span></label>
+                                    <div className="grid grid-cols-3 gap-3 mt-2">
+                                        {genders.map((gender) => (
+                                            <div key={gender} className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    id={`gender-${gender}`}
+                                                    {...register("gender", { required: "Gender is required" })}
+                                                    value={gender}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={`gender-${gender}`}
+                                                    className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                >
+                                                    <FaVenusMars className="mr-2" />
+                                                    {gender}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {errors.gender && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.gender.message}</p>
+                                    )}
+                                </div>
+
+                                {/* Blood Group */}
+                                <div>
+                                    <div className="flex items-center mb-3">
+                                        <label className="block">Blood Group <span className="text-red-500">*</span></label>
+                                        <img src={blood} alt="blood" className="w-5 h-5 ml-1" />
+                                    </div>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                        {bloodGroups.map((group) => (
+                                            <div key={group} className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    id={`blood-${group}`}
+                                                    {...register("bloodGroup", { required: "Blood group is required" })}
+                                                    value={group}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={`blood-${group}`}
+                                                    className="w-full py-2 px-3 text-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                >
+                                                    {group}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {errors.bloodGroup && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.bloodGroup.message}</p>
+                                    )}
+                                </div>
+                            </div>
                         )}
                     </div>
 
-                    {/* NID Image Upload */}
-                    <div>
-                        <label className="block mb-2">NID/ Birth Certificate Upload <span className="text-red-500">*</span></label>
-                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-800 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                            <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                                <FaCloudUploadAlt className="w-8 h-8 mb-3 text-teal-800" />
-                                <p className="mb-2 text-sm text-gray-500">
-                                    {nidImage ? (
-                                        <span className="font-semibold">{nidImage.name}</span>
-                                    ) : (
-                                        <>
-                                            <span className="font-semibold">Click to upload</span> or drag and drop
-                                        </>
+                    {/* Address Information Section */}
+                    <div className="border border-teal-200 rounded-lg overflow-hidden">
+                        <div
+                            className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                            onClick={() => toggleSection("addressInfo")}
+                        >
+                            <h3 className="text-lg font-semibold text-teal-800">Address Information</h3>
+                            {openSections.addressInfo ? <FaChevronUp /> : <FaChevronDown />}
+                        </div>
+
+                        {openSections.addressInfo && (
+                            <div className="p-6 space-y-4">
+                                {/* Present Address */}
+                                <div>
+                                    <label className="block">Present Address <span className="text-red-500">*</span></label>
+                                    <div className="flex items-center border-b border-teal-800">
+                                        <textarea
+                                            {...register("presentAddress", { required: "Present address is required" })}
+                                            className="w-full py-2 focus:outline-none bg-transparent resize-none -mb-6"
+                                            rows="2"
+                                            placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
+                                            onFocus={() => handleFocus("presentAddress")}
+                                            onBlur={() => handleBlur("presentAddress")}
+                                        />
+                                        <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
+                                    </div>
+                                    {errors.presentAddress && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.presentAddress.message}</p>
                                     )}
-                                </p>
-                                <p className="text-xs text-gray-500">JPG, PNG (MAX. 5MB)</p>
+                                </div>
+
+                                {/* Permanent Address */}
+                                <div>
+                                    <label className="block">Permanent Address <span className="text-red-500">*</span></label>
+                                    <div className="flex items-center border-b border-teal-800">
+                                        <textarea
+                                            {...register("permanentAddress", { required: "Permanent address is required" })}
+                                            className="w-full py-2 focus:outline-none bg-transparent resize-none -mb-6"
+                                            rows="2"
+                                            placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
+                                            onFocus={() => handleFocus("permanentAddress")}
+                                            onBlur={() => handleBlur("permanentAddress")}
+                                        />
+                                        <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
+                                    </div>
+                                    {errors.permanentAddress && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.permanentAddress.message}</p>
+                                    )}
+                                </div>
                             </div>
-                            <input
-                                type="file"
-                                onChange={handleFileChange}
-                                className="hidden"
-                                accept="image/*,.pdf"
-                                required
-                            />
-                        </label>
-                        {errors.nidImage && (
-                            <p className="text-red-500 text-sm mt-1">{errors.nidImage.message}</p>
+                        )}
+                    </div>
+
+                    {/* Additional Information Section */}
+                    <div className="border border-teal-200 rounded-lg overflow-hidden">
+                        <div
+                            className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                            onClick={() => toggleSection("additionalInfo")}
+                        >
+                            <h3 className="text-lg font-semibold text-teal-800">Additional Information</h3>
+                            {openSections.additionalInfo ? <FaChevronUp /> : <FaChevronDown />}
+                        </div>
+
+                        {openSections.additionalInfo && (
+                            <div className="p-6 space-y-4">
+                                {/* Marital Status */}
+                                <div>
+                                    <label className="block">Marital Status <span className="text-red-500">*</span></label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                                        {maritalStatuses.map((status) => (
+                                            <div key={status} className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    id={`marital-${status}`}
+                                                    {...register("maritalStatus", { required: "Marital status is required" })}
+                                                    value={status}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={`marital-${status}`}
+                                                    className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                >
+                                                    <FaHeart className="mr-2" />
+                                                    {status}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {errors.maritalStatus && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.maritalStatus.message}</p>
+                                    )}
+                                </div>
+
+                                {/* Religion */}
+                                <div>
+                                    <label className="block">Religion <span className="text-red-500">*</span></label>
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                                        {religions.map((religion) => (
+                                            <div key={religion} className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    id={`religion-${religion}`}
+                                                    {...register("religion", { required: "Religion is required" })}
+                                                    value={religion}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={`religion-${religion}`}
+                                                    className="w-full py-2 px-3 text-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                >
+                                                    {religion}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {errors.religion && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.religion.message}</p>
+                                    )}
+                                </div>
+
+                                {/* Nationality */}
+                                <div>
+                                    <label className="block">Nationality <span className="text-red-500">*</span></label>
+                                    <div className="grid grid-cols-2 gap-3 mt-2">
+                                        {nationalities.map((nationality) => (
+                                            <div key={nationality} className="flex items-center">
+                                                <input
+                                                    type="radio"
+                                                    id={`nationality-${nationality}`}
+                                                    {...register("nationality", { required: "Nationality is required" })}
+                                                    value={nationality}
+                                                    className="hidden peer"
+                                                />
+                                                <label
+                                                    htmlFor={`nationality-${nationality}`}
+                                                    className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                >
+                                                    <FaGlobe className="mr-2" />
+                                                    {nationality}
+                                                </label>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    {errors.nationality && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.nationality.message}</p>
+                                    )}
+                                </div>
+
+                                {/* Social Network ID (Optional) */}
+                                <div>
+                                    <label className="block">Social Network ID (Optional)</label>
+                                    <div className="flex items-center border-b border-teal-800">
+                                        <input
+                                            type="text"
+                                            {...register("socialNetworkId")}
+                                            className="w-full py-2 focus:outline-none bg-transparent"
+                                            placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
+                                            onFocus={() => handleFocus("socialNetworkId")}
+                                            onBlur={() => handleBlur("socialNetworkId")}
+                                        />
+                                        <FaLink className="text-teal-800" />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Family Information Section */}
+                    <div className="border border-teal-200 rounded-lg overflow-hidden">
+                        <div
+                            className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                            onClick={() => toggleSection("familyInfo")}
+                        >
+                            <h3 className="text-lg font-semibold text-teal-800">Family Information</h3>
+                            {openSections.familyInfo ? <FaChevronUp /> : <FaChevronDown />}
+                        </div>
+
+                        {openSections.familyInfo && (
+                            <div className="p-6 space-y-4">
+                                {/* Father's Information */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div>
+                                        <label className="block">Father's Name <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("fathersName", { required: "Father's name is required" })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
+                                                onFocus={() => handleFocus("fathersName")}
+                                                onBlur={() => handleBlur("fathersName")}
+                                            />
+                                            <FaUser className="text-teal-800" />
+                                        </div>
+                                        {errors.fathersName && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.fathersName.message}</p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("fathersNumber", {
+                                                    required: "Father's number is required",
+                                                    pattern: {
+                                                        value: /^01[3-9]\d{8}$/,
+                                                        message: "Invalid Bangladeshi mobile number"
+                                                    }
+                                                })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
+                                                onFocus={() => handleFocus("fathersNumber")}
+                                                onBlur={() => handleBlur("fathersNumber")}
+                                            />
+                                            <FaPhone className="text-teal-800" />
+                                        </div>
+                                        {errors.fathersNumber && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.fathersNumber.message}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Mother's Information */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div>
+                                        <label className="block">Mother's Name <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("mothersName", { required: "Mother's name is required" })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
+                                                onFocus={() => handleFocus("mothersName")}
+                                                onBlur={() => handleBlur("mothersName")}
+                                            />
+                                            <FaUser className="text-teal-800" />
+                                        </div>
+                                        {errors.mothersName && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.mothersName.message}</p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("mothersNumber", {
+                                                    required: "Mother's number is required",
+                                                    pattern: {
+                                                        value: /^01[3-9]\d{8}$/,
+                                                        message: "Invalid Bangladeshi mobile number"
+                                                    }
+                                                })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
+                                                onFocus={() => handleFocus("mothersNumber")}
+                                                onBlur={() => handleBlur("mothersNumber")}
+                                            />
+                                            <FaPhone className="text-teal-800" />
+                                        </div>
+                                        {errors.mothersNumber && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.mothersNumber.message}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Local Guardian Information */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div>
+                                        <label className="block">Local Guardian's Name <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("localGuardianName", {
+                                                    required: "Local guardian name is required"
+                                                })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
+                                                onFocus={() => handleFocus("localGuardianName")}
+                                                onBlur={() => handleBlur("localGuardianName")}
+                                            />
+                                            <FaUser className="text-teal-800" />
+                                        </div>
+                                        {errors.localGuardianName && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.localGuardianName.message}</p>
+                                        )}
+                                    </div>
+
+                                    <div>
+                                        <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("localGuardianNumber", {
+                                                    required: "Local guardian number is required",
+                                                    pattern: {
+                                                        value: /^01[3-9]\d{8}$/,
+                                                        message: "Invalid Bangladeshi mobile number"
+                                                    }
+                                                })}
+                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
+                                                onFocus={() => handleFocus("localGuardianNumber")}
+                                                onBlur={() => handleBlur("localGuardianNumber")}
+                                            />
+                                            <FaPhone className="text-teal-800" />
+                                        </div>
+                                        {errors.localGuardianNumber && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.localGuardianNumber.message}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Documents Section */}
+                    <div className="border border-teal-200 rounded-lg overflow-hidden">
+                        <div
+                            className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                            onClick={() => toggleSection("documents")}
+                        >
+                            <h3 className="text-lg font-semibold text-teal-800">Documents</h3>
+                            {openSections.documents ? <FaChevronUp /> : <FaChevronDown />}
+                        </div>
+
+                        {openSections.documents && (
+                            <div className="p-6">
+                                {/* NID Image Upload */}
+                                <div>
+                                    <label className="block mb-2">NID/ Birth Certificate Upload <span className="text-red-500">*</span></label>
+                                    <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-800 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
+                                        <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                                            <FaCloudUploadAlt className="w-8 h-8 mb-3 text-teal-800" />
+                                            <p className="mb-2 text-sm text-gray-500">
+                                                {nidImage ? (
+                                                    <span className="font-semibold">{nidImage.name}</span>
+                                                ) : (
+                                                    <>
+                                                        <span className="font-semibold">Click to upload</span> or drag and drop
+                                                    </>
+                                                )}
+                                            </p>
+                                            <p className="text-xs text-gray-500">JPG, PNG (MAX. 5MB)</p>
+                                        </div>
+                                        <input
+                                            type="file"
+                                            onChange={handleFileChange}
+                                            className="hidden"
+                                            accept="image/*,.pdf"
+                                            required
+                                        />
+                                    </label>
+                                    {errors.nidImage && (
+                                        <p className="text-red-500 text-sm mt-1">{errors.nidImage.message}</p>
+                                    )}
+                                </div>
+                            </div>
                         )}
                     </div>
 

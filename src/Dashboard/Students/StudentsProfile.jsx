@@ -1,0 +1,136 @@
+const StudentsProfile = () => {
+    // Fake student data
+    const student = {
+        firstName: "Alex",
+        lastName: "Johnson",
+        id: "STU-2023-045",
+        email: "alex.johnson@university.edu",
+        role: "Undergraduate Student",
+        phone: "+1 (555) 987-6543",
+        imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
+        department: "Computer Science",
+        semester: "4th Semester",
+        fathersName: "Michael Johnson",
+        fathersNumber: "+1 (555) 123-4567",
+        mothersName: "Sarah Johnson",
+        mothersNumber: "+1 (555) 234-5678",
+        localGuardianName: "David Wilson",
+        localGuardianNumber: "+1 (555) 345-6789",
+        bloodGroup: "B+",
+        address: "123 University Ave, Campus Town",
+        dateOfBirth: "May 15, 2002"
+    };
+
+    return (
+        <div className='pt-20 pb-5 px-5'>
+            <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+                {/* Header with profile image and basic info */}
+                <div className="md:flex">
+                    <div className="md:flex-shrink-0 p-4 md:p-6 flex justify-center">
+                        <img
+                            className="h-48 w-48 rounded-full object-cover border-4 border-indigo-100 shadow-lg"
+                            src={student.imageUrl}
+                            alt={`${student.firstName} ${student.lastName}`}
+                        />
+                    </div>
+                    <div className="p-4 md:p-8 flex-1">
+                        <div className="uppercase tracking-wide text-sm text-indigo-500 font-semibold">
+                            {student.role} • {student.department}
+                        </div>
+                        <h1 className="block mt-1 text-2xl leading-tight font-medium text-gray-900">
+                            {student.firstName} {student.lastName}
+                        </h1>
+                        <div className="mt-2 text-gray-500">
+                            <p className="flex items-center">
+                                <svg className="h-5 w-5 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                                </svg>
+                                {student.email}
+                            </p>
+                            <p className="flex items-center mt-1">
+                                <svg className="h-5 w-5 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                                </svg>
+                                {student.phone}
+                            </p>
+                            <div className="flex items-center mt-3">
+                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+                                    {student.bloodGroup}
+                                </span>
+                                <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                    ID: {student.id}
+                                </span>
+                                <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                    {student.semester}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Detailed information sections */}
+                <div className="p-5 grid md:grid-cols-2 gap-6">
+                    {/* Student Information */}
+                    <div className="bg-gray-50 p-6 rounded-lg">
+                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Student Details</h2>
+
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Date of Birth</h3>
+                                <p className="text-gray-800">{student.dateOfBirth}</p>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Department</h3>
+                                <p className="text-gray-800">{student.department}</p>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Address</h3>
+                                <p className="text-gray-800">{student.address}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Family Information */}
+                    <div className="bg-gray-50 p-6 rounded-lg">
+                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Family Information</h2>
+
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Father</h3>
+                                <p className="text-gray-800">{student.fathersName}</p>
+                                <p className="text-sm text-gray-600">{student.fathersNumber}</p>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Mother</h3>
+                                <p className="text-gray-800">{student.mothersName}</p>
+                                <p className="text-sm text-gray-600">{student.mothersNumber}</p>
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Local Guardian</h3>
+                                <p className="text-gray-800">{student.localGuardianName}</p>
+                                <p className="text-sm text-gray-600">{student.localGuardianNumber}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Footer with action buttons */}
+                <div className="bg-gray-50 px-5 py-4 border-t flex justify-end space-x-3">
+                    <button className="px-4 py-2 text-sm text-teal-700 hover:text-teal-800 font-medium">
+                        Edit Profile
+                    </button>
+                    <button className="px-4 py-2 bg-teal-800 text-white text-sm font-medium rounded-md hover:bg-teal-900">
+                        Download Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default StudentsProfile;
