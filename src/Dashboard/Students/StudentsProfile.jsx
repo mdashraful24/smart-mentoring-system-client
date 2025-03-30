@@ -1,13 +1,16 @@
 const StudentsProfile = () => {
-    // Fake student data
+    // Fake student data with all requested fields
     const student = {
         firstName: "Alex",
         lastName: "Johnson",
+        nickName: "AJ",
         id: "STU-2023-045",
         email: "alex.johnson@university.edu",
         role: "Undergraduate Student",
         phone: "+1 (555) 987-6543",
+        presentMobile: "+1 (555) 987-6543",
         imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
+        nidImage: "https://example.com/nid.jpg",
         department: "Computer Science",
         semester: "4th Semester",
         fathersName: "Michael Johnson",
@@ -17,8 +20,14 @@ const StudentsProfile = () => {
         localGuardianName: "David Wilson",
         localGuardianNumber: "+1 (555) 345-6789",
         bloodGroup: "B+",
-        address: "123 University Ave, Campus Town",
-        dateOfBirth: "May 15, 2002"
+        gender: "Male",
+        dateOfBirth: "May 15, 2002",
+        presentAddress: "123 University Ave, Campus Town",
+        permanentAddress: "456 Family Home, Hometown",
+        maritalStatus: "Single",
+        religion: "Christianity",
+        nationality: "American",
+        socialNetworkId: "@alexjohnson"
     };
 
     return (
@@ -27,11 +36,20 @@ const StudentsProfile = () => {
                 {/* Header with profile image and basic info */}
                 <div className="md:flex">
                     <div className="md:flex-shrink-0 p-4 md:p-6 flex justify-center">
-                        <img
-                            className="h-48 w-48 rounded-full object-cover border-4 border-indigo-100 shadow-lg"
-                            src={student.imageUrl}
-                            alt={`${student.firstName} ${student.lastName}`}
-                        />
+                        <div className="relative">
+                            <img
+                                className="h-48 w-48 rounded-full object-cover border-4 border-indigo-100 shadow-lg"
+                                src={student.imageUrl}
+                                alt={`${student.firstName} ${student.lastName}`}
+                            />
+                            {student.nickName && (
+                                <div className="absolute -bottom-2 left-0 right-0 text-center">
+                                    <span className="inline-block px-3 py-1 text-sm font-semibold bg-indigo-600 text-white rounded-full shadow-md">
+                                        {student.nickName}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
                     </div>
                     <div className="p-4 md:p-8 flex-1">
                         <div className="uppercase tracking-wide text-sm text-indigo-500 font-semibold">
@@ -52,17 +70,20 @@ const StudentsProfile = () => {
                                 <svg className="h-5 w-5 text-gray-400 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                                 </svg>
-                                {student.phone}
+                                {student.presentMobile}
                             </p>
-                            <div className="flex items-center mt-3">
+                            <div className="flex items-center mt-3 space-x-2">
                                 <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                                    {student.bloodGroup}
+                                    Blood: {student.bloodGroup}
                                 </span>
-                                <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
                                     ID: {student.id}
                                 </span>
-                                <span className="ml-2 px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
                                     {student.semester}
+                                </span>
+                                <span className="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
+                                    {student.gender}
                                 </span>
                             </div>
                         </div>
@@ -71,24 +92,48 @@ const StudentsProfile = () => {
 
                 {/* Detailed information sections */}
                 <div className="p-5 grid md:grid-cols-2 gap-6">
-                    {/* Student Information */}
+                    {/* Personal Information */}
                     <div className="bg-gray-50 p-6 rounded-lg">
-                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Student Details</h2>
-
+                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Personal Information</h2>
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Date of Birth</h3>
                                 <p className="text-gray-800">{student.dateOfBirth}</p>
                             </div>
-
                             <div>
-                                <h3 className="text-sm font-medium text-gray-500">Department</h3>
-                                <p className="text-gray-800">{student.department}</p>
+                                <h3 className="text-sm font-medium text-gray-500">Gender</h3>
+                                <p className="text-gray-800">{student.gender}</p>
                             </div>
-
                             <div>
-                                <h3 className="text-sm font-medium text-gray-500">Address</h3>
-                                <p className="text-gray-800">{student.address}</p>
+                                <h3 className="text-sm font-medium text-gray-500">Marital Status</h3>
+                                <p className="text-gray-800">{student.maritalStatus}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Religion</h3>
+                                <p className="text-gray-800">{student.religion}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Nationality</h3>
+                                <p className="text-gray-800">{student.nationality}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Social Network ID</h3>
+                                <p className="text-gray-800">{student.socialNetworkId || 'Not provided'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Address Information */}
+                    <div className="bg-gray-50 p-6 rounded-lg">
+                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Address Information</h2>
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Present Address</h3>
+                                <p className="text-gray-800">{student.presentAddress}</p>
+                            </div>
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">Permanent Address</h3>
+                                <p className="text-gray-800">{student.permanentAddress}</p>
                             </div>
                         </div>
                     </div>
@@ -96,24 +141,43 @@ const StudentsProfile = () => {
                     {/* Family Information */}
                     <div className="bg-gray-50 p-6 rounded-lg">
                         <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Family Information</h2>
-
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Father</h3>
                                 <p className="text-gray-800">{student.fathersName}</p>
                                 <p className="text-sm text-gray-600">{student.fathersNumber}</p>
                             </div>
-
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Mother</h3>
                                 <p className="text-gray-800">{student.mothersName}</p>
                                 <p className="text-sm text-gray-600">{student.mothersNumber}</p>
                             </div>
-
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Local Guardian</h3>
                                 <p className="text-gray-800">{student.localGuardianName}</p>
                                 <p className="text-sm text-gray-600">{student.localGuardianNumber}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Documents */}
+                    <div className="bg-gray-50 p-6 rounded-lg">
+                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Documents</h2>
+                        <div className="space-y-4">
+                            <div>
+                                <h3 className="text-sm font-medium text-gray-500">NID/Birth Certificate</h3>
+                                {student.nidImage ? (
+                                    <a
+                                        href={student.nidImage}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="text-indigo-600 hover:text-indigo-800 underline"
+                                    >
+                                        View Document
+                                    </a>
+                                ) : (
+                                    <p className="text-gray-500 italic">Not uploaded</p>
+                                )}
                             </div>
                         </div>
                     </div>
