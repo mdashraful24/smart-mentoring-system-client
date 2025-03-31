@@ -227,7 +227,9 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("nickName")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.nickName ? "" : "Enter your nickname"}
                                                     onFocus={() => handleFocus("nickName")}
                                                     onBlur={() => handleBlur("nickName")}
@@ -249,7 +251,9 @@ const StudentForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.presentMobile ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("presentMobile")}
                                                     onBlur={() => handleBlur("presentMobile")}
@@ -359,7 +363,9 @@ const StudentForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("presentAddress", { required: "Present address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent resize-none"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     rows="2"
                                                     placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
                                                     onFocus={() => handleFocus("presentAddress")}
@@ -378,7 +384,9 @@ const StudentForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("permanentAddress", { required: "Permanent address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent resize-none"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     rows="2"
                                                     placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
                                                     onFocus={() => handleFocus("permanentAddress")}
@@ -500,7 +508,9 @@ const StudentForm = () => {
                                             <input
                                                 type="text"
                                                 {...register("socialNetworkId")}
-                                                className="w-full py-2 focus:outline-none bg-transparent"
+                                                className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                 placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
                                                 onFocus={() => handleFocus("socialNetworkId")}
                                                 onBlur={() => handleBlur("socialNetworkId")}
@@ -532,7 +542,9 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("fathersName", { required: "Father's name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
                                                     onFocus={() => handleFocus("fathersName")}
                                                     onBlur={() => handleBlur("fathersName")}
@@ -556,7 +568,9 @@ const StudentForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("fathersNumber")}
                                                     onBlur={() => handleBlur("fathersNumber")}
@@ -577,7 +591,9 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("mothersName", { required: "Mother's name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
                                                     onFocus={() => handleFocus("mothersName")}
                                                     onBlur={() => handleBlur("mothersName")}
@@ -601,7 +617,9 @@ const StudentForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("mothersNumber")}
                                                     onBlur={() => handleBlur("mothersNumber")}
@@ -648,7 +666,9 @@ const StudentForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("localGuardianNumber")}
                                                     onBlur={() => handleBlur("localGuardianNumber")}

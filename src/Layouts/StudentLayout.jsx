@@ -5,7 +5,7 @@ const StudentLayout = () => {
     const closeMenu = () => setIsOpen(false);
 
     return (
-        <div>
+        <>
             <li>
                 <NavLink
                     to="/studentForm"
@@ -16,7 +16,17 @@ const StudentLayout = () => {
                     }> Student Form
                 </NavLink>
             </li>
-        </div>
+            <li>
+                <NavLink
+                    to="/studentProfileEdit"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                        }`
+                    }> Profile Edit
+                </NavLink>
+            </li>
+        </>
     );
 };
 
