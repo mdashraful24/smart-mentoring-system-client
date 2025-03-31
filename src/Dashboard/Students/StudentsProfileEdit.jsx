@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { Tooltip } from 'react-tooltip';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiEdit, FiUpload, FiX, FiCheck, FiChevronDown } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt } from 'react-icons/fa';
 
@@ -640,7 +639,9 @@ const StudentsProfileEdit = () => {
                                         value={student.permanentAddress}
                                         onChange={handleChange}
                                         rows="3"
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                     />
                                 </div>
                             </div>

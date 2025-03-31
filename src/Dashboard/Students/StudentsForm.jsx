@@ -642,7 +642,9 @@ const StudentForm = () => {
                                                     {...register("localGuardianName", {
                                                         required: "Local guardian name is required"
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
                                                     placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
                                                     onFocus={() => handleFocus("localGuardianName")}
                                                     onBlur={() => handleBlur("localGuardianName")}
