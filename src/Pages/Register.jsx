@@ -292,7 +292,7 @@ const Register = () => {
       };
 
       const response = await axios.post(
-        "https://smart-mentoring-system-server.vercel.app/users",
+        "http://localhost:3000/users",
         userData
       );
 
@@ -851,7 +851,7 @@ export default Register;
 
 //       const data = { firstName, lastName, id, email, role, phone, imageUrl };
 //       const response = await axios.post(
-//         "https://smart-mentoring-system-server.vercel.app/users",
+//         "http://localhost:3000/users",
 //         data
 //       );
 

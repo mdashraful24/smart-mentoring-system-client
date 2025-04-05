@@ -13,7 +13,7 @@ const Dashboard = () => {
     queryKey: ["users"],
     queryFn: async () => {
       const response = await axios.get(
-        "https://smart-mentoring-system-server.vercel.app/users"
+        "http://localhost:3000/users"
       );
       return response.data;
     },
