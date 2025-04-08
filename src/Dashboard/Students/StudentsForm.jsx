@@ -139,6 +139,7 @@ const StudentForm = () => {
             "Electrical and Electronic Engineering",
             "Mechanical Engineering",
             "Civil Engineering",
+            "Information and Communication Engineering",
             "Architecture",
             "Business Administration",
             "Economics",
