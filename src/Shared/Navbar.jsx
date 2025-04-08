@@ -168,7 +168,7 @@ const Navbar = () => {
           {/* Close Button */}
           <button
             onClick={closeMenu}
-            className="text-white hover:text-red-500 focus:outline-none"
+            className="text-white hover:text-teal-300 focus:outline-none"
           >
             <X size={24} />
           </button>

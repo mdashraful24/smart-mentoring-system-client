@@ -1,9 +1,9 @@
 import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp } from "react-icons/fa";
+import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool } from "react-icons/fa";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
-// import blood from "../../assets/Others/blood.png";
 import { toast } from "react-toastify";
+import { IoIosArrowDown } from "react-icons/io";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -15,6 +15,7 @@ const StudentForm = () => {
         handleSubmit,
         formState: { errors, isSubmitting },
         setValue,
+        getValues,
         watch,
         reset
     } = useForm({
@@ -36,7 +37,10 @@ const StudentForm = () => {
             religion: "",
             nationality: "",
             presentMobile: "",
-            socialNetworkId: ""
+            socialNetworkId: "",
+            department: "",
+            semester: "",
+            studentLevel: ""
         }
     });
 
@@ -57,6 +61,7 @@ const StudentForm = () => {
     // State for collapsible sections
     const [openSections, setOpenSections] = useState({
         personalInfo: false,
+        academicInfo: false,
         addressInfo: false,
         additionalInfo: false,
         familyInfo: false,
@@ -65,6 +70,7 @@ const StudentForm = () => {
 
     // Refs for each section
     const personalInfoRef = useRef(null);
+    const academicInfoRef = useRef(null);
     const addressInfoRef = useRef(null);
     const additionalInfoRef = useRef(null);
     const familyInfoRef = useRef(null);
@@ -82,6 +88,9 @@ const StudentForm = () => {
             switch (section) {
                 case 'personalInfo':
                     element = personalInfoRef.current;
+                    break;
+                case 'academicInfo':
+                    element = academicInfoRef.current;
                     break;
                 case 'addressInfo':
                     element = addressInfoRef.current;
@@ -121,6 +130,73 @@ const StudentForm = () => {
     const maritalStatuses = ["Single", "Married"];
     const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
+    const studentLevels = ["Undergraduate", "Graduate", "Diploma"];
+
+    // Departments and semesters based on student level
+    const departments = {
+        "Undergraduate": [
+            "Computer Science and Engineering",
+            "Electrical and Electronic Engineering",
+            "Mechanical Engineering",
+            "Civil Engineering",
+            "Architecture",
+            "Business Administration",
+            "Economics",
+            "English",
+            "Law"
+        ],
+        "Graduate": [
+            "MSc in Computer Science",
+            "MBA",
+            "Masters in Economics",
+            "Masters in English",
+            "LLM"
+        ],
+        "Diploma": [
+            "Diploma in Engineering",
+            "Diploma in Business",
+            "Diploma in Computer Applications"
+        ]
+    };
+
+    const semesters = {
+        "Undergraduate": Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
+        "Graduate": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`),
+        "Diploma": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`)
+    };
+    
+    const [availableDepartments, setAvailableDepartments] = useState([]);
+    const [availableSemesters, setAvailableSemesters] = useState([]);
+    const [selectedDepartment, setSelectedDepartment] = useState("");
+    const [selectedSemester, setSelectedSemester] = useState("");
+    const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
+    const [isSemesterOpen, setIsSemesterOpen] = useState(false);
+
+    const handleStudentLevelChange = (level) => {
+        setValue("studentLevel", level);
+        setSelectedDepartment("");
+        setSelectedSemester("");
+        setValue("department", "");
+        setValue("semester", "");
+        setAvailableDepartments(departments[level] || []);
+        setAvailableSemesters([]);
+    };
+
+    const handleDepartmentSelect = (dept) => {
+        setSelectedDepartment(dept);
+        setValue("department", dept);
+        setIsDepartmentOpen(false);
+        const level = getValues("studentLevel");
+        setAvailableSemesters(semesters[level] || []);
+        setSelectedSemester("");
+        setValue("semester", "");
+    };
+
+    const handleSemesterSelect = (semester) => {
+        setSelectedSemester(semester);
+        setValue("semester", semester);
+        setIsSemesterOpen(false);
+    };
 
     const onSubmit = async (data) => {
         try {
@@ -163,7 +239,10 @@ const StudentForm = () => {
                 religion: data.religion,
                 nationality: data.nationality,
                 presentMobile: data.presentMobile,
-                socialNetworkId: data.socialNetworkId
+                socialNetworkId: data.socialNetworkId,
+                department: data.department,
+                semester: data.semester,
+                studentLevel: data.studentLevel
             };
 
             const response = await axiosSecure.post("/students", studentData);
@@ -185,9 +264,10 @@ const StudentForm = () => {
     };
 
     const nidImage = watch("nidImage");
+    // const selectedStudentLevel = watch("studentLevel");
 
     return (
-        <div className="pt-16 pb-8">
+        <div className="pt-16 pb-8 min-h-screen">
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
                 Student Information Form
             </h2>
@@ -206,7 +286,7 @@ const StudentForm = () => {
                             </div>
 
                             {openSections.personalInfo && (
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10">
                                         {/* Nick Name (Optional) */}
                                         <div>
@@ -287,7 +367,7 @@ const StudentForm = () => {
                                                         className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
                                                     peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
                                                     >
-                                                        <FaVenusMars className="mr-2" />
+                                                        <FaVenusMars className="mr-2 hidden md:block" />
                                                         {gender}
                                                     </label>
                                                 </div>
@@ -302,7 +382,6 @@ const StudentForm = () => {
                                     <div>
                                         <div className="flex items-center mb-3">
                                             <label className="block">Blood Group <span className="text-red-500">*</span></label>
-                                            {/* <img src={blood} alt="blood" className="w-5 h-5 ml-1" /> */}
                                         </div>
                                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                             {bloodGroups.map((group) => (
@@ -326,6 +405,225 @@ const StudentForm = () => {
                                         </div>
                                         {errors.bloodGroup && (
                                             <p className="text-red-500 text-sm mt-1">{errors.bloodGroup.message}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Marital Status */}
+                                    <div>
+                                        <label className="block">Marital Status <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                                            {maritalStatuses.map((status) => (
+                                                <div key={status} className="flex items-center">
+                                                    <input
+                                                        type="radio"
+                                                        id={`marital-${status}`}
+                                                        {...register("maritalStatus", { required: "Marital status is required" })}
+                                                        value={status}
+                                                        className="hidden peer"
+                                                    />
+                                                    <label
+                                                        htmlFor={`marital-${status}`}
+                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                    >
+                                                        <FaHeart className="mr-2 hidden md:block" />
+                                                        {status}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {errors.maritalStatus && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.maritalStatus.message}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Religion */}
+                                    <div>
+                                        <label className="block">Religion <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                                            {religions.map((religion) => (
+                                                <div key={religion} className="flex items-center">
+                                                    <input
+                                                        type="radio"
+                                                        id={`religion-${religion}`}
+                                                        {...register("religion", { required: "Religion is required" })}
+                                                        value={religion}
+                                                        className="hidden peer"
+                                                    />
+                                                    <label
+                                                        htmlFor={`religion-${religion}`}
+                                                        className="w-full py-2 px-3 text-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                    >
+                                                        {religion}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {errors.religion && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.religion.message}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Nationality */}
+                                    <div>
+                                        <label className="block">Nationality <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-2 gap-3 mt-2">
+                                            {nationalities.map((nationality) => (
+                                                <div key={nationality} className="flex items-center">
+                                                    <input
+                                                        type="radio"
+                                                        id={`nationality-${nationality}`}
+                                                        {...register("nationality", { required: "Nationality is required" })}
+                                                        value={nationality}
+                                                        className="hidden peer"
+                                                    />
+                                                    <label
+                                                        htmlFor={`nationality-${nationality}`}
+                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                    >
+                                                        <FaGlobe className="mr-2 hidden md:block" />
+                                                        {nationality}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {errors.nationality && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.nationality.message}</p>
+                                        )}
+                                    </div>
+
+                                    {/* Social Network ID (Optional) */}
+                                    <div>
+                                        <label className="block">Social Network ID (Optional)</label>
+                                        <div className="flex items-center border-b border-teal-800">
+                                            <input
+                                                type="text"
+                                                {...register("socialNetworkId")}
+                                                className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
+                                                onFocus={() => handleFocus("socialNetworkId")}
+                                                onBlur={() => handleBlur("socialNetworkId")}
+                                            />
+                                            <FaLink className="text-teal-800" />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Academic Information Section */}
+                        <div ref={academicInfoRef} className="border border-teal-200 rounded-lg">
+                            <div
+                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                onClick={() => toggleSection("academicInfo")}
+                            >
+                                <h3 className="text-lg font-semibold text-teal-800">Academic Information</h3>
+                                {openSections.academicInfo ? <FaChevronUp /> : <FaChevronDown />}
+                            </div>
+
+                            {openSections.academicInfo && (
+                                <div className="p-6 space-y-4">
+                                    {/* Student Level */}
+                                    <div>
+                                        <label className="block">Student Level <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
+                                            {studentLevels.map((level) => (
+                                                <div key={level} className="flex items-center">
+                                                    <input
+                                                        type="radio"
+                                                        id={`level-${level}`}
+                                                        {...register("studentLevel", {
+                                                            required: "Student level is required",
+                                                            onChange: (e) => handleStudentLevelChange(e.target.value)
+                                                        })}
+                                                        value={level}
+                                                        className="hidden peer"
+                                                    />
+                                                    <label
+                                                        htmlFor={`level-${level}`}
+                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
+                                peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                                                    >
+                                                        {level === "Undergraduate" ? (
+                                                            <FaSchool className="mr-2" />
+                                                        ) : (
+                                                            <FaGraduationCap className="mr-2" />
+                                                        )}
+                                                        {level}
+                                                    </label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        {errors.studentLevel && (
+                                            <p className="text-red-500 text-sm mt-1">{errors.studentLevel.message}</p>
+                                        )}
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                        {/* Department Dropdown */}
+                                        {getValues("studentLevel") && (
+                                            <div className="relative">
+                                                <label className="block">Department <span className="text-red-500">*</span></label>
+                                                <div
+                                                    onClick={() => setIsDepartmentOpen(!isDepartmentOpen)}
+                                                    className="flex items-center justify-between mt-2 py-2 border-b border-teal-800 cursor-pointer"
+                                                >
+                                                    <span>{selectedDepartment || "Select Department"}</span>
+                                                    <IoIosArrowDown className={`transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
+                                                </div>
+                                                {isDepartmentOpen && (
+                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                        {availableDepartments.map((dept) => (
+                                                            <div
+                                                                key={dept}
+                                                                onClick={() => handleDepartmentSelect(dept)}
+                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDepartment === dept ? "bg-teal-800 text-white" : ""
+                                                                    }`}
+                                                            >
+                                                                {dept}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {errors.department && (
+                                                    <p className="text-red-500 text-sm mt-1">{errors.department.message}</p>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {/* Semester Dropdown */}
+                                        {availableSemesters.length > 0 && (
+                                            <div className="relative">
+                                                <label className="block">Semester <span className="text-red-500">*</span></label>
+                                                <div
+                                                    onClick={() => setIsSemesterOpen(!isSemesterOpen)}
+                                                    className="flex items-center justify-between mt-2 py-2 border-b border-teal-800 cursor-pointer"
+                                                >
+                                                    <span>{selectedSemester || "Select Semester"}</span>
+                                                    <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
+                                                </div>
+                                                {isSemesterOpen && (
+                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                        {availableSemesters.map((semester) => (
+                                                            <div
+                                                                key={semester}
+                                                                onClick={() => handleSemesterSelect(semester)}
+                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
+                                                                    }`}
+                                                            >
+                                                                {semester}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {errors.semester && (
+                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
+                                                )}
+                                            </div>
                                         )}
                                     </div>
                                 </div>
@@ -392,7 +690,7 @@ const StudentForm = () => {
                         </div>
 
                         {/* Additional Information Section */}
-                        <div ref={additionalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
+                        {/* <div ref={additionalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
                                 className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
                                 onClick={() => toggleSection("additionalInfo")}
@@ -403,112 +701,10 @@ const StudentForm = () => {
 
                             {openSections.additionalInfo && (
                                 <div className="p-6 space-y-4">
-                                    {/* Marital Status */}
-                                    <div>
-                                        <label className="block">Marital Status <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
-                                            {maritalStatuses.map((status) => (
-                                                <div key={status} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`marital-${status}`}
-                                                        {...register("maritalStatus", { required: "Marital status is required" })}
-                                                        value={status}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`marital-${status}`}
-                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
-                                                    >
-                                                        <FaHeart className="mr-2" />
-                                                        {status}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {errors.maritalStatus && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.maritalStatus.message}</p>
-                                        )}
-                                    </div>
-
-                                    {/* Religion */}
-                                    <div>
-                                        <label className="block">Religion <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
-                                            {religions.map((religion) => (
-                                                <div key={religion} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`religion-${religion}`}
-                                                        {...register("religion", { required: "Religion is required" })}
-                                                        value={religion}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`religion-${religion}`}
-                                                        className="w-full py-2 px-3 text-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
-                                                    >
-                                                        {religion}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {errors.religion && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.religion.message}</p>
-                                        )}
-                                    </div>
-
-                                    {/* Nationality */}
-                                    <div>
-                                        <label className="block">Nationality <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-2 gap-3 mt-2">
-                                            {nationalities.map((nationality) => (
-                                                <div key={nationality} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`nationality-${nationality}`}
-                                                        {...register("nationality", { required: "Nationality is required" })}
-                                                        value={nationality}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`nationality-${nationality}`}
-                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
-                                                    >
-                                                        <FaGlobe className="mr-2" />
-                                                        {nationality}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {errors.nationality && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.nationality.message}</p>
-                                        )}
-                                    </div>
-
-                                    {/* Social Network ID (Optional) */}
-                                    <div>
-                                        <label className="block">Social Network ID (Optional)</label>
-                                        <div className="flex items-center border-b border-teal-800">
-                                            <input
-                                                type="text"
-                                                {...register("socialNetworkId")}
-                                                className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                                placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
-                                                onFocus={() => handleFocus("socialNetworkId")}
-                                                onBlur={() => handleBlur("socialNetworkId")}
-                                            />
-                                            <FaLink className="text-teal-800" />
-                                        </div>
-                                    </div>
+                                    
                                 </div>
                             )}
-                        </div>
+                        </div> */}
 
                         {/* Family Information Section */}
                         <div ref={familyInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
@@ -683,7 +879,7 @@ const StudentForm = () => {
                                 <h3 className="text-lg font-semibold text-teal-800">Documents</h3>
                                 {openSections.documents ? <FaChevronUp /> : <FaChevronDown />}
                             </div>
-
+                            
                             {openSections.documents && (
                                 <div className="p-6">
                                     {/* NID Image Upload */}
