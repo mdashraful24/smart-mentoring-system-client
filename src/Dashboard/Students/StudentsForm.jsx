@@ -1,20 +1,8 @@
 import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
-import {
-    FaCloudUploadAlt,
-    FaPhone,
-    FaUser,
-    FaCalendarAlt,
-    FaMapMarkerAlt,
-    FaVenusMars,
-    FaHeart,
-    FaGlobe,
-    FaLink,
-    FaChevronDown,
-    FaChevronUp
-} from "react-icons/fa";
+import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
-import blood from "../../assets/Others/blood.png";
+// import blood from "../../assets/Others/blood.png";
 import { toast } from "react-toastify";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
@@ -203,7 +191,7 @@ const StudentForm = () => {
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
                 Student Information Form
             </h2>
-            
+
             <div className="px-4 bg-gray-100 ">
                 <div className="bg-white max-w-4xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
@@ -314,7 +302,7 @@ const StudentForm = () => {
                                     <div>
                                         <div className="flex items-center mb-3">
                                             <label className="block">Blood Group <span className="text-red-500">*</span></label>
-                                            <img src={blood} alt="blood" className="w-5 h-5 ml-1" />
+                                            {/* <img src={blood} alt="blood" className="w-5 h-5 ml-1" /> */}
                                         </div>
                                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                             {bloodGroups.map((group) => (
