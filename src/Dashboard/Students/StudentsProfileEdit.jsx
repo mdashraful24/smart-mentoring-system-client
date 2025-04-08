@@ -2,11 +2,13 @@ import { useState, useRef, useEffect } from 'react';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiEdit, FiUpload, FiX, FiCheck, FiChevronDown } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt } from 'react-icons/fa';
 
+const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
+const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
+
 const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', error }) => {
     const [isOpen, setIsOpen] = useState(false);
     const selectRef = useRef(null);
 
-    // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (selectRef.current && !selectRef.current.contains(event.target)) {
@@ -20,7 +22,6 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
         };
     }, []);
 
-    // Handle option selection
     const handleSelect = (option) => {
         onChange(option);
         setIsOpen(false);
@@ -31,7 +32,6 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
             ref={selectRef}
             className={`relative ${className}`}
         >
-            {/* Select button that toggles dropdown visibility */}
             <button
                 type="button"
                 className={`w-full p-2 border-b-2 flex items-center justify-between ${error ? 'border-red-500' : 'border-gray-300'} focus:border-teal-500 focus:outline-none`}
@@ -41,11 +41,9 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
                     {Icon && <Icon className="text-gray-400 mr-2" />}
                     {value}
                 </div>
-                {/* Chevron icon that rotates when dropdown is open */}
                 <FiChevronDown className={`transition-transform ${isOpen ? 'transform rotate-180' : ''}`} />
             </button>
 
-            {/* Dropdown options list */}
             {isOpen && (
                 <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
                     <ul className="py-1 max-h-60 overflow-auto">
@@ -66,7 +64,6 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
 };
 
 const StudentsProfileEdit = () => {
-    //Fake data: Initial student data with default values
     const initialStudent = {
         firstName: "Alex",
         lastName: "Johnson",
@@ -77,7 +74,7 @@ const StudentsProfileEdit = () => {
         phone: "+1 (555) 987-6543",
         presentMobile: "+1 (555) 987-6543",
         imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
-        nidImage: "https://example.com/nid.jpg",
+        nidImage: null,
         department: "Computer Science",
         semester: "4",
         fathersName: "Michael Johnson",
@@ -97,12 +94,11 @@ const StudentsProfileEdit = () => {
         socialNetworkId: "@alexjohnson"
     };
 
-    // Options for all select dropdowns
-    const roleOptions = [
-        { value: "Undergraduate Student", label: "Undergraduate Student" },
-        { value: "Graduate Student", label: "Graduate Student" },
-        { value: "PhD Candidate", label: "PhD Candidate" }
-    ];
+    // const roleOptions = [
+    //     { value: "Undergraduate Student", label: "Undergraduate Student" },
+    //     { value: "Graduate Student", label: "Graduate Student" },
+    //     { value: "PhD Candidate", label: "PhD Candidate" }
+    // ];
 
     const departmentOptions = [
         { value: "Computer Science", label: "Computer Science" },
@@ -111,7 +107,6 @@ const StudentsProfileEdit = () => {
         { value: "Business Administration", label: "Business Administration" }
     ];
 
-    // Generate semester options (1st to 8th)
     const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
         value: `${i + 1}`,
         label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
@@ -141,7 +136,6 @@ const StudentsProfileEdit = () => {
         { value: "Widowed", label: "Widowed" }
     ];
 
-    // State management
     const [student, setStudent] = useState(initialStudent);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [imagePreview, setImagePreview] = useState(student.imageUrl);
@@ -149,11 +143,10 @@ const StudentsProfileEdit = () => {
     const [errors, setErrors] = useState({});
     const [successMessage, setSuccessMessage] = useState('');
     const [isHoveringProfile, setIsHoveringProfile] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
 
     const validate = () => {
         const newErrors = {};
-
-        // Required field validation
         if (!student.firstName.trim()) newErrors.firstName = 'First name is required';
         if (!student.lastName.trim()) newErrors.lastName = 'Last name is required';
         if (!student.email.trim()) {
@@ -168,7 +161,6 @@ const StudentsProfileEdit = () => {
         return Object.keys(newErrors).length === 0;
     };
 
-    // Handle input field changes
     const handleChange = (e) => {
         const { name, value } = e.target;
         setStudent(prev => ({
@@ -176,7 +168,6 @@ const StudentsProfileEdit = () => {
             [name]: value
         }));
 
-        // Clear error if field is now valid
         if (errors[name]) {
             setErrors(prev => {
                 const newErrors = { ...prev };
@@ -186,7 +177,6 @@ const StudentsProfileEdit = () => {
         }
     };
 
-    // Handle select dropdown changes
     const handleSelectChange = (name, value) => {
         setStudent(prev => ({
             ...prev,
@@ -194,74 +184,121 @@ const StudentsProfileEdit = () => {
         }));
     };
 
-    // Handle profile image file upload
-    const handleFileChange = (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            // Validate file size (2MB max)
-            if (file.size > 2 * 1024 * 1024) {
-                setErrors(prev => ({
-                    ...prev,
-                    imageUrl: 'Image must be less than 2MB'
-                }));
-                return;
+    const uploadImage = async (file) => {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        try {
+            const response = await fetch(image_hosting_api, {
+                method: 'POST',
+                body: formData
+            });
+
+            if (!response.ok) {
+                throw new Error('Image upload failed');
             }
 
-            // Create preview and update state
+            const data = await response.json();
+            return data.data.url;
+        } catch (error) {
+            console.error('Error uploading image:', error);
+            throw error;
+        }
+    };
+
+    const handleFileChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            setErrors(prev => ({
+                ...prev,
+                imageUrl: 'Image must be less than 2MB'
+            }));
+            return;
+        }
+
+        try {
+            setIsUploading(true);
             const reader = new FileReader();
             reader.onloadend = () => {
                 setImagePreview(reader.result);
-                setStudent(prev => ({
-                    ...prev,
-                    imageUrl: reader.result
-                }));
             };
             reader.readAsDataURL(file);
+
+            // Upload to image hosting service
+            const imageUrl = await uploadImage(file);
+
+            setStudent(prev => ({
+                ...prev,
+                imageUrl
+            }));
+
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                delete newErrors.imageUrl;
+                return newErrors;
+            });
+        } catch (error) {
+            setErrors(prev => ({
+                ...prev,
+                imageUrl: 'Failed to upload image. Please try again.'
+            }));
+        } finally {
+            setIsUploading(false);
         }
     };
 
-    // Handle NID document file upload
-    const handleNidFileChange = (e) => {
+    const handleNidFileChange = async (e) => {
         const file = e.target.files[0];
-        if (file) {
-            // Validate file size (5MB max)
-            if (file.size > 5 * 1024 * 1024) {
-                setErrors(prev => ({
-                    ...prev,
-                    nidImage: 'Document must be less than 5MB'
-                }));
-                return;
-            }
+        if (!file) return;
 
-            // Create preview and update state
+        if (file.size > 5 * 1024 * 1024) {
+            setErrors(prev => ({
+                ...prev,
+                nidImage: 'Document must be less than 5MB'
+            }));
+            return;
+        }
+
+        try {
+            setIsUploading(true);
             const reader = new FileReader();
             reader.onloadend = () => {
                 setNidPreview(reader.result);
-                setStudent(prev => ({
-                    ...prev,
-                    nidImage: reader.result
-                }));
-                // Clear any previous error
-                setErrors(prev => {
-                    const newErrors = { ...prev };
-                    delete newErrors.nidImage;
-                    return newErrors;
-                });
             };
             reader.readAsDataURL(file);
+
+            // Upload to image hosting service
+            const nidImage = await uploadImage(file);
+
+            setStudent(prev => ({
+                ...prev,
+                nidImage
+            }));
+
+            setErrors(prev => {
+                const newErrors = { ...prev };
+                delete newErrors.nidImage;
+                return newErrors;
+            });
+        } catch (error) {
+            setErrors(prev => ({
+                ...prev,
+                nidImage: 'Failed to upload document. Please try again.'
+            }));
+        } finally {
+            setIsUploading(false);
         }
     };
 
-    // Handle form submission
     const handleSubmit = (e) => {
         e.preventDefault();
 
-        // Validate before submission
         if (!validate()) {
             return;
         }
 
-        // Simulate API call
         setIsSubmitting(true);
         setSuccessMessage('');
 
@@ -269,12 +306,10 @@ const StudentsProfileEdit = () => {
             console.log('Updated student data:', student);
             setIsSubmitting(false);
             setSuccessMessage('Profile updated successfully!');
-            // Scroll to top to show success message
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }, 1500);
     };
 
-    // Reset form to initial values
     const handleReset = () => {
         setStudent(initialStudent);
         setImagePreview(initialStudent.imageUrl);
@@ -285,7 +320,6 @@ const StudentsProfileEdit = () => {
     return (
         <div className='pt-20 pb-5 px-5 bg-gray-50 min-h-screen'>
             <div className="max-w-6xl mx-auto">
-                {/* Success message display with close button */}
                 {successMessage && (
                     <div className="mb-6 p-2 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center justify-between">
                         <div className="flex items-center">
@@ -294,7 +328,7 @@ const StudentsProfileEdit = () => {
                         </div>
                         <button
                             onClick={() => setSuccessMessage('')}
-                            className="text-green-700 hover:text-red-600 focus:outline-none"
+                            className="text-green-700 focus:outline-none"
                             aria-label="Close success message"
                         >
                             <FiX className="h-5 w-5" />
@@ -302,9 +336,7 @@ const StudentsProfileEdit = () => {
                     </div>
                 )}
 
-                {/* Main form container */}
                 <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md overflow-hidden">
-                    {/* Form header with gradient background */}
                     <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-6 text-white">
                         <h1 className="text-2xl font-bold flex items-center">
                             <FiUser className="mr-2" />
@@ -313,55 +345,51 @@ const StudentsProfileEdit = () => {
                         <p className="text-teal-100 mt-1">Update your personal and academic information</p>
                     </div>
 
-                    {/* Form content */}
                     <div className="p-6">
-                        {/* Profile section with image and basic info */}
                         <div className="md:flex gap-8 mb-8">
-                            {/* Profile picture section */}
                             <div className="md:w-1/4 mb-6 md:mb-0">
                                 <div className="relative">
-                                    {/* Clickable image area with hover effect */}
                                     <label
                                         htmlFor="profile-image"
                                         className="w-48 h-48 mx-auto rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-200 relative block cursor-pointer"
                                         onMouseEnter={() => setIsHoveringProfile(true)}
                                         onMouseLeave={() => setIsHoveringProfile(false)}
                                     >
-                                        {/* Profile image */}
-                                        <img
-                                            className="w-full h-full object-cover"
-                                            src={imagePreview}
-                                            alt={`${student.firstName} ${student.lastName}`}
-                                        />
-
-                                        {/* Hover overlay */}
-                                        {isHoveringProfile && (
-                                            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300">
-                                                <span className="text-white font-medium">Change Photo</span>
+                                        {isUploading ? (
+                                            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                                                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
                                             </div>
+                                        ) : (
+                                            <>
+                                                <img
+                                                    className="w-full h-full object-cover"
+                                                    src={imagePreview}
+                                                    alt={`${student.firstName} ${student.lastName}`}
+                                                />
+                                                {isHoveringProfile && (
+                                                    <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300">
+                                                        <span className="text-white font-medium">Change Photo</span>
+                                                    </div>
+                                                )}
+                                            </>
                                         )}
-
-                                        {/* Hidden file input */}
                                         <input
                                             id="profile-image"
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
                                             onChange={handleFileChange}
+                                            disabled={isUploading}
                                         />
                                     </label>
-
-                                    {/* Error message for image upload */}
                                     {errors.imageUrl && (
                                         <p className="mt-2 text-sm text-red-600 text-center">{errors.imageUrl}</p>
                                     )}
                                 </div>
                             </div>
 
-                            {/* Basic information fields */}
                             <div className="md:w-3/4">
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {/* First Name */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
                                         <input
@@ -369,16 +397,13 @@ const StudentsProfileEdit = () => {
                                             name="firstName"
                                             value={student.firstName}
                                             onChange={handleChange}
-                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'} 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]`}
+                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
                                         />
                                         {errors.firstName && (
                                             <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
                                         )}
                                     </div>
 
-                                    {/* Last Name */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
                                         <input
@@ -386,16 +411,13 @@ const StudentsProfileEdit = () => {
                                             name="lastName"
                                             value={student.lastName}
                                             onChange={handleChange}
-                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'} 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]`}
+                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
                                         />
                                         {errors.lastName && (
                                             <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
                                         )}
                                     </div>
 
-                                    {/* Email */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
                                         <div className="relative">
@@ -407,9 +429,7 @@ const StudentsProfileEdit = () => {
                                                 name="email"
                                                 value={student.email}
                                                 onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'} 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]`}
+                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
                                             />
                                         </div>
                                         {errors.email && (
@@ -417,7 +437,6 @@ const StudentsProfileEdit = () => {
                                         )}
                                     </div>
 
-                                    {/* Phone */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
                                         <div className="relative">
@@ -429,9 +448,7 @@ const StudentsProfileEdit = () => {
                                                 name="presentMobile"
                                                 value={student.presentMobile}
                                                 onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.presentMobile ? 'border-red-500' : 'border-gray-300'} 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]`}
+                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.presentMobile ? 'border-red-500' : 'border-gray-300'}`}
                                             />
                                         </div>
                                         {errors.presentMobile && (
@@ -439,7 +456,6 @@ const StudentsProfileEdit = () => {
                                         )}
                                     </div>
 
-                                    {/* Date of Birth */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
                                         <div className="relative">
@@ -459,7 +475,6 @@ const StudentsProfileEdit = () => {
                                         )}
                                     </div>
 
-                                    {/* Gender */}
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
                                         <CustomSelect
@@ -472,14 +487,12 @@ const StudentsProfileEdit = () => {
                             </div>
                         </div>
 
-                        {/* Academic Information Section */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaUniversity className="mr-2 text-teal-700" />
                                 Academic Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                {/* Student ID */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
                                     <div className="relative">
@@ -495,7 +508,6 @@ const StudentsProfileEdit = () => {
                                     </div>
                                 </div>
 
-                                {/* Department */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
                                     <CustomSelect
@@ -505,7 +517,6 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
-                                {/* Semester */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
                                     <CustomSelect
@@ -517,14 +528,12 @@ const StudentsProfileEdit = () => {
                             </div>
                         </div>
 
-                        {/* Family Information Section */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaUsers className="mr-2 text-teal-700" />
                                 Family Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                {/* Father's Name */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
                                     <input
@@ -532,13 +541,10 @@ const StudentsProfileEdit = () => {
                                         name="fathersName"
                                         value={student.fathersName}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Father's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Phone</label>
                                     <input
@@ -546,13 +552,10 @@ const StudentsProfileEdit = () => {
                                         name="fathersNumber"
                                         value={student.fathersNumber}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Mother's Name */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
                                     <input
@@ -560,13 +563,10 @@ const StudentsProfileEdit = () => {
                                         name="mothersName"
                                         value={student.mothersName}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Mother's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Phone</label>
                                     <input
@@ -574,13 +574,10 @@ const StudentsProfileEdit = () => {
                                         name="mothersNumber"
                                         value={student.mothersNumber}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Local Guardian */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian</label>
                                     <input
@@ -588,13 +585,10 @@ const StudentsProfileEdit = () => {
                                         name="localGuardianName"
                                         value={student.localGuardianName}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Guardian's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Guardian's Phone</label>
                                     <input
@@ -602,82 +596,75 @@ const StudentsProfileEdit = () => {
                                         name="localGuardianNumber"
                                         value={student.localGuardianNumber}
                                         onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Address Information Section */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaHome className="mr-2 text-teal-700" />
                                 Address Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Present Address */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Present Address</label>
                                     <input
                                         name="presentAddress"
                                         value={student.presentAddress}
                                         onChange={handleChange}
-                                        rows="3"
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
 
-                                {/* Permanent Address */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Permanent Address</label>
                                     <input
                                         name="permanentAddress"
                                         value={student.permanentAddress}
                                         onChange={handleChange}
-                                        rows="3"
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        {/* Documents Section */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaFileAlt className="mr-2 text-teal-700" />
                                 Documents
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* NID/Birth Certificate */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">NID/Birth Certificate</label>
                                     <div className="flex items-center">
-                                        {nidPreview ? (
+                                        {isUploading ? (
+                                            <div className="flex items-center">
+                                                <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-500 mr-2"></div>
+                                                <span>Uploading...</span>
+                                            </div>
+                                        ) : student.nidImage ? (
                                             <a
-                                                href={nidPreview}
+                                                href={student.nidImage}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-teal-700 hover:text-teal-900 underline mr-4"
                                             >
-                                                View Current Document
+                                                View Document
                                             </a>
                                         ) : (
                                             <span className="text-gray-500 mr-4">No document uploaded</span>
                                         )}
-                                        <label className="cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors">
+                                        <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                             <FiUpload className="inline mr-1" />
-                                            Upload New
+                                            {student.nidImage ? 'Change' : 'Upload'}
                                             <input
                                                 type="file"
                                                 accept="image/*,.pdf"
                                                 className="hidden"
                                                 onChange={handleNidFileChange}
+                                                disabled={isUploading}
                                             />
                                         </label>
                                     </div>
@@ -689,31 +676,29 @@ const StudentsProfileEdit = () => {
                         </div>
                     </div>
 
-                    {/* Form action buttons */}
                     <div className="bg-gray-50 px-6 py-4 border-t flex justify-between items-center">
-                        {/* Reset button */}
                         <button
                             type="button"
                             onClick={handleReset}
                             className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            disabled={isUploading}
                         >
                             Reset
                         </button>
 
                         <div className="space-x-3">
-                            {/* Cancel button */}
                             <button
                                 type="button"
                                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                disabled={isUploading}
                             >
                                 Cancel
                             </button>
 
-                            {/* Submit button */}
                             <button
                                 type="submit"
-                                disabled={isSubmitting}
-                                className={`px-4 py-2 text-sm font-medium text-white bg-teal-700 border border-transparent rounded-md shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                disabled={isSubmitting || isUploading}
+                                className={`px-4 py-2 text-sm font-medium text-white bg-teal-700 border border-transparent rounded-md shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 ${(isSubmitting || isUploading) ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center">
@@ -733,7 +718,6 @@ const StudentsProfileEdit = () => {
     );
 };
 
-// Helper function to get ordinal suffix for numbers(1st, 2nd, 3rd, etc.)
 function getOrdinalSuffix(i) {
     const j = i % 10;
     const k = i % 100;
