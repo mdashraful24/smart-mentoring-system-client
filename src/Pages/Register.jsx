@@ -373,7 +373,7 @@ const Register = () => {
                   name="id"
                   type="text"
                   className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.id ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.id ? '' : 'ID'}
+                  placeholder={inputFocus.id ? '' : 'Employee/Student ID'}
                   value={id}
                   onChange={(e) => {
                     setIdError("");

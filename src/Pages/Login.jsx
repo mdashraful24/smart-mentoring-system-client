@@ -1,14 +1,7 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
-import {
-  FaUser,
-  FaEye,
-  FaEyeSlash,
-  FaLocationArrow,
-  FaEnvelope,
-  FaLock
-} from "react-icons/fa";
+import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope, FaLock } from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
