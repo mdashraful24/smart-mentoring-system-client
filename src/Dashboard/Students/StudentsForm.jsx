@@ -274,7 +274,7 @@ const StudentForm = () => {
             </h2>
 
             <div className="px-4 bg-gray-100 ">
-                <div className="bg-white max-w-4xl mx-auto rounded-lg shadow-md p-5">
+                <div className="bg-white max-w-5xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}
                         <div ref={personalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
@@ -346,6 +346,50 @@ const StudentForm = () => {
                                             </div>
                                             {errors.dateOfBirth && (
                                                 <p className="text-red-500 text-sm mt-1">{errors.dateOfBirth.message}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
+                                        {/* Present Address */}
+                                        <div>
+                                            <label className="block">Present Address <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    {...register("presentAddress", { required: "Present address is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    rows="2"
+                                                    placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
+                                                    onFocus={() => handleFocus("presentAddress")}
+                                                    onBlur={() => handleBlur("presentAddress")}
+                                                />
+                                                <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
+                                            </div>
+                                            {errors.presentAddress && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.presentAddress.message}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Permanent Address */}
+                                        <div>
+                                            <label className="block">Permanent Address <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    {...register("permanentAddress", { required: "Permanent address is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent 
+             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
+             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    rows="2"
+                                                    placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
+                                                    onFocus={() => handleFocus("permanentAddress")}
+                                                    onBlur={() => handleBlur("permanentAddress")}
+                                                />
+                                                <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
+                                            </div>
+                                            {errors.permanentAddress && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.permanentAddress.message}</p>
                                             )}
                                         </div>
                                     </div>
@@ -632,7 +676,7 @@ const StudentForm = () => {
                         </div>
 
                         {/* Address Information Section */}
-                        <div ref={addressInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
+                        {/* <div ref={addressInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
                                 className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
                                 onClick={() => toggleSection("addressInfo")}
@@ -643,52 +687,10 @@ const StudentForm = () => {
 
                             {openSections.addressInfo && (
                                 <div className="p-6 space-y-4">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
-                                        {/* Present Address */}
-                                        <div>
-                                            <label className="block">Present Address <span className="text-red-500">*</span></label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    {...register("presentAddress", { required: "Present address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                                    rows="2"
-                                                    placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
-                                                    onFocus={() => handleFocus("presentAddress")}
-                                                    onBlur={() => handleBlur("presentAddress")}
-                                                />
-                                                <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
-                                            </div>
-                                            {errors.presentAddress && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.presentAddress.message}</p>
-                                            )}
-                                        </div>
-
-                                        {/* Permanent Address */}
-                                        <div>
-                                            <label className="block">Permanent Address <span className="text-red-500">*</span></label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    {...register("permanentAddress", { required: "Permanent address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                                    rows="2"
-                                                    placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
-                                                    onFocus={() => handleFocus("permanentAddress")}
-                                                    onBlur={() => handleBlur("permanentAddress")}
-                                                />
-                                                <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
-                                            </div>
-                                            {errors.permanentAddress && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.permanentAddress.message}</p>
-                                            )}
-                                        </div>
-                                    </div>
+                                    
                                 </div>
                             )}
-                        </div>
+                        </div> */}
 
                         {/* Additional Information Section */}
                         {/* <div ref={additionalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
