@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useState } from "react";
 import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
-import { FaUser, FaChalkboardTeacher, FaUserGraduate, FaUserShield, FaChartLine, FaCalendarAlt, FaPhoneAlt } from "react-icons/fa";
+import { FaUser, FaChalkboardTeacher, FaUserGraduate, FaUserShield, FaChartLine, FaCalendarAlt, FaPhoneAlt, FaPlus, FaFileExport, FaBell } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import Marquee from "react-fast-marquee";
 
@@ -13,6 +13,8 @@ const Dashboard = () => {
       return response.data;
     },
   });
+
+  const [showAllUsers, setShowAllUsers] = useState(false);
 
   // Role color mapping
   const roleColors = {
@@ -26,6 +28,16 @@ const Dashboard = () => {
     return roleColors[role?.toLowerCase()] || roleColors.default;
   };
 
+  // Format date only (without relative time)
+  const formatDateOnly = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  };
+
   // Calculate statistics
   const stats = React.useMemo(() => {
     if (!users) return null;
@@ -36,7 +48,6 @@ const Dashboard = () => {
     thisWeek.setDate(today.getDate() - today.getDay()); // Start of current week
 
     const recentActivities = users
-      .filter(user => new Date(user.created_at) >= today)
       .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     return {
@@ -80,63 +91,15 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="mt-16">
+    <div className="mt-16 pb-10">
       {/* Marquee Announcement Bar */}
       <div className="font-bold text-teal-800 mb-10 bg-teal-100 py-3">
         <Marquee speed={100} gradient={false} pauseOnHover>
           Welcome to Smart Management System (Daffodil International University (DIU))
-          {/* <div className="flex items-center space-x-8 px-4">
-            <span className="flex items-center">
-              <FaUserGraduate className="mr-2" /> Total Students: {stats?.totalStudents || 0}
-            </span>
-            <span className="flex items-center">
-              <FaChalkboardTeacher className="mr-2" /> Total Teachers: {stats?.totalTeachers || 0}
-            </span>
-            <span className="flex items-center">
-              <FaUserShield className="mr-2" /> Total Admins: {stats?.totalAdmins || 0}
-            </span>
-            <span className="flex items-center">
-              <FaCalendarAlt className="mr-2" /> New Today: {stats?.todayRegistrations || 0}
-            </span>
-            <span className="flex items-center">
-              <FaChartLine className="mr-2" /> New This Week: {stats?.weekRegistrations || 0}
-            </span>
-          </div> */}
         </Marquee>
       </div>
 
       <div className="w-full mx-auto space-y-6 px-4">
-        {/* Dashboard Header */}
-        {/* <div className="flex flex-col md:flex-row justify-between items-start md:items-center">
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-gray-800">Dashboard Overview</h1>
-            <p className="text-gray-600">Welcome to your management dashboard</p>
-          </div>
-          <div className="mt-4 md:mt-0">
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search users..."
-                className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              />
-              <svg
-                className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-          </div>
-        </div> */}
-
         {/* Stats Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Total Users Card */}
@@ -150,12 +113,6 @@ const Dashboard = () => {
                 <FaUser className="text-xl" />
               </div>
             </div>
-            {/* <div className="mt-4">
-              <div className="flex items-center text-sm text-green-600">
-                <FaChartLine className="mr-1" />
-                <span>10% increase from last month</span>
-              </div>
-            </div> */}
           </div>
 
           {/* Students Card */}
@@ -169,12 +126,6 @@ const Dashboard = () => {
                 <FaUserGraduate className="text-xl" />
               </div>
             </div>
-            {/* <div className="mt-4">
-              <div className="flex items-center text-sm text-blue-600">
-                <FaCalendarAlt className="mr-1" />
-                <span>{stats?.todayRegistrations || 0} new today</span>
-              </div>
-            </div> */}
           </div>
 
           {/* Teachers Card */}
@@ -188,31 +139,19 @@ const Dashboard = () => {
                 <FaChalkboardTeacher className="text-xl" />
               </div>
             </div>
-            {/* <div className="mt-4">
-              <div className="flex items-center text-sm text-purple-600">
-                <FaChartLine className="mr-1" />
-                <span>{stats?.weekRegistrations || 0} new this week</span>
-              </div>
-            </div> */}
           </div>
 
-          {/* Active Users Card */}
+          {/* Admins Card */}
           <div className="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Active Users</p>
-                <p className="text-2xl font-semibold text-gray-800">{stats?.activeUsers || 0}</p>
+                <p className="text-sm font-medium text-gray-500">Admins</p>
+                <p className="text-2xl font-semibold text-gray-800">{stats?.totalAdmins || 0}</p>
               </div>
               <div className="p-3 rounded-full bg-purple-100 text-purple-500">
                 <FaUserShield className="text-xl" />
               </div>
             </div>
-            {/* <div className="mt-4">
-              <div className="flex items-center text-sm text-green-600">
-                <FaChartLine className="mr-1" />
-                <span>15% increase from last week</span>
-              </div>
-            </div> */}
           </div>
         </div>
 
@@ -221,15 +160,18 @@ const Dashboard = () => {
           <div className="p-6 border-b border-gray-200">
             <div className="flex justify-between items-center">
               <h2 className="text-lg font-semibold text-gray-800">Recent Users</h2>
-              <button className="text-sm text-teal-600 hover:text-teal-800 font-medium">
-                View All
+              <button
+                className="text-sm text-teal-600 hover:text-teal-800 font-medium"
+                onClick={() => setShowAllUsers(!showAllUsers)}
+              >
+                {showAllUsers ? 'Show Less' : 'View All'}
               </button>
             </div>
           </div>
 
           {/* Mobile View - Stacked Cards */}
           <div className="space-y-4 p-4 md:hidden">
-            {users?.slice(0, 5).map((user) => {
+            {(showAllUsers ? users : users?.slice(0, 3)).map((user) => {
               const { bg, text, icon } = getRoleStyles(user.role);
               return (
                 <div key={user.id} className="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
@@ -265,7 +207,7 @@ const Dashboard = () => {
                       <span>{user.phone_number}</span>
                     </div>
                     <div className="text-xs text-gray-400">
-                      Joined {formatRelativeTime(user.created_at)}
+                      Joined {formatDateOnly(user.created_at)}
                     </div>
                   </div>
                 </div>
@@ -273,33 +215,21 @@ const Dashboard = () => {
             })}
           </div>
 
-          {/* Desktop View - Table */}
+          {/* Desktop & Table View */}
           <div className="hidden md:block overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    User
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    Contact
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    ID
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    Joined
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
-                    Action
-                  </th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">User</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Contact</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">ID</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Role</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Joined</th>
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">Action</th>
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {stats?.recentActivities?.slice(0, 7).map((user) => {
+                {(showAllUsers ? users : users?.slice(0, 3)).map((user) => {
                   const { bg, text, icon } = getRoleStyles(user.role);
                   return (
                     <tr key={user.id} className="hover:bg-gray-50">
@@ -339,10 +269,10 @@ const Dashboard = () => {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                        {formatRelativeTime(user.created_at)}
+                        {formatDateOnly(user.created_at)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                        <button className="text-teal-600 hover:text-teal-900 mr-3">Edit</button>
+                        {/* <button className="text-teal-600 hover:text-teal-900 mr-3">Edit</button> */}
                         <button className="text-red-600 hover:text-red-900">Delete</button>
                       </td>
                     </tr>
@@ -355,42 +285,51 @@ const Dashboard = () => {
 
         {/* Additional Dashboard Sections */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Activity Timeline */}
+          {/* Activity Timeline -  (Last 5 Users) */}
           <div className="bg-white shadow-lg rounded-lg p-6 lg:col-span-2">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h2>
             <div className="space-y-4">
-              {stats?.recentActivities?.slice(0, 5).map((user) => (
-                <div key={user.id} className="flex items-start">
-                  <div className="flex-shrink-0 h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-500 mr-3">
-                    <FaUser className="text-lg" />
+              {stats?.recentActivities?.slice(0, 5).map((user) => {
+                const { bg, text, icon } = getRoleStyles(user.role);
+                return (
+                  <div key={user.id} className="flex items-start">
+                    <div className="flex-shrink-0 h-10 w-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 mr-3">
+                      {icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm font-medium text-gray-900">
+                          New {user.role} registered
+                        </p>
+                        {/* <span className={`text-xs px-2 py-1 ${bg} ${text} rounded-full capitalize`}>
+                          {user.role}
+                        </span> */}
+                      </div>
+                      <p className="text-sm text-gray-500">
+                        {`${user.first_name} ${user.last_name}`} ({user.email})
+                      </p>
+                      <div className="flex items-center text-xs text-gray-400 mt-1">
+                        <FaCalendarAlt className="mr-1" />
+                        <span>{formatRelativeTime(user.created_at)}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-gray-900">
-                      New {user.role} registered
-                    </p>
-                    <p className="text-sm text-gray-500">
-                      {`${user.first_name} ${user.last_name}`} created an account
-                    </p>
-                    <p className="text-xs text-gray-400 mt-1">
-                      {formatRelativeTime(user.created_at)}
-                    </p>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
           {/* Quick Actions */}
           <div className="bg-white shadow-lg rounded-lg p-6">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h2>
+            {/* <h2 className="text-lg font-semibold text-gray-800 mb-4">Admin Quick Actions</h2>
             <div className="space-y-3">
               <button className="w-full flex items-center justify-between px-4 py-3 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors">
                 <span>Add New User</span>
-                <FaUser className="text-lg" />
+                <FaPlus className="text-lg" />
               </button>
               <button className="w-full flex items-center justify-between px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors">
                 <span>Generate Report</span>
-                <FaChartLine className="text-lg" />
+                <FaFileExport className="text-lg" />
               </button>
               <button className="w-full flex items-center justify-between px-4 py-3 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors">
                 <span>View Analytics</span>
@@ -398,9 +337,13 @@ const Dashboard = () => {
               </button>
               <button className="w-full flex items-center justify-between px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors">
                 <span>Send Notifications</span>
-                <MdEmail className="text-lg" />
+                <FaBell className="text-lg" />
               </button>
-            </div>
+              <button className="w-full flex items-center justify-between px-4 py-3 bg-yellow-50 text-yellow-700 rounded-lg hover:bg-yellow-100 transition-colors">
+                <span>Manage Admins</span>
+                <FaUserShield className="text-lg" />
+              </button>
+            </div> */}
           </div>
         </div>
       </div>
