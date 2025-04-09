@@ -93,7 +93,7 @@ const Login = () => {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100 px-4 pt-16">
+    <div className="flex justify-center items-center bg-gray-100 px-4 pt-28">
       <div className="bg-white p-5 md:p-8 rounded-lg shadow-md w-96">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-8" />

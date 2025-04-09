@@ -11,7 +11,7 @@ import { ToastContainer } from "react-toastify";
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")).render(
-  <div className="bg-gray-100">
+  <div className="bg-gray-100 min-h-screen">
     <StrictMode>
       <HelmetProvider>
         <AuthProvider>
