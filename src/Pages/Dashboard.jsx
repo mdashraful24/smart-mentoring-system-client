@@ -84,7 +84,7 @@ const Dashboard = () => {
       {/* Marquee Announcement Bar */}
       <div className="font-bold text-teal-800 mb-10 bg-teal-100 py-3">
         <Marquee speed={100} gradient={false} pauseOnHover>
-          Welcome to Smart Management System
+          Welcome to Smart Management System (Daffodil International University (DIU))
           {/* <div className="flex items-center space-x-8 px-4">
             <span className="flex items-center">
               <FaUserGraduate className="mr-2" /> Total Students: {stats?.totalStudents || 0}
@@ -150,12 +150,12 @@ const Dashboard = () => {
                 <FaUser className="text-xl" />
               </div>
             </div>
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <div className="flex items-center text-sm text-green-600">
                 <FaChartLine className="mr-1" />
                 <span>10% increase from last month</span>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Students Card */}
@@ -169,12 +169,12 @@ const Dashboard = () => {
                 <FaUserGraduate className="text-xl" />
               </div>
             </div>
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <div className="flex items-center text-sm text-blue-600">
                 <FaCalendarAlt className="mr-1" />
                 <span>{stats?.todayRegistrations || 0} new today</span>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Teachers Card */}
@@ -188,12 +188,12 @@ const Dashboard = () => {
                 <FaChalkboardTeacher className="text-xl" />
               </div>
             </div>
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <div className="flex items-center text-sm text-purple-600">
                 <FaChartLine className="mr-1" />
                 <span>{stats?.weekRegistrations || 0} new this week</span>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Active Users Card */}
@@ -207,12 +207,12 @@ const Dashboard = () => {
                 <FaUserShield className="text-xl" />
               </div>
             </div>
-            <div className="mt-4">
+            {/* <div className="mt-4">
               <div className="flex items-center text-sm text-green-600">
                 <FaChartLine className="mr-1" />
                 <span>15% increase from last week</span>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -278,22 +278,22 @@ const Dashboard = () => {
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     User
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     Contact
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     ID
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     Role
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     Joined
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  <th className="px-6 py-3 text-left text-xs font-bold uppercase tracking-wider">
                     Action
                   </th>
                 </tr>
