@@ -73,7 +73,6 @@ const Register = () => {
   // Password requirement sequences
   const possibleSequences = [
     [
-      // { key: 'length', message: 'At least 5 characters' },
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
       { key: 'number', message: 'At least two numbers' },
@@ -85,7 +84,6 @@ const Register = () => {
       { key: 'uppercase', message: 'At least one uppercase' },
       { key: 'number', message: 'At least two numbers' },
       { key: 'specialChar', message: 'At least one special character' },
-      // { key: 'length', message: 'At least 5 characters' },
       { key: 'minLength', message: 'At least more 5 characters' }
     ],
     [
@@ -93,7 +91,6 @@ const Register = () => {
       { key: 'specialChar', message: 'At least one special character' },
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
-      // { key: 'length', message: 'At least 5 characters' },
       { key: 'minLength', message: 'At least more 5 characters' }
     ]
   ];
@@ -110,6 +107,22 @@ const Register = () => {
 
   const handleBlur = (field) => {
     setInputFocus(prev => ({ ...prev, [field]: false }));
+  };
+
+  // Helper function to determine if placeholder should be shown
+  const shouldShowPlaceholder = (field) => {
+    const fieldValue = {
+      firstName,
+      lastName,
+      id,
+      email,
+      phone,
+      password,
+      confirmPassword
+    }[field];
+
+    // Show placeholder when field is empty
+    return !fieldValue;
   };
 
   const handlePasswordChange = (e) => {
@@ -331,14 +344,14 @@ const Register = () => {
 
   return (
     <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-28 pb-16">
-      <div className="w-full max-w-4xl p-6 border border-gray-200 shadow-md rounded-lg bg-white">
+      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-6" />
         </div>
         <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
           Create a New Account
         </h2>
-        <div className="border border-teal-800 w-40 mx-auto mb-10"></div>
+        <div className="border border-teal-800 w-40 mx-auto mb-6"></div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name Section */}
@@ -349,8 +362,8 @@ const Register = () => {
                 <input
                   name="firstName"
                   type="text"
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.firstName ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.firstName ? '' : 'First Name'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('firstName') ? 'First Name' : ''}
                   value={firstName}
                   onChange={(e) => {
                     setFirstNameError("");
@@ -372,8 +385,8 @@ const Register = () => {
                 <input
                   name="lastName"
                   type="text"
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.lastName ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.lastName ? '' : 'Last Name'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('lastName') ? 'Last Name' : ''}
                   value={lastName}
                   onChange={(e) => {
                     setLastNameError("");
@@ -398,8 +411,8 @@ const Register = () => {
                 <input
                   name="id"
                   type="text"
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.id ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.id ? '' : 'Employee/Student ID'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
                   value={id}
                   onChange={(e) => {
                     setIdError("");
@@ -421,8 +434,8 @@ const Register = () => {
                 <input
                   name="email"
                   type="email"
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.email ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.email ? '' : 'Email'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('email') ? 'Email' : ''}
                   value={email}
                   onChange={(e) => {
                     setEmailError("");
@@ -446,8 +459,8 @@ const Register = () => {
                 <input
                   name="phone"
                   type="tel"
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.phone ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.phone ? '' : 'Phone Number'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('phone') ? 'Phone Number' : ''}
                   value={phone}
                   onChange={(e) => {
                     setPhoneError("");
@@ -544,8 +557,8 @@ const Register = () => {
                 <input
                   name="password"
                   type={showPassword ? "text" : "password"}
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.password ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.password ? '' : 'Password'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('password') ? 'Password' : ''}
                   value={password}
                   onChange={handlePasswordChange}
                   onFocus={() => {
@@ -577,8 +590,8 @@ const Register = () => {
                 <input
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
-                  className={`w-full py-2 focus:outline-none bg-transparent ${inputFocus.confirmPassword ? 'placeholder-transparent' : 'placeholder-black'}`}
-                  placeholder={inputFocus.confirmPassword ? '' : 'Confirm Password'}
+                  className="w-full py-2 focus:outline-none bg-transparent"
+                  placeholder={shouldShowPlaceholder('confirmPassword') ? 'Confirm Password' : ''}
                   value={confirmPassword}
                   onChange={(e) => {
                     setConfirmPasswordError("");
