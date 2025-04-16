@@ -675,40 +675,6 @@ const StudentForm = () => {
                             )}
                         </div>
 
-                        {/* Address Information Section */}
-                        {/* <div ref={addressInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
-                            <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
-                                onClick={() => toggleSection("addressInfo")}
-                            >
-                                <h3 className="text-lg font-semibold text-teal-800">Address Information</h3>
-                                {openSections.addressInfo ? <FaChevronUp /> : <FaChevronDown />}
-                            </div>
-
-                            {openSections.addressInfo && (
-                                <div className="p-6 space-y-4">
-                                    
-                                </div>
-                            )}
-                        </div> */}
-
-                        {/* Additional Information Section */}
-                        {/* <div ref={additionalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
-                            <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
-                                onClick={() => toggleSection("additionalInfo")}
-                            >
-                                <h3 className="text-lg font-semibold text-teal-800">Additional Information</h3>
-                                {openSections.additionalInfo ? <FaChevronUp /> : <FaChevronDown />}
-                            </div>
-
-                            {openSections.additionalInfo && (
-                                <div className="p-6 space-y-4">
-                                    
-                                </div>
-                            )}
-                        </div> */}
-
                         {/* Family Information Section */}
                         <div ref={familyInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
@@ -904,10 +870,10 @@ const StudentForm = () => {
                                             </div>
                                             <input
                                                 type="file"
+                                                {...register("nidImage", { required: "NID/Birth Certificate is required" })}
                                                 onChange={handleFileChange}
                                                 className="hidden"
                                                 accept="image/*,.pdf"
-                                                required
                                             />
                                         </label>
                                         {errors.nidImage && (
