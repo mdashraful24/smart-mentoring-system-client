@@ -87,7 +87,7 @@ const Login = () => {
 
   return (
     <div className="flex justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-10">
-      <div className="bg-white p-5 md:p-8 rounded-md shadow-md">
+      <div className="bg-white p-5 md:p-8 rounded-md shadow-md w-96">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-6" />
         </div>
@@ -234,9 +234,9 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="ml-2 text-gray-500 hover:text-teal-600 focus:outline-none"
+                    className="ml-2 text-gray-500 focus:outline-none"
                   >
-                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                      {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
                   </button>
                 </div>
                 <div
