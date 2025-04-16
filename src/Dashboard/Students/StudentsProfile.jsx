@@ -33,7 +33,7 @@ const StudentsProfile = () => {
     };
 
     return (
-        <div className='pt-20 pb-5 px-5'>
+        <div className='pt-20 pb-10 px-5'>
             <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
                 {/* Header with profile image and basic info */}
                 <div className="md:flex justify-center">
@@ -201,14 +201,14 @@ const StudentsProfile = () => {
                 </div>
 
                 {/* Footer with action buttons */}
-                <div className="bg-gray-50 px-5 py-4 border-t flex justify-end space-x-3">
+                {/* <div className="bg-gray-50 px-5 py-4 border-t flex justify-end space-x-3">
                     <button className="px-4 py-2 text-sm text-teal-700 hover:text-teal-800 font-medium">
                         Edit Profile
                     </button>
-                    {/* <button className="px-4 py-2 bg-teal-800 text-white text-sm font-medium rounded-md hover:bg-teal-900">
+                    <button className="px-4 py-2 bg-teal-800 text-white text-sm font-medium rounded-md hover:bg-teal-900">
                         Download Profile
-                    </button> */}
-                </div>
+                    </button>
+                </div> */}
             </div>
         </div>
     );

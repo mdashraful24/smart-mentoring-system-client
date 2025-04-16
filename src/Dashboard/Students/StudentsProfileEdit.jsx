@@ -318,7 +318,7 @@ const StudentsProfileEdit = () => {
     };
 
     return (
-        <div className='pt-20 pb-5 px-5 bg-gray-50 min-h-screen'>
+        <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
             <div className="max-w-6xl mx-auto">
                 {successMessage && (
                     <div className="mb-6 p-2 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center justify-between">
@@ -676,25 +676,20 @@ const StudentsProfileEdit = () => {
                         </div>
                     </div>
 
-                    <div className="bg-gray-50 px-6 py-4 border-t flex justify-between items-center">
+                    <div className="bg-gray-50 px-3 py-4 border-t flex justify-between items-center gap-2">
                         <button
                             type="button"
                             onClick={handleReset}
-                            className={`px-6 py-2 text-sm font-medium rounded-md 
-                bg-[#e0e0e0] shadow-[8px_8px_16px_#bebebe,-8px_-8px_16px_#ffff] 
-                hover:shadow-inner transition duration-200 ease-in-out 
-                disabled:opacity-50 disabled:cursor-not-allowed`}
+                            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
                             disabled={isUploading}
                         >
                             Reset
                         </button>
 
-                        <div className="space-x-3">
+                        <div className="flex justify-between items-center gap-2 md:gap-5">
                             <button
                                 type="button"
-                                className={`px-6 py-2 text-sm font-medium rounded-md shadow-[8px_8px_16px_#bebebe,-8px_-8px_16px_#ffff] 
-                bg-[#e0e5ec] hover:shadow-inner transition duration-200 ease-in-out 
-                disabled:opacity-50 disabled:cursor-not-allowed`}
+                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
                                 disabled={isUploading}
                             >
                                 Cancel
