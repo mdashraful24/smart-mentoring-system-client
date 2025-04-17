@@ -93,7 +93,7 @@ const Dashboard = () => {
   return (
     <div className="mt-16 pb-10">
       {/* Marquee Announcement Bar */}
-      <div className="font-bold text-teal-800 mb-10 bg-teal-100 py-3">
+      <div className="font-bold text-teal-800 mb-7 bg-teal-100 py-3">
         <Marquee speed={100} gradient={false} pauseOnHover>
           Welcome to Smart Management System (Daffodil International University (DIU))
         </Marquee>

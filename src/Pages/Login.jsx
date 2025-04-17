@@ -129,7 +129,7 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0 md:space-x-5">
+            <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0">
               <button
                 className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-2 px-4 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
                 onClick={handlePasswordRecovery}
