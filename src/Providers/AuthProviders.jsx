@@ -1,94 +1,96 @@
-import {
-  createUserWithEmailAndPassword,
-  GoogleAuthProvider,
-  onAuthStateChanged,
-  sendPasswordResetEmail,
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  signOut,
-  updateProfile,
-} from "firebase/auth";
 import React, { createContext, useEffect, useState } from "react";
-import auth from "../Firebase/firebase.config";
+import { useNavigate } from "react-router-dom";
+import useAxiosSecure from "../Hooks/useAxiosSecure";
 
 export const AuthContext = createContext(null);
+
 const AuthProvider = ({ children }) => {
-  // states
-  const [data, setData] = useState([]);
-  const [user, setUser] = useState([]);
-  const [id, setId] = useState(null);
-  const [inputEmail, setInputEmail] = useState("")
+  const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
+  const axiosSecure = useAxiosSecure();
 
-
-  // data loading
+  // Check if user is logged in on initial load
   useEffect(() => {
-    fetch("/brandsInfo.json")
-      .then((response) => response.json())
-      .then((data) => {
-
-        setData(data);
-      });
-  }, []);
-  //   creating user
-  const createUser = (email, password) => {
-    return createUserWithEmailAndPassword(auth, email, password);
-  };
-  // Login user
-  const logIn = (email, password) => {
-    return signInWithEmailAndPassword(auth, email, password);
-  };
-  //sign in with google
-  const googleProvider = new GoogleAuthProvider();
-  const signInWithGoogle = () => {
-    return signInWithPopup(auth, googleProvider);
-  };
-
-  // Logout
-  const logOut = () => {
-    signOut(auth)
-      .then()
-      .catch((error) => {
-
-      });
-  };
-  // Password reset, forgot password
-  const forgotPassword = (email) => {
-    return sendPasswordResetEmail(auth, email)
-  }
-  // update user info
-  const updateProfileInfo = (updatedInfo) => {
-    return updateProfile(auth.currentUser, updatedInfo);
-  }
-  // observer
-  useEffect(() => {
-    const unSubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+    const token = localStorage.getItem("token");
+    if (token) {
+      axiosSecure.get("/profile")
+        .then(res => {
+          setUser(res.data.user);
+        })
+        .catch(() => {
+          localStorage.removeItem("token");
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    } else {
       setLoading(false);
-    });
-    return () => {
-      unSubscribe();
-    };
-  }, []);
-  // object containing data,functions
-  const userInfo = {
-    user,
-    createUser,
-    logIn,
-    signInWithGoogle,
-    data,
-    setUser,
-    logOut,
-    setId,
-    id,
-    updateProfileInfo,
-    loading,
-    forgotPassword,
-    inputEmail,
-    setInputEmail
+    }
+  }, [axiosSecure]);
+
+  // Register user
+  const register = async (userData) => {
+    try {
+      const res = await axiosSecure.post("/register", userData);
+      localStorage.setItem("token", res.data.token);
+      setUser(res.data.user);
+      return { success: true };
+    } catch (error) {
+      return {
+        success: false,
+        error: error.response?.data?.error || "Registration failed"
+      };
+    }
   };
+
+  // Login user
+  const login = async (email, password) => {
+    try {
+      const res = await axiosSecure.post("/login", { email, password });
+
+      // Check if token exists in response
+      if (res.data.token) {
+        localStorage.setItem("token", res.data.token);
+        console.log("Token saved to localStorage:", res.data.token);
+      }
+
+      setUser(res.data.user);
+      return { success: true };
+    } catch (error) {
+      console.error("Login error:", error);
+      return {
+        success: false,
+        error: error.response?.data?.error || "Login failed"
+      };
+    }
+  };
+
+  // In your logout function
+  const logout = async () => {
+    try {
+      await axiosSecure.post("/logout"); // Add this endpoint in backend
+      localStorage.removeItem("token");
+      setUser(null);
+      navigate("/login");
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
+
+  const value = {
+    user,
+    loading,
+    register,
+    login,
+    logout,
+    setUser
+  };
+
   return (
-    <AuthContext.Provider value={userInfo}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
   );
 };
 

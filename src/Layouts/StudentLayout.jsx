@@ -8,6 +8,16 @@ const StudentLayout = () => {
         <>
             <li>
                 <NavLink
+                    to="/studentsProfile"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                        }`
+                    }>My Profile
+                </NavLink>
+            </li>
+            <li>
+                <NavLink
                     to="/studentForm"
                     onClick={closeMenu}
                     className={({ isActive }) =>

@@ -30,52 +30,49 @@ const Navbar = () => {
   // Nav Links
   const links = (
     <>
-      <li>
-        <NavLink
-          onClick={closeMenu}
-          to={"/dashboard"}
-          className={({ isActive }) =>
-            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-            }`
-          }>
-          Dashboard
-        </NavLink>
-      </li>
-      <li>
-        <NavLink
-          to="/register"
-          onClick={closeMenu}
-          className={({ isActive }) =>
-            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-            }`
-          }>
-          Register
-        </NavLink>
-      </li>
-      <li>
-        <NavLink
-          to="/studentsProfile"
-          onClick={closeMenu}
-          className={({ isActive }) =>
-            `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-            }`
-          }>My Profile
-        </NavLink>
-      </li>
-      
-      {/* Student Panel */}
-      <StudentLayout></StudentLayout>
-
-      {/* Logout Button in Side Drawer Menu */}
-      {user && (
+      {/* Show Register ONLY when user is NOT logged in */}
+      {!user && (
         <li>
-          <button
-            onClick={handleLogout}
-            className="block text-lg hover:text-red-500 font-medium w-full text-left"
+          <NavLink
+            to="/register"
+            onClick={closeMenu}
+            className={({ isActive }) =>
+              `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+              }`
+            }
           >
-            Logout
-          </button>
+            Register
+          </NavLink>
         </li>
+      )}
+
+      {/* Show Dashboard, StudentLayout, and Logout ONLY when user IS logged in */}
+      {user && (
+        <>
+          <li>
+            <NavLink
+              to="/dashboard"
+              onClick={closeMenu}
+              className={({ isActive }) =>
+                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                }`
+              }
+            >
+              Dashboard
+            </NavLink>
+          </li>
+
+          <StudentLayout />
+
+          <li>
+            <button
+              onClick={handleLogout}
+              className="block text-lg hover:text-red-500 font-medium w-full text-left"
+            >
+              Logout
+            </button>
+          </li>
+        </>
       )}
     </>
   );
@@ -118,12 +115,12 @@ const Navbar = () => {
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
               <img
-                src={user.photoURL || "photo"}
+                src={user.image_url || "photo"}
                 alt="Profile"
                 className="w-10 h-10 rounded-full"
               />
               {/* truncate,  line-clamp-2 */}
-              <span className="md:text-lg truncate">{user.displayName}</span>
+              <span className="md:text-lg truncate">{user.first_name} {user.last_name}</span>
             </div>
           ) : (
             // If user is not logged in, show Login and Register buttons

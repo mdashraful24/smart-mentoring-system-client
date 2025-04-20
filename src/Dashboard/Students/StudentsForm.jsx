@@ -870,10 +870,14 @@ const StudentForm = () => {
                                             </div>
                                             <input
                                                 type="file"
-                                                {...register("nidImage", { required: "NID/Birth Certificate is required" })}
+                                                id="nidImage"
                                                 onChange={handleFileChange}
                                                 className="hidden"
                                                 accept="image/*,.pdf"
+                                            />
+                                            <input
+                                                type="hidden"
+                                                {...register("nidImage", { required: "NID/Birth Certificate is required" })}
                                             />
                                         </label>
                                         {errors.nidImage && (

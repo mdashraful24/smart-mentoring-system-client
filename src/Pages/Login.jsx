@@ -6,7 +6,7 @@ import { AuthContext } from "../Providers/AuthProviders";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const Login = () => {
-  const { logIn, setInputEmail, forgotPassword } = useContext(AuthContext);
+  const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
@@ -29,31 +29,29 @@ const Login = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!employeeId || !email || !password) {
+    if (!email || !password) {
       setError("Please fill in all fields.");
       return;
     }
 
     setError("");
-    setInputEmail(email);
     setLoading(true);
 
     try {
-      const result = await logIn(email, password);
-      setEmployeeId("");
-      setEmail("");
-      setPassword("");
-      toast.success("Successfully Logged In");
-      navigate("/private/dashboard");
-    } catch (error) {
-      console.error("Login Error:", error);
-      if (error.message.includes("user-not-found")) {
-        setError("Incorrect Employee ID or Email.");
-      } else if (error.message.includes("wrong-password")) {
-        setError("Incorrect Password.");
+      const result = await login(email, password);
+
+      if (result.success) {
+        setEmployeeId("");
+        setEmail("");
+        setPassword("");
+        toast.success("Login successful!");
+        navigate("/dashboard");
       } else {
-        setError("Failed to Login. Please try again.");
+        setError(result.error || "Login failed");
       }
+    } catch (error) {
+      console.error("Login error:", error);
+      setError("Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -66,24 +64,21 @@ const Login = () => {
     }
 
     try {
-      await forgotPassword(recoveryEmail);
-      toast.success("Password reset email sent. Please check your inbox.");
-      setShowForgotPassword(false);
-      setRecoveryEmail("");
-      setError("");
+      // You would need to implement this endpoint in your backend
+      const response = await axios.post("/forgot-password", { email: recoveryEmail });
+      if (response.data.success) {
+        toast.success("Password reset email sent. Please check your inbox.");
+        setShowForgotPassword(false);
+        setRecoveryEmail("");
+        setError("");
+      } else {
+        setError(response.data.error || "Failed to send reset email");
+      }
     } catch (error) {
       console.error("Password recovery error:", error);
-      setError("Failed to send reset email. Please try again.");
+      setError(error.response?.data?.error || "Failed to send reset email. Please try again.");
     }
   };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner text-info text-5xl"></span>
-      </div>
-    );
-  }
 
   return (
     <div className="flex justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-10">
@@ -236,7 +231,7 @@ const Login = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     className="ml-2 text-gray-500 focus:outline-none"
                   >
-                      {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
+                    {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
                   </button>
                 </div>
                 <div
@@ -257,7 +252,7 @@ const Login = () => {
             </div>
 
             <button
-              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${loading ? 'bg-teal-400' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
+              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
                 } text-white`}
               type="submit"
               disabled={loading}

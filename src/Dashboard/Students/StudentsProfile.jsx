@@ -1,36 +1,45 @@
+import { useQuery } from '@tanstack/react-query';
 import { Tooltip } from 'react-tooltip';
+import { useParams } from 'react-router-dom';
+import { useContext } from 'react';
+import { AuthContext } from '../../Providers/AuthProviders';
 
 const StudentsProfile = () => {
-    // Fake student data with all requested fields
-    const student = {
-        firstName: "Alex",
-        lastName: "Johnson",
-        nickName: "AJ",
-        id: "STU-2023-045",
-        email: "alex.johnson@university.edu",
-        role: "Undergraduate Student",
-        phone: "+1 (555) 987-6543",
-        presentMobile: "+1 (555) 987-6543",
-        imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
-        nidImage: "https://example.com/nid.jpg",
-        department: "Computer Science",
-        semester: "4th Semester",
-        fathersName: "Michael Johnson",
-        fathersNumber: "+1 (555) 123-4567",
-        mothersName: "Sarah Johnson",
-        mothersNumber: "+1 (555) 234-5678",
-        localGuardianName: "David Wilson",
-        localGuardianNumber: "+1 (555) 345-6789",
-        bloodGroup: "B+",
-        gender: "Male",
-        dateOfBirth: "May 15, 2002",
-        presentAddress: "123 University Ave, Campus Town",
-        permanentAddress: "456 Family Home, Hometown",
-        maritalStatus: "Single",
-        religion: "Christianity",
-        nationality: "American",
-        socialNetworkId: "@alexjohnson"
-    };
+    const { id } = useParams();
+    const { user } = useContext(AuthContext);
+
+    // Fetch student data using useQuery
+    const { data: student, isLoading, isError, error } = useQuery({
+        queryKey: ['student', id], // Unique key for this query
+        queryFn: async () => {
+            const response = await fetch(`/api/students/${id}`);
+            if (!response.ok) {
+                throw new Error('Failed to fetch student data');
+            }
+            return response.json();
+        }
+    });
+
+    if (isLoading) {
+        return <div className="pt-20 pb-10 px-5 text-center">Loading student profile...</div>;
+    }
+
+    if (isError) {
+        return <div className="pt-20 pb-10 px-5 text-center text-red-500">Error: {error.message}</div>;
+    }
+
+    if (!student) {
+        return <div className="pt-20 pb-10 px-5 text-center">No student data found</div>;
+    }
+
+    // Format the date for display
+    const formattedDateOfBirth = student.date_of_birth
+        ? new Date(student.date_of_birth).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        })
+        : 'Not specified';
 
     return (
         <div className='pt-20 pb-10 px-5'>
@@ -41,24 +50,22 @@ const StudentsProfile = () => {
                         <div className="relative">
                             <img
                                 className="h-48 w-48 rounded-full object-cover border-4 border-indigo-100 shadow-lg"
-                                src={student.imageUrl}
-                                alt={`${student.firstName} ${student.lastName}`}
+                                src={student.imageUrl || "https://randomuser.me/api/portraits/men/32.jpg"}
+                                alt={`${student.nick_name}`}
                             />
-                            {student.nickName && (
+                            {student.nick_name && (
                                 <div className="absolute -bottom-2 left-0 right-0 text-center">
                                     <span
                                         className="inline-block px-3 py-1 text-sm font-semibold bg-teal-700 text-white rounded-full shadow-md cursor-pointer"
                                         data-tooltip-id="nickname-tooltip"
-                                        data-tooltip-content={`Nickname`}
-                                        // data-tooltip-content={`Nickname: ${student.nickName}`}
+                                        data-tooltip-content="Nickname"
                                     >
-                                        {student.nickName}
+                                        {student.nick_name}
                                     </span>
                                     <Tooltip
                                         id="nickname-tooltip"
                                         place="bottom"
                                         effect="solid"
-                                        // className="z-50"
                                     />
                                 </div>
                             )}
@@ -66,10 +73,10 @@ const StudentsProfile = () => {
                     </div>
                     <div className="p-4 md:p-8">
                         <div className="uppercase tracking-wide text-sm text-teal-700 font-semibold">
-                            {student.role} • {student.department}
+                            {student.student_level} • {student.department}
                         </div>
                         <h1 className="block mt-1 text-2xl leading-tight font-medium text-gray-900">
-                            {student.firstName} {student.lastName}
+                            {student.nick_name}
                         </h1>
                         <div className="mt-2 text-gray-600">
                             <p className="flex items-center">
@@ -77,18 +84,18 @@ const StudentsProfile = () => {
                                     <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                                     <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                                 </svg>
-                                {student.email}
+                                {student.email || 'Email not provided'}
                             </p>
                             <p className="flex items-center mt-1">
                                 <svg className="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                                 </svg>
-                                {student.presentMobile}
+                                {student.present_mobile}
                             </p>
                             <div className="flex flex-col md:flex-row items-center mt-3 gap-3">
                                 <div className="flex space-x-3">
                                     <span className="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                        ID: {student.id}
+                                        ID: STU-{student.id.toString().padStart(4, '0')}
                                     </span>
                                     <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
                                         {student.semester}
@@ -96,7 +103,7 @@ const StudentsProfile = () => {
                                 </div>
                                 <div className="flex space-x-3">
                                     <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                                        Blood: {student.bloodGroup}
+                                        Blood: {student.blood_group}
                                     </span>
                                     <span className="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
                                         {student.gender}
@@ -115,7 +122,7 @@ const StudentsProfile = () => {
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Date of Birth</h3>
-                                <p className="text-gray-800">{student.dateOfBirth}</p>
+                                <p className="text-gray-800">{formattedDateOfBirth}</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Gender</h3>
@@ -123,7 +130,7 @@ const StudentsProfile = () => {
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Marital Status</h3>
-                                <p className="text-gray-800">{student.maritalStatus}</p>
+                                <p className="text-gray-800">{student.marital_status}</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Religion</h3>
@@ -135,7 +142,7 @@ const StudentsProfile = () => {
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Social Network ID</h3>
-                                <p className="text-gray-800">{student.socialNetworkId || 'Not provided'}</p>
+                                <p className="text-gray-800">{student.social_network_id || 'Not provided'}</p>
                             </div>
                         </div>
                     </div>
@@ -146,18 +153,18 @@ const StudentsProfile = () => {
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Father</h3>
-                                <p className="text-gray-800">{student.fathersName}</p>
-                                <p className="text-sm text-gray-600">{student.fathersNumber}</p>
+                                <p className="text-gray-800">{student.fathers_name}</p>
+                                <p className="text-sm text-gray-600">{student.fathers_number}</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Mother</h3>
-                                <p className="text-gray-800">{student.mothersName}</p>
-                                <p className="text-sm text-gray-600">{student.mothersNumber}</p>
+                                <p className="text-gray-800">{student.mothers_name}</p>
+                                <p className="text-sm text-gray-600">{student.mothers_number}</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Local Guardian</h3>
-                                <p className="text-gray-800">{student.localGuardianName}</p>
-                                <p className="text-sm text-gray-600">{student.localGuardianNumber}</p>
+                                <p className="text-gray-800">{student.local_guardian_name}</p>
+                                <p className="text-sm text-gray-600">{student.local_guardian_number}</p>
                             </div>
                         </div>
                     </div>
@@ -168,11 +175,11 @@ const StudentsProfile = () => {
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Present Address</h3>
-                                <p className="text-gray-800">{student.presentAddress}</p>
+                                <p className="text-gray-800">{student.present_address}</p>
                             </div>
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">Permanent Address</h3>
-                                <p className="text-gray-800">{student.permanentAddress}</p>
+                                <p className="text-gray-800">{student.permanent_address}</p>
                             </div>
                         </div>
                     </div>
@@ -183,9 +190,9 @@ const StudentsProfile = () => {
                         <div className="space-y-4">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500">NID/Birth Certificate</h3>
-                                {student.nidImage ? (
+                                {student.nid_image_url ? (
                                     <a
-                                        href={student.nidImage}
+                                        href={student.nid_image_url}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="text-indigo-600 hover:text-indigo-800 underline"
@@ -199,16 +206,6 @@ const StudentsProfile = () => {
                         </div>
                     </div>
                 </div>
-
-                {/* Footer with action buttons */}
-                {/* <div className="bg-gray-50 px-5 py-4 border-t flex justify-end space-x-3">
-                    <button className="px-4 py-2 text-sm text-teal-700 hover:text-teal-800 font-medium">
-                        Edit Profile
-                    </button>
-                    <button className="px-4 py-2 bg-teal-800 text-white text-sm font-medium rounded-md hover:bg-teal-900">
-                        Download Profile
-                    </button>
-                </div> */}
             </div>
         </div>
     );
