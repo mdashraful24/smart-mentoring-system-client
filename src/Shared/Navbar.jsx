@@ -18,12 +18,21 @@ const Navbar = () => {
     closeMenu();
 
     try {
-      await logOut();
-      toast.success("Logout Successful!");
-      navigate("/");
+      const result = await logOut();
+      if (result?.success) {
+        toast.success("Logout Successful!");
+        navigate("/");
+        // Force a full page reload to clear any residual state
+        window.location.reload();
+      } else {
+        toast.error(result?.error || "Logout Failed. Please try again.");
+      }
     } catch (error) {
       console.error("Logout Error:", error);
       toast.error("Logout Failed. Please try again.");
+      localStorage.removeItem("token");
+      navigate("/");
+      window.location.reload();
     }
   };
 

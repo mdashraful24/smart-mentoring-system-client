@@ -1,25 +1,31 @@
-// useAxiosSecure.js
 import axios from "axios";
 
 const axiosInstance = axios.create({
     baseURL: "http://localhost:3000",
-    withCredentials: true // This enables sending cookies
+    withCredentials: true // This is crucial for cookies
 });
 
-// Add request interceptor
-// Add this to your axios interceptor
 axiosInstance.interceptors.request.use(
     (config) => {
         const token = localStorage.getItem("token");
-        console.log("Interceptor token check:", token, "for URL:", config.url);
-
         // Skip adding Authorization header for register/login requests
-        if (token && !config.url.includes("/register") && !config.url.includes("/login")) {
+        if (token && !['/register', '/login'].some(path => config.url.includes(path))) {
             config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
     },
     (error) => {
+        return Promise.reject(error);
+    }
+);
+
+axiosInstance.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (error.response?.status === 401) {
+            localStorage.removeItem("token");
+            window.location.href = "/login";
+        }
         return Promise.reject(error);
     }
 );

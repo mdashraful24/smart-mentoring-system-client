@@ -10,32 +10,65 @@ const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecure();
 
-  // Check if user is logged in on initial load
+  
+  // Check auth state if user is logged in on initial load
   useEffect(() => {
+    const checkAuth = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const res = await axiosSecure.get("/profile");
+        setUser(res.data.user);
+      } catch (error) {
+        localStorage.removeItem("token");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    checkAuth();
+  }, []);
+
+
+  // Token verification
+  const verifyToken = async () => {
     const token = localStorage.getItem("token");
-    if (token) {
-      axiosSecure.get("/profile")
-        .then(res => {
-          setUser(res.data.user);
-        })
-        .catch(() => {
-          localStorage.removeItem("token");
-        })
-        .finally(() => {
-          setLoading(false);
-        });
-    } else {
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await axiosSecure.get("/profile");
+      setUser(res.data.user);
+    } catch (error) {
+      localStorage.removeItem("token");
+      setUser(null);
+    } finally {
       setLoading(false);
     }
+  };
+
+
+  // Update useEffect
+  useEffect(() => {
+    verifyToken();
   }, [axiosSecure]);
+
 
   // Register user
   const register = async (userData) => {
     try {
       const res = await axiosSecure.post("/register", userData);
-      localStorage.setItem("token", res.data.token);
-      setUser(res.data.user);
-      return { success: true };
+      // Don't automatically login after registration. Just return success and let user login manually
+      return {
+        success: true,
+        message: "Registration successful. Please login."
+      };
     } catch (error) {
       return {
         success: false,
@@ -43,6 +76,7 @@ const AuthProvider = ({ children }) => {
       };
     }
   };
+
 
   // Login user
   const login = async (email, password) => {
@@ -66,18 +100,33 @@ const AuthProvider = ({ children }) => {
     }
   };
 
+
   // In your logout function
   const logout = async () => {
     try {
-      await axiosSecure.post("/logout"); // Add this endpoint in backend
+      await axiosSecure.post("/logout");
+      // Clear all authentication data
       localStorage.removeItem("token");
       setUser(null);
-      navigate("/login");
+
+      // Optional: Clear axios headers
+      delete axiosSecure.defaults.headers.common['Authorization'];
+
+      return { success: true };
     } catch (error) {
       console.error("Logout error:", error);
+      // Even if API fails, clear local state
+      localStorage.removeItem("token");
+      setUser(null);
+      return {
+        success: false,
+        error: error.response?.data?.error || "Logout failed"
+      };
     }
   };
 
+
+  // All values
   const value = {
     user,
     loading,
