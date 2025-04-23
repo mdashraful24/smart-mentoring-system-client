@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
 import { AuthContext } from "../../Providers/AuthProviders";
 import { useNavigate } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -305,11 +306,16 @@ const StudentForm = () => {
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
+            <Helmet>
+                <title>Student Information Form | Smart Mentoring System</title>
+            </Helmet>
+
+            {/* Title */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
                 Student Information Form
             </h2>
 
-            <div className="px-4 bg-gray-100 ">
+            <div className="px-5 bg-gray-100 mt-10">
                 <div className="bg-white max-w-5xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}
@@ -666,6 +672,53 @@ const StudentForm = () => {
                             {openSections.academicInfo && (
                                 <div className="p-6 space-y-6">
                                     {/* Student Level */}
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        {/* User ID */}
+                                        <div>
+                                            <label className="block">Student ID</label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("userId")}
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
+                                                    readOnly
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Role */}
+                                        <div>
+                                            <label className="block">Role</label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("role")}
+                                                    className="w-full py-2 focus:outline-none bg-transparent capitalize cursor-not-allowed"
+                                                    readOnly
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Mentor Name Input */}
+                                        <div>
+                                            <label className="block">Mentor Name</label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    // {...register("mentor")}
+                                                    {...register("mentor", { required: "Mentor name is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder="Enter your mentor's name"
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.mentor && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.mentor.message}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+{/* Student Level */}
                                     <div>
                                         <label className="block">Student Level <span className="text-red-500">*</span></label>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
@@ -701,6 +754,7 @@ const StudentForm = () => {
                                         )}
                                     </div>
 
+{/* Department Semester */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
                                         {/* Department Dropdown */}
                                         {getValues("studentLevel") && (
@@ -763,52 +817,6 @@ const StudentForm = () => {
                                                 )}
                                             </div>
                                         )}
-                                    </div>
-
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                                        {/* User ID */}
-                                        <div>
-                                            <label className="block">Student ID</label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="text"
-                                                    {...register("userId")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
-                                                    readOnly
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Role */}
-                                        <div>
-                                            <label className="block">Role</label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="text"
-                                                    {...register("role")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent capitalize cursor-not-allowed"
-                                                    readOnly
-                                                />
-                                            </div>
-                                        </div>
-
-                                        {/* Mentor Name Input */}
-                                        <div>
-                                            <label className="block">Mentor Name</label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="text"
-                                                    // {...register("mentor")}
-                                                    {...register("mentor", { required: "Mentor name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
-                                                    placeholder="Enter your mentor's name"
-                                                />
-                                                <FaUser className="text-teal-800" />
-                                            </div>
-                                            {errors.mentor && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.mentor.message}</p>
-                                            )}
-                                        </div>
                                     </div>
                                 </div>
                             )}
