@@ -8,6 +8,7 @@ import {
     FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
     FaHome, FaFileAlt, FaInfoCircle
 } from 'react-icons/fa';
+import { Helmet } from 'react-helmet-async';
 
 const InfoRow = ({ icon, label, value }) => (
     <div className="flex items-center">
@@ -38,7 +39,7 @@ const StudentsProfile = () => {
 
     if (!user || isLoading) {
         return (
-            <div className="flex flex-col justify-center items-center h-screen">
+            <div className="flex flex-col justify-center items-center min-h-screen">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                 <p className="mt-3 text-gray-600">Loading profile...</p>
             </div>
@@ -47,7 +48,7 @@ const StudentsProfile = () => {
 
     if (isError) {
         return (
-            <div className="pt-20 pb-10 text-center">
+            <div className="pt-20 pb-10 text-center min-h-screen">
                 <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded max-w-md mx-auto">
                     <p>Error: {error.message}</p>
                     <button
@@ -63,7 +64,7 @@ const StudentsProfile = () => {
 
     if (!student) {
         return (
-            <div className="pt-20 pb-10 text-center">
+            <div className="pt-20 pb-10 text-center min-h-screen">
                 <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded max-w-md mx-auto">
                     <p>No student data found for {user.email}</p>
                 </div>
@@ -80,8 +81,17 @@ const StudentsProfile = () => {
     const isProfileOwner = user?.email === student?.reg_email;
 
     return (
-        <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
-            <div className="max-w-7xl mx-auto">
+        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+            <Helmet>
+                <title>Profile of {`${student.first_reg_name} ${student.last_reg_name}`} | Smart Mentoring System</title>
+            </Helmet>
+
+            {/* Title */}
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
+                Profile of {`${student.first_reg_name} ${student.last_reg_name}`}
+            </h2>
+
+            <div className="px-5 max-w-7xl mx-auto mt-10">
                 {/* Profile Header */}
                 <div className="bg-white rounded-xl shadow-md overflow-hidden mb-6">
                     <div className="md:flex">
@@ -134,7 +144,7 @@ const StudentsProfile = () => {
                                         {student.student_level} • {student.department}
                                     </p>
                                 </div>
-                                <div className="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
                                     ID: {student.user_reg_id}
                                 </div>
                             </div>
@@ -146,8 +156,31 @@ const StudentsProfile = () => {
                             </div>
 
                             <div className="mt-4 flex flex-wrap gap-2">
+                                {/* Student ID */}
+                                <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
+                                    data-tooltip-id="user-reg-id-tooltip"
+                                    data-tooltip-content="Your student id"
+                                >
+                                    ID: {student.user_reg_id}
+                                </span>
+                                <Tooltip
+                                    id="user-reg-id-tooltip"
+                                    place="bottom"
+                                    effect="solid"
+                                    className="z-50"
+                                    style={{
+                                        backgroundColor: '#718CF8',
+                                        color: 'white',
+                                        borderRadius: '0.5rem',
+                                        padding: '0.5rem 1rem',
+                                        fontSize: '0.875rem',
+                                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                    }}
+                                />
+
+                                {/* Blood Group */}
                                 <span
-                                    className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-xs font-medium flex items-center"
+                                    className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="blood-group-tooltip"
                                     data-tooltip-content="Your blood type for emergency situations"
                                 >
@@ -169,8 +202,9 @@ const StudentsProfile = () => {
                                     }}
                                 />
 
+                                {/* Gender */}
                                 <span
-                                    className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium flex items-center"
+                                    className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="gender-tooltip"
                                     data-tooltip-content="Your gender identity"
                                 >
@@ -192,14 +226,15 @@ const StudentsProfile = () => {
                                     }}
                                 />
 
+                                {/* Mentor Name */}
                                 {student.mentor_name && (
                                     <>
                                         <span
-                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium flex items-center"
+                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
                                             data-tooltip-id="mentor-tooltip"
                                             data-tooltip-content="Your assigned academic mentor"
                                         >
-                                            Mentor: {student.mentor_name}
+                                            {student.mentor_name}
                                             {/* <FaInfoCircle className="ml-1 inline text-green-800 text-xs" /> */}
                                         </span>
                                         <Tooltip
