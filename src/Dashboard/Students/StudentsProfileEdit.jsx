@@ -1,7 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useContext } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiEdit, FiUpload, FiX, FiCheck, FiChevronDown } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
+import { AuthContext } from '../../Providers/AuthProviders';
+import useAxiosSecure from '../../Hooks/useAxiosSecure';
+import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -29,10 +34,7 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
     };
 
     return (
-        <div
-            ref={selectRef}
-            className={`relative ${className}`}
-        >
+        <div ref={selectRef} className={`relative ${className}`}>
             <button
                 type="button"
                 className={`w-full p-2 border-b-2 flex items-center justify-between ${error ? 'border-red-500' : 'border-gray-300'} focus:border-teal-500 focus:outline-none`}
@@ -65,41 +67,19 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
 };
 
 const StudentsProfileEdit = () => {
-    const initialStudent = {
-        firstName: "Alex",
-        lastName: "Johnson",
-        nickName: "AJ",
-        id: "STU-2023-045",
-        email: "alex.johnson@university.edu",
-        role: "Undergraduate Student",
-        phone: "+1 (555) 987-6543",
-        presentMobile: "+1 (555) 987-6543",
-        imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
-        nidImage: null,
-        department: "Computer Science",
-        semester: "4",
-        fathersName: "Michael Johnson",
-        fathersNumber: "+1 (555) 123-4567",
-        mothersName: "Sarah Johnson",
-        mothersNumber: "+1 (555) 234-5678",
-        localGuardianName: "David Wilson",
-        localGuardianNumber: "+1 (555) 345-6789",
-        bloodGroup: "B+",
-        gender: "Male",
-        dateOfBirth: "2002-05-15",
-        presentAddress: "123 University Ave, Campus Town",
-        permanentAddress: "456 Family Home, Hometown",
-        maritalStatus: "Single",
-        religion: "Christianity",
-        nationality: "American",
-        socialNetworkId: "@alexjohnson"
-    };
+    const { user } = useContext(AuthContext);
+    const axiosSecure = useAxiosSecure();
+    const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
-    // const roleOptions = [
-    //     { value: "Undergraduate Student", label: "Undergraduate Student" },
-    //     { value: "Graduate Student", label: "Graduate Student" },
-    //     { value: "PhD Candidate", label: "PhD Candidate" }
-    // ];
+    const { data: initialStudentData, isLoading, isError, error } = useQuery({
+        queryKey: ['student', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/students/email/${user.email}`);
+            return res.data;
+        },
+        enabled: !!user?.email,
+    });
 
     const departmentOptions = [
         { value: "Computer Science", label: "Computer Science" },
@@ -137,26 +117,91 @@ const StudentsProfileEdit = () => {
         { value: "Widowed", label: "Widowed" }
     ];
 
-    const [student, setStudent] = useState(initialStudent);
+    const [student, setStudent] = useState({
+        first_reg_name: '',
+        last_reg_name: '',
+        reg_email: '',
+        reg_phone_number: '',
+        date_of_birth: '',
+        gender: '',
+        blood_group: '',
+        marital_status: '',
+        department: '',
+        semester: '',
+        fathers_name: '',
+        fathers_number: '',
+        mothers_name: '',
+        mothers_number: '',
+        local_guardian_name: '',
+        local_guardian_number: '',
+        present_address: '',
+        permanent_address: '',
+        reg_image_url: '',
+        nid_image_url: ''
+    });
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [imagePreview, setImagePreview] = useState(student.imageUrl);
-    const [nidPreview, setNidPreview] = useState(student.nidImage);
+    const [imagePreview, setImagePreview] = useState('');
+    const [nidPreview, setNidPreview] = useState('');
     const [errors, setErrors] = useState({});
-    const [successMessage, setSuccessMessage] = useState('');
     const [isHoveringProfile, setIsHoveringProfile] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
 
+    useEffect(() => {
+        if (initialStudentData) {
+            const formattedData = {
+                ...initialStudentData,
+                date_of_birth: initialStudentData.date_of_birth
+                    ? formatDateForInput(initialStudentData.date_of_birth)
+                    : ''
+            };
+            setStudent(formattedData);
+            setImagePreview(initialStudentData.reg_image_url || '');
+            setNidPreview(initialStudentData.nid_image_url || '');
+        }
+    }, [initialStudentData]);
+
+    const mutation = useMutation({
+        mutationFn: (updatedStudent) => {
+            return axiosSecure.patch(`/students/${updatedStudent.user_reg_id}`, updatedStudent);
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['student', user?.email]);
+            Swal.fire({
+                title: 'Success!',
+                text: 'Profile updated successfully',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                customClass: {
+                    confirmButton: 'bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-4 rounded-md'
+                }
+            }).then(() => {
+                navigate('/studentsProfile');
+            });
+        },
+        onError: (error) => {
+            Swal.fire({
+                title: 'Error!',
+                text: error.response?.data?.error || 'Failed to update profile',
+                icon: 'error',
+                confirmButtonText: 'OK',
+                customClass: {
+                    confirmButton: 'bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md'
+                }
+            });
+        }
+    });
+
     const validate = () => {
         const newErrors = {};
-        if (!student.firstName.trim()) newErrors.firstName = 'First name is required';
-        if (!student.lastName.trim()) newErrors.lastName = 'Last name is required';
-        if (!student.email.trim()) {
+        if (!student.first_reg_name?.trim()) newErrors.firstName = 'First name is required';
+        if (!student.last_reg_name?.trim()) newErrors.lastName = 'Last name is required';
+        if (!student.reg_email?.trim()) {
             newErrors.email = 'Email is required';
-        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email)) {
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.reg_email)) {
             newErrors.email = 'Invalid email format';
         }
-        if (!student.presentMobile.trim()) newErrors.presentMobile = 'Phone number is required';
-        if (!student.dateOfBirth) newErrors.dateOfBirth = 'Date of birth is required';
+        if (!student.reg_phone_number?.trim()) newErrors.phoneNumber = 'Phone number is required';
+        if (!student.date_of_birth) newErrors.dateOfBirth = 'Date of birth is required';
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -227,12 +272,11 @@ const StudentsProfileEdit = () => {
             };
             reader.readAsDataURL(file);
 
-            // Upload to image hosting service
             const imageUrl = await uploadImage(file);
 
             setStudent(prev => ({
                 ...prev,
-                imageUrl
+                reg_image_url: imageUrl
             }));
 
             setErrors(prev => {
@@ -270,12 +314,11 @@ const StudentsProfileEdit = () => {
             };
             reader.readAsDataURL(file);
 
-            // Upload to image hosting service
             const nidImage = await uploadImage(file);
 
             setStudent(prev => ({
                 ...prev,
-                nidImage
+                nid_image_url: nidImage
             }));
 
             setErrors(prev => {
@@ -293,30 +336,133 @@ const StudentsProfileEdit = () => {
         }
     };
 
-    const handleSubmit = (e) => {
+    const areObjectsEqual = (obj1, obj2) => {
+        const keys1 = Object.keys(obj1);
+        const keys2 = Object.keys(obj2);
+
+        if (keys1.length !== keys2.length) {
+            return false;
+        }
+
+        for (const key of keys1) {
+            if (obj1[key] !== obj2[key]) {
+                return false;
+            }
+        }
+
+        return true;
+    };
+
+    const hasChanges = () => {
+        if (!initialStudentData) return false;
+
+        // Compare each field to detect changes
+        const fieldsToCompare = [
+            'first_reg_name', 'last_reg_name', 'reg_email', 'reg_phone_number',
+            'date_of_birth', 'gender', 'blood_group', 'marital_status',
+            'department', 'semester', 'fathers_name', 'fathers_number',
+            'mothers_name', 'mothers_number', 'local_guardian_name',
+            'local_guardian_number', 'present_address', 'permanent_address',
+            'reg_image_url', 'nid_image_url'
+        ];
+
+        return fieldsToCompare.some(field => {
+            // Special handling for date comparison
+            if (field === 'date_of_birth') {
+                const formattedInitialDate = initialStudentData.date_of_birth
+                    ? formatDateForInput(initialStudentData.date_of_birth)
+                    : '';
+                return student[field] !== formattedInitialDate;
+            }
+            return student[field] !== initialStudentData[field];
+        });
+    };
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!validate()) {
             return;
         }
 
-        setIsSubmitting(true);
-        setSuccessMessage('');
+        if (!hasChanges()) {
+            Swal.fire({
+                // title: 'No Changes Made',
+                html: `
+                    <div class="text-center">
+                        <svg class="mx-auto mb-4 w-12 h-12 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <h3 class="text-lg font-medium text-gray-900">No changes detected</h3>
+                        <div class="mt-2 text-sm text-gray-500">
+                            You haven't made any changes to your profile.
+                        </div>
+                    </div>
+                `,
+                showConfirmButton: true,
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0d9488',
+                customClass: {
+                    confirmButton: 'px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500'
+                }
+            });
+            return;
+        }
 
-        setTimeout(() => {
-            console.log('Updated student data:', student);
+        setIsSubmitting(true);
+
+        try {
+            await mutation.mutateAsync(student);
+        } catch (error) {
+            console.error('Error updating profile:', error);
+        } finally {
             setIsSubmitting(false);
-            setSuccessMessage('Profile updated successfully!');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }, 1500);
+        }
     };
 
     const handleReset = () => {
-        setStudent(initialStudent);
-        setImagePreview(initialStudent.imageUrl);
-        setNidPreview(initialStudent.nidImage);
+        const formattedData = {
+            ...initialStudentData,
+            date_of_birth: initialStudentData.date_of_birth
+                ? formatDateForInput(initialStudentData.date_of_birth)
+                : ''
+        };
+        setStudent(formattedData);
+        setImagePreview(initialStudentData?.reg_image_url || '');
+        setNidPreview(initialStudentData?.nid_image_url || '');
         setErrors({});
     };
+
+    function formatDateForInput(dateString) {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toISOString().split('T')[0];
+    }
+
+    if (!user || isLoading) {
+        return (
+            <div className="flex flex-col justify-center items-center min-h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                <p className="mt-3 text-gray-600">Loading profile...</p>
+            </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="text-red-500">Error: {error.message}</div>
+            </div>
+        );
+    }
+
+    if (!initialStudentData) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="text-gray-500">No student data found</div>
+            </div>
+        );
+    }
 
     return (
         <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
@@ -325,22 +471,6 @@ const StudentsProfileEdit = () => {
             </Helmet>
 
             <div className="max-w-6xl mx-auto">
-                {successMessage && (
-                    <div className="mb-6 p-2 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center justify-between">
-                        <div className="flex items-center">
-                            <FiCheck className="mr-2" />
-                            {successMessage}
-                        </div>
-                        <button
-                            onClick={() => setSuccessMessage('')}
-                            className="text-green-700 focus:outline-none"
-                            aria-label="Close success message"
-                        >
-                            <FiX className="h-5 w-5" />
-                        </button>
-                    </div>
-                )}
-
                 <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md overflow-hidden">
                     <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-6 text-white">
                         <h1 className="text-2xl font-bold flex items-center">
@@ -366,11 +496,17 @@ const StudentsProfileEdit = () => {
                                             </div>
                                         ) : (
                                             <>
-                                                <img
-                                                    className="w-full h-full object-cover"
-                                                    src={imagePreview}
-                                                    alt={`${student.firstName} ${student.lastName}`}
-                                                />
+                                                {imagePreview ? (
+                                                    <img
+                                                        className="w-full h-full object-cover"
+                                                        src={imagePreview}
+                                                        alt={`${student.first_reg_name} ${student.last_reg_name}`}
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                                                        <FiUser className="text-gray-400 text-6xl" />
+                                                    </div>
+                                                )}
                                                 {isHoveringProfile && (
                                                     <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300">
                                                         <span className="text-white font-medium">Change Photo</span>
@@ -399,8 +535,8 @@ const StudentsProfileEdit = () => {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
                                         <input
                                             type="text"
-                                            name="firstName"
-                                            value={student.firstName}
+                                            name="first_reg_name"
+                                            value={student.first_reg_name || ''}
                                             onChange={handleChange}
                                             className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
                                         />
@@ -413,8 +549,8 @@ const StudentsProfileEdit = () => {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
                                         <input
                                             type="text"
-                                            name="lastName"
-                                            value={student.lastName}
+                                            name="last_reg_name"
+                                            value={student.last_reg_name || ''}
                                             onChange={handleChange}
                                             className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
                                         />
@@ -431,8 +567,8 @@ const StudentsProfileEdit = () => {
                                             </div>
                                             <input
                                                 type="email"
-                                                name="email"
-                                                value={student.email}
+                                                name="reg_email"
+                                                value={student.reg_email || ''}
                                                 onChange={handleChange}
                                                 className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
                                             />
@@ -450,14 +586,14 @@ const StudentsProfileEdit = () => {
                                             </div>
                                             <input
                                                 type="tel"
-                                                name="presentMobile"
-                                                value={student.presentMobile}
+                                                name="reg_phone_number"
+                                                value={student.reg_phone_number || ''}
                                                 onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.presentMobile ? 'border-red-500' : 'border-gray-300'}`}
+                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
                                             />
                                         </div>
-                                        {errors.presentMobile && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.presentMobile}</p>
+                                        {errors.phoneNumber && (
+                                            <p className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
                                         )}
                                     </div>
 
@@ -469,8 +605,8 @@ const StudentsProfileEdit = () => {
                                             </div>
                                             <input
                                                 type="date"
-                                                name="dateOfBirth"
-                                                value={student.dateOfBirth}
+                                                name="date_of_birth"
+                                                value={student.date_of_birth || ''}
                                                 onChange={handleChange}
                                                 className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
                                             />
@@ -484,8 +620,26 @@ const StudentsProfileEdit = () => {
                                         <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
                                         <CustomSelect
                                             options={genderOptions}
-                                            value={student.gender}
+                                            value={student.gender || ''}
                                             onChange={(value) => handleSelectChange('gender', value)}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                                        <CustomSelect
+                                            options={bloodGroupOptions}
+                                            value={student.blood_group || ''}
+                                            onChange={(value) => handleSelectChange('blood_group', value)}
+                                        />
+                                    </div>
+
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                                        <CustomSelect
+                                            options={maritalStatusOptions}
+                                            value={student.marital_status || ''}
+                                            onChange={(value) => handleSelectChange('marital_status', value)}
                                         />
                                     </div>
                                 </div>
@@ -506,7 +660,7 @@ const StudentsProfileEdit = () => {
                                         </div>
                                         <input
                                             type="text"
-                                            value={student.id}
+                                            value={student.user_reg_id || ''}
                                             readOnly
                                             className="w-full pl-10 p-2 border-b-2 border-gray-300 focus:outline-none cursor-not-allowed"
                                         />
@@ -517,7 +671,7 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
                                     <CustomSelect
                                         options={departmentOptions}
-                                        value={student.department}
+                                        value={student.department || ''}
                                         onChange={(value) => handleSelectChange('department', value)}
                                     />
                                 </div>
@@ -526,7 +680,7 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
                                     <CustomSelect
                                         options={semesterOptions}
-                                        value={semesterOptions.find(opt => opt.value === student.semester)?.label || ''}
+                                        value={student.semester || ''}
                                         onChange={(value) => handleSelectChange('semester', value)}
                                     />
                                 </div>
@@ -543,8 +697,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
                                     <input
                                         type="text"
-                                        name="fathersName"
-                                        value={student.fathersName}
+                                        name="fathers_name"
+                                        value={student.fathers_name || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -554,8 +708,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Phone</label>
                                     <input
                                         type="tel"
-                                        name="fathersNumber"
-                                        value={student.fathersNumber}
+                                        name="fathers_number"
+                                        value={student.fathers_number || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -565,8 +719,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
                                     <input
                                         type="text"
-                                        name="mothersName"
-                                        value={student.mothersName}
+                                        name="mothers_name"
+                                        value={student.mothers_name || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -576,8 +730,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Phone</label>
                                     <input
                                         type="tel"
-                                        name="mothersNumber"
-                                        value={student.mothersNumber}
+                                        name="mothers_number"
+                                        value={student.mothers_number || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -587,8 +741,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian</label>
                                     <input
                                         type="text"
-                                        name="localGuardianName"
-                                        value={student.localGuardianName}
+                                        name="local_guardian_name"
+                                        value={student.local_guardian_name || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -598,8 +752,8 @@ const StudentsProfileEdit = () => {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Guardian's Phone</label>
                                     <input
                                         type="tel"
-                                        name="localGuardianNumber"
-                                        value={student.localGuardianNumber}
+                                        name="local_guardian_number"
+                                        value={student.local_guardian_number || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -616,8 +770,8 @@ const StudentsProfileEdit = () => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Present Address</label>
                                     <input
-                                        name="presentAddress"
-                                        value={student.presentAddress}
+                                        name="present_address"
+                                        value={student.present_address || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -626,8 +780,8 @@ const StudentsProfileEdit = () => {
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Permanent Address</label>
                                     <input
-                                        name="permanentAddress"
-                                        value={student.permanentAddress}
+                                        name="permanent_address"
+                                        value={student.permanent_address || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -649,9 +803,9 @@ const StudentsProfileEdit = () => {
                                                 <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-500 mr-2"></div>
                                                 <span>Uploading...</span>
                                             </div>
-                                        ) : student.nidImage ? (
+                                        ) : student.nid_image_url ? (
                                             <a
-                                                href={student.nidImage}
+                                                href={student.nid_image_url}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-teal-700 hover:text-teal-900 underline mr-4"
@@ -663,7 +817,7 @@ const StudentsProfileEdit = () => {
                                         )}
                                         <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                             <FiUpload className="inline mr-1" />
-                                            {student.nidImage ? 'Change' : 'Upload'}
+                                            {student.nid_image_url ? 'Change' : 'Upload'}
                                             <input
                                                 type="file"
                                                 accept="image/*,.pdf"
@@ -694,6 +848,7 @@ const StudentsProfileEdit = () => {
                         <div className="flex justify-between items-center gap-2 md:gap-5">
                             <button
                                 type="button"
+                                onClick={() => navigate('/studentsProfile')}
                                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
                                 disabled={isUploading}
                             >
@@ -739,24 +894,3 @@ function getOrdinalSuffix(i) {
 }
 
 export default StudentsProfileEdit;
-
-
-
-
-// '⚠️Reserve button
-{/* <button
-                                type="button"
-                                onClick={handleReset}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                                disabled={isUploading}
-                            >
-                                Reset
-                            </button>
-
-                            <button
-                                type="button"
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
-                                disabled={isUploading}
-                            >
-                                Cancel
-                            </button> */}
