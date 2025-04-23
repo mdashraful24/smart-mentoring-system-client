@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 
+// All icons, label, value control
 const InfoRow = ({ icon, label, value }) => (
     <div className="flex items-center">
         <span className="text-teal-600 mr-2">{icon}</span>
