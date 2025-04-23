@@ -4,6 +4,9 @@ import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import Dashboard from "../Pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
+import StudentsForm from "../Dashboard/Students/StudentsForm";
+import StudentsProfile from "../Dashboard/Students/StudentsProfile";
+import StudentsProfileEdit from "../Dashboard/Students/StudentsProfileEdit";
 
 const router = createBrowserRouter([
   {
@@ -19,13 +22,23 @@ const router = createBrowserRouter([
         element: <Register></Register>,
       },
       {
-        path: "/private/dashboard",
-        element: (
-          <PrivateRoute>
-            <Dashboard></Dashboard>
-          </PrivateRoute>
-        ),
+        path: "dashboard",
+        element: <PrivateRoute><Dashboard></Dashboard></PrivateRoute>
       },
+
+      // Student Panel
+      {
+        path:"studentForm",
+        element: <StudentsForm></StudentsForm>
+      },
+      {
+        path: "studentsProfile",
+        element: <StudentsProfile></StudentsProfile>
+      },
+      {
+        path: "studentProfileEdit",
+        element: <StudentsProfileEdit></StudentsProfileEdit>
+      }
     ],
   },
 ]);

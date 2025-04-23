@@ -1,11 +1,11 @@
-// import React from 'react';
+import axios from "axios";
 
-// const useAxiosSecure = () => {
-//     return (
-//         <div>
-            
-//         </div>
-//     );
-// };
+const axiosInstance = axios.create({
+    baseURL: "http://localhost:3000"
+})
 
-// export default useAxiosSecure;
+const useAxiosSecure = () => {
+    return axiosInstance
+};
+
+export default useAxiosSecure;
