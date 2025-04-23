@@ -4,25 +4,23 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 import { toast } from "react-toastify";
 import StudentLayout from "../Layouts/StudentLayout";
+import useDataFetch from "../Hooks/useDataFetch";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logOut } = useContext(AuthContext);
+  const { profileImage, isLoading } = useDataFetch();
   const navigate = useNavigate();
 
-  // Function to close the menu
   const closeMenu = () => setIsOpen(false);
 
-  // Handle logout
   const handleLogout = async () => {
     closeMenu();
-
     try {
       const result = await logOut();
       if (result?.success) {
         toast.success("Logout Successful!");
         navigate("/");
-        // Force a full page reload to clear any residual state
         window.location.reload();
       } else {
         toast.error(result?.error || "Logout Failed. Please try again.");
@@ -36,18 +34,15 @@ const Navbar = () => {
     }
   };
 
-  // Nav Links
   const links = (
     <>
-      {/* Show Register ONLY when user is NOT logged in */}
       {!user && (
         <li>
           <NavLink
             to="/register"
             onClick={closeMenu}
             className={({ isActive }) =>
-              `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-              }`
+              `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
             }
           >
             Register
@@ -55,7 +50,6 @@ const Navbar = () => {
         </li>
       )}
 
-      {/* Show Dashboard, StudentLayout, and Logout ONLY when user IS logged in */}
       {user && (
         <>
           <li>
@@ -63,16 +57,13 @@ const Navbar = () => {
               to="/dashboard"
               onClick={closeMenu}
               className={({ isActive }) =>
-                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                }`
+                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
               }
             >
               Dashboard
             </NavLink>
           </li>
-
           <StudentLayout />
-
           <li>
             <button
               onClick={handleLogout}
@@ -89,11 +80,11 @@ const Navbar = () => {
   return (
     <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white z-50">
       <div className="flex justify-between items-center w-full">
-        {/* Hamburger Icon */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsOpen(true)}
             className="text-white focus:outline-none"
+            aria-label="Open menu"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -111,28 +102,35 @@ const Navbar = () => {
             </svg>
           </button>
 
-          {/* Logo */}
           <a className="text-xl font-semibold">
             <span className="hidden md:inline">Smart Mentoring System</span>
             <span className="md:hidden">SMS</span>
           </a>
         </div>
 
-        {/* Auth */}
         <div className="flex items-center gap-5">
-          {/* If user is logged in, show profile image and name */}
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
-              <img
-                src={user.image_url || "photo"}
-                alt="Profile"
-                className="w-10 h-10 rounded-full"
-              />
-              {/* truncate,  line-clamp-2 */}
-              <span className="md:text-lg truncate">{user.first_name} {user.last_name}</span>
+              {isLoading ? (
+                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600"></div>
+                </div>
+              ) : (
+                <img
+                  src={profileImage || user.image_url || "/default-avatar.png"}
+                  alt={`${user.first_name}'s profile`}
+                  className="w-10 h-10 rounded-full object-cover border-2 border-white"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "/default-avatar.png";
+                  }}
+                />
+              )}
+              <span className="md:text-lg truncate max-w-[120px]">
+                {user.first_name} {user.last_name}
+              </span>
             </div>
           ) : (
-            // If user is not logged in, show Login and Register buttons
             <>
               <NavLink
                 to="/"
@@ -157,30 +155,28 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Overlay to close menu when clicking outside */}
       {isOpen && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50"
           onClick={closeMenu}
+          aria-hidden="true"
         ></div>
       )}
 
-      {/* Side Drawer Menu */}
       <div
         className={`fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg transform ${isOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out`}
       >
         <div className="p-4 flex justify-between items-center border-b border-teal-300">
           <a className="text-lg font-semibold">Smart Mentoring System</a>
-          {/* Close Button */}
           <button
             onClick={closeMenu}
             className="text-white hover:text-teal-300 focus:outline-none"
+            aria-label="Close menu"
           >
             <X size={24} />
           </button>
         </div>
 
-        {/* Menu Items */}
         <ul className="mt-4 space-y-3 p-4">
           {links}
         </ul>

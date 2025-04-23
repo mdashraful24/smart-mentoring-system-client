@@ -21,11 +21,11 @@ const useDataFetch = () => {
         enabled: !!user?.email,
     });
 
-    // Extract reg_image_url from student data
-    const reg_image_url = student?.reg_image_url || null;
+    // Get the prioritized image URL
+    const profileImage = student?.reg_image_url || user?.image_url || null;
 
     return {
-        reg_image_url,
+        profileImage,
         isLoading,
         isError,
         error,
