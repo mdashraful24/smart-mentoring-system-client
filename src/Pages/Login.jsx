@@ -45,7 +45,7 @@ const Login = () => {
         setEmail("");
         setPassword("");
         toast.success("Login successful!");
-        navigate("/dashboard");
+        navigate("/studentsProfile");
       } else {
         setError(result.error || "Login failed");
       }
@@ -244,7 +244,7 @@ const Login = () => {
             <div className="mb-6 text-right">
               <button
                 type="button"
-                className="text-xs text-teal-700 hover:text-teal-800 hover:font-bold hover:underline transition-all duration-300"
+                className="text-xs text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300"
                 onClick={() => setShowForgotPassword(true)}
               >
                 Forgot Password?
@@ -353,7 +353,7 @@ export default Login;
 //       setEmail("");
 //       setPassword("");
 //       toast.success("Successfully Logged In");
-//       navigate("/private/dashboard");
+//       navigate("/private/studentsProfile");
 //     } catch (error) {
 //       console.error("Login Error:", error);
 //       if (error.message.includes("user-not-found")) {

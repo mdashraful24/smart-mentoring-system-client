@@ -5,6 +5,7 @@ import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
 import { AuthContext } from "../../Providers/AuthProviders";
+import { useNavigate } from "react-router-dom";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -12,6 +13,8 @@ const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_ke
 const StudentForm = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
+
     const {
         register,
         handleSubmit,
@@ -269,7 +272,6 @@ const StudentForm = () => {
                 maritalStatus: data.maritalStatus,
                 religion: data.religion,
                 nationality: data.nationality,
-                // presentMobile: data.presentMobile,
                 socialNetworkId: data.socialNetworkId,
                 department: data.department,
                 semester: data.semester,
@@ -281,7 +283,11 @@ const StudentForm = () => {
 
             console.log("Form submitted successfully:", response.data);
             toast.success("Student information saved successfully!");
+
+            // Reset form and redirect after successful submission
             reset();
+            navigate("/studentsProfile");
+
         } catch (error) {
             console.error("Error submitting form:", error);
             toast.error("Failed to save student information. Please try again.");
@@ -326,7 +332,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("firstName")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
                                                 />
                                                 <FaUser className="text-teal-800" />
@@ -340,7 +346,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("lastName")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
                                                 />
                                                 <FaUser className="text-teal-800" />
@@ -374,7 +380,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="email"
                                                     {...register("email")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
                                                 />
                                             </div>
@@ -387,7 +393,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("phoneNumber")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
                                                 />
                                                 <FaPhone className="text-teal-800" />
@@ -767,7 +773,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("userId")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
                                                 />
                                             </div>
@@ -780,7 +786,7 @@ const StudentForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("role")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent capitalize"
+                                                    className="w-full py-2 focus:outline-none bg-transparent capitalize cursor-not-allowed"
                                                     readOnly
                                                 />
                                             </div>
