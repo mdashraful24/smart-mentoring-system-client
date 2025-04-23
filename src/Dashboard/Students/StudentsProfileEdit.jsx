@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiEdit, FiUpload, FiX, FiCheck, FiChevronDown } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt } from 'react-icons/fa';
+import { Helmet } from 'react-helmet-async';
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -319,6 +320,10 @@ const StudentsProfileEdit = () => {
 
     return (
         <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
+            <Helmet>
+                <title>Edit Student Profile | Smart Mentoring System</title>
+            </Helmet>
+
             <div className="max-w-6xl mx-auto">
                 {successMessage && (
                     <div className="mb-6 p-2 bg-green-100 border border-green-400 text-green-700 rounded-lg flex items-center justify-between">

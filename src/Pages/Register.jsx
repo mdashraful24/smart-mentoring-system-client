@@ -4,17 +4,17 @@ import { FaEye, FaEyeSlash, FaCheck, FaUser, FaEnvelope, FaPhone, FaIdCard } fro
 import { toast } from "react-toastify";
 import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
-import axios from "axios";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
 const Register = () => {
-  const { createUser, updateProfileInfo } = useContext(AuthContext);
+  const { register } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [imageFile, setImageFile] = useState(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -110,6 +110,22 @@ const Register = () => {
   };
 
   // Helper function to determine if placeholder should be shown
+  // const shouldShowPlaceholder = (field) => {
+  //   const fieldValue = {
+  //     firstName,
+  //     lastName,
+  //     id,
+  //     email,
+  //     phone,
+  //     password,
+  //     confirmPassword
+  //   }[field];
+
+  //   // Show placeholder when field is empty
+  //   return !fieldValue;
+  // };
+
+  // Replace the existing shouldShowPlaceholder function with this:
   const shouldShowPlaceholder = (field) => {
     const fieldValue = {
       firstName,
@@ -121,8 +137,8 @@ const Register = () => {
       confirmPassword
     }[field];
 
-    // Show placeholder when field is empty
-    return !fieldValue;
+    // Show placeholder when field is empty AND not focused
+    return !fieldValue && !inputFocus[field];
   };
 
   const handlePasswordChange = (e) => {
@@ -221,7 +237,10 @@ const Register = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    // Reset error messages
+    if (!isFormValid) return;
+    setLoading(true);
+
+    // Reset errors
     setFirstNameError("");
     setLastNameError("");
     setIdError("");
@@ -232,98 +251,109 @@ const Register = () => {
     setPasswordError("");
     setConfirmPasswordError("");
 
-    // Validation
-    let isValid = true;
-
-    if (!firstName) {
-      setFirstNameError("First Name is required.");
-      isValid = false;
-    }
-    if (!lastName) {
-      setLastNameError("Last Name is required.");
-      isValid = false;
-    }
-    if (!id) {
-      setIdError("ID is required.");
-      isValid = false;
-    }
-    if (!email) {
-      setEmailError("Email is required.");
-      isValid = false;
-    }
-    if (!role) {
-      setRoleError("Role is required.");
-      isValid = false;
-    }
-    if (!phone) {
-      setPhoneError("Phone Number is required.");
-      isValid = false;
-    }
-    if (!imageFile) {
-      setImageError("Profile picture is required.");
-      isValid = false;
-    }
-    if (!password) {
-      setPasswordError("Password is required.");
-      isValid = false;
-    }
-    if (!confirmPassword) {
-      setConfirmPasswordError("Please confirm your password.");
-      isValid = false;
-    }
-    if (password !== confirmPassword) {
-      setConfirmPasswordError("Passwords do not match.");
-      isValid = false;
-    }
-    if (password.length < 10) {
-      setPasswordError("Password must be at least 10 characters long.");
-      isValid = false;
-    } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{10,}$/.test(password)) {
-      setPasswordError(
-        "Password must contain: 1 uppercase, 1 lowercase, 2 numbers, 1 special character"
-      );
-      isValid = false;
-    }
-
-    if (!isValid) return;
-
     try {
-      const imageUrl = await uploadImage(imageFile);
-      await createUser(email, password);
-      await updateProfileInfo({
-        displayName: `${firstName} ${lastName}`,
-        photoURL: imageUrl,
-      });
+      // Validate fields again
+      let isValid = true;
 
+      if (!firstName) {
+        setFirstNameError("First Name is required.");
+        isValid = false;
+      }
+      if (!lastName) {
+        setLastNameError("Last Name is required.");
+        isValid = false;
+      }
+      if (!id) {
+        setIdError("ID is required.");
+        isValid = false;
+      }
+      if (!email) {
+        setEmailError("Email is required.");
+        isValid = false;
+      }
+      if (!role) {
+        setRoleError("Role is required.");
+        isValid = false;
+      }
+      if (!phone) {
+        setPhoneError("Phone Number is required.");
+        isValid = false;
+      }
+      if (!password) {
+        setPasswordError("Password is required.");
+        isValid = false;
+      }
+      if (!confirmPassword) {
+        setConfirmPasswordError("Please confirm your password.");
+        isValid = false;
+      }
+      if (password !== confirmPassword) {
+        setConfirmPasswordError("Passwords do not match.");
+        isValid = false;
+      }
+      if (password.length < 10) {
+        setPasswordError("Password must be at least 10 characters long.");
+        isValid = false;
+      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{10,}$/.test(password)) {
+        setPasswordError(
+          "Password must contain: 1 uppercase, 1 lowercase, 2 numbers, 1 special character"
+        );
+        isValid = false;
+      }
+
+      if (!isValid) {
+        setLoading(false);
+        return;
+      }
+
+      // Upload image if exists
+      let imageUrl = "";
+      if (imageFile) {
+        imageUrl = await uploadImage(imageFile);
+        if (!imageUrl) {
+          setImageError("Failed to upload profile image");
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Prepare user data
       const userData = {
         firstName,
         lastName,
         id,
         email,
-        role,
         phone,
+        role,
+        password,
         imageUrl
       };
 
-      const response = await axios.post(
-        "http://localhost:3000/users",
-        userData
-      );
+      // Call register function from AuthContext
+      const result = await register(userData);
 
-      if (response.status === 201) {
-        toast.success("Registration successful! Please login.");
+      if (result.success) {
+        toast.success("Registration successful! You can now login.");
         navigate("/");
+      } else {
+        // Handle specific errors
+        if (result.error.includes("Email already registered")) {
+          setEmailError(result.error);
+        }
+        toast.error(result.error || "Registration failed");
       }
     } catch (error) {
       console.error("Registration error:", error);
-      toast.error(error.message || "Registration failed. Please try again.");
+      toast.error("Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
-  // Check form validity whenever any field changes
+  // Check form validity
   useEffect(() => {
     const checkFormValidity = () => {
-      const basicFieldsValid = firstName && lastName && id && email && role && phone && imageFile && password && confirmPassword;
+      const basicFieldsValid = firstName && lastName && id && email && role && phone && password && confirmPassword;
 
       const passwordValid =
         password.length >= 10 &&
@@ -338,9 +368,8 @@ const Register = () => {
     };
 
     checkFormValidity();
-  }, [
-    firstName, lastName, id, email, role, phone, imageFile, password, confirmPassword
-  ]);
+  }, [firstName, lastName, id, email, role, phone, password, confirmPassword]);
+
 
   return (
     <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-16">
@@ -351,15 +380,19 @@ const Register = () => {
         <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
           Create a New Account
         </h2>
-        <div className="border border-teal-800 w-40 mx-auto mb-6"></div>
+        <div className="border border-teal-800 w-40 mx-auto mb-10"></div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Name Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* First Name */}
             <div className="form-control">
+              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                First Name <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="firstName"
                   name="firstName"
                   type="text"
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -381,8 +414,12 @@ const Register = () => {
 
             {/* Last Name */}
             <div className="form-control">
+              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                Last Name <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="lastName"
                   name="lastName"
                   type="text"
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -407,8 +444,12 @@ const Register = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* Employee/Student ID */}
             <div className="form-control">
+              <label htmlFor="id" className="block text-sm font-medium text-gray-700">
+                Employee/Student ID <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="id"
                   name="id"
                   type="text"
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -430,8 +471,12 @@ const Register = () => {
 
             {/* Email */}
             <div className="form-control">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                Email <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="email"
                   name="email"
                   type="email"
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -454,9 +499,14 @@ const Register = () => {
 
           {/* Contact Information */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Phone Number */}
             <div className="form-control">
+              <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+                Phone Number <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="phone"
                   name="phone"
                   type="tel"
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -478,8 +528,12 @@ const Register = () => {
 
             {/* Select Role */}
             <div className="form-control">
+              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+                Role <span className="text-red-600">*</span>
+              </label>
               <div className="relative">
                 <div
+                  id="role"
                   onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
                   className="flex items-center border-b border-teal-800 py-2 cursor-pointer"
                 >
@@ -512,7 +566,11 @@ const Register = () => {
             {/* Profile Picture */}
             {/* Medium and large devices */}
             <div className="form-control hidden md:block">
+              <label htmlFor="profileImage" className="block text-sm font-medium text-gray-700">
+                Profile Picture <span className="text-red-600">*</span>
+              </label>
               <input
+                id="profileImage"
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
@@ -525,8 +583,11 @@ const Register = () => {
 
             {/* Small device */}
             <div className="form-control block md:hidden">
+              <label htmlFor="profileImageMobile" className="block text-sm font-medium text-gray-700">
+                Profile Picture <span className="text-red-600">*</span>
+              </label>
               <div className="flex-1">
-                <label className="flex flex-col items-center px-4 py-2 md:py-1 lg:py-0 border-2 border-dashed border-teal-500 rounded-lg cursor-pointer hover:bg-teal-50 transition-colors">
+                <label htmlFor="profileImageMobile" className="flex flex-col items-center px-4 py-2 md:py-1 lg:py-0 border-2 border-dashed border-teal-500 rounded-lg cursor-pointer hover:bg-teal-50 transition-colors">
                   <div className="flex flex-col items-center justify-center">
                     <p className="text-sm text-center">
                       <span className="font-semibold text-teal-800">Click to upload</span>
@@ -536,6 +597,7 @@ const Register = () => {
                     </p>
                   </div>
                   <input
+                    id="profileImageMobile"
                     type="file"
                     accept="image/*"
                     onChange={handleImageUpload}
@@ -553,8 +615,12 @@ const Register = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* Password */}
             <div className="form-control">
+              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                Password <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -574,6 +640,7 @@ const Register = () => {
                   type="button"
                   className="focus:outline-none"
                   onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -586,8 +653,12 @@ const Register = () => {
 
             {/* Confirm Password */}
             <div className="form-control">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+                Confirm Password <span className="text-red-600">*</span>
+              </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
+                  id="confirmPassword"
                   name="confirmPassword"
                   type={showConfirmPassword ? "text" : "password"}
                   className="w-full py-2 focus:outline-none bg-transparent"
@@ -604,6 +675,7 @@ const Register = () => {
                   type="button"
                   className="focus:outline-none"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                 >
                   {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
@@ -618,11 +690,24 @@ const Register = () => {
           <div className="form-control pt-5">
             <button
               type="submit"
-              disabled={!isFormValid}
-              className={`w-full font-bold py-2 rounded-md transition-colors 
-                ${isFormValid ? "text-white bg-teal-700 hover:bg-teal-800 hover:shadow-lg cursor-pointer" : "text-gray-100 bg-gray-300 cursor-not-allowed"}`}
+              disabled={!isFormValid || loading}
+              className={`w-full font-bold py-2 rounded-md transition-colors flex justify-center items-center gap-2
+      ${isFormValid ?
+                  "text-white bg-teal-700 hover:bg-teal-800 hover:shadow-lg cursor-pointer" :
+                  "text-gray-100 bg-gray-300 cursor-not-allowed"
+                }`}
             >
-              Register Now
+              {loading ? (
+                <>
+                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  </svg>
+                  Processing...
+                </>
+              ) : (
+                "Register Now"
+              )}
             </button>
           </div>
         </form>
@@ -640,3 +725,7 @@ const Register = () => {
 };
 
 export default Register;
+
+
+// ⚠️
+

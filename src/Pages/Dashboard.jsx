@@ -93,7 +93,7 @@ const Dashboard = () => {
   return (
     <div className="mt-16 pb-10">
       {/* Marquee Announcement Bar */}
-      <div className="font-bold text-teal-800 mb-10 bg-teal-100 py-3">
+      <div className="font-bold text-teal-800 mb-7 bg-teal-100 py-3">
         <Marquee speed={100} gradient={false} pauseOnHover>
           Welcome to Smart Management System (Daffodil International University (DIU))
         </Marquee>
@@ -321,7 +321,7 @@ const Dashboard = () => {
 
           {/* Quick Actions */}
           <div className="bg-white shadow-lg rounded-lg p-6">
-            {/* <h2 className="text-lg font-semibold text-gray-800 mb-4">Admin Quick Actions</h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Admin Quick Actions</h2>
             <div className="space-y-3">
               <button className="w-full flex items-center justify-between px-4 py-3 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 transition-colors">
                 <span>Add New User</span>
@@ -343,7 +343,7 @@ const Dashboard = () => {
                 <span>Manage Admins</span>
                 <FaUserShield className="text-lg" />
               </button>
-            </div> */}
+            </div>
           </div>
         </div>
       </div>

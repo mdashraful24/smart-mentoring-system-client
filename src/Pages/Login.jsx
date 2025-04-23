@@ -6,7 +6,7 @@ import { AuthContext } from "../Providers/AuthProviders";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const Login = () => {
-  const { logIn, setInputEmail, forgotPassword } = useContext(AuthContext);
+  const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
@@ -29,31 +29,29 @@ const Login = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!employeeId || !email || !password) {
+    if (!email || !password) {
       setError("Please fill in all fields.");
       return;
     }
 
     setError("");
-    setInputEmail(email);
     setLoading(true);
 
     try {
-      const result = await logIn(email, password);
-      setEmployeeId("");
-      setEmail("");
-      setPassword("");
-      toast.success("Successfully Logged In");
-      navigate("/private/dashboard");
-    } catch (error) {
-      console.error("Login Error:", error);
-      if (error.message.includes("user-not-found")) {
-        setError("Incorrect Employee ID or Email.");
-      } else if (error.message.includes("wrong-password")) {
-        setError("Incorrect Password.");
+      const result = await login(email, password);
+
+      if (result.success) {
+        setEmployeeId("");
+        setEmail("");
+        setPassword("");
+        toast.success("Login successful!");
+        navigate("/studentsProfile");
       } else {
-        setError("Failed to Login. Please try again.");
+        setError(result.error || "Login failed");
       }
+    } catch (error) {
+      console.error("Login error:", error);
+      setError("Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -66,24 +64,21 @@ const Login = () => {
     }
 
     try {
-      await forgotPassword(recoveryEmail);
-      toast.success("Password reset email sent. Please check your inbox.");
-      setShowForgotPassword(false);
-      setRecoveryEmail("");
-      setError("");
+      // You would need to implement this endpoint in your backend
+      const response = await axios.post("/forgot-password", { email: recoveryEmail });
+      if (response.data.success) {
+        toast.success("Password reset email sent. Please check your inbox.");
+        setShowForgotPassword(false);
+        setRecoveryEmail("");
+        setError("");
+      } else {
+        setError(response.data.error || "Failed to send reset email");
+      }
     } catch (error) {
       console.error("Password recovery error:", error);
-      setError("Failed to send reset email. Please try again.");
+      setError(error.response?.data?.error || "Failed to send reset email. Please try again.");
     }
   };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner text-info text-5xl"></span>
-      </div>
-    );
-  }
 
   return (
     <div className="flex justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-10">
@@ -129,7 +124,7 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0 md:space-x-5">
+            <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0">
               <button
                 className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-2 px-4 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
                 onClick={handlePasswordRecovery}
@@ -236,7 +231,7 @@ const Login = () => {
                     onClick={() => setShowPassword(!showPassword)}
                     className="ml-2 text-gray-500 focus:outline-none"
                   >
-                      {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
+                    {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
                   </button>
                 </div>
                 <div
@@ -249,7 +244,7 @@ const Login = () => {
             <div className="mb-6 text-right">
               <button
                 type="button"
-                className="text-xs text-teal-700 hover:text-teal-800 hover:font-bold hover:underline transition-all duration-300"
+                className="text-xs text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300"
                 onClick={() => setShowForgotPassword(true)}
               >
                 Forgot Password?
@@ -257,7 +252,7 @@ const Login = () => {
             </div>
 
             <button
-              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${loading ? 'bg-teal-400' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
+              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
                 } text-white`}
               type="submit"
               disabled={loading}
@@ -358,7 +353,7 @@ export default Login;
 //       setEmail("");
 //       setPassword("");
 //       toast.success("Successfully Logged In");
-//       navigate("/private/dashboard");
+//       navigate("/private/studentsProfile");
 //     } catch (error) {
 //       console.error("Login Error:", error);
 //       if (error.message.includes("user-not-found")) {

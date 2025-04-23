@@ -1,214 +1,370 @@
+import { useQuery } from '@tanstack/react-query';
 import { Tooltip } from 'react-tooltip';
+import { useContext } from 'react';
+import { AuthContext } from '../../Providers/AuthProviders';
+import useAxiosSecure from '../../Hooks/useAxiosSecure';
+import {
+    FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars,
+    FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
+    FaHome, FaFileAlt, FaInfoCircle
+} from 'react-icons/fa';
+import { Helmet } from 'react-helmet-async';
+
+const InfoRow = ({ icon, label, value }) => (
+    <div className="flex items-center">
+        <span className="text-teal-600 mr-2">{icon}</span>
+        <span className="font-medium w-40">{label}:</span>
+        <span className="text-gray-700">{value}</span>
+    </div>
+);
 
 const StudentsProfile = () => {
-    // Fake student data with all requested fields
-    const student = {
-        firstName: "Alex",
-        lastName: "Johnson",
-        nickName: "AJ",
-        id: "STU-2023-045",
-        email: "alex.johnson@university.edu",
-        role: "Undergraduate Student",
-        phone: "+1 (555) 987-6543",
-        presentMobile: "+1 (555) 987-6543",
-        imageUrl: "https://randomuser.me/api/portraits/men/32.jpg",
-        nidImage: "https://example.com/nid.jpg",
-        department: "Computer Science",
-        semester: "4th Semester",
-        fathersName: "Michael Johnson",
-        fathersNumber: "+1 (555) 123-4567",
-        mothersName: "Sarah Johnson",
-        mothersNumber: "+1 (555) 234-5678",
-        localGuardianName: "David Wilson",
-        localGuardianNumber: "+1 (555) 345-6789",
-        bloodGroup: "B+",
-        gender: "Male",
-        dateOfBirth: "May 15, 2002",
-        presentAddress: "123 University Ave, Campus Town",
-        permanentAddress: "456 Family Home, Hometown",
-        maritalStatus: "Single",
-        religion: "Christianity",
-        nationality: "American",
-        socialNetworkId: "@alexjohnson"
-    };
+    const { user } = useContext(AuthContext);
+    const axiosSecure = useAxiosSecure();
+
+    const {
+        data: student,
+        isLoading,
+        isError,
+        error
+    } = useQuery({
+        queryKey: ['student', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/students/email/${user.email}`);
+            return res.data;
+        },
+        enabled: !!user?.email,
+        retry: 1
+    });
+
+    if (!user || isLoading) {
+        return (
+            <div className="flex flex-col justify-center items-center min-h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                <p className="mt-3 text-gray-600">Loading profile...</p>
+            </div>
+        );
+    }
+
+    if (isError) {
+        return (
+            <div className="pt-20 pb-10 text-center min-h-screen">
+                <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded max-w-md mx-auto">
+                    <p>Error: {error.message}</p>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="mt-2 text-teal-600 hover:underline"
+                    >
+                        Try Again
+                    </button>
+                </div>
+            </div>
+        );
+    }
+
+    if (!student) {
+        return (
+            <div className="pt-20 pb-10 text-center min-h-screen">
+                <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded max-w-md mx-auto">
+                    <p>No student data found for {user.email}</p>
+                </div>
+            </div>
+        );
+    }
+
+    const formattedDateOfBirth = student.date_of_birth
+        ? new Date(student.date_of_birth).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'Not specified';
+
+    const isProfileOwner = user?.email === student?.reg_email;
 
     return (
-        <div className='pt-20 pb-10 px-5'>
-            <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
-                {/* Header with profile image and basic info */}
-                <div className="md:flex justify-center">
-                    <div className="md:flex-shrink-0 p-4 md:p-6 flex justify-center">
-                        <div className="relative">
-                            <img
-                                className="h-48 w-48 rounded-full object-cover border-4 border-indigo-100 shadow-lg"
-                                src={student.imageUrl}
-                                alt={`${student.firstName} ${student.lastName}`}
-                            />
-                            {student.nickName && (
-                                <div className="absolute -bottom-2 left-0 right-0 text-center">
-                                    <span
-                                        className="inline-block px-3 py-1 text-sm font-semibold bg-teal-700 text-white rounded-full shadow-md cursor-pointer"
-                                        data-tooltip-id="nickname-tooltip"
-                                        data-tooltip-content={`Nickname`}
-                                        // data-tooltip-content={`Nickname: ${student.nickName}`}
-                                    >
-                                        {student.nickName}
-                                    </span>
-                                    <Tooltip
-                                        id="nickname-tooltip"
-                                        place="bottom"
-                                        effect="solid"
-                                        // className="z-50"
-                                    />
-                                </div>
-                            )}
+        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+            <Helmet>
+                <title>Profile of {`${student.first_reg_name} ${student.last_reg_name}`} | Smart Mentoring System</title>
+            </Helmet>
+
+            {/* Title */}
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
+                Profile of {`${student.first_reg_name} ${student.last_reg_name}`}
+            </h2>
+
+            <div className="px-5 max-w-7xl mx-auto mt-10">
+                {/* Profile Header */}
+                <div className="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+                    <div className="md:flex">
+                        {/* Profile Image */}
+                        <div className="md:w-1/3 p-6 flex justify-center items-center bg-gradient-to-br from-teal-50 to-indigo-50">
+                            <div className="relative">
+                                <img
+                                    className="h-48 w-48 rounded-full object-cover border-4 border-white shadow-lg"
+                                    src={student.reg_image_url || "https://randomuser.me/api/portraits/men/32.jpg"}
+                                    alt={`${student.first_reg_name} ${student.last_reg_name}`}
+                                />
+                                {student.nick_name && (
+                                    <div className="absolute -bottom-2 left-0 right-0 text-center">
+                                        <span
+                                            className="inline-block px-3 py-1 text-sm font-semibold bg-teal-600 text-white rounded-full shadow-md"
+                                            data-tooltip-id="nickname-tooltip"
+                                            data-tooltip-content="This is your preferred nickname"
+                                        >
+                                            {student.nick_name}
+                                            {/* <FaInfoCircle className="ml-1 inline text-white text-xs" /> */}
+                                        </span>
+                                        <Tooltip
+                                            id="nickname-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            positionStrategy="fixed"
+                                            style={{
+                                                backgroundColor: '#0d9488',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         </div>
-                    </div>
-                    <div className="p-4 md:p-8">
-                        <div className="uppercase tracking-wide text-sm text-teal-700 font-semibold">
-                            {student.role} • {student.department}
-                        </div>
-                        <h1 className="block mt-1 text-2xl leading-tight font-medium text-gray-900">
-                            {student.firstName} {student.lastName}
-                        </h1>
-                        <div className="mt-2 text-gray-600">
-                            <p className="flex items-center">
-                                <svg className="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
-                                    <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
-                                </svg>
-                                {student.email}
-                            </p>
-                            <p className="flex items-center mt-1">
-                                <svg className="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                                </svg>
-                                {student.presentMobile}
-                            </p>
-                            <div className="flex flex-col md:flex-row items-center mt-3 gap-3">
-                                <div className="flex space-x-3">
-                                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                        ID: {student.id}
-                                    </span>
-                                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
-                                        {student.semester}
-                                    </span>
+
+                        {/* Profile Info */}
+                        <div className="md:w-2/3 p-6 md:p-8">
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <h1 className="text-3xl font-bold text-gray-800">
+                                        {student.first_reg_name} {student.last_reg_name}
+                                    </h1>
+                                    <p className="text-teal-600 font-medium mt-1">
+                                        {student.student_level} • {student.department}
+                                    </p>
                                 </div>
-                                <div className="flex space-x-3">
-                                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
-                                        Blood: {student.bloodGroup}
-                                    </span>
-                                    <span className="px-2 py-1 text-xs font-semibold rounded-full bg-purple-100 text-purple-800">
-                                        {student.gender}
-                                    </span>
+                                <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                    ID: {student.user_reg_id}
                                 </div>
                             </div>
-                        </div>
-                    </div>
-                </div>
 
-                {/* Detailed information sections */}
-                <div className="p-5 grid md:grid-cols-2 gap-6">
-                    {/* Personal Information */}
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Personal Information</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Date of Birth</h3>
-                                <p className="text-gray-800">{student.dateOfBirth}</p>
+                            <div className="mt-6 space-y-2">
+                                <InfoRow icon={<FaEnvelope />} label="Email" value={student.reg_email} />
+                                <InfoRow icon={<FaPhone />} label="Phone" value={student.reg_phone_number} />
+                                <InfoRow icon={<FaBook />} label="Semester" value={student.semester} />
                             </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Gender</h3>
-                                <p className="text-gray-800">{student.gender}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Marital Status</h3>
-                                <p className="text-gray-800">{student.maritalStatus}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Religion</h3>
-                                <p className="text-gray-800">{student.religion}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Nationality</h3>
-                                <p className="text-gray-800">{student.nationality}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Social Network ID</h3>
-                                <p className="text-gray-800">{student.socialNetworkId || 'Not provided'}</p>
-                            </div>
-                        </div>
-                    </div>
 
-                    {/* Family Information */}
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Family Information</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Father</h3>
-                                <p className="text-gray-800">{student.fathersName}</p>
-                                <p className="text-sm text-gray-600">{student.fathersNumber}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Mother</h3>
-                                <p className="text-gray-800">{student.mothersName}</p>
-                                <p className="text-sm text-gray-600">{student.mothersNumber}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Local Guardian</h3>
-                                <p className="text-gray-800">{student.localGuardianName}</p>
-                                <p className="text-sm text-gray-600">{student.localGuardianNumber}</p>
-                            </div>
-                        </div>
-                    </div>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {/* Student ID */}
+                                <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
+                                    data-tooltip-id="user-reg-id-tooltip"
+                                    data-tooltip-content="Your student id"
+                                >
+                                    ID: {student.user_reg_id}
+                                </span>
+                                <Tooltip
+                                    id="user-reg-id-tooltip"
+                                    place="bottom"
+                                    effect="solid"
+                                    className="z-50"
+                                    style={{
+                                        backgroundColor: '#718CF8',
+                                        color: 'white',
+                                        borderRadius: '0.5rem',
+                                        padding: '0.5rem 1rem',
+                                        fontSize: '0.875rem',
+                                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                    }}
+                                />
 
-                    {/* Address Information */}
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Address Information</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Present Address</h3>
-                                <p className="text-gray-800">{student.presentAddress}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">Permanent Address</h3>
-                                <p className="text-gray-800">{student.permanentAddress}</p>
-                            </div>
-                        </div>
-                    </div>
+                                {/* Blood Group */}
+                                <span
+                                    className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
+                                    data-tooltip-id="blood-group-tooltip"
+                                    data-tooltip-content="Your blood type for emergency situations"
+                                >
+                                    <FaTint className="mr-1" /> {student.blood_group}
+                                    {/* <FaInfoCircle className="ml-1 inline text-red-800 text-xs" /> */}
+                                </span>
+                                <Tooltip
+                                    id="blood-group-tooltip"
+                                    place="bottom"
+                                    effect="solid"
+                                    className="z-50"
+                                    style={{
+                                        backgroundColor: '#dc2626',
+                                        color: 'white',
+                                        borderRadius: '0.5rem',
+                                        padding: '0.5rem 1rem',
+                                        fontSize: '0.875rem',
+                                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                    }}
+                                />
 
-                    {/* Documents */}
-                    <div className="bg-gray-50 p-6 rounded-lg">
-                        <h2 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">Documents</h2>
-                        <div className="space-y-4">
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500">NID/Birth Certificate</h3>
-                                {student.nidImage ? (
-                                    <a
-                                        href={student.nidImage}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="text-indigo-600 hover:text-indigo-800 underline"
-                                    >
-                                        View Document
-                                    </a>
-                                ) : (
-                                    <p className="text-gray-500 italic">Not uploaded</p>
+                                {/* Gender */}
+                                <span
+                                    className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium flex items-center"
+                                    data-tooltip-id="gender-tooltip"
+                                    data-tooltip-content="Your gender identity"
+                                >
+                                    <FaVenusMars className="mr-1" /> {student.gender}
+                                    {/* <FaInfoCircle className="ml-1 inline text-purple-800 text-xs" /> */}
+                                </span>
+                                <Tooltip
+                                    id="gender-tooltip"
+                                    place="bottom"
+                                    effect="solid"
+                                    className="z-50"
+                                    style={{
+                                        backgroundColor: '#7e22ce',
+                                        color: 'white',
+                                        borderRadius: '0.5rem',
+                                        padding: '0.5rem 1rem',
+                                        fontSize: '0.875rem',
+                                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                    }}
+                                />
+
+                                {/* Mentor Name */}
+                                {student.mentor_name && (
+                                    <>
+                                        <span
+                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
+                                            data-tooltip-id="mentor-tooltip"
+                                            data-tooltip-content="Your assigned academic mentor"
+                                        >
+                                            {student.mentor_name}
+                                            {/* <FaInfoCircle className="ml-1 inline text-green-800 text-xs" /> */}
+                                        </span>
+                                        <Tooltip
+                                            id="mentor-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            style={{
+                                                backgroundColor: '#16a34a',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </>
                                 )}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                {/* Footer with action buttons */}
-                {/* <div className="bg-gray-50 px-5 py-4 border-t flex justify-end space-x-3">
-                    <button className="px-4 py-2 text-sm text-teal-700 hover:text-teal-800 font-medium">
-                        Edit Profile
-                    </button>
-                    <button className="px-4 py-2 bg-teal-800 text-white text-sm font-medium rounded-md hover:bg-teal-900">
-                        Download Profile
-                    </button>
-                </div> */}
+                {/* Profile Sections */}
+                <div className="grid md:grid-cols-2 gap-6">
+                    {/* Personal Info */}
+                    <div className="bg-white rounded-xl shadow-md">
+                        <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
+                            <FaUser className="mr-2" /> Personal Information
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <InfoRow icon={<FaBirthdayCake />} label="Date of Birth" value={formattedDateOfBirth} />
+                            <InfoRow icon={<FaVenusMars />} label="Gender" value={student.gender} />
+                            <InfoRow icon={<FaHeart />} label="Marital Status" value={student.marital_status} />
+                            <InfoRow icon={<FaPray />} label="Religion" value={student.religion} />
+                            <InfoRow icon={<FaGlobe />} label="Nationality" value={student.nationality} />
+                            {isProfileOwner && (
+                                <InfoRow
+                                    icon={<FaEnvelope />}
+                                    label="Social Network"
+                                    value={student.social_network_id ? (
+                                        <a
+                                            href={student.social_network_id}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-teal-700 hover:underline"
+                                        >
+                                            View Profile
+                                        </a>
+                                    ) : 'Not provided'}
+                                />
+                            )}
+                        </div>
+                    </div>
+
+                    {isProfileOwner && (
+                        <>
+                            {/* Family Info */}
+                            <div className="bg-white rounded-xl shadow-md">
+                                <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
+                                    <FaUserTie className="mr-2" /> Family Information
+                                </div>
+                                <div className="p-6 space-y-4">
+                                    <InfoRow
+                                        icon={<FaUser />}
+                                        label="Father"
+                                        value={<>
+                                            <p>{student.fathers_name}</p>
+                                            <p className="text-sm text-gray-600">{student.fathers_number}</p>
+                                        </>}
+                                    />
+                                    <InfoRow
+                                        icon={<FaUser />}
+                                        label="Mother"
+                                        value={<>
+                                            <p>{student.mothers_name}</p>
+                                            <p className="text-sm text-gray-600">{student.mothers_number}</p>
+                                        </>}
+                                    />
+                                    <InfoRow
+                                        icon={<FaUser />}
+                                        label="Local Guardian"
+                                        value={<>
+                                            <p>{student.local_guardian_name}</p>
+                                            <p className="text-sm text-gray-600">{student.local_guardian_number}</p>
+                                        </>}
+                                    />
+                                </div>
+                            </div>
+
+                            {/* Address Info */}
+                            <div className="bg-white rounded-xl shadow-md">
+                                <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
+                                    <FaHome className="mr-2" /> Address Information
+                                </div>
+                                <div className="p-6 space-y-4">
+                                    <InfoRow icon={<FaHome />} label="Present Address" value={student.present_address} />
+                                    <InfoRow icon={<FaHome />} label="Permanent Address" value={student.permanent_address} />
+                                </div>
+                            </div>
+
+                            {/* Documents Info */}
+                            <div className="bg-white rounded-xl shadow-md">
+                                <div className="bg-teal-700 px-6 py-3 text-white font-semibold flex items-center">
+                                    <FaFileAlt className="mr-2" /> Documents
+                                </div>
+                                <div className="p-6">
+                                    <InfoRow
+                                        icon={<FaIdCard />}
+                                        label="NID/Birth Certificate"
+                                        value={
+                                            student.nid_image_url ? (
+                                                <a
+                                                    href={student.nid_image_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-teal-600 hover:underline"
+                                                >
+                                                    View Document
+                                                </a>
+                                            ) : (
+                                                <span className="text-gray-500 italic">Not uploaded</span>
+                                            )
+                                        }
+                                    />
+                                </div>
+                            </div>
+                        </>
+                    )}
+                </div>
             </div>
         </div>
     );

@@ -7,11 +7,14 @@ import PrivateRoute from "./PrivateRoute";
 import StudentsForm from "../Dashboard/Students/StudentsForm";
 import StudentsProfile from "../Dashboard/Students/StudentsProfile";
 import StudentsProfileEdit from "../Dashboard/Students/StudentsProfileEdit";
+import AuthProvider from "../Providers/AuthProviders";
 
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <MainLayout></MainLayout>,
+    element: <AuthProvider>
+      <MainLayout></MainLayout>
+    </AuthProvider>,
     children: [
       {
         path: "/",
