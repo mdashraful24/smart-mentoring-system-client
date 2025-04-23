@@ -101,7 +101,7 @@ const StudentsProfile = () => {
                             <div className="relative">
                                 <img
                                     className="h-48 w-48 rounded-full object-cover border-4 border-white shadow-lg"
-                                    src={student.reg_image_url || "https://randomuser.me/api/portraits/men/32.jpg"}
+                                    src={student.reg_image_url || user.image_url}
                                     alt={`${student.first_reg_name} ${student.last_reg_name}`}
                                 />
                                 {student.nick_name && (

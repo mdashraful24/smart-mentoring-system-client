@@ -483,7 +483,7 @@ const StudentsProfileEdit = () => {
                     <div className="p-6">
                         <div className="md:flex gap-8 mb-8">
                             <div className="md:w-1/4 mb-6 md:mb-0">
-                                <div className="relative">
+                                {/* <div className="relative">
                                     <label
                                         htmlFor="profile-image"
                                         className="w-48 h-48 mx-auto rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-200 relative block cursor-pointer"
@@ -499,8 +499,56 @@ const StudentsProfileEdit = () => {
                                                 {imagePreview ? (
                                                     <img
                                                         className="w-full h-full object-cover"
-                                                        src={imagePreview}
+                                                            src={imagePreview || user?.image_url}
                                                         alt={`${student.first_reg_name} ${student.last_reg_name}`}
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center bg-gray-200">
+                                                        <FiUser className="text-gray-400 text-6xl" />
+                                                    </div>
+                                                )}
+                                                {isHoveringProfile && (
+                                                    <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300">
+                                                        <span className="text-white font-medium">Change Photo</span>
+                                                    </div>
+                                                )}
+                                            </>
+                                        )}
+                                        <input
+                                            id="profile-image"
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleFileChange}
+                                            disabled={isUploading}
+                                        />
+                                    </label>
+                                    {errors.imageUrl && (
+                                        <p className="mt-2 text-sm text-red-600 text-center">{errors.imageUrl}</p>
+                                    )}
+                                </div> */}
+                                <div className="relative">
+                                    <label
+                                        htmlFor="profile-image"
+                                        className="w-48 h-48 mx-auto rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-200 relative block cursor-pointer"
+                                        onMouseEnter={() => setIsHoveringProfile(true)}
+                                        onMouseLeave={() => setIsHoveringProfile(false)}
+                                    >
+                                        {isUploading ? (
+                                            <div className="w-full h-full flex items-center justify-center bg-gray-100">
+                                                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+                                            </div>
+                                        ) : (
+                                            <>
+                                                {imagePreview || student.reg_image_url || user?.image_url ? (
+                                                    <img
+                                                        className="w-full h-full object-cover"
+                                                        src={imagePreview || student.reg_image_url || user?.image_url}
+                                                        alt={`${student.first_reg_name} ${student.last_reg_name}`}
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = "/default-avatar.png";
+                                                        }}
                                                     />
                                                 ) : (
                                                     <div className="w-full h-full flex items-center justify-center bg-gray-200">
