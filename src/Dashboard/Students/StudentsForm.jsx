@@ -15,6 +15,60 @@ const StudentForm = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasExistingData, setHasExistingData] = useState(false);
+
+    // Check if student data already exists
+    // useEffect(() => {
+    //     const checkExistingData = async () => {
+    //         if (user?.email) {
+    //             try {
+    //                 const res = await axiosSecure.get(`/students/email/${user.email}`);
+    //                 if (res.data) {
+    //                     setHasExistingData(true);
+    //                 }
+    //             } catch (error) {
+    //                 if (error.response?.status !== 404) {
+    //                     console.error("Error checking student data:", error);
+    //                     toast.error("Failed to check existing student data");
+    //                 }
+    //             } finally {
+    //                 setIsLoading(false); 
+    //             }
+    //         } else {
+    //             setIsLoading(false);
+    //         }
+    //     };
+    //     checkExistingData();
+    // }, [user, axiosSecure]);
+    useEffect(() => {
+        const checkExistingData = async () => {
+            if (user?.email) {
+                try {
+                    const res = await axiosSecure.get(`/students/email/${user.email}`);
+                    if (res.data) {
+                        setHasExistingData(true);
+                    }
+                } catch (error) {
+                    if (error.response?.status !== 404) {
+                        console.error("Error checking student data:", error);
+                        toast.error("Failed to check existing student data");
+                    }
+                } finally {
+                    // Add 3-second loading delay
+                    setTimeout(() => {
+                        setIsLoading(false);
+                    }, 3000);
+                }
+            } else {
+                // If no user email, still simulate 3-second delay
+                setTimeout(() => {
+                    setIsLoading(false);
+                }, 3000);
+            }
+        };
+        checkExistingData();
+    }, [user, axiosSecure]);
 
     const {
         register,
@@ -49,7 +103,6 @@ const StudentForm = () => {
             maritalStatus: "",
             religion: "",
             nationality: "",
-            // presentMobile: "",
             socialNetworkId: "",
             department: "",
             semester: "",
@@ -227,6 +280,11 @@ const StudentForm = () => {
     };
 
     const onSubmit = async (data) => {
+        if (hasExistingData) {
+            toast.error("You have already submitted your information.");
+            return;
+        }
+
         try {
             // First upload the image to imgBB
             let imageUrl = "";
@@ -284,6 +342,7 @@ const StudentForm = () => {
 
             console.log("Form submitted successfully:", response.data);
             toast.success("Student information saved successfully!");
+            setHasExistingData(true); // Mark that data now exists
 
             // Reset form and redirect after successful submission
             reset();
@@ -303,6 +362,34 @@ const StudentForm = () => {
     };
 
     const nidImage = watch("nidImage");
+
+    if (!user || isLoading) {
+        return (
+            <div className="flex flex-col justify-center items-center min-h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                <p className="mt-3 text-gray-600">Loading profile...</p>
+            </div>
+        );
+    }
+
+    if (hasExistingData) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen">
+                <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
+                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Information Already Submitted</h2>
+                    <p className="text-gray-700 mb-6">
+                        You have already submitted your student information. Please visit your profile page to view or edit your information.
+                    </p>
+                    <button
+                        onClick={() => navigate('/studentsProfile')}
+                        className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
+                    >
+                        Go to Profile
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
@@ -701,7 +788,7 @@ const StudentForm = () => {
 
                                         {/* Mentor Name Input */}
                                         <div>
-                                            <label className="block">Mentor Name</label>
+                                            <label className="block">Mentor Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1054,3 +1141,4 @@ const StudentForm = () => {
 
 export default StudentForm;
 
+// ⚠️

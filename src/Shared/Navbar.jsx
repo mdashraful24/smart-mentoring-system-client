@@ -122,7 +122,7 @@ const Navbar = () => {
                 </div>
               ) : (
                 <img
-                  src={profileImage || user.image_url || "/default-avatar.png"}
+                  src={profileImage || user.image_url}
                   alt={`${user.first_name}'s profile`}
                   className="w-10 h-10 rounded-full object-cover border-2 border-white"
                   onError={(e) => {
