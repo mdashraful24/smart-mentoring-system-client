@@ -29,7 +29,8 @@ const useDataFetch = () => {
         isLoading,
         isError,
         error,
-        student
+        student,
+        user
     };
 };
 

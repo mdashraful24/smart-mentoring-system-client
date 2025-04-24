@@ -3,7 +3,7 @@ import { X } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 import { toast } from "react-toastify";
-import StudentLayout from "../Layouts/StudentLayout";
+import UsersLayout from "../Layouts/UsersLayout";
 import useDataFetch from "../Hooks/useDataFetch";
 
 const Navbar = () => {
@@ -63,7 +63,10 @@ const Navbar = () => {
               Dashboard
             </NavLink>
           </li>
-          <StudentLayout />
+
+          {/* Users Layout */}
+          <UsersLayout />
+
           <li>
             <button
               onClick={handleLogout}
