@@ -1,70 +1,16 @@
-import { useState, useRef, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FiUser, FiMail, FiPhone, FiCalendar, FiEdit, FiUpload, FiX, FiCheck, FiChevronDown } from 'react-icons/fi';
+import { FiUser, FiMail, FiPhone, FiCalendar, FiUpload } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 import { AuthContext } from '../../Providers/AuthProviders';
 import useAxiosSecure from '../../Hooks/useAxiosSecure';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import CustomSelect from './CustomSelect/CustomSelect';
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
-
-const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', error }) => {
-    const [isOpen, setIsOpen] = useState(false);
-    const selectRef = useRef(null);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (selectRef.current && !selectRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        };
-
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, []);
-
-    const handleSelect = (option) => {
-        onChange(option);
-        setIsOpen(false);
-    };
-
-    return (
-        <div ref={selectRef} className={`relative ${className}`}>
-            <button
-                type="button"
-                className={`w-full p-2 border-b-2 flex items-center justify-between ${error ? 'border-red-500' : 'border-gray-300'} focus:border-teal-500 focus:outline-none`}
-                onClick={() => setIsOpen(!isOpen)}
-            >
-                <div className="flex items-center">
-                    {Icon && <Icon className="text-gray-400 mr-2" />}
-                    {value}
-                </div>
-                <FiChevronDown className={`transition-transform ${isOpen ? 'transform rotate-180' : ''}`} />
-            </button>
-
-            {isOpen && (
-                <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg">
-                    <ul className="py-1 max-h-60 overflow-auto">
-                        {options.map((option) => (
-                            <li
-                                key={option.value}
-                                className={`px-3 py-2 cursor-pointer hover:bg-teal-50 ${value === option.value ? 'bg-teal-100 text-teal-800' : 'text-gray-700'}`}
-                                onClick={() => handleSelect(option.value)}
-                            >
-                                {option.label}
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
-        </div>
-    );
-};
 
 const StudentsProfileEdit = () => {
     const { user } = useContext(AuthContext);
@@ -120,6 +66,7 @@ const StudentsProfileEdit = () => {
     const [student, setStudent] = useState({
         first_reg_name: '',
         last_reg_name: '',
+        nick_name: '',
         reg_email: '',
         reg_phone_number: '',
         date_of_birth: '',
@@ -195,6 +142,7 @@ const StudentsProfileEdit = () => {
         const newErrors = {};
         if (!student.first_reg_name?.trim()) newErrors.firstName = 'First name is required';
         if (!student.last_reg_name?.trim()) newErrors.lastName = 'Last name is required';
+        if (!student.nick_name?.trim()) newErrors.nickName = 'Nick name is required';
         if (!student.reg_email?.trim()) {
             newErrors.email = 'Email is required';
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.reg_email)) {
@@ -358,7 +306,7 @@ const StudentsProfileEdit = () => {
 
         // Compare each field to detect changes
         const fieldsToCompare = [
-            'first_reg_name', 'last_reg_name', 'reg_email', 'reg_phone_number',
+            'first_reg_name', 'last_reg_name', 'nick_name', 'reg_email', 'reg_phone_number',
             'date_of_birth', 'gender', 'blood_group', 'marital_status',
             'department', 'semester', 'fathers_name', 'fathers_number',
             'mothers_name', 'mothers_number', 'local_guardian_name',
@@ -467,7 +415,7 @@ const StudentsProfileEdit = () => {
     return (
         <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
             <Helmet>
-                <title>Edit Student Profile | Smart Mentoring System</title>
+                <title>Edit {`${student.first_reg_name || ''} ${student.last_reg_name || ''}`}'s Profile | Smart Mentoring System</title>
             </Helmet>
 
             <div className="max-w-6xl mx-auto">
@@ -475,13 +423,14 @@ const StudentsProfileEdit = () => {
                     <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-6 text-white">
                         <h1 className="text-2xl font-bold flex items-center">
                             <FiUser className="mr-2" />
-                            Edit Student Profile
+                            {/* Edit Student Profile */}
+                            Edit {`${student.first_reg_name || ''} ${student.last_reg_name || ''}`}'s Profile
                         </h1>
                         <p className="text-teal-100 mt-1">Update your personal and academic information</p>
                     </div>
 
                     <div className="p-6">
-                        <div className="md:flex gap-8 mb-8">
+                        <div className="md:flex gap-10 mb-8">
                             <div className="md:w-1/4 mb-6 md:mb-0">
                                 {/* <div className="relative">
                                     <label
@@ -527,6 +476,8 @@ const StudentsProfileEdit = () => {
                                         <p className="mt-2 text-sm text-red-600 text-center">{errors.imageUrl}</p>
                                     )}
                                 </div> */}
+
+                                {/* Left side image */}
                                 <div className="relative">
                                     <label
                                         htmlFor="profile-image"
@@ -578,117 +529,145 @@ const StudentsProfileEdit = () => {
                             </div>
 
                             <div className="md:w-3/4">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
-                                        <input
-                                            type="text"
-                                            name="first_reg_name"
-                                            value={student.first_reg_name || ''}
-                                            onChange={handleChange}
-                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
-                                        />
-                                        {errors.firstName && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
-                                        <input
-                                            type="text"
-                                            name="last_reg_name"
-                                            value={student.last_reg_name || ''}
-                                            onChange={handleChange}
-                                            className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
-                                        />
-                                        {errors.lastName && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                <FiMail className="text-gray-400" />
-                                            </div>
+                                <div className='space-y-6'>
+                                    <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
+                                        {/* First Name */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
                                             <input
-                                                type="email"
-                                                name="reg_email"
-                                                value={student.reg_email || ''}
+                                                type="text"
+                                                name="first_reg_name"
+                                                value={student.first_reg_name || ''}
                                                 onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
+                                            />
+                                            {errors.firstName && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Last Name */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                            <input
+                                                type="text"
+                                                name="last_reg_name"
+                                                value={student.last_reg_name || ''}
+                                                onChange={handleChange}
+                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
+                                            />
+                                            {errors.lastName && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Nick Name */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Nick Name</label>
+                                            <input
+                                                type="text"
+                                                name="nick_name"
+                                                value={student.nick_name || ''}
+                                                onChange={handleChange}
+                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.nickName ? 'border-red-500' : 'border-gray-300'}`}
+                                            />
+                                            {errors.nickName && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.nickName}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {/* Email */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                    <FiMail className="text-gray-400" />
+                                                </div>
+                                                <input
+                                                    type="email"
+                                                    name="reg_email"
+                                                    value={student.reg_email || ''}
+                                                    onChange={handleChange}
+                                                    readOnly
+                                                    className={`w-full pl-10 p-2 border-b-2 focus:outline-none cursor-not-allowed ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                                />
+                                            </div>
+                                            {errors.email && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Phone Number */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                    <FiPhone className="text-gray-400" />
+                                                </div>
+                                                <input
+                                                    type="tel"
+                                                    name="reg_phone_number"
+                                                    value={student.reg_phone_number || ''}
+                                                    onChange={handleChange}
+                                                    className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
+                                                />
+                                            </div>
+                                            {errors.phoneNumber && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Birthday */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                                            <div className="relative">
+                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                    <FiCalendar className="text-gray-400" />
+                                                </div>
+                                                <input
+                                                    type="date"
+                                                    name="date_of_birth"
+                                                    value={student.date_of_birth || ''}
+                                                    onChange={handleChange}
+                                                    className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
+                                                />
+                                            </div>
+                                            {errors.dateOfBirth && (
+                                                <p className="mt-1 text-sm text-red-600">{errors.dateOfBirth}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Gender */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                            <CustomSelect
+                                                options={genderOptions}
+                                                value={student.gender || ''}
+                                                onChange={(value) => handleSelectChange('gender', value)}
                                             />
                                         </div>
-                                        {errors.email && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.email}</p>
-                                        )}
-                                    </div>
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                <FiPhone className="text-gray-400" />
-                                            </div>
-                                            <input
-                                                type="tel"
-                                                name="reg_phone_number"
-                                                value={student.reg_phone_number || ''}
-                                                onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
+                                        {/* Blood Group */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                                            <CustomSelect
+                                                options={bloodGroupOptions}
+                                                value={student.blood_group || ''}
+                                                onChange={(value) => handleSelectChange('blood_group', value)}
                                             />
                                         </div>
-                                        {errors.phoneNumber && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
-                                        )}
-                                    </div>
 
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
-                                        <div className="relative">
-                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                <FiCalendar className="text-gray-400" />
-                                            </div>
-                                            <input
-                                                type="date"
-                                                name="date_of_birth"
-                                                value={student.date_of_birth || ''}
-                                                onChange={handleChange}
-                                                className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
+                                        {/* Marital Status */}
+                                        <div>
+                                            <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                                            <CustomSelect
+                                                options={maritalStatusOptions}
+                                                value={student.marital_status || ''}
+                                                onChange={(value) => handleSelectChange('marital_status', value)}
                                             />
                                         </div>
-                                        {errors.dateOfBirth && (
-                                            <p className="mt-1 text-sm text-red-600">{errors.dateOfBirth}</p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
-                                        <CustomSelect
-                                            options={genderOptions}
-                                            value={student.gender || ''}
-                                            onChange={(value) => handleSelectChange('gender', value)}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
-                                        <CustomSelect
-                                            options={bloodGroupOptions}
-                                            value={student.blood_group || ''}
-                                            onChange={(value) => handleSelectChange('blood_group', value)}
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
-                                        <CustomSelect
-                                            options={maritalStatusOptions}
-                                            value={student.marital_status || ''}
-                                            onChange={(value) => handleSelectChange('marital_status', value)}
-                                        />
                                     </div>
                                 </div>
                             </div>
@@ -700,6 +679,7 @@ const StudentsProfileEdit = () => {
                                 Academic Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                {/* Student ID */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
                                     <div className="relative">
@@ -715,6 +695,7 @@ const StudentsProfileEdit = () => {
                                     </div>
                                 </div>
 
+                                {/* Department */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
                                     <CustomSelect
@@ -724,6 +705,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Semester */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
                                     <CustomSelect
@@ -741,6 +723,7 @@ const StudentsProfileEdit = () => {
                                 Family Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                {/* Father's Name */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
                                     <input
@@ -752,6 +735,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Father's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Phone</label>
                                     <input
@@ -763,6 +747,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Mother's Name */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
                                     <input
@@ -774,6 +759,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Mother's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Phone</label>
                                     <input
@@ -785,6 +771,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Local Guardian */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian</label>
                                     <input
@@ -796,6 +783,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Guardian's Phone */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Guardian's Phone</label>
                                     <input
@@ -815,6 +803,7 @@ const StudentsProfileEdit = () => {
                                 Address Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Present Address */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Present Address</label>
                                     <input
@@ -825,6 +814,7 @@ const StudentsProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Permanent Address */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Permanent Address</label>
                                     <input
@@ -843,6 +833,7 @@ const StudentsProfileEdit = () => {
                                 Documents
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* NID/Birth Certificate */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">NID/Birth Certificate</label>
                                     <div className="flex items-center">
@@ -883,6 +874,7 @@ const StudentsProfileEdit = () => {
                         </div>
                     </div>
 
+                    {/* Buttons */}
                     <div className="bg-gray-50 px-3 py-4 border-t flex justify-between items-center gap-2">
                         <button
                             type="button"
