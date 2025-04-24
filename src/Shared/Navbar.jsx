@@ -80,6 +80,7 @@ const Navbar = () => {
   return (
     <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white z-50">
       <div className="flex justify-between items-center w-full">
+        {/* Left Contents */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => setIsOpen(true)}
@@ -108,6 +109,7 @@ const Navbar = () => {
           </a>
         </div>
 
+        {/* Right Contents */}
         <div className="flex items-center gap-5">
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
