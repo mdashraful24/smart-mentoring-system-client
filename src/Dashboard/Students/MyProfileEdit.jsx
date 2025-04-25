@@ -121,7 +121,8 @@ const MyProfileEdit = () => {
 
     const mutation = useMutation({
         mutationFn: (updatedStudent) => {
-            return axiosSecure.patch(`/users/${updatedStudent.user_reg_id}`, updatedStudent);
+            console.log(updatedStudent)
+            return axiosSecure.patch(`/users/${updatedStudent.user_id}`, updatedStudent);
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['student', user?.email]);
@@ -236,7 +237,7 @@ const MyProfileEdit = () => {
 
             setStudent(prev => ({
                 ...prev,
-                reg_image_url: imageUrl
+                image_url: imageUrl
             }));
 
             setErrors(prev => {
