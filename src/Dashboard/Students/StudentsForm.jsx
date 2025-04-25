@@ -58,13 +58,13 @@ const StudentForm = () => {
                     // Add 3-second loading delay
                     setTimeout(() => {
                         setIsLoading(false);
-                    }, 3000);
+                    }, 5000);
                 }
             } else {
                 // If no user email, still simulate 3-second delay
                 setTimeout(() => {
                     setIsLoading(false);
-                }, 3000);
+                }, 5000);
             }
         };
         checkExistingData();
@@ -110,6 +110,9 @@ const StudentForm = () => {
             mentor: "",
             idCardIssueDate: "",
             idCardExpiryDate: "",
+            fathersOccupation: "",
+            mothersOccupation: "",
+            localGuardianOccupation: "",
         }
     });
 
@@ -137,7 +140,10 @@ const StudentForm = () => {
         permanentAddress: false,
         nickName: false,
         // presentMobile: false,
-        socialNetworkId: false
+        socialNetworkId: false,
+        fathersOccupation: false,
+        mothersOccupation: false,
+        localGuardianOccupation: false
     });
 
     // State for collapsible sections
@@ -242,11 +248,33 @@ const StudentForm = () => {
         ]
     };
 
+    // const semesters = {
+    //     "Undergraduate": Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
+    //     "Graduate": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`),
+    //     "Diploma": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`)
+    // };
+    
     const semesters = {
-        "Undergraduate": Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
-        "Graduate": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`),
-        "Diploma": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`)
+        "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+        "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+        "Diploma": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`)
     };
+
+    // Helper function to get ordinal suffix (st, nd, rd, th)
+    function getOrdinalSuffix(i) {
+        const j = i % 10,
+            k = i % 100;
+        if (j === 1 && k !== 11) {
+            return "st";
+        }
+        if (j === 2 && k !== 12) {
+            return "nd";
+        }
+        if (j === 3 && k !== 13) {
+            return "rd";
+        }
+        return "th";
+    }
 
     const [availableDepartments, setAvailableDepartments] = useState([]);
     const [availableSemesters, setAvailableSemesters] = useState([]);
@@ -340,6 +368,9 @@ const StudentForm = () => {
                 mentor: data.mentor,
                 idCardIssueDate: data.idCardIssueDate,
                 idCardExpiryDate: data.idCardExpiryDate,
+                fathersOccupation: data.fathersOccupation,
+                mothersOccupation: data.mothersOccupation,
+                localGuardianOccupation: data.localGuardianOccupation,
             };
 
             const response = await axiosSecure.post("/students", studentData);
@@ -412,7 +443,7 @@ const StudentForm = () => {
                         {/* Personal Information Section */}
                         <div ref={personalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("personalInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Personal Information</h3>
@@ -751,10 +782,9 @@ const StudentForm = () => {
                         </div>
 
                         {/* Academic Information Section */}
-                        {/* Academic Information Section */}
                         <div ref={academicInfoRef} className="border border-teal-200 rounded-lg">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("academicInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Academic Information</h3>
@@ -764,7 +794,7 @@ const StudentForm = () => {
                             {openSections.academicInfo && (
                                 <div className="p-6 space-y-6">
                                     {/* Student Level */}
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {/* User ID */}
                                         <div>
                                             <label className="block">Student ID</label>
@@ -805,6 +835,39 @@ const StudentForm = () => {
                                             </div>
                                             {errors.mentor && (
                                                 <p className="text-red-500 text-sm mt-1">{errors.mentor.message}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* ID Card Dates */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                        {/* ID Card Issue Date */}
+                                        <div>
+                                            <label className="block">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardIssueDate", { required: "ID card issue date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardIssueDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardIssueDate.message}</p>
+                                            )}
+                                        </div>
+
+                                        {/* ID Card Expiry Date */}
+                                        <div>
+                                            <label className="block">ID Card Expiry Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardExpiryDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardExpiryDate.message}</p>
                                             )}
                                         </div>
                                     </div>
@@ -909,39 +972,6 @@ const StudentForm = () => {
                                             </div>
                                         )}
                                     </div>
-
-                                    {/* ID Card Dates */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
-                                        {/* ID Card Issue Date */}
-                                        <div>
-                                            <label className="block">ID Card Issue Date <span className="text-red-500">*</span></label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="date"
-                                                    {...register("idCardIssueDate", { required: "ID card issue date is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
-                                                />
-                                            </div>
-                                            {errors.idCardIssueDate && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.idCardIssueDate.message}</p>
-                                            )}
-                                        </div>
-
-                                        {/* ID Card Expiry Date */}
-                                        <div>
-                                            <label className="block">ID Card Expiry Date <span className="text-red-500">*</span></label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="date"
-                                                    {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
-                                                />
-                                            </div>
-                                            {errors.idCardExpiryDate && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.idCardExpiryDate.message}</p>
-                                            )}
-                                        </div>
-                                    </div>
                                 </div>
                             )}
                         </div>
@@ -949,7 +979,7 @@ const StudentForm = () => {
                         {/* Family Information Section */}
                         <div ref={familyInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("familyInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Family Information</h3>
@@ -957,9 +987,9 @@ const StudentForm = () => {
                             </div>
 
                             {openSections.familyInfo && (
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-10">
                                     {/* Father's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Father's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -1005,10 +1035,28 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.fathersNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Father's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("fathersOccupation", { required: "Father's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.fathersOccupation ? "" : "Enter guardian's occupation"}
+                                                    onFocus={() => handleFocus("fathersOccupation")}
+                                                    onBlur={() => handleBlur("fathersOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.fathersOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.fathersOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Mother's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Mother's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -1054,10 +1102,28 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.mothersNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Mother's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("mothersOccupation", { required: "Mother's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.mothersOccupation ? "" : "Enter mother's occupation"}
+                                                    onFocus={() => handleFocus("mothersOccupation")}
+                                                    onBlur={() => handleBlur("mothersOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.mothersOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.mothersOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Local Guardian Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Local Guardian's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -1105,6 +1171,24 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.localGuardianNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Local Guardian's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("localGuardianOccupation", { required: "Local guardian's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.localGuardianOccupation ? "" : "Enter father's occupation"}
+                                                    onFocus={() => handleFocus("localGuardianOccupation")}
+                                                    onBlur={() => handleBlur("localGuardianOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.localGuardianOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.localGuardianOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -1113,7 +1197,7 @@ const StudentForm = () => {
                         {/* Documents Section */}
                         <div ref={documentsRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("documents")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Documents</h3>

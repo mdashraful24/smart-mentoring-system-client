@@ -35,7 +35,7 @@ const StudentsProfileEdit = () => {
     ];
 
     const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
-        value: `${i + 1}`,
+        value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
         label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
     }));
 
