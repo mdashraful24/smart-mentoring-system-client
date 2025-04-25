@@ -225,7 +225,7 @@ const MyProfile = () => {
                                         {displayData(profileData.student_level)} • {displayData(profileData.department)}
                                     </p>
                                 </div>
-                                <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                <div className="hidden lg:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
                                     ID: {displayData(profileData.user_id)}
                                 </div>
                             </div>
@@ -238,7 +238,7 @@ const MyProfile = () => {
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {/* Student ID */}
-                                <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
+                                <span className="lg:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="user-id-tooltip"
                                     data-tooltip-content="Your student id"
                                 >

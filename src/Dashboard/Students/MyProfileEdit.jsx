@@ -31,7 +31,8 @@ const MyProfileEdit = () => {
         { value: "Computer Science", label: "Computer Science" },
         { value: "Electrical Engineering", label: "Electrical Engineering" },
         { value: "Mechanical Engineering", label: "Mechanical Engineering" },
-        { value: "Business Administration", label: "Business Administration" }
+        { value: "Business Administration", label: "Business Administration" },
+        { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
     ];
 
     const semesterOptions = Array.from({ length: 8 }, (_, i) => ({

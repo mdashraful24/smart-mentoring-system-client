@@ -1,8 +1,9 @@
 import { NavLink } from "react-router-dom";
-import useDataFetch from "../Hooks/useDataFetch";
+import { useContext } from "react";
+import { AuthContext } from "../Providers/AuthProviders";
 
 const StudentLayout = () => {
-    const { user } = useDataFetch();
+    const { user } = useContext(AuthContext);
 
     // Function to close the menu
     const closeMenu = () => setIsOpen(false);
