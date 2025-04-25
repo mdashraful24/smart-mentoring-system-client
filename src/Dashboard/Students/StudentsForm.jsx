@@ -108,6 +108,8 @@ const StudentForm = () => {
             semester: "",
             studentLevel: "",
             mentor: "",
+            idCardIssueDate: "",
+            idCardExpiryDate: "",
         }
     });
 
@@ -335,7 +337,9 @@ const StudentForm = () => {
                 department: data.department,
                 semester: data.semester,
                 studentLevel: data.studentLevel,
-                mentor: data.mentor
+                mentor: data.mentor,
+                idCardIssueDate: data.idCardIssueDate,
+                idCardExpiryDate: data.idCardExpiryDate,
             };
 
             const response = await axiosSecure.post("/students", studentData);
@@ -747,6 +751,7 @@ const StudentForm = () => {
                         </div>
 
                         {/* Academic Information Section */}
+                        {/* Academic Information Section */}
                         <div ref={academicInfoRef} className="border border-teal-200 rounded-lg">
                             <div
                                 className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
@@ -792,7 +797,6 @@ const StudentForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
-                                                    // {...register("mentor")}
                                                     {...register("mentor", { required: "Mentor name is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder="Enter your mentor's name"
@@ -824,7 +828,7 @@ const StudentForm = () => {
                                                     <label
                                                         htmlFor={`level-${level}`}
                                                         className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                            peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
                                                     >
                                                         {level === "Undergraduate" ? (
                                                             <FaSchool className="mr-2" />
@@ -904,6 +908,39 @@ const StudentForm = () => {
                                                 )}
                                             </div>
                                         )}
+                                    </div>
+
+                                    {/* ID Card Dates */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                        {/* ID Card Issue Date */}
+                                        <div>
+                                            <label className="block">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardIssueDate", { required: "ID card issue date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardIssueDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardIssueDate.message}</p>
+                                            )}
+                                        </div>
+
+                                        {/* ID Card Expiry Date */}
+                                        <div>
+                                            <label className="block">ID Card Expiry Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardExpiryDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardExpiryDate.message}</p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             )}
