@@ -692,7 +692,7 @@ const MyProfileEdit = () => {
                                 <FaUsers className="mr-2 text-teal-700" />
                                 Family Information
                             </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
                                 {/* Father's Name */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
@@ -712,6 +712,18 @@ const MyProfileEdit = () => {
                                         type="tel"
                                         name="fathers_number"
                                         value={student.fathers_number || ''}
+                                        onChange={handleChange}
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Father's Phone */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Father's Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="fathers_occupation"
+                                        value={student.fathers_occupation || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
@@ -741,6 +753,18 @@ const MyProfileEdit = () => {
                                     />
                                 </div>
 
+                                {/* Mother's Phone */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="mothers_occupation"
+                                        value={student.mothers_occupation || ''}
+                                        onChange={handleChange}
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
                                 {/* Local Guardian */}
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian</label>
@@ -755,11 +779,23 @@ const MyProfileEdit = () => {
 
                                 {/* Guardian's Phone */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Guardian's Phone</label>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian Phone</label>
                                     <input
                                         type="tel"
                                         name="local_guardian_number"
                                         value={student.local_guardian_number || ''}
+                                        onChange={handleChange}
+                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Guardian's Phone */}
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="local_guardian_occupation"
+                                        value={student.local_guardian_occupation || ''}
                                         onChange={handleChange}
                                         className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
                                     />
