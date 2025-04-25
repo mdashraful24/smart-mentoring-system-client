@@ -9,6 +9,7 @@ import {
     FaHome, FaFileAlt, FaInfoCircle
 } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
+import { NavLink, useNavigate } from 'react-router-dom';
 
 // Helper function to display data or N/A
 const displayData = (value) => value || 'N/A';
@@ -25,6 +26,7 @@ const InfoRow = ({ icon, label, value }) => (
 const StudentsProfile = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
 
     const {
         data: student,
@@ -150,17 +152,26 @@ const StudentsProfile = () => {
                 <title>Profile of {`${displayData(profileData.first_reg_name)} ${displayData(profileData.last_reg_name)}`} | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Show warning if using fallback data */}
-            {student === null && (
-                <div className="bg-yellow-100 border-l-4 border-yellow-500 text-center text-yellow-700 p-4 max-w-7xl mx-auto">
-                    <p>Please update your profile. Otherwise showing basic account information.</p>
-                </div>
-            )}
-
             {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-3 text-center bg-teal-50 p-3 shadow-md">
                 Profile of {`${displayData(profileData.first_reg_name)} ${displayData(profileData.last_reg_name)}`}
             </h2>
+
+            {/* Show warning if using fallback data */}
+            {student === null && (
+                <div className="bg-yellow-50 border-l-4 border-r-4 border-red-500 text-lg text-center p-4 max-w-7xl mx-auto">
+                    <p>
+                        Please{' '}
+                        <NavLink
+                            to="/studentForm"
+                            className="text-blue-500 font-medium hover:underline"
+                        >
+                            update your profile
+                        </NavLink>
+                        . Otherwise, your account will be deleted.
+                    </p>
+                </div>
+            )}
 
             <div className="px-5 max-w-7xl mx-auto mt-10">
                 {/* Profile Header */}

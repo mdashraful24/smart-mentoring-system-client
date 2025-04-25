@@ -140,7 +140,7 @@ const StudentForm = () => {
 
     // State for collapsible sections
     const [openSections, setOpenSections] = useState({
-        personalInfo: false,
+        personalInfo: true,
         academicInfo: false,
         addressInfo: false,
         additionalInfo: false,

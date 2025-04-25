@@ -24,22 +24,22 @@ const StudentLayout = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/studentForm"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Student Form
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
                             to="/studentProfileEdit"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
                                 }`
                             }> Profile Edit
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
+                            to="/studentForm"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                                }`
+                            }> Profile Update
                         </NavLink>
                     </li>
                 </>
