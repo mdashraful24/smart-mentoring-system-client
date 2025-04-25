@@ -11,7 +11,7 @@ import { Helmet } from "react-helmet-async";
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
-const StudentForm = () => {
+const MyProfileForm = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
@@ -19,35 +19,13 @@ const StudentForm = () => {
     const [hasExistingData, setHasExistingData] = useState(false);
 
     // Check if student data already exists
-    // useEffect(() => {
-    //     const checkExistingData = async () => {
-    //         if (user?.email) {
-    //             try {
-    //                 const res = await axiosSecure.get(`/students/email/${user.email}`);
-    //                 if (res.data) {
-    //                     setHasExistingData(true);
-    //                 }
-    //             } catch (error) {
-    //                 if (error.response?.status !== 404) {
-    //                     console.error("Error checking student data:", error);
-    //                     toast.error("Failed to check existing student data");
-    //                 }
-    //             } finally {
-    //                 setIsLoading(false); 
-    //             }
-    //         } else {
-    //             setIsLoading(false);
-    //         }
-    //     };
-    //     checkExistingData();
-    // }, [user, axiosSecure]);
     useEffect(() => {
         const checkExistingData = async () => {
             if (user?.email) {
                 try {
-                    const res = await axiosSecure.get(`/students/email/${user.email}`);
+                    const res = await axiosSecure.get(`/users/${user.email}`);
                     if (res.data) {
-                        setHasExistingData(true);
+                        setHasExistingData(false);
                     }
                 } catch (error) {
                     if (error.response?.status !== 404) {
@@ -58,13 +36,13 @@ const StudentForm = () => {
                     // Add 3-second loading delay
                     setTimeout(() => {
                         setIsLoading(false);
-                    }, 5000);
+                    }, 3000);
                 }
             } else {
                 // If no user email, still simulate 3-second delay
                 setTimeout(() => {
                     setIsLoading(false);
-                }, 5000);
+                }, 3000);
             }
         };
         checkExistingData();
@@ -248,12 +226,6 @@ const StudentForm = () => {
         ]
     };
 
-    // const semesters = {
-    //     "Undergraduate": Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
-    //     "Graduate": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`),
-    //     "Diploma": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`)
-    // };
-    
     const semesters = {
         "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
         "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
@@ -310,13 +282,8 @@ const StudentForm = () => {
     };
 
     const onSubmit = async (data) => {
-        if (hasExistingData) {
-            toast.error("You have already submitted your information.");
-            return;
-        }
-
         try {
-            // First upload the image to imgBB
+            // First upload the image to imgBB if it exists
             let imageUrl = "";
             if (data.nidImage) {
                 const imageFormData = new FormData();
@@ -336,56 +303,21 @@ const StudentForm = () => {
                 imageUrl = imgData.data.url;
             }
 
-            // Then send all data to your server including the image URL
-            const studentData = {
-                firstName: data.firstName,
-                lastName: data.lastName,
-                userId: data.userId,
-                email: data.email,
-                phoneNumber: data.phoneNumber,
-                role: data.role,
-                imageUrl: data.imageUrl,
-                fathersName: data.fathersName,
-                fathersNumber: data.fathersNumber,
-                mothersName: data.mothersName,
-                mothersNumber: data.mothersNumber,
-                localGuardianName: data.localGuardianName,
-                localGuardianNumber: data.localGuardianNumber,
-                bloodGroup: data.bloodGroup,
-                nidImage: imageUrl,
-                dateOfBirth: data.dateOfBirth,
-                gender: data.gender,
-                presentAddress: data.presentAddress,
-                permanentAddress: data.permanentAddress,
-                nickName: data.nickName,
-                maritalStatus: data.maritalStatus,
-                religion: data.religion,
-                nationality: data.nationality,
-                socialNetworkId: data.socialNetworkId,
-                department: data.department,
-                semester: data.semester,
-                studentLevel: data.studentLevel,
-                mentor: data.mentor,
-                idCardIssueDate: data.idCardIssueDate,
-                idCardExpiryDate: data.idCardExpiryDate,
-                fathersOccupation: data.fathersOccupation,
-                mothersOccupation: data.mothersOccupation,
-                localGuardianOccupation: data.localGuardianOccupation,
-            };
-
-            const response = await axiosSecure.post("/students", studentData);
+            // Send all data to update the user record
+            const response = await axiosSecure.put(`/users/${user.email}`, {
+                ...data,
+                nidImage: imageUrl
+            });
 
             console.log("Form submitted successfully:", response.data);
-            toast.success("Student information saved successfully!");
-            setHasExistingData(true); // Mark that data now exists
+            toast.success("Profile information saved successfully!");
 
-            // Reset form and redirect after successful submission
-            reset();
+            // Redirect to profile page
             navigate("/studentsProfile");
 
         } catch (error) {
             console.error("Error submitting form:", error);
-            toast.error("Failed to save student information. Please try again.");
+            toast.error("Failed to save profile information. Please try again.");
         }
     };
 
@@ -407,6 +339,7 @@ const StudentForm = () => {
         );
     }
 
+    // Check for existing data after loading is complete
     if (hasExistingData) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen">
@@ -527,33 +460,6 @@ const StudentForm = () => {
                                                 <FaPhone className="text-teal-800" />
                                             </div>
                                         </div>
-
-                                        {/* Present Mobile */}
-                                        {/* <div>
-                                                <label className="block">Present Mobile Number <span className="text-red-500">*</span></label>
-                                                <div className="flex items-center border-b border-teal-800">
-                                                    <input
-                                                        type="text"
-                                                        {...register("presentMobile", {
-                                                            required: "Mobile number is required",
-                                                            pattern: {
-                                                                value: /^01[3-9]\d{8}$/,
-                                                                message: "Invalid Bangladeshi mobile number"
-                                                            }
-                                                        })}
-                                                        className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                                        placeholder={focusedFields.presentMobile ? "" : "01XXXXXXXXX"}
-                                                        onFocus={() => handleFocus("presentMobile")}
-                                                        onBlur={() => handleBlur("presentMobile")}
-                                                    />
-                                                    <FaPhone className="text-teal-800" />
-                                                </div>
-                                                {errors.presentMobile && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.presentMobile.message}</p>
-                                                )}
-                                            </div> */}
 
                                         {/* Date of Birth */}
                                         <div>
@@ -1260,6 +1166,6 @@ const StudentForm = () => {
     );
 };
 
-export default StudentForm;
+export default MyProfileForm;
 
 // ⚠️

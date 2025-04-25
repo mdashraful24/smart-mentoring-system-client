@@ -4,12 +4,10 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../Providers/AuthProviders";
 import { toast } from "react-toastify";
 import UsersLayout from "../Layouts/UsersLayout";
-import useDataFetch from "../Hooks/useDataFetch";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { user, logOut } = useContext(AuthContext);
-  const { profileImage, isLoading } = useDataFetch();
   const navigate = useNavigate();
 
   const closeMenu = () => setIsOpen(false);
@@ -116,21 +114,15 @@ const Navbar = () => {
         <div className="flex items-center gap-5">
           {user ? (
             <div className="flex flex-row-reverse items-center gap-2">
-              {isLoading ? (
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600"></div>
-                </div>
-              ) : (
-                <img
-                  src={profileImage || user.image_url}
-                  alt={`${user.first_name}'s profile`}
-                  className="w-10 h-10 rounded-full object-cover border-2 border-white"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "/default-avatar.png";
-                  }}
-                />
-              )}
+              <img
+                src={user.image_url}
+                alt={`${user.first_name}'s profile`}
+                className="w-10 h-10 rounded-full object-cover border-2 border-white"
+                onError={(e) => {
+                  e.target.onerror = null;
+                  e.target.src = "/default-avatar.png";
+                }}
+              />
               <span className="md:text-lg truncate max-w-[120px]">
                 {user.first_name} {user.last_name}
               </span>

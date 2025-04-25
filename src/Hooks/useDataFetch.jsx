@@ -1,37 +1,29 @@
-import { useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useContext } from "react";
 import { AuthContext } from "../Providers/AuthProviders";
 import useAxiosSecure from "./useAxiosSecure";
 
-const useDataFetch = () => {
+const useStudentInfo = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
 
-    const {
-        data: student,
-        isLoading,
-        isError,
-        error
-    } = useQuery({
+    const { data, isLoading, error, isError } = useQuery({
         queryKey: ['student', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/students/email/${user.email}`);
+            const res = await axiosSecure.get(`/users/${user.email}`);
             return res.data;
         },
         enabled: !!user?.email,
     });
 
-    // Get the prioritized image URL
-    const profileImage = student?.reg_image_url || user?.image_url || null;
-
     return {
-        profileImage,
+        user,
+        student: data,
         isLoading,
-        isError,
         error,
-        student,
-        user
+        isError,
+        profileImage: data?.reg_image_url || user?.image_url || "/default-avatar.png"
     };
 };
 
-export default useDataFetch;
+export default useStudentInfo;

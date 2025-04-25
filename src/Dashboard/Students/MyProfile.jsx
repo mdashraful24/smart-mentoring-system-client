@@ -6,7 +6,7 @@ import useAxiosSecure from '../../Hooks/useAxiosSecure';
 import {
     FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars,
     FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
-    FaHome, FaFileAlt, FaInfoCircle
+    FaHome, FaFileAlt, FaInfoCircle, FaCalendarAlt
 } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 import { NavLink, useNavigate } from 'react-router-dom';
@@ -23,13 +23,13 @@ const InfoRow = ({ icon, label, value }) => (
     </div>
 );
 
-const StudentsProfile = () => {
+const MyProfile = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
 
     const {
-        data: student,
+        data: studentData,
         isLoading,
         isError,
         error
@@ -37,7 +37,7 @@ const StudentsProfile = () => {
         queryKey: ['student', user?.email],
         queryFn: async () => {
             try {
-                const res = await axiosSecure.get(`/students/email/${user.email}`);
+                const res = await axiosSecure.get(`/users/${user.email}`);
                 return res.data;
             } catch (err) {
                 if (err.response?.status === 404) {
@@ -61,14 +61,14 @@ const StudentsProfile = () => {
     }
 
     // Determine which data to use
-    const profileData = student === null ? {
+    const profileData = studentData === null ? {
         // Fallback to user data when student not found (404)
-        first_reg_name: user.first_name,
-        last_reg_name: user.last_name,
-        reg_email: user.email,
-        reg_phone_number: user.phone_number,
-        user_reg_id: user.user_id,
-        reg_image_url: user.image_url,
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_number,
+        user_id: user.user_id,
+        image_url: user.image_url,
         student_level: 'N/A',
         department: 'N/A',
         semester: 'N/A',
@@ -90,14 +90,14 @@ const StudentsProfile = () => {
         nid_image_url: null,
         mentor_name: null,
         nick_name: null
-    } : student || {
-        // Fallback in case student is undefined
-        first_reg_name: user.first_name,
-        last_reg_name: user.last_name,
-        reg_email: user.email,
-        reg_phone_number: user.phone_number,
-        user_reg_id: user.user_id,
-        reg_image_url: user.image_url,
+    } : studentData || {
+        // Fallback in case studentData is undefined
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_number,
+        user_id: user.user_id,
+        image_url: user.image_url,
         student_level: 'N/A',
         department: 'N/A',
         semester: 'N/A',
@@ -127,7 +127,7 @@ const StudentsProfile = () => {
         })
         : 'N/A';
 
-    const isProfileOwner = user?.email === profileData?.reg_email;
+    const isProfileOwner = user?.email === profileData?.email;
 
     // If there's an error other than 404, show error message
     if (isError && error.response?.status !== 404) {
@@ -149,16 +149,16 @@ const StudentsProfile = () => {
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <Helmet>
-                <title>Profile of {`${displayData(profileData.first_reg_name)} ${displayData(profileData.last_reg_name)}`} | Smart Mentoring System</title>
+                <title>Profile of {`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`} | Smart Mentoring System</title>
             </Helmet>
 
             {/* Title */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-3 text-center bg-teal-50 p-3 shadow-md">
-                Profile of {`${displayData(profileData.first_reg_name)} ${displayData(profileData.last_reg_name)}`}
+                Profile of {`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
             </h2>
 
             {/* Show warning if using fallback data */}
-            {student === null && (
+            {studentData === null && (
                 <div className="bg-yellow-50 border-l-4 border-r-4 border-red-500 text-lg text-center p-4 max-w-7xl mx-auto">
                     <p>
                         Please{' '}
@@ -182,8 +182,8 @@ const StudentsProfile = () => {
                             <div className="relative">
                                 <img
                                     className="h-48 w-48 rounded-full object-cover border-4 border-white shadow-lg"
-                                    src={profileData.reg_image_url || user.image_url}
-                                    alt={`${displayData(profileData.first_reg_name)} ${displayData(profileData.last_reg_name)}`}
+                                    src={profileData.image_url || user.image_url}
+                                    alt={`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
                                 />
                                 {profileData.nick_name && (
                                     <div className="absolute -bottom-2 left-0 right-0 text-center">
@@ -219,33 +219,33 @@ const StudentsProfile = () => {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <h1 className="text-3xl font-bold text-gray-800">
-                                        {displayData(profileData.first_reg_name)} {displayData(profileData.last_reg_name)}
+                                        {displayData(profileData.first_name)} {displayData(profileData.last_name)}
                                     </h1>
                                     <p className="text-teal-600 font-medium mt-1">
                                         {displayData(profileData.student_level)} • {displayData(profileData.department)}
                                     </p>
                                 </div>
                                 <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
-                                    ID: {displayData(profileData.user_reg_id)}
+                                    ID: {displayData(profileData.user_id)}
                                 </div>
                             </div>
 
                             <div className="mt-6 space-y-2">
-                                <InfoRow icon={<FaEnvelope />} label="Email" value={profileData.reg_email} />
-                                <InfoRow icon={<FaPhone />} label="Phone" value={profileData.reg_phone_number} />
+                                <InfoRow icon={<FaEnvelope />} label="Email" value={profileData.email} />
+                                <InfoRow icon={<FaPhone />} label="Phone" value={profileData.phone_number} />
                                 <InfoRow icon={<FaBook />} label="Semester" value={profileData.semester} />
                             </div>
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {/* Student ID */}
                                 <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
-                                    data-tooltip-id="user-reg-id-tooltip"
+                                    data-tooltip-id="user-id-tooltip"
                                     data-tooltip-content="Your student id"
                                 >
-                                    ID: {displayData(profileData.user_reg_id)}
+                                    ID: {displayData(profileData.user_id)}
                                 </span>
                                 <Tooltip
-                                    id="user-reg-id-tooltip"
+                                    id="user-id-tooltip"
                                     place="bottom"
                                     effect="solid"
                                     className="z-50"
@@ -313,7 +313,7 @@ const StudentsProfile = () => {
                                             data-tooltip-id="mentor-tooltip"
                                             data-tooltip-content="Your assigned academic mentor"
                                         >
-                                            {displayData(profileData.mentor_name)}
+                                            <FaUserTie className="mr-1" /> {displayData(profileData.mentor_name)}
                                         </span>
                                         <Tooltip
                                             id="mentor-tooltip"
@@ -448,4 +448,4 @@ const StudentsProfile = () => {
     );
 };
 
-export default StudentsProfile;
+export default MyProfile;
