@@ -4,10 +4,11 @@ import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import Dashboard from "../Pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
-import StudentsForm from "../Dashboard/Students/StudentsForm";
-import StudentsProfile from "../Dashboard/Students/StudentsProfile";
-import StudentsProfileEdit from "../Dashboard/Students/StudentsProfileEdit";
+import MyProfileEdit from "../Dashboard/Students/MyProfileEdit";
 import AuthProvider from "../Providers/AuthProviders";
+import MyProfile from "../Dashboard/Students/MyProfile";
+import MyProfileForm from "../Dashboard/Students/MyProfileForm";
+import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
 
 const router = createBrowserRouter([
   {
@@ -28,19 +29,21 @@ const router = createBrowserRouter([
         path: "dashboard",
         element: <PrivateRoute><Dashboard></Dashboard></PrivateRoute>
       },
-
-      // Student Panel
       {
-        path:"studentForm",
-        element: <StudentsForm></StudentsForm>
+        path: "studentForm",
+        element: <MyProfileForm></MyProfileForm>
       },
       {
         path: "studentsProfile",
-        element: <StudentsProfile></StudentsProfile>
+        element: <MyProfile></MyProfile>
       },
       {
         path: "studentProfileEdit",
-        element: <StudentsProfileEdit></StudentsProfileEdit>
+        element: <MyProfileEdit></MyProfileEdit>
+      },
+      {
+        path: "courseCounselling",
+        element: <CourseCounselling></CourseCounselling>
       }
     ],
   },

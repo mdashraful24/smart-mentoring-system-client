@@ -1,0 +1,622 @@
+import { Helmet } from "react-helmet-async";
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
+import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-icons/fi";
+import DropdownButton from "./DropdownButton";
+import DropdownList from "./DropdownList";
+import Swal from "sweetalert2";
+import useDataFetch from "../../../Hooks/useDataFetch";
+
+// Custom SweetAlert2 configuration
+const showAlert = {
+    success: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'success',
+            background: '#f0fdfa',
+            color: '#134e4a',
+            iconColor: '#0d9488',
+            confirmButtonText: 'OK',
+            width: '32rem',
+            padding: '2rem',
+            backdrop: `
+                rgba(16,185,129,0.1)
+                url("/images/confetti-teal.svg")
+                center top
+                no-repeat
+            `,
+            customClass: {
+                container: 'z-[99999]',
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                title: 'text-2xl font-bold text-teal-800',
+                htmlContainer: 'text-gray-700',
+                confirmButton: `
+                    bg-gradient-to-r from-teal-600 to-teal-500
+                    text-white font-medium py-2.5 px-6 rounded-lg
+                    shadow-md hover:shadow-lg transition-all duration-300
+                    focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                `,
+                closeButton: `
+                    hover:bg-teal-100/50 rounded-full p-1 transition-colors
+                `
+            },
+            buttonsStyling: false,
+            showClass: {
+                popup: 'animate__animated animate__fadeInDown animate__faster'
+            },
+            hideClass: {
+                popup: 'animate__animated animate__fadeOutUp animate__faster'
+            }
+        });
+    },
+    warning: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'warning',
+            background: '#fffbeb',
+            color: '#78350f',
+            iconColor: '#d97706',
+            confirmButtonText: 'Got it!',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                bg-gradient-to-r from-amber-500 to-amber-600
+                text-white font-medium py-2.5 px-6 rounded-lg
+                shadow-md hover:shadow-lg transition-all duration-300
+            `,
+                popup: 'rounded-2xl shadow-xl border border-white/30'
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    },
+    error: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'error',
+            background: '#fef2f2',
+            color: '#7f1d1d',
+            iconColor: '#dc2626',
+            confirmButtonText: 'Try again',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                bg-gradient-to-r from-red-500 to-red-600
+                text-white font-medium py-2.5 px-6 rounded-lg
+                shadow-md hover:shadow-lg transition-all duration-300
+            `,
+                popup: 'rounded-2xl shadow-xl border border-white/30'
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    }
+};
+
+// Generate Automatically Semester
+const generateSeasonalSemesters = () => {
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth(); // 0-11 (Jan-Dec)
+
+    // Determine current season
+    let currentSeason;
+    if (currentMonth >= 1 && currentMonth <= 4) { // Feb-May (Spring)
+        currentSeason = 'Spring';
+    } else if (currentMonth >= 5 && currentMonth <= 7) { // Jun-Aug (Summer)
+        currentSeason = 'Summer';
+    } else { // Sep-Jan (Fall)
+        currentSeason = 'Fall';
+    }
+
+    const seasons = ['Spring', 'Summer', 'Fall'];
+    const semesters = [];
+
+    // Generate semesters for current year and next 2 years
+    for (let yearOffset = 0; yearOffset < 3; yearOffset++) {
+        const year = currentYear + yearOffset;
+
+        // Only include future seasons for current year
+        const startSeason = year === currentYear ?
+            seasons.indexOf(currentSeason) : 0;
+
+        for (let i = startSeason; i < seasons.length; i++) {
+            const semester = `${seasons[i]} ${year}`;
+            const isCurrent = year === currentYear && seasons[i] === currentSeason;
+
+            semesters.push({
+                value: semester,
+                label: semester,
+                isCurrent
+            });
+        }
+    }
+
+    return semesters;
+};
+
+// Start component
+const CourseCounselling = () => {
+    const axiosSecure = useAxiosSecure();
+    const { user } = useDataFetch();
+    const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
+    const [activeTab, setActiveTab] = useState("toMentor");
+    const [selectedSemester, setSelectedSemester] = useState("");
+    const [studentId, setStudentId] = useState("");
+    const [studentName, setStudentName] = useState("");
+    const [studentData, setStudentData] = useState(null);
+    const [showReasonDropdown, setShowReasonDropdown] = useState(false);
+    const [selectedReason, setSelectedReason] = useState("");
+    const [showSemesterDropdown, setShowSemesterDropdown] = useState(false);
+    const [students, setStudents] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
+    const [additionalNotes, setAdditionalNotes] = useState("");
+    const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
+    const [isNotesFocused, setIsNotesFocused] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+
+    // Counselling reason
+    const reasons = [
+        "Result",
+        "Registration",
+        "Attendance",
+        "Class Monitoring",
+        "Academic Discussion",
+        "Personal Dialogue",
+        "Motivational Talk",
+        "Career Building",
+        "Payment Due",
+        "Extracurricular Activities"
+    ];
+
+    // Replace your current semesters array with:
+    const semesters = generateSeasonalSemesters();
+
+    useEffect(() => {
+        const fetchStudents = async () => {
+            try {
+                setLoading(true);
+                const response = await axiosSecure.get("/users");
+                const studentUsers = response.data.filter(user => user.role === "student");
+                setStudents(studentUsers);
+                setLoading(false);
+            } catch (err) {
+                console.error("Error fetching students:", err);
+                setError("Failed to load student data");
+                setLoading(false);
+                showAlert.error("Error", "Failed to load student data");
+            }
+        };
+
+        fetchStudents();
+    }, [axiosSecure]);
+
+    useEffect(() => {
+        if (studentId && students.length > 0) {
+            const foundStudent = students.find(student =>
+                student.user_id === studentId ||
+                student.id.toString() === studentId
+            );
+
+            if (foundStudent) {
+                setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+                setStudentData(foundStudent);
+                if (foundStudent.semester && !selectedSemester) {
+                    setSelectedSemester(foundStudent.semester);
+                }
+            } else {
+                setStudentName("Student not found");
+                setStudentData(null);
+            }
+        } else {
+            setStudentName("");
+            setStudentData(null);
+        }
+    }, [studentId, students, selectedSemester]);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!selectedSemester || !studentId || !selectedReason) {
+            showAlert.warning("Incomplete Form", "Please fill all required fields");
+            return;
+        }
+
+        try {
+            setSubmitting(true);
+            const requestData = {
+                student_user_id: studentData?.user_id,
+                student_name: studentName,
+                semester: selectedSemester,
+                reason: selectedReason,
+                additional_notes: additionalNotes,
+                request_date: new Date().toISOString(),
+                mentor_name: studentData?.mentor_name || "Not assigned",
+                mentor_user_id: user?.user_id || user?.id,
+                mentor_email: user?.email,
+                student_email: studentData?.email,
+                student_department: studentData?.department,
+                student_phone: studentData?.phone_number,
+                status: "pending"
+            };
+
+            await axiosSecure.post("/counselling-requests", requestData);
+            showAlert.success("Success!", "Counselling request submitted successfully!");
+
+            // Reset form
+            setStudentId("");
+            setSelectedReason("");
+            setSelectedSemester("");
+            setAdditionalNotes("");
+        } catch (err) {
+            console.error("Error submitting request:", err);
+            showAlert.error("Error", "Failed to submit request. Please try again.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <div className='pt-16 pb-8 min-h-screen'>
+            <Helmet>
+                <title>Course Counselling | Smart Mentoring System</title>
+            </Helmet>
+
+            <div className="flex flex-row justify-between lg:justify-around items-center text-teal-800 bg-teal-50 p-3 px-5 mb-16 gap-4">
+                <h2 className="text-xl md:text-3xl font-bold text-teal-800">
+                    Course Counselling
+                </h2>
+                <motion.button
+                    onClick={() => setIsIntroModalOpen(true)}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.98 }}
+                    className="px-5 py-2.5 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg 
+                        hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                >
+                    <FiMessageSquare className="mr-2" />
+                    Instruction
+                </motion.button>
+            </div>
+
+            <div className="max-w-6xl mx-auto px-5">
+                <div className="flex justify-center mb-8">
+                    <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
+                        <motion.button
+                            onClick={() => setActiveTab("toMentor")}
+                            whileTap={{ scale: 0.98 }}
+                            className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
+                                ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
+                                : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
+                                }`}
+                        >
+                            <FiUser className="mr-2" />
+                            Request to Mentor
+                        </motion.button>
+                        <motion.button
+                            onClick={() => setActiveTab("fromMentor")}
+                            whileTap={{ scale: 0.98 }}
+                            className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
+                                ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
+                                : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
+                                }`}
+                        >
+                            <FiUser className="mr-2" />
+                            Request from Mentor
+                        </motion.button>
+                    </div>
+                </div>
+
+                {loading && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-40"
+                    >
+                        <div className="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-600"></div>
+                        <p className="mt-3 text-teal-700 font-medium">Loading student data...</p>
+                    </motion.div>
+                )}
+
+                {error && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm"
+                        role="alert"
+                    >
+                        <div className="flex items-center">
+                            <FiX className="h-5 w-5 mr-2" />
+                            <p className="font-medium">{error}</p>
+                        </div>
+                    </motion.div>
+                )}
+
+                {activeTab === "toMentor" && !loading && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="bg-white/90 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30 mb-8"
+                    >
+                        <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-8 flex items-center">
+                            <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
+                                <FiBook className="text-teal-600" />
+                            </span>
+                            Request Counselling Session
+                        </h3>
+
+                        <div className="mb-8">
+                            <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                                Select Semester <span className="text-red-500">*</span>
+                            </label>
+                            <div onClick={() => setShowSemesterDropdown(true)}>
+                                <DropdownButton
+                                    isOpen={showSemesterDropdown}
+                                    onClick={() => { }}
+                                    selectedValue={selectedSemester}
+                                    placeholder="Select your semester"
+                                    icon={<FiCalendar />}
+                                />
+                            </div>
+
+                            {/* After Modify */}
+                            <DropdownList
+                                items={semesters.map(sem => sem.value)}
+                                isVisible={showSemesterDropdown}
+                                onSelect={(semester) => setSelectedSemester(semester)}
+                                onClose={() => setShowSemesterDropdown(false)}
+                                selectedValue={selectedSemester}
+                                title="Select Semester"
+                            // highlightItem={semesters.find(sem => sem.isCurrent)?.value}
+                            />
+                        </div>
+
+                        {/* Student ID Input */}
+                        <div className="mb-8">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                                Student ID <span className="text-red-500">*</span>
+                            </label>
+                            <div className="relative">
+                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <FiUser className="h-8 w-8 text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                </div>
+                                <input
+                                    type="text"
+                                    value={studentId}
+                                    onChange={(e) => setStudentId(e.target.value)}
+                                    onFocus={() => setIsStudentIdFocused(true)}
+                                    onBlur={() => setIsStudentIdFocused(false)}
+                                    className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                    placeholder={!isStudentIdFocused && studentId === "" ? "Enter your student ID" : ""}
+                                />
+                            </div>
+                            {studentName && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    transition={{ duration: 0.3 }}
+                                    className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                >
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                                        <div>
+                                            <p className="text-xs pb-0.5">Student Name</p>
+                                            <p className="font-medium text-teal-800 truncate">{studentName}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs pb-0.5">Department</p>
+                                            <p className="font-medium text-teal-800 truncate">{studentData?.department || "-"}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-xs pb-0.5">Assigned Mentor</p>
+                                            <p className="font-medium text-teal-800">
+                                                {studentData?.mentor_name || "Not assigned"}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </div>
+
+                        <div className="mb-8">
+                            <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                                Counselling Reason <span className="text-red-500">*</span>
+                            </label>
+                            <div onClick={() => setShowReasonDropdown(true)}>
+                                <DropdownButton
+                                    isOpen={showReasonDropdown}
+                                    onClick={() => { }}
+                                    selectedValue={selectedReason}
+                                    placeholder="Select counselling reason"
+                                    icon={<FiMessageSquare />}
+                                />
+                            </div>
+                            <DropdownList
+                                items={reasons}
+                                isVisible={showReasonDropdown}
+                                onSelect={(reason) => {
+                                    setSelectedReason(reason);
+                                }}
+                                onClose={() => setShowReasonDropdown(false)}
+                                selectedValue={selectedReason}
+                                title="Select Counselling Reason"
+                            />
+                        </div>
+
+                        {/* Modified Additional Notes Textarea */}
+                        <div className="mb-8">
+                            <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                                Additional Notes (Optional)
+                            </label>
+                            <textarea
+                                rows="4"
+                                value={additionalNotes}
+                                onChange={(e) => setAdditionalNotes(e.target.value)}
+                                onFocus={() => setIsNotesFocused(true)}
+                                onBlur={() => setIsNotesFocused(false)}
+                                className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                placeholder={!isNotesFocused && additionalNotes === "" ? "Any specific topics you'd like to discuss..." : ""}
+                            />
+                        </div>
+
+                        {/* Submit Button */}
+                        <motion.button
+                            onClick={handleSubmit}
+                            whileHover={{ scale: 1.02 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
+                font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
+                flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={!selectedSemester || !studentId || !selectedReason || submitting}
+                        >
+                            {submitting ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Processing...
+                                </>
+                            ) : (
+                                <>
+                                    <FiSend className="mr-2" />
+                                    Submit Request
+                                </>
+                            )}
+                        </motion.button>
+                    </motion.div>
+                )}
+
+                {activeTab === "fromMentor" && !loading && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="bg-white/80 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30 text-center"
+                    >
+                        <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 flex items-center justify-center">
+                            <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
+                                <FiUser className="text-teal-600" />
+                            </span>
+                            Counselling Requests from Mentor
+                        </h3>
+                        <p className="text-gray-600 mb-6">View and manage counselling sessions requested by your mentor.</p>
+                        <div className="mt-6 p-8 border-2 border-dashed border-gray-300/50 rounded-xl bg-white/50">
+                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            <p className="mt-2 text-sm text-gray-600">No counselling requests from mentor yet</p>
+                        </div>
+                    </motion.div>
+                )}
+            </div>
+
+            <AnimatePresence>
+                {isIntroModalOpen && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+                        onClick={() => setIsIntroModalOpen(false)}
+                    >
+                        <motion.div
+                            initial={{ scale: 0.9, y: 20 }}
+                            animate={{ scale: 1, y: 0 }}
+                            exit={{ scale: 0.9, y: 20 }}
+                            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white/30"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="p-5 lg:p-8">
+                                <div className="flex justify-between items-start mb-6">
+                                    <h3 className="text-xl md:text-2xl font-bold text-teal-800">About Course Counselling</h3>
+                                    <button
+                                        onClick={() => setIsIntroModalOpen(false)}
+                                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100/50"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-5 text-gray-700">
+                                    <div className="flex items-start">
+                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <p>
+                                            Our <span className="font-semibold text-teal-700">Course Counselling</span> service connects students with experienced mentors for personalized academic guidance through scheduled one-on-one sessions.
+                                        </p>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <p>
+                                            <span className="font-semibold text-teal-700">Request to Mentor:</span> Initiate a counselling session by selecting your current semester, providing your student ID, and specifying the reason for counselling. Your assigned mentor will be notified automatically.
+                                        </p>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <p>
+                                            <span className="font-semibold text-teal-700">Request from Mentor:</span> View and respond to invitations for group sessions or individual follow-ups initiated by your mentor. You'll receive notifications when new requests are available.
+                                        </p>
+                                    </div>
+                                    <div className="flex items-start">
+                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
+                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <p>
+                                            All counselling sessions are tracked in your academic profile, creating a comprehensive record for future reference and progress monitoring. You can review past sessions and mentor recommendations anytime.
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div className="mt-8 pt-5 border-t border-gray-200/50">
+                                    <motion.button
+                                        onClick={() => setIsIntroModalOpen(false)}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-lg hover:shadow-lg transition-all duration-300 w-full font-medium"
+                                    >
+                                        Got It!
+                                    </motion.button>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+};
+
+export default CourseCounselling;
+
+
+
+// ⚠️

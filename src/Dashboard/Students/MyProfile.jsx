@@ -3,40 +3,53 @@ import { Tooltip } from 'react-tooltip';
 import { useContext } from 'react';
 import { AuthContext } from '../../Providers/AuthProviders';
 import useAxiosSecure from '../../Hooks/useAxiosSecure';
-import {
-    FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars,
-    FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
-    FaHome, FaFileAlt, FaInfoCircle
-} from 'react-icons/fa';
+import { FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars, FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie, FaHome, FaFileAlt, FaCalendarAlt } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
+import { NavLink, useNavigate } from 'react-router-dom';
 
+// Helper function to display data or N/A
+const displayData = (value) => value || 'N/A';
+
+// All icons, label, value control
 const InfoRow = ({ icon, label, value }) => (
     <div className="flex items-center">
         <span className="text-teal-600 mr-2">{icon}</span>
         <span className="font-medium w-40">{label}:</span>
-        <span className="text-gray-700">{value}</span>
+        <span className="text-gray-700">{displayData(value)}</span>
     </div>
 );
 
-const StudentsProfile = () => {
+// Start component
+const MyProfile = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
 
     const {
-        data: student,
+        data: studentData,
         isLoading,
         isError,
         error
     } = useQuery({
         queryKey: ['student', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/students/email/${user.email}`);
-            return res.data;
+            try {
+                const res = await axiosSecure.get(`/users/${user.email}`);
+                return res.data;
+            } catch (err) {
+                if (err.response?.status === 404) {
+                    // Return null if student not found (404)
+                    return null;
+                }
+                // Re-throw other errors
+                throw err;
+            }
         },
         enabled: !!user?.email,
         retry: 1
     });
 
+    // Loading spinner
     if (!user || isLoading) {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
@@ -46,7 +59,101 @@ const StudentsProfile = () => {
         );
     }
 
-    if (isError) {
+    // Determine which data to use
+    const profileData = studentData === null ? {
+        // Fallback to user data when student not found (404)
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_number,
+        user_id: user.user_id,
+        image_url: user.image_url,
+        student_level: 'N/A',
+        department: 'N/A',
+        semester: 'N/A',
+        blood_group: 'N/A',
+        gender: 'N/A',
+        date_of_birth: null,
+        marital_status: 'N/A',
+        religion: 'N/A',
+        nationality: 'N/A',
+        social_network_id: null,
+        fathers_name: 'N/A',
+        fathers_number: 'N/A',
+        mothers_name: 'N/A',
+        mothers_number: 'N/A',
+        local_guardian_name: 'N/A',
+        local_guardian_number: 'N/A',
+        present_address: 'N/A',
+        permanent_address: 'N/A',
+        nid_image_url: null,
+        mentor_name: null,
+        nick_name: null,
+        fathers_occupation: 'N/A',
+        mothers_occupation: 'N/A',
+        local_guardian_occupation: 'N/A',
+        id_card_issue_date: null,
+        id_card_expiry_date: null
+    } : studentData || {
+        // Fallback in case studentData is undefined
+        first_name: user.first_name,
+        last_name: user.last_name,
+        email: user.email,
+        phone_number: user.phone_number,
+        user_id: user.user_id,
+        image_url: user.image_url,
+        student_level: 'N/A',
+        department: 'N/A',
+        semester: 'N/A',
+        blood_group: 'N/A',
+        gender: 'N/A',
+        date_of_birth: null,
+        marital_status: 'N/A',
+        religion: 'N/A',
+        nationality: 'N/A',
+        social_network_id: null,
+        fathers_name: 'N/A',
+        fathers_number: 'N/A',
+        mothers_name: 'N/A',
+        mothers_number: 'N/A',
+        local_guardian_name: 'N/A',
+        local_guardian_number: 'N/A',
+        present_address: 'N/A',
+        permanent_address: 'N/A',
+        nid_image_url: null,
+        mentor_name: null,
+        nick_name: null,
+        fathers_occupation: 'N/A',
+        mothers_occupation: 'N/A',
+        local_guardian_occupation: 'N/A',
+        id_card_issue_date: null,
+        id_card_expiry_date: null
+    };
+
+    // Date format related codes
+    const formattedDateOfBirth = profileData.date_of_birth
+        ? new Date(profileData.date_of_birth).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'N/A';
+
+    const formattedIdCardIssueDate = profileData.id_card_issue_date
+        ? new Date(profileData.id_card_issue_date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'N/A';
+
+    const formattedIdCardExpiryDate = profileData.id_card_expiry_date
+        ? new Date(profileData.id_card_expiry_date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'N/A';
+
+    // Confirm owner profile
+    const isProfileOwner = user?.email === profileData?.email;
+
+    // If there's an error other than 404, show error message
+    if (isError && error.response?.status !== 404) {
         return (
             <div className="pt-20 pb-10 text-center min-h-screen">
                 <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded max-w-md mx-auto">
@@ -62,34 +169,32 @@ const StudentsProfile = () => {
         );
     }
 
-    if (!student) {
-        return (
-            <div className="pt-20 pb-10 text-center min-h-screen">
-                <div className="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded max-w-md mx-auto">
-                    <p>No student data found for {user.email}</p>
-                </div>
-            </div>
-        );
-    }
-
-    const formattedDateOfBirth = student.date_of_birth
-        ? new Date(student.date_of_birth).toLocaleDateString('en-US', {
-            year: 'numeric', month: 'long', day: 'numeric'
-        })
-        : 'Not specified';
-
-    const isProfileOwner = user?.email === student?.reg_email;
-
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <Helmet>
-                <title>Profile of {`${student.first_reg_name} ${student.last_reg_name}`} | Smart Mentoring System</title>
+                <title>Profile of {`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`} | Smart Mentoring System</title>
             </Helmet>
 
             {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
-                Profile of {`${student.first_reg_name} ${student.last_reg_name}`}
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-3 text-center bg-teal-50 p-3 shadow-md">
+                Profile of {`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
             </h2>
+
+            {/* Show warning if using fallback data */}
+            {studentData === null && (
+                <div className="bg-yellow-50 border-l-4 border-r-4 border-red-500 text-lg text-center p-4 max-w-7xl mx-auto">
+                    <p>
+                        Please{' '}
+                        <NavLink
+                            to="/studentForm"
+                            className="text-blue-500 font-medium hover:underline"
+                        >
+                            update your profile
+                        </NavLink>
+                        . Otherwise, your account will be deleted.
+                    </p>
+                </div>
+            )}
 
             <div className="px-5 max-w-7xl mx-auto mt-10">
                 {/* Profile Header */}
@@ -100,18 +205,17 @@ const StudentsProfile = () => {
                             <div className="relative">
                                 <img
                                     className="h-48 w-48 rounded-full object-cover border-4 border-white shadow-lg"
-                                    src={student.reg_image_url || "https://randomuser.me/api/portraits/men/32.jpg"}
-                                    alt={`${student.first_reg_name} ${student.last_reg_name}`}
+                                    src={profileData.image_url || user.image_url}
+                                    alt={`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
                                 />
-                                {student.nick_name && (
+                                {profileData.nick_name && (
                                     <div className="absolute -bottom-2 left-0 right-0 text-center">
                                         <span
                                             className="inline-block px-3 py-1 text-sm font-semibold bg-teal-600 text-white rounded-full shadow-md"
                                             data-tooltip-id="nickname-tooltip"
                                             data-tooltip-content="This is your preferred nickname"
                                         >
-                                            {student.nick_name}
-                                            {/* <FaInfoCircle className="ml-1 inline text-white text-xs" /> */}
+                                            {displayData(profileData.nick_name)}
                                         </span>
                                         <Tooltip
                                             id="nickname-tooltip"
@@ -138,33 +242,33 @@ const StudentsProfile = () => {
                             <div className="flex justify-between items-start">
                                 <div>
                                     <h1 className="text-3xl font-bold text-gray-800">
-                                        {student.first_reg_name} {student.last_reg_name}
+                                        {displayData(profileData.first_name)} {displayData(profileData.last_name)}
                                     </h1>
                                     <p className="text-teal-600 font-medium mt-1">
-                                        {student.student_level} • {student.department}
+                                        {displayData(profileData.student_level)} • {displayData(profileData.department)}
                                     </p>
                                 </div>
-                                <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
-                                    ID: {student.user_reg_id}
+                                <div className="hidden lg:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                    ID: {displayData(profileData.user_id)}
                                 </div>
                             </div>
 
                             <div className="mt-6 space-y-2">
-                                <InfoRow icon={<FaEnvelope />} label="Email" value={student.reg_email} />
-                                <InfoRow icon={<FaPhone />} label="Phone" value={student.reg_phone_number} />
-                                <InfoRow icon={<FaBook />} label="Semester" value={student.semester} />
+                                <InfoRow icon={<FaEnvelope />} label="Email" value={profileData.email} />
+                                <InfoRow icon={<FaPhone />} label="Phone" value={profileData.phone_number} />
+                                <InfoRow icon={<FaBook />} label="Semester" value={profileData.semester} />
                             </div>
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {/* Student ID */}
-                                <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
-                                    data-tooltip-id="user-reg-id-tooltip"
+                                <span className="lg:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
+                                    data-tooltip-id="user-id-tooltip"
                                     data-tooltip-content="Your student id"
                                 >
-                                    ID: {student.user_reg_id}
+                                    ID: {displayData(profileData.user_id)}
                                 </span>
                                 <Tooltip
-                                    id="user-reg-id-tooltip"
+                                    id="user-id-tooltip"
                                     place="bottom"
                                     effect="solid"
                                     className="z-50"
@@ -178,14 +282,64 @@ const StudentsProfile = () => {
                                     }}
                                 />
 
+                                {/* Valid ID */}
+                                {profileData.id_card_expiry_date && new Date(profileData.id_card_expiry_date) > new Date() ? (
+                                    <>
+                                        <span
+                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
+                                            data-tooltip-id="id-card-tooltip"
+                                            data-tooltip-content={`Valid until ${formattedIdCardExpiryDate}`}
+                                        >
+                                            <FaIdCard className="mr-1" /> Valid ID
+                                        </span>
+                                        <Tooltip
+                                            id="id-card-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            style={{
+                                                backgroundColor: '#13b11a',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        <span
+                                            className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
+                                            data-tooltip-id="id-card-tooltip"
+                                            data-tooltip-content={profileData.id_card_expiry_date ? `Expired on ${formattedIdCardExpiryDate}` : 'No ID card data'}
+                                        >
+                                            <FaIdCard className="mr-1" /> {profileData.id_card_expiry_date ? 'Expired ID' : 'No ID'}
+                                        </span>
+                                        <Tooltip
+                                            id="id-card-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            style={{
+                                                backgroundColor: '#dc2626',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </>
+                                )}
+
                                 {/* Blood Group */}
                                 <span
                                     className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="blood-group-tooltip"
                                     data-tooltip-content="Your blood type for emergency situations"
                                 >
-                                    <FaTint className="mr-1" /> {student.blood_group}
-                                    {/* <FaInfoCircle className="ml-1 inline text-red-800 text-xs" /> */}
+                                    <FaTint className="mr-1" /> {displayData(profileData.blood_group)}
                                 </span>
                                 <Tooltip
                                     id="blood-group-tooltip"
@@ -208,8 +362,7 @@ const StudentsProfile = () => {
                                     data-tooltip-id="gender-tooltip"
                                     data-tooltip-content="Your gender identity"
                                 >
-                                    <FaVenusMars className="mr-1" /> {student.gender}
-                                    {/* <FaInfoCircle className="ml-1 inline text-purple-800 text-xs" /> */}
+                                    <FaVenusMars className="mr-1" /> {displayData(profileData.gender)}
                                 </span>
                                 <Tooltip
                                     id="gender-tooltip"
@@ -227,15 +380,14 @@ const StudentsProfile = () => {
                                 />
 
                                 {/* Mentor Name */}
-                                {student.mentor_name && (
+                                {profileData.mentor_name && (
                                     <>
                                         <span
                                             className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
                                             data-tooltip-id="mentor-tooltip"
                                             data-tooltip-content="Your assigned academic mentor"
                                         >
-                                            {student.mentor_name}
-                                            {/* <FaInfoCircle className="ml-1 inline text-green-800 text-xs" /> */}
+                                            <FaUserTie className="mr-1" /> {displayData(profileData.mentor_name)}
                                         </span>
                                         <Tooltip
                                             id="mentor-tooltip"
@@ -265,26 +417,27 @@ const StudentsProfile = () => {
                         <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
                             <FaUser className="mr-2" /> Personal Information
                         </div>
+                        {/* View profile */}
                         <div className="p-6 space-y-4">
                             <InfoRow icon={<FaBirthdayCake />} label="Date of Birth" value={formattedDateOfBirth} />
-                            <InfoRow icon={<FaVenusMars />} label="Gender" value={student.gender} />
-                            <InfoRow icon={<FaHeart />} label="Marital Status" value={student.marital_status} />
-                            <InfoRow icon={<FaPray />} label="Religion" value={student.religion} />
-                            <InfoRow icon={<FaGlobe />} label="Nationality" value={student.nationality} />
+                            <InfoRow icon={<FaVenusMars />} label="Gender" value={profileData.gender} />
+                            <InfoRow icon={<FaHeart />} label="Marital Status" value={profileData.marital_status} />
+                            <InfoRow icon={<FaPray />} label="Religion" value={profileData.religion} />
+                            <InfoRow icon={<FaGlobe />} label="Nationality" value={profileData.nationality} />
                             {isProfileOwner && (
                                 <InfoRow
                                     icon={<FaEnvelope />}
                                     label="Social Network"
-                                    value={student.social_network_id ? (
+                                    value={profileData.social_network_id ? (
                                         <a
-                                            href={student.social_network_id}
+                                            href={profileData.social_network_id}
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             className="text-teal-700 hover:underline"
                                         >
                                             View Profile
                                         </a>
-                                    ) : 'Not provided'}
+                                    ) : 'N/A'}
                                 />
                             )}
                         </div>
@@ -302,24 +455,27 @@ const StudentsProfile = () => {
                                         icon={<FaUser />}
                                         label="Father"
                                         value={<>
-                                            <p>{student.fathers_name}</p>
-                                            <p className="text-sm text-gray-600">{student.fathers_number}</p>
+                                            <p>{displayData(profileData.fathers_name)}</p>
+                                            <p className="text-sm text-gray-600">{displayData(profileData.fathers_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.fathers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
                                         icon={<FaUser />}
                                         label="Mother"
                                         value={<>
-                                            <p>{student.mothers_name}</p>
-                                            <p className="text-sm text-gray-600">{student.mothers_number}</p>
+                                            <p>{displayData(profileData.mothers_name)}</p>
+                                            <p className="text-sm text-gray-600">{displayData(profileData.mothers_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.mothers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
                                         icon={<FaUser />}
                                         label="Local Guardian"
                                         value={<>
-                                            <p>{student.local_guardian_name}</p>
-                                            <p className="text-sm text-gray-600">{student.local_guardian_number}</p>
+                                            <p>{displayData(profileData.local_guardian_name)}</p>
+                                            <p className="text-sm text-gray-600">{displayData(profileData.local_guardian_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.local_guardian_occupation)}</p>
                                         </>}
                                     />
                                 </div>
@@ -331,8 +487,8 @@ const StudentsProfile = () => {
                                     <FaHome className="mr-2" /> Address Information
                                 </div>
                                 <div className="p-6 space-y-4">
-                                    <InfoRow icon={<FaHome />} label="Present Address" value={student.present_address} />
-                                    <InfoRow icon={<FaHome />} label="Permanent Address" value={student.permanent_address} />
+                                    <InfoRow icon={<FaHome />} label="Present Address" value={displayData(profileData.present_address)} />
+                                    <InfoRow icon={<FaHome />} label="Permanent Address" value={displayData(profileData.permanent_address)} />
                                 </div>
                             </div>
 
@@ -346,9 +502,9 @@ const StudentsProfile = () => {
                                         icon={<FaIdCard />}
                                         label="NID/Birth Certificate"
                                         value={
-                                            student.nid_image_url ? (
+                                            profileData.nid_image_url ? (
                                                 <a
-                                                    href={student.nid_image_url}
+                                                    href={profileData.nid_image_url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     className="text-teal-600 hover:underline"
@@ -356,9 +512,19 @@ const StudentsProfile = () => {
                                                     View Document
                                                 </a>
                                             ) : (
-                                                <span className="text-gray-500 italic">Not uploaded</span>
+                                                <span className="text-gray-500 italic">N/A</span>
                                             )
                                         }
+                                    />
+                                    <InfoRow
+                                        icon={<FaCalendarAlt />}
+                                        label="ID Card Issue Date"
+                                        value={formattedIdCardIssueDate}
+                                    />
+                                    <InfoRow
+                                        icon={<FaCalendarAlt />}
+                                        label="ID Card Expiry Date"
+                                        value={formattedIdCardExpiryDate}
                                     />
                                 </div>
                             </div>
@@ -370,4 +536,4 @@ const StudentsProfile = () => {
     );
 };
 
-export default StudentsProfile;
+export default MyProfile;

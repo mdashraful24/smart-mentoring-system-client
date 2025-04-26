@@ -11,10 +11,42 @@ import { Helmet } from "react-helmet-async";
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
-const StudentForm = () => {
+const MyProfileForm = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
+    const [isLoading, setIsLoading] = useState(true);
+    const [hasExistingData, setHasExistingData] = useState(false);
+
+    // Check if student data already exists
+    useEffect(() => {
+        const checkExistingData = async () => {
+            if (user?.email) {
+                try {
+                    const res = await axiosSecure.get(`/users/${user.email}`);
+                    if (res.data) {
+                        setHasExistingData(false);
+                    }
+                } catch (error) {
+                    if (error.response?.status !== 404) {
+                        console.error("Error checking student data:", error);
+                        toast.error("Failed to check existing student data");
+                    }
+                } finally {
+                    // Add 3-second loading delay
+                    setTimeout(() => {
+                        setIsLoading(false);
+                    }, 3000);
+                }
+            } else {
+                // If no user email, still simulate 3-second delay
+                setTimeout(() => {
+                    setIsLoading(false);
+                }, 3000);
+            }
+        };
+        checkExistingData();
+    }, [user, axiosSecure]);
 
     const {
         register,
@@ -49,12 +81,16 @@ const StudentForm = () => {
             maritalStatus: "",
             religion: "",
             nationality: "",
-            // presentMobile: "",
             socialNetworkId: "",
             department: "",
             semester: "",
             studentLevel: "",
             mentor: "",
+            idCardIssueDate: "",
+            idCardExpiryDate: "",
+            fathersOccupation: "",
+            mothersOccupation: "",
+            localGuardianOccupation: "",
         }
     });
 
@@ -82,12 +118,15 @@ const StudentForm = () => {
         permanentAddress: false,
         nickName: false,
         // presentMobile: false,
-        socialNetworkId: false
+        socialNetworkId: false,
+        fathersOccupation: false,
+        mothersOccupation: false,
+        localGuardianOccupation: false
     });
 
     // State for collapsible sections
     const [openSections, setOpenSections] = useState({
-        personalInfo: false,
+        personalInfo: true,
         academicInfo: false,
         addressInfo: false,
         additionalInfo: false,
@@ -187,11 +226,50 @@ const StudentForm = () => {
         ]
     };
 
-    const semesters = {
-        "Undergraduate": Array.from({ length: 8 }, (_, i) => `Semester ${i + 1}`),
-        "Graduate": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`),
-        "Diploma": Array.from({ length: 4 }, (_, i) => `Semester ${i + 1}`)
+    // Helper function to generate semesters
+    const generateSemesters = (yearsToShow = 3) => {
+        const currentYear = new Date().getFullYear();
+        const seasons = ["Spring", "Summer", "Fall"];
+        const semesters = [];
+
+        for (let i = 0; i < yearsToShow; i++) {
+            const year = currentYear + i;
+            seasons.forEach(season => {
+                semesters.push(`${season} ${year}`);
+            });
+        }
+
+        return semesters;
     };
+
+    // Remove the old semester definitions and replace with:
+    const semesters = {
+        "Undergraduate": generateSemesters(),
+        "Graduate": generateSemesters(),
+        "Diploma": generateSemesters()
+    };
+
+    // const semesters = {
+    //     "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+    //     "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+    //     "Diploma": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`)
+    // };
+
+    // // Helper function to get ordinal suffix (st, nd, rd, th)
+    // function getOrdinalSuffix(i) {
+    //     const j = i % 10,
+    //         k = i % 100;
+    //     if (j === 1 && k !== 11) {
+    //         return "st";
+    //     }
+    //     if (j === 2 && k !== 12) {
+    //         return "nd";
+    //     }
+    //     if (j === 3 && k !== 13) {
+    //         return "rd";
+    //     }
+    //     return "th";
+    // }
 
     const [availableDepartments, setAvailableDepartments] = useState([]);
     const [availableSemesters, setAvailableSemesters] = useState([]);
@@ -200,6 +278,18 @@ const StudentForm = () => {
     const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
     const [isSemesterOpen, setIsSemesterOpen] = useState(false);
 
+    // const handleStudentLevelChange = (level) => {
+    //     setValue("studentLevel", level);
+    //     setSelectedDepartment("");
+    //     setSelectedSemester("");
+    //     setValue("department", "");
+    //     setValue("semester", "");
+    //     setAvailableDepartments(departments[level] || []);
+    //     setAvailableSemesters([]);
+    // };
+
+
+    // Update the handleStudentLevelChange function:
     const handleStudentLevelChange = (level) => {
         setValue("studentLevel", level);
         setSelectedDepartment("");
@@ -207,7 +297,7 @@ const StudentForm = () => {
         setValue("department", "");
         setValue("semester", "");
         setAvailableDepartments(departments[level] || []);
-        setAvailableSemesters([]);
+        setAvailableSemesters(semesters[level] || []);
     };
 
     const handleDepartmentSelect = (dept) => {
@@ -228,7 +318,7 @@ const StudentForm = () => {
 
     const onSubmit = async (data) => {
         try {
-            // First upload the image to imgBB
+            // First upload the image to imgBB if it exists
             let imageUrl = "";
             if (data.nidImage) {
                 const imageFormData = new FormData();
@@ -248,50 +338,21 @@ const StudentForm = () => {
                 imageUrl = imgData.data.url;
             }
 
-            // Then send all data to your server including the image URL
-            const studentData = {
-                firstName: data.firstName,
-                lastName: data.lastName,
-                userId: data.userId,
-                email: data.email,
-                phoneNumber: data.phoneNumber,
-                role: data.role,
-                imageUrl: data.imageUrl,
-                fathersName: data.fathersName,
-                fathersNumber: data.fathersNumber,
-                mothersName: data.mothersName,
-                mothersNumber: data.mothersNumber,
-                localGuardianName: data.localGuardianName,
-                localGuardianNumber: data.localGuardianNumber,
-                bloodGroup: data.bloodGroup,
-                nidImage: imageUrl,
-                dateOfBirth: data.dateOfBirth,
-                gender: data.gender,
-                presentAddress: data.presentAddress,
-                permanentAddress: data.permanentAddress,
-                nickName: data.nickName,
-                maritalStatus: data.maritalStatus,
-                religion: data.religion,
-                nationality: data.nationality,
-                socialNetworkId: data.socialNetworkId,
-                department: data.department,
-                semester: data.semester,
-                studentLevel: data.studentLevel,
-                mentor: data.mentor
-            };
-
-            const response = await axiosSecure.post("/students", studentData);
+            // Send all data to update the user record
+            const response = await axiosSecure.put(`/users/${user.email}`, {
+                ...data,
+                nidImage: imageUrl
+            });
 
             console.log("Form submitted successfully:", response.data);
-            toast.success("Student information saved successfully!");
+            toast.success("Profile information saved successfully!");
 
-            // Reset form and redirect after successful submission
-            reset();
+            // Redirect to profile page
             navigate("/studentsProfile");
 
         } catch (error) {
             console.error("Error submitting form:", error);
-            toast.error("Failed to save student information. Please try again.");
+            toast.error("Failed to save profile information. Please try again.");
         }
     };
 
@@ -303,6 +364,35 @@ const StudentForm = () => {
     };
 
     const nidImage = watch("nidImage");
+
+    if (!user || isLoading) {
+        return (
+            <div className="flex flex-col justify-center items-center min-h-screen">
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                <p className="mt-3 text-gray-600">Loading page...</p>
+            </div>
+        );
+    }
+
+    // Check for existing data after loading is complete
+    if (hasExistingData) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen">
+                <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
+                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Information Already Submitted</h2>
+                    <p className="text-gray-700 mb-6">
+                        You have already submitted your student information. Please visit your profile page to view or edit your information.
+                    </p>
+                    <button
+                        onClick={() => navigate('/studentsProfile')}
+                        className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
+                    >
+                        Go to Profile
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
@@ -321,7 +411,7 @@ const StudentForm = () => {
                         {/* Personal Information Section */}
                         <div ref={personalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("personalInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Personal Information</h3>
@@ -405,33 +495,6 @@ const StudentForm = () => {
                                                 <FaPhone className="text-teal-800" />
                                             </div>
                                         </div>
-
-                                        {/* Present Mobile */}
-                                        {/* <div>
-                                                <label className="block">Present Mobile Number <span className="text-red-500">*</span></label>
-                                                <div className="flex items-center border-b border-teal-800">
-                                                    <input
-                                                        type="text"
-                                                        {...register("presentMobile", {
-                                                            required: "Mobile number is required",
-                                                            pattern: {
-                                                                value: /^01[3-9]\d{8}$/,
-                                                                message: "Invalid Bangladeshi mobile number"
-                                                            }
-                                                        })}
-                                                        className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
-                                                        placeholder={focusedFields.presentMobile ? "" : "01XXXXXXXXX"}
-                                                        onFocus={() => handleFocus("presentMobile")}
-                                                        onBlur={() => handleBlur("presentMobile")}
-                                                    />
-                                                    <FaPhone className="text-teal-800" />
-                                                </div>
-                                                {errors.presentMobile && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.presentMobile.message}</p>
-                                                )}
-                                            </div> */}
 
                                         {/* Date of Birth */}
                                         <div>
@@ -662,7 +725,7 @@ const StudentForm = () => {
                         {/* Academic Information Section */}
                         <div ref={academicInfoRef} className="border border-teal-200 rounded-lg">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("academicInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Academic Information</h3>
@@ -672,7 +735,7 @@ const StudentForm = () => {
                             {openSections.academicInfo && (
                                 <div className="p-6 space-y-6">
                                     {/* Student Level */}
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {/* User ID */}
                                         <div>
                                             <label className="block">Student ID</label>
@@ -701,11 +764,10 @@ const StudentForm = () => {
 
                                         {/* Mentor Name Input */}
                                         <div>
-                                            <label className="block">Mentor Name</label>
+                                            <label className="block">Mentor Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
-                                                    // {...register("mentor")}
                                                     {...register("mentor", { required: "Mentor name is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder="Enter your mentor's name"
@@ -714,6 +776,39 @@ const StudentForm = () => {
                                             </div>
                                             {errors.mentor && (
                                                 <p className="text-red-500 text-sm mt-1">{errors.mentor.message}</p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* ID Card Dates */}
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                        {/* ID Card Issue Date */}
+                                        <div>
+                                            <label className="block">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardIssueDate", { required: "ID card issue date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardIssueDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardIssueDate.message}</p>
+                                            )}
+                                        </div>
+
+                                        {/* ID Card Expiry Date */}
+                                        <div>
+                                            <label className="block">ID Card Expiry Date <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="date"
+                                                    {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                />
+                                            </div>
+                                            {errors.idCardExpiryDate && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.idCardExpiryDate.message}</p>
                                             )}
                                         </div>
                                     </div>
@@ -737,7 +832,7 @@ const StudentForm = () => {
                                                     <label
                                                         htmlFor={`level-${level}`}
                                                         className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
+                            peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
                                                     >
                                                         {level === "Undergraduate" ? (
                                                             <FaSchool className="mr-2" />
@@ -788,6 +883,36 @@ const StudentForm = () => {
                                         )}
 
                                         {/* Semester Dropdown */}
+                                        {/* {availableSemesters.length > 0 && (
+                                            <div className="relative">
+                                                <label className="block">Semester <span className="text-red-500">*</span></label>
+                                                <div
+                                                    onClick={() => setIsSemesterOpen(!isSemesterOpen)}
+                                                    className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
+                                                >
+                                                    <span>{selectedSemester || "Select Semester"}</span>
+                                                    <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
+                                                </div>
+                                                {isSemesterOpen && (
+                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                        {availableSemesters.map((semester) => (
+                                                            <div
+                                                                key={semester}
+                                                                onClick={() => handleSemesterSelect(semester)}
+                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
+                                                                    }`}
+                                                            >
+                                                                {semester}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {errors.semester && (
+                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
+                                                )}
+                                            </div>
+                                        )} */}
+
                                         {availableSemesters.length > 0 && (
                                             <div className="relative">
                                                 <label className="block">Semester <span className="text-red-500">*</span></label>
@@ -825,7 +950,7 @@ const StudentForm = () => {
                         {/* Family Information Section */}
                         <div ref={familyInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("familyInfo")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Family Information</h3>
@@ -833,9 +958,9 @@ const StudentForm = () => {
                             </div>
 
                             {openSections.familyInfo && (
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-10">
                                     {/* Father's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Father's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -881,10 +1006,28 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.fathersNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Father's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("fathersOccupation", { required: "Father's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.fathersOccupation ? "" : "Enter guardian's occupation"}
+                                                    onFocus={() => handleFocus("fathersOccupation")}
+                                                    onBlur={() => handleBlur("fathersOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.fathersOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.fathersOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Mother's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Mother's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -930,10 +1073,28 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.mothersNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Mother's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("mothersOccupation", { required: "Mother's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.mothersOccupation ? "" : "Enter mother's occupation"}
+                                                    onFocus={() => handleFocus("mothersOccupation")}
+                                                    onBlur={() => handleBlur("mothersOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.mothersOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.mothersOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     {/* Local Guardian Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         <div>
                                             <label className="block">Local Guardian's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
@@ -981,6 +1142,24 @@ const StudentForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.localGuardianNumber.message}</p>
                                             )}
                                         </div>
+
+                                        <div>
+                                            <label className="block">Local Guardian's Occupation <span className="text-red-500">*</span></label>
+                                            <div className="flex items-center border-b border-teal-800">
+                                                <input
+                                                    type="text"
+                                                    {...register("localGuardianOccupation", { required: "Local guardian's occupation is required" })}
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                                    placeholder={focusedFields.localGuardianOccupation ? "" : "Enter father's occupation"}
+                                                    onFocus={() => handleFocus("localGuardianOccupation")}
+                                                    onBlur={() => handleBlur("localGuardianOccupation")}
+                                                />
+                                                <FaUser className="text-teal-800" />
+                                            </div>
+                                            {errors.localGuardianOccupation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.localGuardianOccupation.message}</p>
+                                            )}
+                                        </div>
                                     </div>
                                 </div>
                             )}
@@ -989,7 +1168,7 @@ const StudentForm = () => {
                         {/* Documents Section */}
                         <div ref={documentsRef} className="border border-teal-200 rounded-lg overflow-hidden">
                             <div
-                                className="flex justify-between items-center p-4 bg-teal-50 cursor-pointer"
+                                className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
                                 onClick={() => toggleSection("documents")}
                             >
                                 <h3 className="text-lg font-semibold text-teal-800">Documents</h3>
@@ -1052,5 +1231,6 @@ const StudentForm = () => {
     );
 };
 
-export default StudentForm;
+export default MyProfileForm;
 
+// ⚠️
