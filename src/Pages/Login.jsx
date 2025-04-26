@@ -89,7 +89,7 @@ const Login = () => {
         <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
           {showForgotPassword ? "Password Recovery" : "Login Panel"}
         </h2>
-        <div className="border border-teal-800 mb-7"></div>
+        <div className="border border-teal-800 mb-10"></div>
 
         {error && <div className="text-red-500 mb-4 text-center">{error}</div>}
 
