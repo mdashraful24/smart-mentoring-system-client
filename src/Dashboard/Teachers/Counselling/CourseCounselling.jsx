@@ -9,7 +9,7 @@ import Swal from "sweetalert2";
 import useDataFetch from "../../../Hooks/useDataFetch";
 import { useNavigate } from "react-router-dom";
 
-// Custom SweetAlert2 configuration (keep existing)
+// Custom SweetAlert2 configuration
 const showAlert = {
     success: (title, text) => {
         Swal.fire({
@@ -108,7 +108,7 @@ const showAlert = {
     }
 };
 
-// Generate Automatically Semester (keep existing)
+// Generate Automatically Semester
 const generateSeasonalSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
@@ -146,6 +146,7 @@ const generateSeasonalSemesters = () => {
 };
 
 const CourseCounselling = () => {
+    window.scrollTo(0, 0);
     const axiosSecure = useAxiosSecure();
     const { user } = useDataFetch();
     const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
@@ -162,11 +163,11 @@ const CourseCounselling = () => {
     const [error, setError] = useState(null);
     const [additionalNotes, setAdditionalNotes] = useState("");
     const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
-    const [isNotesFocused, setIsNotesFocused] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [counsellingTitle, setCounsellingTitle] = useState("");
     const [counsellingDetails, setCounsellingDetails] = useState("");
-    const [showHistory, setShowHistory] = useState(false);
+    const [isTitleFocused, setIsTitleFocused] = useState(false);
+    const [isDetailsFocused, setIsDetailsFocused] = useState(false);
     const navigate = useNavigate();
 
     const reasons = [
@@ -239,18 +240,17 @@ const CourseCounselling = () => {
             const requestData = {
                 student_user_id: studentData?.user_id,
                 student_name: studentName,
+                student_email: studentData?.email,
+                student_phone: studentData?.phone_number,
+                student_department: studentData?.department,
                 semester: selectedSemester,
+                mentor_user_id: user?.user_id || user?.id,
+                mentor_name: studentData?.mentor_name || "Not assigned",
+                mentor_email: user?.email,
                 reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
-                additional_notes: additionalNotes,
                 request_date: new Date().toISOString(),
-                mentor_name: studentData?.mentor_name || "Not assigned",
-                mentor_user_id: user?.user_id || user?.id,
-                mentor_email: user?.email,
-                student_email: studentData?.email,
-                student_department: studentData?.department,
-                student_phone: studentData?.phone_number,
                 status: "pending"
             };
 
@@ -264,6 +264,8 @@ const CourseCounselling = () => {
             setAdditionalNotes("");
             setCounsellingTitle("");
             setCounsellingDetails("");
+            setIsTitleFocused(false);
+            setIsDetailsFocused(false);
         } catch (err) {
             console.error("Error submitting request:", err);
             showAlert.error("Error", "Failed to submit request. Please try again.");
@@ -287,8 +289,7 @@ const CourseCounselling = () => {
                     onClick={() => setIsIntroModalOpen(true)}
                     whileHover={{ scale: 1.03 }}
                     whileTap={{ scale: 0.98 }}
-                    className="px-5 py-2.5 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg 
-                        hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                    className="px-5 py-2 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                 >
                     <FiMessageSquare className="mr-2" />
                     Instruction
@@ -296,7 +297,6 @@ const CourseCounselling = () => {
             </div>
 
             <div className="container mx-auto px-5">
-                {/* Part 2: Two Tabs - Request to Mentor and Request from Mentor */}
                 <div className="flex justify-center mb-8">
                     <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
                         <motion.button
@@ -308,7 +308,7 @@ const CourseCounselling = () => {
                                 }`}
                         >
                             <FiUser className="mr-2" />
-                            Request to Mentor
+                            Counselling Request to Mentor
                         </motion.button>
                         <motion.button
                             onClick={() => setActiveTab("fromMentor")}
@@ -319,7 +319,7 @@ const CourseCounselling = () => {
                                 }`}
                         >
                             <FiUser className="mr-2" />
-                            Request from Mentor
+                            Counselling Request from Mentor
                         </motion.button>
                     </div>
                 </div>
@@ -349,220 +349,179 @@ const CourseCounselling = () => {
                     </motion.div>
                 )}
 
-                {/* Part 3: Counselling Form (Only shown for Request to Mentor tab) */}
-                {activeTab === "toMentor" && !loading && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="bg-white/90 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30 mb-8"
-                    >
-                        <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-8 flex items-center">
-                            <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
-                                <FiBook className="text-teal-600" />
-                            </span>
-                            Request Counselling Session
-                        </h3>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5 }}
+                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30 mb-8"
+                >
+                    <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-8 flex items-center">
+                        <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
+                            <FiBook className="text-teal-600" />
+                        </span>
+                        Request Counselling Session
+                    </h3>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                            {/* Left Side: Semester, Student ID, Reason */}
-                            <div>
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
-                                        Select Semester <span className="text-red-500">*</span>
-                                    </label>
-                                    <div onClick={() => setShowSemesterDropdown(true)}>
-                                        <DropdownButton
-                                            isOpen={showSemesterDropdown}
-                                            onClick={() => { }}
-                                            selectedValue={selectedSemester}
-                                            placeholder="Select your semester"
-                                            icon={<FiCalendar />}
-                                        />
-                                    </div>
-
-                                    <DropdownList
-                                        items={semesters.map(sem => sem.value)}
-                                        isVisible={showSemesterDropdown}
-                                        onSelect={(semester) => setSelectedSemester(semester)}
-                                        onClose={() => setShowSemesterDropdown(false)}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <div className="mb-8">
+                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                                    Select Semester <span className="text-red-500">*</span>
+                                </label>
+                                <div onClick={() => setShowSemesterDropdown(true)}>
+                                    <DropdownButton
+                                        isOpen={showSemesterDropdown}
+                                        onClick={() => { }}
                                         selectedValue={selectedSemester}
-                                        title="Select Semester"
+                                        placeholder="Select your semester"
+                                        icon={<FiCalendar />}
                                     />
                                 </div>
 
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Student ID <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <FiUser className="h-8 w-8 text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={studentId}
-                                            onChange={(e) => setStudentId(e.target.value)}
-                                            onFocus={() => setIsStudentIdFocused(true)}
-                                            onBlur={() => setIsStudentIdFocused(false)}
-                                            className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                            placeholder={!isStudentIdFocused && studentId === "" ? "Enter your student ID" : ""}
-                                        />
-                                    </div>
-                                    {studentName && (
-                                        <motion.div
-                                            initial={{ opacity: 0, height: 0 }}
-                                            animate={{ opacity: 1, height: "auto" }}
-                                            transition={{ duration: 0.3 }}
-                                            className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
-                                        >
-                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
-                                                <div>
-                                                    <p className="text-xs pb-0.5">Student Name</p>
-                                                    <p className="font-medium text-teal-800 truncate">{studentName}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs pb-0.5">Department</p>
-                                                    <p className="font-medium text-teal-800 truncate">{studentData?.department || "-"}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-xs pb-0.5">Assigned Mentor</p>
-                                                    <p className="font-medium text-teal-800">
-                                                        {studentData?.mentor_name || "Not assigned"}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </div>
-
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
-                                        Counselling Reason <span className="text-red-500">*</span>
-                                    </label>
-                                    <div onClick={() => setShowReasonDropdown(true)}>
-                                        <DropdownButton
-                                            isOpen={showReasonDropdown}
-                                            onClick={() => { }}
-                                            selectedValue={selectedReason}
-                                            placeholder="Select counselling reason"
-                                            icon={<FiMessageSquare />}
-                                        />
-                                    </div>
-                                    <DropdownList
-                                        items={reasons}
-                                        isVisible={showReasonDropdown}
-                                        onSelect={(reason) => {
-                                            setSelectedReason(reason);
-                                        }}
-                                        onClose={() => setShowReasonDropdown(false)}
-                                        selectedValue={selectedReason}
-                                        title="Select Counselling Reason"
-                                    />
-                                </div>
+                                <DropdownList
+                                    items={semesters.map(sem => sem.value)}
+                                    isVisible={showSemesterDropdown}
+                                    onSelect={(semester) => setSelectedSemester(semester)}
+                                    onClose={() => setShowSemesterDropdown(false)}
+                                    selectedValue={selectedSemester}
+                                    title="Select Semester"
+                                />
                             </div>
 
-                            {/* Right Side: Counselling Title and Details */}
-                            <div>
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Counselling Title <span className="text-red-500">*</span>
-                                    </label>
+                            <div className="mb-8">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Student ID <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <FiUser className="h-8 w-8 text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                    </div>
                                     <input
                                         type="text"
-                                        value={counsellingTitle}
-                                        onChange={(e) => setCounsellingTitle(e.target.value)}
-                                        className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder="Enter a title for your counselling request"
+                                        value={studentId}
+                                        onChange={(e) => setStudentId(e.target.value)}
+                                        onFocus={() => setIsStudentIdFocused(true)}
+                                        onBlur={() => setIsStudentIdFocused(false)}
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter your student ID" : ""}
                                     />
                                 </div>
+                                {studentName && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: "auto" }}
+                                        transition={{ duration: 0.3 }}
+                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                    >
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                                            <div>
+                                                <p className="text-xs pb-0.5">Student Name</p>
+                                                <p className="font-medium text-teal-800 truncate">{studentName}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-xs pb-0.5">Department</p>
+                                                <p className="font-medium text-teal-800 truncate">{studentData?.department || "-"}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-xs pb-0.5">Assigned Mentor</p>
+                                                <p className="font-medium text-teal-800">
+                                                    {studentData?.mentor_name || "Not assigned"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </div>
 
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Counselling Details <span className="text-red-500">*</span>
-                                    </label>
-                                    <textarea
-                                        rows={8}
-                                        value={counsellingDetails}
-                                        onChange={(e) => setCounsellingDetails(e.target.value)}
-                                        className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder="Describe your counselling request in detail"
+                            <div className="mb-8">
+                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                                    Counselling Reason <span className="text-red-500">*</span>
+                                </label>
+                                <div onClick={() => setShowReasonDropdown(true)}>
+                                    <DropdownButton
+                                        isOpen={showReasonDropdown}
+                                        onClick={() => { }}
+                                        selectedValue={selectedReason}
+                                        placeholder="Select counselling reason"
+                                        icon={<FiMessageSquare />}
                                     />
                                 </div>
-
-                                <div className="mb-8">
-                                    <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
-                                        Additional Notes (Optional)
-                                    </label>
-                                    <textarea
-                                        rows="4"
-                                        value={additionalNotes}
-                                        onChange={(e) => setAdditionalNotes(e.target.value)}
-                                        onFocus={() => setIsNotesFocused(true)}
-                                        onBlur={() => setIsNotesFocused(false)}
-                                        className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isNotesFocused && additionalNotes === "" ? "Any specific topics you'd like to discuss..." : ""}
-                                    />
-                                </div>
+                                <DropdownList
+                                    items={reasons}
+                                    isVisible={showReasonDropdown}
+                                    onSelect={(reason) => {
+                                        setSelectedReason(reason);
+                                    }}
+                                    onClose={() => setShowReasonDropdown(false)}
+                                    selectedValue={selectedReason}
+                                    title="Select Counselling Reason"
+                                />
                             </div>
                         </div>
 
-                        {/* Submit Button */}
-                        <motion.button
-                            onClick={handleSubmit}
-                            whileHover={{ scale: 1.02 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
+                        <div>
+                            <div className="mb-8">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Counselling Title <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    value={counsellingTitle}
+                                    onChange={(e) => setCounsellingTitle(e.target.value)}
+                                    onFocus={() => setIsTitleFocused(true)}
+                                    onBlur={() => setIsTitleFocused(false)}
+                                    className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                    placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for your counselling request" : ""}
+                                />
+                            </div>
+
+                            <div className="mb-8">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Counselling Details <span className="text-red-500">*</span>
+                                </label>
+                                <textarea
+                                    rows={8}
+                                    value={counsellingDetails}
+                                    onChange={(e) => setCounsellingDetails(e.target.value)}
+                                    onFocus={() => setIsDetailsFocused(true)}
+                                    onBlur={() => setIsDetailsFocused(false)}
+                                    className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                    placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe your counselling request in detail" : ""}
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Submit Button */}
+                    <motion.button
+                        onClick={handleSubmit}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
                             font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
                             flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
-                        >
-                            {submitting ? (
-                                <>
-                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                    </svg>
-                                    Processing...
-                                </>
-                            ) : (
-                                <>
-                                    <FiSend className="mr-2" />
-                                    Submit Request
-                                </>
-                            )}
-                        </motion.button>
-                    </motion.div>
-                )}
-
-                {/* Request from Mentor Content */}
-                {activeTab === "fromMentor" && !loading && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="bg-white/80 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30"
+                        disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
                     >
-                        <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 flex items-center">
-                            <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
-                                <FiUser className="text-teal-600" />
-                            </span>
-                            Counselling Requests from Mentor
-                        </h3>
-                        <p className="text-gray-600 mb-6">View and manage counselling sessions requested by your mentor.</p>
-                        <div className="mt-6 p-8 border-2 border-dashed border-gray-300/50 rounded-xl bg-white/50">
-                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                            </svg>
-                            <p className="mt-2 text-sm text-gray-600">No counselling requests from mentor yet</p>
-                        </div>
-                    </motion.div>
-                )}
+                        {submitting ? (
+                            <>
+                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Processing...
+                            </>
+                        ) : (
+                            <>
+                                <FiSend className="mr-2" />
+                                Submit Request
+                            </>
+                        )}
+                    </motion.button>
+                </motion.div>
 
-                {/* Part 4: Counselling History Button */}
                 <div className="flex justify-start mt-8">
                     <motion.button
-                        onClick={() => navigate('/counselling-history')} // navigate to another page
+                        onClick={() => navigate('/counselling-history')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="px-6 py-3 bg-white text-teal-700 font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
@@ -573,7 +532,7 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            {/* Instruction Modal (keep existing) */}
+            {/* Instruction Modal */}
             <AnimatePresence>
                 {isIntroModalOpen && (
                     <motion.div
