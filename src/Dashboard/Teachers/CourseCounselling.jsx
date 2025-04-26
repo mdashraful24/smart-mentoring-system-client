@@ -252,7 +252,7 @@ const CourseCounselling = () => {
                             onClick={() => setActiveTab("toMentor")}
                             whileTap={{ scale: 0.98 }}
                             className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
-                                ? 'bg-gradient-to-r from-teal-700 to-teal-600 text-white shadow-lg'
+                                ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
                                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
                                 }`}
                         >
@@ -263,7 +263,7 @@ const CourseCounselling = () => {
                             onClick={() => setActiveTab("fromMentor")}
                             whileTap={{ scale: 0.98 }}
                             className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
-                                ? 'bg-gradient-to-r from-teal-700 to-teal-600 text-white shadow-lg'
+                                ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
                                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
                                 }`}
                         >
@@ -429,7 +429,7 @@ const CourseCounselling = () => {
                             onClick={handleSubmit}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
-                            className="w-full py-4 px-6 bg-gradient-to-r from-teal-600 to-teal-500 text-white 
+                            className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
                             font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
                             flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
                             disabled={!selectedSemester || !studentId || !selectedReason}
@@ -482,9 +482,9 @@ const CourseCounselling = () => {
                             className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white/30"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="p-8">
+                            <div className="p-5 lg:p-8">
                                 <div className="flex justify-between items-start mb-6">
-                                    <h3 className="text-2xl font-bold text-teal-800">About Course Counselling</h3>
+                                    <h3 className="text-xl md:text-2xl font-bold text-teal-800">About Course Counselling</h3>
                                     <button
                                         onClick={() => setIsIntroModalOpen(false)}
                                         className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100/50"
@@ -543,8 +543,7 @@ const CourseCounselling = () => {
                                         onClick={() => setIsIntroModalOpen(false)}
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
-                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-xl 
-                                        hover:shadow-lg transition-all duration-300 w-full font-medium"
+                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-lg hover:shadow-lg transition-all duration-300 w-full font-medium"
                                     >
                                         Got It!
                                     </motion.button>
