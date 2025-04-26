@@ -6,6 +6,7 @@ import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-
 import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
 import Swal from "sweetalert2";
+import useDataFetch from "../../../Hooks/useDataFetch";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -106,8 +107,51 @@ const showAlert = {
     }
 };
 
+// Generate Automatically Semester
+const generateSeasonalSemesters = () => {
+    const currentYear = new Date().getFullYear();
+    const currentMonth = new Date().getMonth(); // 0-11 (Jan-Dec)
+
+    // Determine current season
+    let currentSeason;
+    if (currentMonth >= 1 && currentMonth <= 4) { // Feb-May (Spring)
+        currentSeason = 'Spring';
+    } else if (currentMonth >= 5 && currentMonth <= 7) { // Jun-Aug (Summer)
+        currentSeason = 'Summer';
+    } else { // Sep-Jan (Fall)
+        currentSeason = 'Fall';
+    }
+
+    const seasons = ['Spring', 'Summer', 'Fall'];
+    const semesters = [];
+
+    // Generate semesters for current year and next 2 years
+    for (let yearOffset = 0; yearOffset < 3; yearOffset++) {
+        const year = currentYear + yearOffset;
+
+        // Only include future seasons for current year
+        const startSeason = year === currentYear ?
+            seasons.indexOf(currentSeason) : 0;
+
+        for (let i = startSeason; i < seasons.length; i++) {
+            const semester = `${seasons[i]} ${year}`;
+            const isCurrent = year === currentYear && seasons[i] === currentSeason;
+
+            semesters.push({
+                value: semester,
+                label: semester,
+                isCurrent
+            });
+        }
+    }
+
+    return semesters;
+};
+
+// Start component
 const CourseCounselling = () => {
     const axiosSecure = useAxiosSecure();
+    const { user } = useDataFetch();
     const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("toMentor");
     const [selectedSemester, setSelectedSemester] = useState("");
@@ -121,7 +165,11 @@ const CourseCounselling = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [additionalNotes, setAdditionalNotes] = useState("");
+    const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
+    const [isNotesFocused, setIsNotesFocused] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
 
+    // Counselling reason
     const reasons = [
         "Result",
         "Registration",
@@ -135,17 +183,8 @@ const CourseCounselling = () => {
         "Extracurricular Activities"
     ];
 
-    const semesters = [
-        "Spring 2025",
-        "Summer 2025",
-        "Fall 2025",
-        "Spring 2026",
-        "Summer 2026",
-        "Fall 2026",
-        "Spring 2027",
-        "Summer 2027",
-        "Fall 2027"
-    ];
+    // Replace your current semesters array with:
+    const semesters = generateSeasonalSemesters();
 
     useEffect(() => {
         const fetchStudents = async () => {
@@ -198,22 +237,27 @@ const CourseCounselling = () => {
         }
 
         try {
+            setSubmitting(true);
             const requestData = {
-                student_id: studentData?.id,
                 student_user_id: studentData?.user_id,
                 student_name: studentName,
                 semester: selectedSemester,
                 reason: selectedReason,
                 additional_notes: additionalNotes,
-                status: "pending",
                 request_date: new Date().toISOString(),
-                mentor_id: studentData?.mentor_id || null,
-                mentor_name: studentData?.mentor_name || "Not assigned"
+                mentor_name: studentData?.mentor_name || "Not assigned",
+                mentor_user_id: user?.user_id || user?.id,
+                mentor_email: user?.email,
+                student_email: studentData?.email,
+                student_department: studentData?.department,
+                student_phone: studentData?.phone_number,
+                status: "pending"
             };
 
             await axiosSecure.post("/counselling-requests", requestData);
             showAlert.success("Success!", "Counselling request submitted successfully!");
 
+            // Reset form
             setStudentId("");
             setSelectedReason("");
             setSelectedSemester("");
@@ -221,6 +265,8 @@ const CourseCounselling = () => {
         } catch (err) {
             console.error("Error submitting request:", err);
             showAlert.error("Error", "Failed to submit request. Please try again.");
+        } finally {
+            setSubmitting(false);
         }
     };
 
@@ -326,18 +372,20 @@ const CourseCounselling = () => {
                                     icon={<FiCalendar />}
                                 />
                             </div>
+
+                            {/* After Modify */}
                             <DropdownList
-                                items={semesters}
+                                items={semesters.map(sem => sem.value)}
                                 isVisible={showSemesterDropdown}
-                                onSelect={(semester) => {
-                                    setSelectedSemester(semester);
-                                }}
+                                onSelect={(semester) => setSelectedSemester(semester)}
                                 onClose={() => setShowSemesterDropdown(false)}
                                 selectedValue={selectedSemester}
                                 title="Select Semester"
+                            // highlightItem={semesters.find(sem => sem.isCurrent)?.value}
                             />
                         </div>
 
+                        {/* Student ID Input */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Student ID <span className="text-red-500">*</span>
@@ -350,8 +398,10 @@ const CourseCounselling = () => {
                                     type="text"
                                     value={studentId}
                                     onChange={(e) => setStudentId(e.target.value)}
+                                    onFocus={() => setIsStudentIdFocused(true)}
+                                    onBlur={() => setIsStudentIdFocused(false)}
                                     className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                    placeholder="Enter your student ID"
+                                    placeholder={!isStudentIdFocused && studentId === "" ? "Enter your student ID" : ""}
                                 />
                             </div>
                             {studentName && (
@@ -406,6 +456,7 @@ const CourseCounselling = () => {
                             />
                         </div>
 
+                        {/* Modified Additional Notes Textarea */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                 Additional Notes (Optional)
@@ -414,22 +465,37 @@ const CourseCounselling = () => {
                                 rows="4"
                                 value={additionalNotes}
                                 onChange={(e) => setAdditionalNotes(e.target.value)}
+                                onFocus={() => setIsNotesFocused(true)}
+                                onBlur={() => setIsNotesFocused(false)}
                                 className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                placeholder="Any specific topics you'd like to discuss..."
+                                placeholder={!isNotesFocused && additionalNotes === "" ? "Any specific topics you'd like to discuss..." : ""}
                             />
                         </div>
 
+                        {/* Submit Button */}
                         <motion.button
                             onClick={handleSubmit}
                             whileHover={{ scale: 1.02 }}
                             whileTap={{ scale: 0.98 }}
                             className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
-                            font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
-                            flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={!selectedSemester || !studentId || !selectedReason}
+                font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
+                flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled={!selectedSemester || !studentId || !selectedReason || submitting}
                         >
-                            <FiSend className="mr-2" />
-                            Submit Request
+                            {submitting ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Processing...
+                                </>
+                            ) : (
+                                <>
+                                    <FiSend className="mr-2" />
+                                    Submit Request
+                                </>
+                            )}
                         </motion.button>
                     </motion.div>
                 )}
@@ -550,3 +616,7 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
+
+
+
+// ⚠️
