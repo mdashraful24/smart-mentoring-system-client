@@ -5,6 +5,106 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-icons/fi";
 import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
+import Swal from "sweetalert2";
+
+// Custom SweetAlert2 configuration
+const showAlert = {
+    success: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'success',
+            background: '#f0fdfa',
+            color: '#134e4a',
+            iconColor: '#0d9488',
+            confirmButtonText: 'OK',
+            width: '32rem',
+            padding: '2rem',
+            backdrop: `
+                rgba(16,185,129,0.1)
+                url("/images/confetti-teal.svg")
+                center top
+                no-repeat
+            `,
+            customClass: {
+                container: 'z-[99999]',
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                title: 'text-2xl font-bold text-teal-800',
+                htmlContainer: 'text-gray-700',
+                confirmButton: `
+                    bg-gradient-to-r from-teal-600 to-teal-500
+                    text-white font-medium py-2.5 px-6 rounded-lg
+                    shadow-md hover:shadow-lg transition-all duration-300
+                    focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                `,
+                closeButton: `
+                    hover:bg-teal-100/50 rounded-full p-1 transition-colors
+                `
+            },
+            buttonsStyling: false,
+            showClass: {
+                popup: 'animate__animated animate__fadeInDown animate__faster'
+            },
+            hideClass: {
+                popup: 'animate__animated animate__fadeOutUp animate__faster'
+            }
+        });
+    },
+    warning: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'warning',
+            background: '#fffbeb',
+            color: '#78350f',
+            iconColor: '#d97706',
+            confirmButtonText: 'Got it!',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                bg-gradient-to-r from-amber-500 to-amber-600
+                text-white font-medium py-2.5 px-6 rounded-lg
+                shadow-md hover:shadow-lg transition-all duration-300
+            `,
+                popup: 'rounded-2xl shadow-xl border border-white/30'
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    },
+    error: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'error',
+            background: '#fef2f2',
+            color: '#7f1d1d',
+            iconColor: '#dc2626',
+            confirmButtonText: 'Try again',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                bg-gradient-to-r from-red-500 to-red-600
+                text-white font-medium py-2.5 px-6 rounded-lg
+                shadow-md hover:shadow-lg transition-all duration-300
+            `,
+                popup: 'rounded-2xl shadow-xl border border-white/30'
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    }
+};
 
 const CourseCounselling = () => {
     const axiosSecure = useAxiosSecure();
@@ -22,7 +122,6 @@ const CourseCounselling = () => {
     const [error, setError] = useState(null);
     const [additionalNotes, setAdditionalNotes] = useState("");
 
-    // Sample data
     const reasons = [
         "Result",
         "Registration",
@@ -48,7 +147,6 @@ const CourseCounselling = () => {
         "Fall 2027"
     ];
 
-    // Fetch students data
     useEffect(() => {
         const fetchStudents = async () => {
             try {
@@ -61,13 +159,13 @@ const CourseCounselling = () => {
                 console.error("Error fetching students:", err);
                 setError("Failed to load student data");
                 setLoading(false);
+                showAlert.error("Error", "Failed to load student data");
             }
         };
 
         fetchStudents();
     }, [axiosSecure]);
 
-    // Find student when ID changes
     useEffect(() => {
         if (studentId && students.length > 0) {
             const foundStudent = students.find(student =>
@@ -91,12 +189,11 @@ const CourseCounselling = () => {
         }
     }, [studentId, students, selectedSemester]);
 
-    // Submit form
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!selectedSemester || !studentId || !selectedReason) {
-            alert("Please fill all required fields");
+            showAlert.warning("Incomplete Form", "Please fill all required fields");
             return;
         }
 
@@ -114,16 +211,16 @@ const CourseCounselling = () => {
                 mentor_name: studentData?.mentor_name || "Not assigned"
             };
 
-            const response = await axiosSecure.post("/counselling-requests", requestData);
-            alert("Counselling request submitted successfully!");
-            // Reset form
+            await axiosSecure.post("/counselling-requests", requestData);
+            showAlert.success("Success!", "Counselling request submitted successfully!");
+
             setStudentId("");
             setSelectedReason("");
             setSelectedSemester("");
             setAdditionalNotes("");
         } catch (err) {
             console.error("Error submitting request:", err);
-            alert("Failed to submit request. Please try again.");
+            showAlert.error("Error", "Failed to submit request. Please try again.");
         }
     };
 
@@ -133,7 +230,6 @@ const CourseCounselling = () => {
                 <title>Course Counselling | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Title */}
             <div className="flex flex-row justify-between lg:justify-around items-center text-teal-800 bg-teal-50 p-3 px-5 mb-16 gap-4">
                 <h2 className="text-xl md:text-3xl font-bold text-teal-800">
                     Course Counselling
@@ -150,9 +246,7 @@ const CourseCounselling = () => {
                 </motion.button>
             </div>
 
-
             <div className="max-w-6xl mx-auto px-5">
-                {/* Tab Buttons */}
                 <div className="flex justify-center mb-8">
                     <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
                         <motion.button
@@ -180,7 +274,6 @@ const CourseCounselling = () => {
                     </div>
                 </div>
 
-                {/* Loading and Error States */}
                 {loading && (
                     <motion.div
                         initial={{ opacity: 0 }}
@@ -206,7 +299,6 @@ const CourseCounselling = () => {
                     </motion.div>
                 )}
 
-                {/* Form */}
                 {activeTab === "toMentor" && !loading && (
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -221,13 +313,11 @@ const CourseCounselling = () => {
                             Request Counselling Session
                         </h3>
 
-                        {/* Semester Selection */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                 Select Semester <span className="text-red-500">*</span>
                             </label>
                             <div onClick={() => setShowSemesterDropdown(true)}>
-                                {/* Custom Dropdown Components with Modal Design */}
                                 <DropdownButton
                                     isOpen={showSemesterDropdown}
                                     onClick={() => { }}
@@ -236,7 +326,6 @@ const CourseCounselling = () => {
                                     icon={<FiCalendar />}
                                 />
                             </div>
-                            {/* Modal Dropdown List */}
                             <DropdownList
                                 items={semesters}
                                 isVisible={showSemesterDropdown}
@@ -249,7 +338,6 @@ const CourseCounselling = () => {
                             />
                         </div>
 
-                        {/* Student ID Input */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2">
                                 Student ID <span className="text-red-500">*</span>
@@ -293,13 +381,11 @@ const CourseCounselling = () => {
                             )}
                         </div>
 
-                        {/* Counselling Reason */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                 Counselling Reason <span className="text-red-500">*</span>
                             </label>
                             <div onClick={() => setShowReasonDropdown(true)}>
-                                {/* Custom Dropdown Components with Modal Design */}
                                 <DropdownButton
                                     isOpen={showReasonDropdown}
                                     onClick={() => { }}
@@ -308,7 +394,6 @@ const CourseCounselling = () => {
                                     icon={<FiMessageSquare />}
                                 />
                             </div>
-                            {/* Modal Dropdown List */}
                             <DropdownList
                                 items={reasons}
                                 isVisible={showReasonDropdown}
@@ -321,7 +406,6 @@ const CourseCounselling = () => {
                             />
                         </div>
 
-                        {/* Additional Notes */}
                         <div className="mb-8">
                             <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                 Additional Notes (Optional)
@@ -335,7 +419,6 @@ const CourseCounselling = () => {
                             />
                         </div>
 
-                        {/* Submit Button */}
                         <motion.button
                             onClick={handleSubmit}
                             whileHover={{ scale: 1.02 }}
@@ -351,7 +434,6 @@ const CourseCounselling = () => {
                     </motion.div>
                 )}
 
-                {/* Placeholder for "from mentor" tab */}
                 {activeTab === "fromMentor" && !loading && (
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -376,7 +458,6 @@ const CourseCounselling = () => {
                 )}
             </div>
 
-            {/* Instructional Modal */}
             <AnimatePresence>
                 {isIntroModalOpen && (
                     <motion.div
@@ -469,6 +550,3 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
-
-
-// ⚠️
