@@ -1,8 +1,10 @@
 import { Helmet } from "react-helmet-async";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
-import { FiChevronDown, FiCheck, FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-icons/fi";
+import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-icons/fi";
+import DropdownButton from "./Counselling/DropdownButton";
+import DropdownList from "./Counselling/DropdownList";
 
 const CourseCounselling = () => {
     const axiosSecure = useAxiosSecure();
@@ -22,124 +24,29 @@ const CourseCounselling = () => {
 
     // Sample data
     const reasons = [
+        "Result",
+        "Registration",
+        "Attendance",
+        "Class Monitoring",
         "Academic Discussion",
         "Personal Dialogue",
-        "Career Building",
         "Motivational Talk",
-        "Class Monitoring",
-        "Registration",
-        "Result",
-        "Attendance",
+        "Career Building",
         "Payment Due",
         "Extracurricular Activities"
     ];
 
     const semesters = [
-        "Spring 2023",
-        "Summer 2023",
-        "Fall 2023",
-        "Spring 2024",
-        "Summer 2024",
-        "Fall 2024"
+        "Spring 2025",
+        "Summer 2025",
+        "Fall 2025",
+        "Spring 2026",
+        "Summer 2026",
+        "Fall 2026",
+        "Spring 2027",
+        "Summer 2027",
+        "Fall 2027"
     ];
-
-    // Custom Dropdown Components with Modal Design
-    const DropdownButton = ({ isOpen, onClick, selectedValue, placeholder, icon }) => (
-        <motion.button
-            onClick={onClick}
-            whileTap={{ scale: 0.98 }}
-            className={`w-full px-4 py-3 text-left rounded-xl transition-all duration-300 flex items-center justify-between bg-white/80 backdrop-blur-sm border border-white/30
-            ${isOpen ? "ring-2 ring-teal-400/20 shadow-xl" : "shadow-lg hover:shadow-xl"}`}
-            style={{
-                boxShadow: isOpen
-                    ? "0 10px 25px -5px rgba(16, 185, 129, 0.1)"
-                    : "0 4px 6px -1px rgba(0, 0, 0, 0.2)"
-            }}
-        >
-            <div className="flex items-center">
-                <span className="text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm">
-                    {icon}
-                </span>
-                <span className={`${selectedValue ? "text-gray-800 font-medium" : "text-gray-500"}`}>
-                    {selectedValue || placeholder}
-                </span>
-            </div>
-            <motion.span
-                animate={{ rotate: isOpen ? 180 : 0 }}
-                transition={{ duration: 0.3 }}
-                className="text-gray-500"
-            >
-                <FiChevronDown className="h-6 w-6 text-black" />
-            </motion.span>
-        </motion.button>
-    );
-
-    // Modal Dropdown List
-    const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, title }) => (
-        <AnimatePresence>
-            {isVisible && (
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/30 backdrop-blur-sm"
-                    onClick={onClose}
-                >
-                    <motion.div
-                        className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[50vh] flex flex-col"
-                        onClick={(e) => e.stopPropagation()}
-                        initial={{ y: 20 }}
-                        animate={{ y: 0 }}
-                        exit={{ y: 20 }}
-                    >
-                        <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center z-10 rounded-t-lg">
-                            <h3 className="font-medium text-gray-800">{title}</h3>
-                            <button
-                                onClick={onClose}
-                                className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100"
-                            >
-                                <FiX className="h-5 w-5" />
-                            </button>
-                        </div>
-                        <div className="overflow-y-auto flex-1">
-                            <div className="p-2">
-                                {items.map((item, index) => (
-                                    <motion.div
-                                        key={item}
-                                        onClick={() => {
-                                            onSelect(item);
-                                            onClose();
-                                        }}
-                                        className={`px-6 py-3 cursor-pointer transition-all duration-200 flex items-center rounded-lg mx-2 my-1
-                                        ${selectedValue === item
-                                                ? "bg-gradient-to-r from-teal-50/80 to-teal-100/80 text-teal-800 font-medium"
-                                                : "hover:bg-gray-50/80 hover:font-bold text-gray-700"
-                                            }`}
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        initial={{ opacity: 0, x: -10 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        transition={{ delay: index * 0.05 }}
-                                    >
-                                        <span className="flex-grow">{item}</span>
-                                        {selectedValue === item && (
-                                            <span className="bg-teal-100/80 p-1 rounded-full">
-                                                <FiCheck className="h-4 w-4 text-teal-600" />
-                                            </span>
-                                        )}
-                                    </motion.div>
-                                ))}
-                            </div>
-                        </div>
-                        <div className="sticky bottom-0 bg-gradient-to-t from-white to-white/80 p-2 border-t text-center rounded-b-lg">
-                            <p className="text-xs text-gray-500">{items.length} options available</p>
-                        </div>
-                    </motion.div>
-                </motion.div>
-            )}
-        </AnimatePresence>
-    );
 
     // Fetch students data
     useEffect(() => {
@@ -278,7 +185,7 @@ const CourseCounselling = () => {
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="text-center py-12"
+                        className="text-center py-40"
                     >
                         <div className="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-600"></div>
                         <p className="mt-3 text-teal-700 font-medium">Loading student data...</p>
@@ -320,6 +227,7 @@ const CourseCounselling = () => {
                                 Select Semester <span className="text-red-500">*</span>
                             </label>
                             <div onClick={() => setShowSemesterDropdown(true)}>
+                                {/* Custom Dropdown Components with Modal Design */}
                                 <DropdownButton
                                     isOpen={showSemesterDropdown}
                                     onClick={() => { }}
@@ -328,6 +236,7 @@ const CourseCounselling = () => {
                                     icon={<FiCalendar />}
                                 />
                             </div>
+                            {/* Modal Dropdown List */}
                             <DropdownList
                                 items={semesters}
                                 isVisible={showSemesterDropdown}
@@ -390,6 +299,7 @@ const CourseCounselling = () => {
                                 Counselling Reason <span className="text-red-500">*</span>
                             </label>
                             <div onClick={() => setShowReasonDropdown(true)}>
+                                {/* Custom Dropdown Components with Modal Design */}
                                 <DropdownButton
                                     isOpen={showReasonDropdown}
                                     onClick={() => { }}
@@ -398,6 +308,7 @@ const CourseCounselling = () => {
                                     icon={<FiMessageSquare />}
                                 />
                             </div>
+                            {/* Modal Dropdown List */}
                             <DropdownList
                                 items={reasons}
                                 isVisible={showReasonDropdown}
