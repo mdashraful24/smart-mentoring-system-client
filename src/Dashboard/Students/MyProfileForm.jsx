@@ -226,27 +226,50 @@ const MyProfileForm = () => {
         ]
     };
 
-    const semesters = {
-        "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
-        "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
-        "Diploma": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`)
+    // Helper function to generate semesters
+    const generateSemesters = (yearsToShow = 3) => {
+        const currentYear = new Date().getFullYear();
+        const seasons = ["Spring", "Summer", "Fall"];
+        const semesters = [];
+
+        for (let i = 0; i < yearsToShow; i++) {
+            const year = currentYear + i;
+            seasons.forEach(season => {
+                semesters.push(`${season} ${year}`);
+            });
+        }
+
+        return semesters;
     };
 
-    // Helper function to get ordinal suffix (st, nd, rd, th)
-    function getOrdinalSuffix(i) {
-        const j = i % 10,
-            k = i % 100;
-        if (j === 1 && k !== 11) {
-            return "st";
-        }
-        if (j === 2 && k !== 12) {
-            return "nd";
-        }
-        if (j === 3 && k !== 13) {
-            return "rd";
-        }
-        return "th";
-    }
+    // Remove the old semester definitions and replace with:
+    const semesters = {
+        "Undergraduate": generateSemesters(),
+        "Graduate": generateSemesters(),
+        "Diploma": generateSemesters()
+    };
+
+    // const semesters = {
+    //     "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+    //     "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
+    //     "Diploma": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`)
+    // };
+
+    // // Helper function to get ordinal suffix (st, nd, rd, th)
+    // function getOrdinalSuffix(i) {
+    //     const j = i % 10,
+    //         k = i % 100;
+    //     if (j === 1 && k !== 11) {
+    //         return "st";
+    //     }
+    //     if (j === 2 && k !== 12) {
+    //         return "nd";
+    //     }
+    //     if (j === 3 && k !== 13) {
+    //         return "rd";
+    //     }
+    //     return "th";
+    // }
 
     const [availableDepartments, setAvailableDepartments] = useState([]);
     const [availableSemesters, setAvailableSemesters] = useState([]);
@@ -255,6 +278,18 @@ const MyProfileForm = () => {
     const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
     const [isSemesterOpen, setIsSemesterOpen] = useState(false);
 
+    // const handleStudentLevelChange = (level) => {
+    //     setValue("studentLevel", level);
+    //     setSelectedDepartment("");
+    //     setSelectedSemester("");
+    //     setValue("department", "");
+    //     setValue("semester", "");
+    //     setAvailableDepartments(departments[level] || []);
+    //     setAvailableSemesters([]);
+    // };
+
+
+    // Update the handleStudentLevelChange function:
     const handleStudentLevelChange = (level) => {
         setValue("studentLevel", level);
         setSelectedDepartment("");
@@ -262,7 +297,7 @@ const MyProfileForm = () => {
         setValue("department", "");
         setValue("semester", "");
         setAvailableDepartments(departments[level] || []);
-        setAvailableSemesters([]);
+        setAvailableSemesters(semesters[level] || []);
     };
 
     const handleDepartmentSelect = (dept) => {
@@ -848,6 +883,36 @@ const MyProfileForm = () => {
                                         )}
 
                                         {/* Semester Dropdown */}
+                                        {/* {availableSemesters.length > 0 && (
+                                            <div className="relative">
+                                                <label className="block">Semester <span className="text-red-500">*</span></label>
+                                                <div
+                                                    onClick={() => setIsSemesterOpen(!isSemesterOpen)}
+                                                    className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
+                                                >
+                                                    <span>{selectedSemester || "Select Semester"}</span>
+                                                    <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
+                                                </div>
+                                                {isSemesterOpen && (
+                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                        {availableSemesters.map((semester) => (
+                                                            <div
+                                                                key={semester}
+                                                                onClick={() => handleSemesterSelect(semester)}
+                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
+                                                                    }`}
+                                                            >
+                                                                {semester}
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
+                                                {errors.semester && (
+                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
+                                                )}
+                                            </div>
+                                        )} */}
+
                                         {availableSemesters.length > 0 && (
                                             <div className="relative">
                                                 <label className="block">Semester <span className="text-red-500">*</span></label>

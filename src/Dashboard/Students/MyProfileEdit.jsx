@@ -9,9 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import CustomSelect from './CustomSelect/CustomSelect';
 
+// ImageBB
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
+// Start Component
 const MyProfileEdit = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
@@ -35,11 +37,40 @@ const MyProfileEdit = () => {
         { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
     ];
 
-    const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
-        value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
-        label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
-    }));
+    // // Helper function to generate seasonal semesters (1st, 2nd...)
+    // const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
+    //     value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
+    //     label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
+    // }));
 
+    // const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
+    //     value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
+    //     label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
+    // }));
+
+    
+    // Helper function to generate seasonal semesters (Spring 2025, Fall 2025...)
+    const generateSeasonalSemesters = (yearsToShow = 3) => {
+        const currentYear = new Date().getFullYear();
+        const seasons = ["Spring", "Summer", "Fall"];
+        const semesters = [];
+
+        for (let i = 0; i < yearsToShow; i++) {
+            const year = currentYear + i;
+            seasons.forEach(season => {
+                semesters.push({
+                    value: `${season} ${year}`,
+                    label: `${season} ${year}`
+                });
+            });
+        }
+
+        return semesters;
+    };
+
+    const semesterOptions = generateSeasonalSemesters();
+
+    // Blood Group
     const bloodGroupOptions = [
         { value: "A+", label: "A+" },
         { value: "A-", label: "A-" },
@@ -51,12 +82,14 @@ const MyProfileEdit = () => {
         { value: "O-", label: "O-" }
     ];
 
+    // Gender
     const genderOptions = [
         { value: "Male", label: "Male" },
         { value: "Female", label: "Female" },
         { value: "Other", label: "Other" }
     ];
 
+    // Marital Status
     const maritalStatusOptions = [
         { value: "Single", label: "Single" },
         { value: "Married", label: "Married" },
@@ -99,6 +132,7 @@ const MyProfileEdit = () => {
         id_card_expiry_date: ''
     });
 
+    // Others
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [imagePreview, setImagePreview] = useState('');
     const [nidPreview, setNidPreview] = useState('');
@@ -106,6 +140,7 @@ const MyProfileEdit = () => {
     const [isHoveringProfile, setIsHoveringProfile] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
 
+    // Birth date related effect
     useEffect(() => {
         if (initialStudentData) {
             const formattedData = {
@@ -120,6 +155,7 @@ const MyProfileEdit = () => {
         }
     }, [initialStudentData]);
 
+    // Patch user info
     const mutation = useMutation({
         mutationFn: (updatedStudent) => {
             console.log(updatedStudent)
@@ -152,6 +188,7 @@ const MyProfileEdit = () => {
         }
     });
 
+    // Validation
     const validate = () => {
         const newErrors = {};
         if (!student.first_name?.trim()) newErrors.firstName = 'First name is required';
@@ -169,6 +206,7 @@ const MyProfileEdit = () => {
         return Object.keys(newErrors).length === 0;
     };
 
+    // Handle Change
     const handleChange = (e) => {
         const { name, value } = e.target;
         setStudent(prev => ({
@@ -185,6 +223,7 @@ const MyProfileEdit = () => {
         }
     };
 
+    // Handle Select Change
     const handleSelectChange = (name, value) => {
         setStudent(prev => ({
             ...prev,
@@ -192,6 +231,7 @@ const MyProfileEdit = () => {
         }));
     };
 
+    // Uploading Image
     const uploadImage = async (file) => {
         const formData = new FormData();
         formData.append('image', file);
@@ -214,6 +254,7 @@ const MyProfileEdit = () => {
         }
     };
 
+    // Handle File Change
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -256,6 +297,7 @@ const MyProfileEdit = () => {
         }
     };
 
+    // Handle NID File Change
     const handleNidFileChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -298,22 +340,23 @@ const MyProfileEdit = () => {
         }
     };
 
-    const areObjectsEqual = (obj1, obj2) => {
-        const keys1 = Object.keys(obj1);
-        const keys2 = Object.keys(obj2);
+    // // Unused important code
+    // const areObjectsEqual = (obj1, obj2) => {
+    //     const keys1 = Object.keys(obj1);
+    //     const keys2 = Object.keys(obj2);
 
-        if (keys1.length !== keys2.length) {
-            return false;
-        }
+    //     if (keys1.length !== keys2.length) {
+    //         return false;
+    //     }
 
-        for (const key of keys1) {
-            if (obj1[key] !== obj2[key]) {
-                return false;
-            }
-        }
+    //     for (const key of keys1) {
+    //         if (obj1[key] !== obj2[key]) {
+    //             return false;
+    //         }
+    //     }
 
-        return true;
-    };
+    //     return true;
+    // };
 
     // Update your hasChanges function to use the new field names
     const hasChanges = () => {
@@ -340,6 +383,7 @@ const MyProfileEdit = () => {
         });
     };
 
+    // Handle Submit
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -382,6 +426,7 @@ const MyProfileEdit = () => {
         }
     };
 
+    // Handle Form Reset
     const handleReset = () => {
         const formattedData = {
             ...initialStudentData,
@@ -395,12 +440,14 @@ const MyProfileEdit = () => {
         setErrors({});
     };
 
+    // Date Formatter
     function formatDateForInput(dateString) {
         if (!dateString) return '';
         const date = new Date(dateString);
         return date.toISOString().split('T')[0];
     }
 
+    // Loading Spinner
     if (!user || isLoading) {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
@@ -410,6 +457,7 @@ const MyProfileEdit = () => {
         );
     }
 
+    // Error Show
     if (isError) {
         return (
             <div className="flex justify-center items-center min-h-screen">
@@ -419,6 +467,7 @@ const MyProfileEdit = () => {
         );
     }
 
+    // Warning
     if (!initialStudentData) {
         return (
             <div className="flex justify-center items-center min-h-screen">
@@ -925,19 +974,20 @@ const MyProfileEdit = () => {
     );
 };
 
-function getOrdinalSuffix(i) {
-    const j = i % 10;
-    const k = i % 100;
-    if (j === 1 && k !== 11) {
-        return "st";
-    }
-    if (j === 2 && k !== 12) {
-        return "nd";
-    }
-    if (j === 3 && k !== 13) {
-        return "rd";
-    }
-    return "th";
-}
+// Importance unused code
+// function getOrdinalSuffix(i) {
+//     const j = i % 10;
+//     const k = i % 100;
+//     if (j === 1 && k !== 11) {
+//         return "st";
+//     }
+//     if (j === 2 && k !== 12) {
+//         return "nd";
+//     }
+//     if (j === 3 && k !== 13) {
+//         return "rd";
+//     }
+//     return "th";
+// }
 
 export default MyProfileEdit;

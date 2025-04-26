@@ -3,11 +3,7 @@ import { Tooltip } from 'react-tooltip';
 import { useContext } from 'react';
 import { AuthContext } from '../../Providers/AuthProviders';
 import useAxiosSecure from '../../Hooks/useAxiosSecure';
-import {
-    FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars,
-    FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
-    FaHome, FaFileAlt, FaInfoCircle, FaCalendarAlt
-} from 'react-icons/fa';
+import { FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars, FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie, FaHome, FaFileAlt, FaCalendarAlt } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 import { NavLink, useNavigate } from 'react-router-dom';
 
@@ -23,6 +19,7 @@ const InfoRow = ({ icon, label, value }) => (
     </div>
 );
 
+// Start component
 const MyProfile = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
@@ -44,13 +41,15 @@ const MyProfile = () => {
                     // Return null if student not found (404)
                     return null;
                 }
-                throw err; // Re-throw other errors
+                // Re-throw other errors
+                throw err;
             }
         },
         enabled: !!user?.email,
         retry: 1
     });
 
+    // Loading spinner
     if (!user || isLoading) {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
@@ -89,7 +88,12 @@ const MyProfile = () => {
         permanent_address: 'N/A',
         nid_image_url: null,
         mentor_name: null,
-        nick_name: null
+        nick_name: null,
+        fathers_occupation: 'N/A',
+        mothers_occupation: 'N/A',
+        local_guardian_occupation: 'N/A',
+        id_card_issue_date: null,
+        id_card_expiry_date: null
     } : studentData || {
         // Fallback in case studentData is undefined
         first_name: user.first_name,
@@ -118,15 +122,34 @@ const MyProfile = () => {
         permanent_address: 'N/A',
         nid_image_url: null,
         mentor_name: null,
-        nick_name: null
+        nick_name: null,
+        fathers_occupation: 'N/A',
+        mothers_occupation: 'N/A',
+        local_guardian_occupation: 'N/A',
+        id_card_issue_date: null,
+        id_card_expiry_date: null
     };
 
+    // Date format related codes
     const formattedDateOfBirth = profileData.date_of_birth
         ? new Date(profileData.date_of_birth).toLocaleDateString('en-US', {
             year: 'numeric', month: 'long', day: 'numeric'
         })
         : 'N/A';
 
+    const formattedIdCardIssueDate = profileData.id_card_issue_date
+        ? new Date(profileData.id_card_issue_date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'N/A';
+
+    const formattedIdCardExpiryDate = profileData.id_card_expiry_date
+        ? new Date(profileData.id_card_expiry_date).toLocaleDateString('en-US', {
+            year: 'numeric', month: 'long', day: 'numeric'
+        })
+        : 'N/A';
+
+    // Confirm owner profile
     const isProfileOwner = user?.email === profileData?.email;
 
     // If there's an error other than 404, show error message
@@ -259,6 +282,57 @@ const MyProfile = () => {
                                     }}
                                 />
 
+                                {/* Valid ID */}
+                                {profileData.id_card_expiry_date && new Date(profileData.id_card_expiry_date) > new Date() ? (
+                                    <>
+                                        <span
+                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
+                                            data-tooltip-id="id-card-tooltip"
+                                            data-tooltip-content={`Valid until ${formattedIdCardExpiryDate}`}
+                                        >
+                                            <FaIdCard className="mr-1" /> Valid ID
+                                        </span>
+                                        <Tooltip
+                                            id="id-card-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            style={{
+                                                backgroundColor: '#13b11a',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </>
+                                ) : (
+                                    <>
+                                        <span
+                                            className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
+                                            data-tooltip-id="id-card-tooltip"
+                                            data-tooltip-content={profileData.id_card_expiry_date ? `Expired on ${formattedIdCardExpiryDate}` : 'No ID card data'}
+                                        >
+                                            <FaIdCard className="mr-1" /> {profileData.id_card_expiry_date ? 'Expired ID' : 'No ID'}
+                                        </span>
+                                        <Tooltip
+                                            id="id-card-tooltip"
+                                            place="bottom"
+                                            effect="solid"
+                                            className="z-50"
+                                            style={{
+                                                backgroundColor: '#dc2626',
+                                                color: 'white',
+                                                borderRadius: '0.5rem',
+                                                padding: '0.5rem 1rem',
+                                                fontSize: '0.875rem',
+                                                boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
+                                            }}
+                                        />
+                                    </>
+                                )}
+
                                 {/* Blood Group */}
                                 <span
                                     className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
@@ -343,6 +417,7 @@ const MyProfile = () => {
                         <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
                             <FaUser className="mr-2" /> Personal Information
                         </div>
+                        {/* View profile */}
                         <div className="p-6 space-y-4">
                             <InfoRow icon={<FaBirthdayCake />} label="Date of Birth" value={formattedDateOfBirth} />
                             <InfoRow icon={<FaVenusMars />} label="Gender" value={profileData.gender} />
@@ -382,6 +457,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.fathers_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.fathers_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.fathers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
@@ -390,6 +466,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.mothers_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.mothers_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.mothers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
@@ -398,6 +475,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.local_guardian_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.local_guardian_number)}</p>
+                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.local_guardian_occupation)}</p>
                                         </>}
                                     />
                                 </div>
@@ -437,6 +515,16 @@ const MyProfile = () => {
                                                 <span className="text-gray-500 italic">N/A</span>
                                             )
                                         }
+                                    />
+                                    <InfoRow
+                                        icon={<FaCalendarAlt />}
+                                        label="ID Card Issue Date"
+                                        value={formattedIdCardIssueDate}
+                                    />
+                                    <InfoRow
+                                        icon={<FaCalendarAlt />}
+                                        label="ID Card Expiry Date"
+                                        value={formattedIdCardExpiryDate}
                                     />
                                 </div>
                             </div>
