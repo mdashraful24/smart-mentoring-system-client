@@ -1,10 +1,10 @@
 import { Helmet } from "react-helmet-async";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend } from "react-icons/fi";
-import DropdownButton from "./Counselling/DropdownButton";
-import DropdownList from "./Counselling/DropdownList";
+import DropdownButton from "./DropdownButton";
+import DropdownList from "./DropdownList";
 
 const CourseCounselling = () => {
     const axiosSecure = useAxiosSecure();
@@ -470,3 +470,5 @@ const CourseCounselling = () => {
 
 export default CourseCounselling;
 
+
+// ⚠️

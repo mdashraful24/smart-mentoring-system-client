@@ -8,7 +8,7 @@ import MyProfileEdit from "../Dashboard/Students/MyProfileEdit";
 import AuthProvider from "../Providers/AuthProviders";
 import MyProfile from "../Dashboard/Students/MyProfile";
 import MyProfileForm from "../Dashboard/Students/MyProfileForm";
-import CourseCounselling from "../Dashboard/Teachers/CourseCounselling";
+import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
 
 const router = createBrowserRouter([
   {
