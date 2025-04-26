@@ -548,7 +548,7 @@ const CourseCounselling = () => {
 
                 <div className="flex justify-start mt-8">
                     <motion.button
-                        onClick={() => navigate('/counselling-history')}
+                        onClick={() => navigate('/counselingHistory')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="px-6 py-3 bg-white text-teal-700 font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
