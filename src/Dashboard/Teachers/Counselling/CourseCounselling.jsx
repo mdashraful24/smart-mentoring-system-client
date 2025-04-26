@@ -7,7 +7,7 @@ import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
 import Swal from "sweetalert2";
 import useDataFetch from "../../../Hooks/useDataFetch";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -161,7 +161,7 @@ const CourseCounselling = () => {
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    const [additionalNotes, setAdditionalNotes] = useState("");
+    // const [additionalNotes, setAdditionalNotes] = useState("");
     const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [counsellingTitle, setCounsellingTitle] = useState("");
@@ -261,7 +261,7 @@ const CourseCounselling = () => {
             setStudentId("");
             setSelectedReason("");
             setSelectedSemester("");
-            setAdditionalNotes("");
+            // setAdditionalNotes("");
             setCounsellingTitle("");
             setCounsellingDetails("");
             setIsTitleFocused(false);
@@ -280,23 +280,28 @@ const CourseCounselling = () => {
                 <title>Course Counselling | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Part 1: Top Title and Instruction Button */}
-            <div className="flex flex-row justify-between lg:justify-around items-center text-teal-800 bg-teal-50 p-3 px-5 mb-8 gap-4">
-                <h2 className="text-xl md:text-3xl font-bold text-teal-800">
-                    Course Counselling
-                </h2>
-                <motion.button
-                    onClick={() => setIsIntroModalOpen(true)}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="px-5 py-2 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
-                >
-                    <FiMessageSquare className="mr-2" />
-                    Instruction
-                </motion.button>
+            {/* Top Title and Instruction Button */}
+            <div className="bg-teal-50 p-3 px-5 mb-10 gap-4">
+                <div className="container mx-auto">
+                    <div className="flex justify-between items-center ">
+                        <h2 className="text-xl md:text-3xl font-bold text-teal-800">
+                            Course Counselling
+                        </h2>
+                        <motion.button
+                            onClick={() => setIsIntroModalOpen(true)}
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="px-5 py-2 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                        >
+                            <FiMessageSquare className="mr-2" />
+                            Instruction
+                        </motion.button>
+                    </div>
+                </div>
             </div>
 
             <div className="container mx-auto px-5">
+                {/* Two Counselling Button */}
                 <div className="flex justify-center mb-8">
                     <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
                         <motion.button
@@ -324,6 +329,7 @@ const CourseCounselling = () => {
                     </div>
                 </div>
 
+                {/* Loading Spinner */}
                 {loading && (
                     <motion.div
                         initial={{ opacity: 0 }}
@@ -335,6 +341,7 @@ const CourseCounselling = () => {
                     </motion.div>
                 )}
 
+                {/* Error */}
                 {error && (
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
@@ -349,12 +356,14 @@ const CourseCounselling = () => {
                     </motion.div>
                 )}
 
+                {/* Counselling Form */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30 mb-8"
+                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-xl border border-white/30 mb-8"
                 >
+                    {/* Form Title */}
                     <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-8 flex items-center">
                         <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
                             <FiBook className="text-teal-600" />
@@ -364,6 +373,7 @@ const CourseCounselling = () => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                         <div>
+                            {/* Select Semester */}
                             <div className="mb-8">
                                 <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                     Select Semester <span className="text-red-500">*</span>
@@ -373,7 +383,7 @@ const CourseCounselling = () => {
                                         isOpen={showSemesterDropdown}
                                         onClick={() => { }}
                                         selectedValue={selectedSemester}
-                                        placeholder="Select your semester"
+                                        placeholder="Select Semester"
                                         icon={<FiCalendar />}
                                     />
                                 </div>
@@ -388,13 +398,14 @@ const CourseCounselling = () => {
                                 />
                             </div>
 
+                            {/* Student ID */}
                             <div className="mb-8">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Student ID <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiUser className="h-8 w-8 text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <input
                                         type="text"
@@ -402,8 +413,8 @@ const CourseCounselling = () => {
                                         onChange={(e) => setStudentId(e.target.value)}
                                         onFocus={() => setIsStudentIdFocused(true)}
                                         onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter your student ID" : ""}
+                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
                                 </div>
                                 {studentName && (
@@ -433,6 +444,7 @@ const CourseCounselling = () => {
                                 )}
                             </div>
 
+                            {/* Counselling Reason */}
                             <div className="mb-8">
                                 <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
                                     Counselling Reason <span className="text-red-500">*</span>
@@ -442,7 +454,7 @@ const CourseCounselling = () => {
                                         isOpen={showReasonDropdown}
                                         onClick={() => { }}
                                         selectedValue={selectedReason}
-                                        placeholder="Select counselling reason"
+                                        placeholder="Select Counselling Reason"
                                         icon={<FiMessageSquare />}
                                     />
                                 </div>
@@ -459,35 +471,48 @@ const CourseCounselling = () => {
                             </div>
                         </div>
 
+                        {/* Counselling Title */}
                         <div>
+                            {/* Counselling Title */}
                             <div className="mb-8">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Counselling Title <span className="text-red-500">*</span>
                                 </label>
-                                <input
-                                    type="text"
-                                    value={counsellingTitle}
-                                    onChange={(e) => setCounsellingTitle(e.target.value)}
-                                    onFocus={() => setIsTitleFocused(true)}
-                                    onBlur={() => setIsTitleFocused(false)}
-                                    className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                    placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for your counselling request" : ""}
-                                />
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <FiBook className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        value={counsellingTitle}
+                                        onChange={(e) => setCounsellingTitle(e.target.value)}
+                                        onFocus={() => setIsTitleFocused(true)}
+                                        onBlur={() => setIsTitleFocused(false)}
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for Counselling Request" : ""}
+                                    />
+                                </div>
                             </div>
 
+                            {/* Counselling Details */}
                             <div className="mb-8">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
                                     Counselling Details <span className="text-red-500">*</span>
                                 </label>
-                                <textarea
-                                    rows={8}
-                                    value={counsellingDetails}
-                                    onChange={(e) => setCounsellingDetails(e.target.value)}
-                                    onFocus={() => setIsDetailsFocused(true)}
-                                    onBlur={() => setIsDetailsFocused(false)}
-                                    className="w-full px-4 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                    placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe your counselling request in detail" : ""}
-                                />
+                                <div className="relative">
+                                    <div className="absolute top-2 left-3">
+                                        <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                    </div>
+                                    <textarea
+                                        rows={8}
+                                        value={counsellingDetails}
+                                        onChange={(e) => setCounsellingDetails(e.target.value)}
+                                        onFocus={() => setIsDetailsFocused(true)}
+                                        onBlur={() => setIsDetailsFocused(false)}
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe counselling request in detail" : ""}
+                                    />
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -497,61 +522,35 @@ const CourseCounselling = () => {
                         onClick={handleSubmit}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-4 px-6 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
+                        className="w-full py-3.5 px-5 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
                             font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
                             flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-                            disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
-                        >
-                            {submitting ? (
-                                <>
-                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                    </svg>
-                                    Processing...
-                                </>
-                            ) : (
-                                <>
-                                    <FiSend className="mr-2" />
-                                    Submit Request
-                                </>
-                            )}
-                        </motion.button>
-                    </motion.div>
-                
-
-                {/* Request from Mentor Content */}
-                {activeTab === "fromMentor" && !loading && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.5 }}
-                        className="bg-white/80 backdrop-blur-sm p-5 lg:p-8 rounded-2xl shadow-xl border border-white/30"
+                        disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
                     >
-                        <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 flex items-center">
-                            <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
-                                <FiUser className="text-teal-600" />
-                            </span>
-                            Counselling Requests from Mentor
-                        </h3>
-                        <p className="text-gray-600 mb-6">View and manage counselling sessions requested by your mentor.</p>
-                        <div className="mt-6 p-8 border-2 border-dashed border-gray-300/50 rounded-xl bg-white/50">
-                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                            </svg>
-                            <p className="mt-2 text-sm text-gray-600">No counselling requests from mentor yet</p>
-                        </div>
-                    </motion.div>
-                )}
+                        {submitting ? (
+                            <>
+                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Processing...
+                            </>
+                        ) : (
+                            <>
+                                <FiSend className="mr-2" />
+                                Submit Request
+                            </>
+                        )}
+                    </motion.button>
+                </motion.div>
 
-                {/* Part 4: Counselling History Button */}
-
+                {/* Counselling History Button */}
                 <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => navigate('/counselingHistory')}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="px-6 py-3 bg-white text-teal-700 font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
+                        className="px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
@@ -572,7 +571,7 @@ const CourseCounselling = () => {
                         <motion.div
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
-                            exit={{ scale: 0.9, y: 20 }}
+                            exit={{ scale: 1, y: 20 }}
                             className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white/30"
                             onClick={(e) => e.stopPropagation()}
                         >
@@ -652,3 +651,4 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
+

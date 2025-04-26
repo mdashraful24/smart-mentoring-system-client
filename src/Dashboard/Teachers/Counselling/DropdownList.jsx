@@ -3,15 +3,7 @@ import { FiCheck, FiX } from "react-icons/fi";
 
 // Modal Dropdown List
 // After Modify
-const DropdownList = ({
-    items,
-    isVisible,
-    onSelect,
-    selectedValue,
-    onClose,
-    title,
-    highlightItem
-}) => {
+const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, title, highlightItem }) => {
     // Function to determine if an item should be highlighted
     const isHighlighted = (item) => highlightItem && item === highlightItem;
 
@@ -23,7 +15,7 @@ const DropdownList = ({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.9 }}
                     transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/30 backdrop-blur-sm"
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-white/30 backdrop-blur-sm rounded-2xl"
                     onClick={onClose}
                 >
                     <motion.div
