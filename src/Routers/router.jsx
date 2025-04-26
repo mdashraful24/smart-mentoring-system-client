@@ -9,6 +9,7 @@ import AuthProvider from "../Providers/AuthProviders";
 import MyProfile from "../Dashboard/Students/MyProfile";
 import MyProfileForm from "../Dashboard/Students/MyProfileForm";
 import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
+import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHistory";
 
 const router = createBrowserRouter([
   {
@@ -44,6 +45,10 @@ const router = createBrowserRouter([
       {
         path: "courseCounselling",
         element: <CourseCounselling></CourseCounselling>
+      },
+      {
+        path: "counselingHistory",
+        element: <CounselingHistory></CounselingHistory>
       }
     ],
   },

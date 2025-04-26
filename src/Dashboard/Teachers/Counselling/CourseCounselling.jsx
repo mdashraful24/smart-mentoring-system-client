@@ -7,7 +7,7 @@ import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
 import Swal from "sweetalert2";
 import useDataFetch from "../../../Hooks/useDataFetch";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 // Custom SweetAlert2 configuration (keep existing)
 const showAlert = {
@@ -560,6 +560,7 @@ const CourseCounselling = () => {
                 )}
 
                 {/* Part 4: Counselling History Button */}
+                <Link to={"counselingHistory"}>
                 <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => navigate('/counselling-history')} // navigate to another page
@@ -571,6 +572,7 @@ const CourseCounselling = () => {
                         View Counselling History
                     </motion.button>
                 </div>
+                </Link>
             </div>
 
             {/* Instruction Modal (keep existing) */}
