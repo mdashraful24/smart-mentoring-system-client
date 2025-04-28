@@ -159,15 +159,15 @@ const CourseCounselling = () => {
     const [selectedReason, setSelectedReason] = useState("");
     const [showSemesterDropdown, setShowSemesterDropdown] = useState(false);
     const [students, setStudents] = useState([]);
-    const [loading, setLoading] = useState(false);
+    // const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
-    // const [additionalNotes, setAdditionalNotes] = useState("");
     const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [counsellingTitle, setCounsellingTitle] = useState("");
     const [counsellingDetails, setCounsellingDetails] = useState("");
     const [isTitleFocused, setIsTitleFocused] = useState(false);
     const [isDetailsFocused, setIsDetailsFocused] = useState(false);
+    const [searchingStudent, setSearchingStudent] = useState(false);
     const navigate = useNavigate();
 
     const reasons = [
@@ -188,15 +188,15 @@ const CourseCounselling = () => {
     useEffect(() => {
         const fetchStudents = async () => {
             try {
-                setLoading(true);
+                // setLoading(true);
                 const response = await axiosSecure.get("/users");
                 const studentUsers = response.data.filter(user => user.role === "student");
                 setStudents(studentUsers);
-                setLoading(false);
+                // setLoading(false);
             } catch (err) {
                 console.error("Error fetching students:", err);
                 setError("Failed to load student data");
-                setLoading(false);
+                // setLoading(false);
                 showAlert.error("Error", "Failed to load student data");
             }
         };
@@ -204,49 +204,33 @@ const CourseCounselling = () => {
         fetchStudents();
     }, [axiosSecure]);
 
-    // useEffect(() => {
-    //     if (studentId && students.length > 0) {
-    //         const foundStudent = students.find(student =>
-    //             student.user_id === studentId ||
-    //             student.id.toString() === studentId
-    //         );
-
-    //         if (foundStudent) {
-    //             setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
-    //             setStudentData(foundStudent);
-    //             if (foundStudent.semester && !selectedSemester) {
-    //                 setSelectedSemester(foundStudent.semester);
-    //             }
-    //         } else {
-    //             setStudentName("Student not found");
-    //             setStudentData(null);
-    //         }
-    //     } else {
-    //         setStudentName("");
-    //         setStudentData(null);
-    //     }
-    // }, [studentId, students, selectedSemester]);
-
     useEffect(() => {
         if (studentId && students.length > 0) {
+            setSearchingStudent(true);
             const foundStudent = students.find(student =>
                 student.role === "student" &&
                 student.user_id === studentId
             );
 
-            if (foundStudent) {
-                setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
-                setStudentData(foundStudent);
-                if (foundStudent.semester && !selectedSemester) {
-                    setSelectedSemester(foundStudent.semester);
+            const timer = setTimeout(() => {
+                if (foundStudent) {
+                    setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+                    setStudentData(foundStudent);
+                    if (foundStudent.semester && !selectedSemester) {
+                        setSelectedSemester(foundStudent.semester);
+                    }
+                } else {
+                    setStudentName("Student not found");
+                    setStudentData(null);
                 }
-            } else {
-                setStudentName("Student not found");
-                setStudentData(null);
-            }
+                setSearchingStudent(false);
+            }, 500);
+
+            return () => clearTimeout(timer);
         } else {
             setStudentName("");
             setStudentData(null);
+            setSearchingStudent(false);
         }
     }, [studentId, students, selectedSemester]);
 
@@ -284,7 +268,6 @@ const CourseCounselling = () => {
             setStudentId("");
             setSelectedReason("");
             setSelectedSemester("");
-            // setAdditionalNotes("");
             setCounsellingTitle("");
             setCounsellingDetails("");
             setIsTitleFocused(false);
@@ -353,7 +336,7 @@ const CourseCounselling = () => {
                 </div>
 
                 {/* Loading Spinner */}
-                {loading && (
+                {/* {loading && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -362,7 +345,7 @@ const CourseCounselling = () => {
                         <div className="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-600"></div>
                         <p className="mt-3 text-teal-700 font-medium">Loading student data...</p>
                     </motion.div>
-                )}
+                )} */}
 
                 {/* Error */}
                 {error && (
@@ -439,22 +422,45 @@ const CourseCounselling = () => {
                                         className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
+                                    {/* {searchingStudent && (
+                                        <div className="absolute inset-y-0 right-3 flex items-center">
+                                            <svg className="animate-spin h-5 w-5 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                        </div>
+                                    )} */}
                                 </div>
-                                {studentName && (
+                                {searchingStudent ? (
                                     <motion.div
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
                                         transition={{ duration: 0.3 }}
                                         className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
                                     >
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                                        <div className="flex justify-center items-center text-teal-700">
+                                            <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            <span>Searching for student...</span>
+                                        </div>
+                                    </motion.div>
+                                ) : studentName && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: "auto" }}
+                                        transition={{ duration: 0.3 }}
+                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                    >
+                                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-5 text-sm">
                                             <div>
                                                 <p className="text-xs pb-0.5">Student Name</p>
                                                 <p className="font-medium text-teal-800 truncate">{studentName}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs pb-0.5">Department</p>
-                                                <p className="font-medium text-teal-800 truncate">{studentData?.department || "-"}</p>
+                                                    <p className="font-medium text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs pb-0.5">Assigned Mentor</p>
