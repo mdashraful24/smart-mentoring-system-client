@@ -204,11 +204,34 @@ const CourseCounselling = () => {
         fetchStudents();
     }, [axiosSecure]);
 
+    // useEffect(() => {
+    //     if (studentId && students.length > 0) {
+    //         const foundStudent = students.find(student =>
+    //             student.user_id === studentId ||
+    //             student.id.toString() === studentId
+    //         );
+
+    //         if (foundStudent) {
+    //             setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+    //             setStudentData(foundStudent);
+    //             if (foundStudent.semester && !selectedSemester) {
+    //                 setSelectedSemester(foundStudent.semester);
+    //             }
+    //         } else {
+    //             setStudentName("Student not found");
+    //             setStudentData(null);
+    //         }
+    //     } else {
+    //         setStudentName("");
+    //         setStudentData(null);
+    //     }
+    // }, [studentId, students, selectedSemester]);
+
     useEffect(() => {
         if (studentId && students.length > 0) {
             const foundStudent = students.find(student =>
-                student.user_id === studentId ||
-                student.id.toString() === studentId
+                student.role === "student" &&
+                student.user_id === studentId
             );
 
             if (foundStudent) {
@@ -651,4 +674,6 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
+
+// ⚠️⚠️
 
