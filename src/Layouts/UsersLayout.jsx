@@ -43,6 +43,16 @@ const StudentLayout = () => {
                             }> Profile Update
                         </NavLink>
                     </li>
+                    <li>
+                        <NavLink
+                            to="/counsellingReports"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                                }`
+                            }> Counselling Report
+                        </NavLink>
+                    </li>
                 </>
             )}
 

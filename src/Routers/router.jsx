@@ -10,6 +10,7 @@ import MyProfile from "../Dashboard/Students/MyProfile";
 import MyProfileForm from "../Dashboard/Students/MyProfileForm";
 import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
 import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHistory";
+import CounsellingReports from "../Dashboard/Students/CounsellingReports";
 
 const router = createBrowserRouter([
   {
@@ -42,6 +43,12 @@ const router = createBrowserRouter([
         path: "studentProfileEdit",
         element: <MyProfileEdit></MyProfileEdit>
       },
+      {
+        path: "counsellingReports",
+        element: <CounsellingReports></CounsellingReports>
+      },
+
+      // Others
       {
         path: "courseCounselling",
         element: <CourseCounselling></CourseCounselling>
