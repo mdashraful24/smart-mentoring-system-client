@@ -7,7 +7,7 @@ import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
 import Swal from "sweetalert2";
 import useDataFetch from "../../../Hooks/useDataFetch";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -146,9 +146,16 @@ const generateSeasonalSemesters = () => {
 };
 
 const CourseCounselling = () => {
-    window.scrollTo(0, 0);
+    const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user } = useDataFetch();
+    const navigate = useNavigate();
+
+    // Scroll to top on component mount and route change
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, [location.pathname]);
+
     const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
     const [activeTab, setActiveTab] = useState("toMentor");
     const [selectedSemester, setSelectedSemester] = useState("");
@@ -159,7 +166,6 @@ const CourseCounselling = () => {
     const [selectedReason, setSelectedReason] = useState("");
     const [showSemesterDropdown, setShowSemesterDropdown] = useState(false);
     const [students, setStudents] = useState([]);
-    // const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
     const [submitting, setSubmitting] = useState(false);
@@ -168,7 +174,6 @@ const CourseCounselling = () => {
     const [isTitleFocused, setIsTitleFocused] = useState(false);
     const [isDetailsFocused, setIsDetailsFocused] = useState(false);
     const [searchingStudent, setSearchingStudent] = useState(false);
-    const navigate = useNavigate();
 
     const reasons = [
         "Result",
@@ -188,15 +193,12 @@ const CourseCounselling = () => {
     useEffect(() => {
         const fetchStudents = async () => {
             try {
-                // setLoading(true);
                 const response = await axiosSecure.get("/users");
                 const studentUsers = response.data.filter(user => user.role === "student");
                 setStudents(studentUsers);
-                // setLoading(false);
             } catch (err) {
                 console.error("Error fetching students:", err);
                 setError("Failed to load student data");
-                // setLoading(false);
                 showAlert.error("Error", "Failed to load student data");
             }
         };
@@ -219,6 +221,8 @@ const CourseCounselling = () => {
                     if (foundStudent.semester && !selectedSemester) {
                         setSelectedSemester(foundStudent.semester);
                     }
+                    // Scroll to top when student data is loaded
+                    // window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else {
                     setStudentName("Student not found");
                     setStudentData(null);
@@ -234,11 +238,19 @@ const CourseCounselling = () => {
         }
     }, [studentId, students, selectedSemester]);
 
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+        // Scroll to top when tab changes
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
         if (!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails) {
             showAlert.warning("Incomplete Form", "Please fill all required fields");
+            // Scroll to top when form validation fails
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
 
@@ -272,6 +284,9 @@ const CourseCounselling = () => {
             setCounsellingDetails("");
             setIsTitleFocused(false);
             setIsDetailsFocused(false);
+
+            // Scroll to top after successful submission
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error("Error submitting request:", err);
             showAlert.error("Error", "Failed to submit request. Please try again.");
@@ -311,7 +326,7 @@ const CourseCounselling = () => {
                 <div className="flex justify-center mb-8">
                     <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
                         <motion.button
-                            onClick={() => setActiveTab("toMentor")}
+                            onClick={() => handleTabChange("toMentor")}
                             whileTap={{ scale: 0.98 }}
                             className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
                                 ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
@@ -322,7 +337,7 @@ const CourseCounselling = () => {
                             Counselling Request to Mentor
                         </motion.button>
                         <motion.button
-                            onClick={() => setActiveTab("fromMentor")}
+                            onClick={() => handleTabChange("fromMentor")}
                             whileTap={{ scale: 0.98 }}
                             className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
                                 ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
@@ -334,18 +349,6 @@ const CourseCounselling = () => {
                         </motion.button>
                     </div>
                 </div>
-
-                {/* Loading Spinner */}
-                {/* {loading && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        className="text-center py-40"
-                    >
-                        <div className="inline-block animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-600"></div>
-                        <p className="mt-3 text-teal-700 font-medium">Loading student data...</p>
-                    </motion.div>
-                )} */}
 
                 {/* Error */}
                 {error && (
@@ -422,14 +425,6 @@ const CourseCounselling = () => {
                                         className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
-                                    {/* {searchingStudent && (
-                                        <div className="absolute inset-y-0 right-3 flex items-center">
-                                            <svg className="animate-spin h-5 w-5 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                            </svg>
-                                        </div>
-                                    )} */}
                                 </div>
                                 {searchingStudent ? (
                                     <motion.div
@@ -460,7 +455,7 @@ const CourseCounselling = () => {
                                             </div>
                                             <div>
                                                 <p className="text-xs pb-0.5">Department</p>
-                                                    <p className="font-medium text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
+                                                <p className="font-medium text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
                                             </div>
                                             <div>
                                                 <p className="text-xs pb-0.5">Assigned Mentor</p>
@@ -576,7 +571,10 @@ const CourseCounselling = () => {
                 {/* Counselling History Button */}
                 <div className="flex justify-start mt-8">
                     <motion.button
-                        onClick={() => navigate('/counselingHistory')}
+                        onClick={() => {
+                            navigate('/counselingHistory');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
@@ -680,6 +678,3 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
-
-// ⚠️⚠️
-
