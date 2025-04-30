@@ -36,18 +36,6 @@ const MyProfileEdit = () => {
         { value: "Business Administration", label: "Business Administration" },
         { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
     ];
-
-    // // Helper function to generate seasonal semesters (1st, 2nd...)
-    // const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
-    //     value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
-    //     label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
-    // }));
-
-    // const semesterOptions = Array.from({ length: 8 }, (_, i) => ({
-    //     value: `${i + 1}${getOrdinalSuffix(i + 1)}`,
-    //     label: `${i + 1}${getOrdinalSuffix(i + 1)} Semester`
-    // }));
-
     
     // Helper function to generate seasonal semesters (Spring 2025, Fall 2025...)
     const generateSeasonalSemesters = (yearsToShow = 3) => {
@@ -340,24 +328,6 @@ const MyProfileEdit = () => {
         }
     };
 
-    // // Unused important code
-    // const areObjectsEqual = (obj1, obj2) => {
-    //     const keys1 = Object.keys(obj1);
-    //     const keys2 = Object.keys(obj2);
-
-    //     if (keys1.length !== keys2.length) {
-    //         return false;
-    //     }
-
-    //     for (const key of keys1) {
-    //         if (obj1[key] !== obj2[key]) {
-    //             return false;
-    //         }
-    //     }
-
-    //     return true;
-    // };
-
     // Update your hasChanges function to use the new field names
     const hasChanges = () => {
         if (!initialStudentData) return false;
@@ -366,8 +336,9 @@ const MyProfileEdit = () => {
             'first_name', 'last_name', 'nick_name', 'email', 'phone_number',
             'date_of_birth', 'gender', 'blood_group', 'marital_status',
             'department', 'semester', 'fathers_name', 'fathers_number',
-            'mothers_name', 'mothers_number', 'local_guardian_name',
-            'local_guardian_number', 'present_address', 'permanent_address',
+            'fathers_occupation', 'mothers_name', 'mothers_number',
+            'mothers_occupation', 'local_guardian_name', 'local_guardian_number',
+            'local_guardian_occupation', 'present_address', 'permanent_address',
             'image_url', 'nid_image_url', 'religion', 'nationality',
             'social_network_id', 'student_level', 'mentor_name'
         ];
@@ -973,21 +944,5 @@ const MyProfileEdit = () => {
         </div>
     );
 };
-
-// Importance unused code
-// function getOrdinalSuffix(i) {
-//     const j = i % 10;
-//     const k = i % 100;
-//     if (j === 1 && k !== 11) {
-//         return "st";
-//     }
-//     if (j === 2 && k !== 12) {
-//         return "nd";
-//     }
-//     if (j === 3 && k !== 13) {
-//         return "rd";
-//     }
-//     return "th";
-// }
 
 export default MyProfileEdit;

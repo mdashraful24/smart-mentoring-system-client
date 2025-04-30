@@ -457,7 +457,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.fathers_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.fathers_number)}</p>
-                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.fathers_occupation)}</p>
+                                            <p className="text-sm text-gray-500">{displayData(profileData.fathers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
@@ -466,7 +466,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.mothers_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.mothers_number)}</p>
-                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.mothers_occupation)}</p>
+                                            <p className="text-sm text-gray-500">{displayData(profileData.mothers_occupation)}</p>
                                         </>}
                                     />
                                     <InfoRow
@@ -475,7 +475,7 @@ const MyProfile = () => {
                                         value={<>
                                             <p>{displayData(profileData.local_guardian_name)}</p>
                                             <p className="text-sm text-gray-600">{displayData(profileData.local_guardian_number)}</p>
-                                            <p className="text-sm text-gray-500 italic">{displayData(profileData.local_guardian_occupation)}</p>
+                                            <p className="text-sm text-gray-500">{displayData(profileData.local_guardian_occupation)}</p>
                                         </>}
                                     />
                                 </div>
@@ -486,7 +486,7 @@ const MyProfile = () => {
                                 <div className="bg-teal-600 px-6 py-3 text-white font-semibold flex items-center">
                                     <FaHome className="mr-2" /> Address Information
                                 </div>
-                                <div className="p-6 space-y-4">
+                                <div className="p-6 space-y-2">
                                     <InfoRow icon={<FaHome />} label="Present Address" value={displayData(profileData.present_address)} />
                                     <InfoRow icon={<FaHome />} label="Permanent Address" value={displayData(profileData.permanent_address)} />
                                 </div>
@@ -497,7 +497,7 @@ const MyProfile = () => {
                                 <div className="bg-teal-700 px-6 py-3 text-white font-semibold flex items-center">
                                     <FaFileAlt className="mr-2" /> Documents
                                 </div>
-                                <div className="p-6">
+                                <div className="p-6 space-y-2">
                                     <InfoRow
                                         icon={<FaIdCard />}
                                         label="NID/Birth Certificate"
@@ -512,7 +512,7 @@ const MyProfile = () => {
                                                     View Document
                                                 </a>
                                             ) : (
-                                                <span className="text-gray-500 italic">N/A</span>
+                                                <span className="text-gray-500">N/A</span>
                                             )
                                         }
                                     />

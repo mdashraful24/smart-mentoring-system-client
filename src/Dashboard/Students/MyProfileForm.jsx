@@ -16,33 +16,79 @@ const MyProfileForm = () => {
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(true);
-    const [hasExistingData, setHasExistingData] = useState(false);
+    const [allFieldsFilled, setAllFieldsFilled] = useState(false);
+    const [formData, setFormData] = useState(null);
 
-    // Check if student data already exists
+    // Check if all required fields are filled
+    const checkAllFieldsFilled = (data) => {
+        const requiredFields = [
+            'first_name',
+            'last_name',
+            'phone_number',
+            'date_of_birth',
+            'gender',
+            'blood_group',
+            'marital_status',
+            'religion',
+            'nationality',
+            'present_address',
+            'permanent_address',
+            'fathers_name',
+            'fathers_number',
+            'fathers_occupation',
+            'mothers_name',
+            'mothers_number',
+            'mothers_occupation',
+            'local_guardian_name',
+            'local_guardian_number',
+            'local_guardian_occupation',
+            'student_level',
+            'department',
+            'semester',
+            'mentor_name',
+            'id_card_issue_date',
+            'id_card_expiry_date',
+            'nid_image_url'
+        ];
+
+        return requiredFields.every(field => {
+            const value = data[field];
+
+            if (value === null || value === undefined) return false;
+            if (typeof value === 'string' && value.trim() === '') return false;
+            if (Array.isArray(value) && value.length === 0) return false;
+            if (typeof value === 'object' && Object.keys(value).length === 0) return false;
+
+            return true;
+        });
+    };
+
+    // Check if student data exists and if all fields are filled
     useEffect(() => {
         const checkExistingData = async () => {
             if (user?.email) {
                 try {
                     const res = await axiosSecure.get(`/users/${user.email}`);
                     if (res.data) {
-                        setHasExistingData(false);
+                        // console.log("API Data:", res.data); // Debug log
+                        setFormData(res.data);
+
+                        const isComplete = checkAllFieldsFilled(res.data);
+                        // console.log("Is Complete:", isComplete); // Debug log
+
+                        setAllFieldsFilled(isComplete);
                     }
                 } catch (error) {
-                    if (error.response?.status !== 404) {
-                        console.error("Error checking student data:", error);
-                        toast.error("Failed to check existing student data");
-                    }
+                    console.error("Error checking student data:", error);
                 } finally {
-                    // Add 3-second loading delay
                     setTimeout(() => {
                         setIsLoading(false);
-                    }, 3000);
+                    }, 5000);
                 }
             } else {
-                // If no user email, still simulate 3-second delay
                 setTimeout(() => {
                     setIsLoading(false);
-                }, 3000);
+                }, 5000);
             }
         };
         checkExistingData();
@@ -117,7 +163,6 @@ const MyProfileForm = () => {
         presentAddress: false,
         permanentAddress: false,
         nickName: false,
-        // presentMobile: false,
         socialNetworkId: false,
         fathersOccupation: false,
         mothersOccupation: false,
@@ -137,8 +182,6 @@ const MyProfileForm = () => {
     // Refs for each section
     const personalInfoRef = useRef(null);
     const academicInfoRef = useRef(null);
-    // const addressInfoRef = useRef(null);
-    // const additionalInfoRef = useRef(null);
     const familyInfoRef = useRef(null);
     const documentsRef = useRef(null);
 
@@ -148,7 +191,6 @@ const MyProfileForm = () => {
             [section]: !prev[section]
         }));
 
-        // Scroll to the section after a small delay to allow for the state update
         setTimeout(() => {
             let element;
             switch (section) {
@@ -157,12 +199,6 @@ const MyProfileForm = () => {
                     break;
                 case 'academicInfo':
                     element = academicInfoRef.current;
-                    break;
-                case 'addressInfo':
-                    element = addressInfoRef.current;
-                    break;
-                case 'additionalInfo':
-                    element = additionalInfoRef.current;
                     break;
                 case 'familyInfo':
                     element = familyInfoRef.current;
@@ -242,34 +278,11 @@ const MyProfileForm = () => {
         return semesters;
     };
 
-    // Remove the old semester definitions and replace with:
     const semesters = {
         "Undergraduate": generateSemesters(),
         "Graduate": generateSemesters(),
         "Diploma": generateSemesters()
     };
-
-    // const semesters = {
-    //     "Undergraduate": Array.from({ length: 8 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
-    //     "Graduate": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`),
-    //     "Diploma": Array.from({ length: 4 }, (_, i) => `${i + 1}${getOrdinalSuffix(i + 1)}`)
-    // };
-
-    // // Helper function to get ordinal suffix (st, nd, rd, th)
-    // function getOrdinalSuffix(i) {
-    //     const j = i % 10,
-    //         k = i % 100;
-    //     if (j === 1 && k !== 11) {
-    //         return "st";
-    //     }
-    //     if (j === 2 && k !== 12) {
-    //         return "nd";
-    //     }
-    //     if (j === 3 && k !== 13) {
-    //         return "rd";
-    //     }
-    //     return "th";
-    // }
 
     const [availableDepartments, setAvailableDepartments] = useState([]);
     const [availableSemesters, setAvailableSemesters] = useState([]);
@@ -278,18 +291,6 @@ const MyProfileForm = () => {
     const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
     const [isSemesterOpen, setIsSemesterOpen] = useState(false);
 
-    // const handleStudentLevelChange = (level) => {
-    //     setValue("studentLevel", level);
-    //     setSelectedDepartment("");
-    //     setSelectedSemester("");
-    //     setValue("department", "");
-    //     setValue("semester", "");
-    //     setAvailableDepartments(departments[level] || []);
-    //     setAvailableSemesters([]);
-    // };
-
-
-    // Update the handleStudentLevelChange function:
     const handleStudentLevelChange = (level) => {
         setValue("studentLevel", level);
         setSelectedDepartment("");
@@ -318,7 +319,6 @@ const MyProfileForm = () => {
 
     const onSubmit = async (data) => {
         try {
-            // First upload the image to imgBB if it exists
             let imageUrl = "";
             if (data.nidImage) {
                 const imageFormData = new FormData();
@@ -338,7 +338,6 @@ const MyProfileForm = () => {
                 imageUrl = imgData.data.url;
             }
 
-            // Send all data to update the user record
             const response = await axiosSecure.put(`/users/${user.email}`, {
                 ...data,
                 nidImage: imageUrl
@@ -346,8 +345,7 @@ const MyProfileForm = () => {
 
             console.log("Form submitted successfully:", response.data);
             toast.success("Profile information saved successfully!");
-
-            // Redirect to profile page
+            setAllFieldsFilled(true);
             navigate("/studentsProfile");
 
         } catch (error) {
@@ -356,7 +354,7 @@ const MyProfileForm = () => {
         }
     };
 
-    const handleFileChange = (e) => {
+    const handleFileChange = async (e) => {
         const file = e.target.files[0];
         if (file) {
             setValue("nidImage", file);
@@ -374,20 +372,19 @@ const MyProfileForm = () => {
         );
     }
 
-    // Check for existing data after loading is complete
-    if (hasExistingData) {
+    if (allFieldsFilled) {
         return (
             <div className="flex flex-col items-center justify-center min-h-screen">
                 <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
-                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Information Already Submitted</h2>
+                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Profile Complete</h2>
                     <p className="text-gray-700 mb-6">
-                        You have already submitted your student information. Please visit your profile page to view or edit your information.
+                        Your profile information is complete. You can visit your profile page to view your information.
                     </p>
                     <button
                         onClick={() => navigate('/studentsProfile')}
                         className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
                     >
-                        Go to Profile
+                        View Profile
                     </button>
                 </div>
             </div>
@@ -400,7 +397,6 @@ const MyProfileForm = () => {
                 <title>Student Information Form | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Title */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
                 Student Information Form
             </h2>
@@ -456,9 +452,7 @@ const MyProfileForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("nickName")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.nickName ? "" : "Enter your nickname"}
                                                     onFocus={() => handleFocus("nickName")}
                                                     onBlur={() => handleBlur("nickName")}
@@ -519,9 +513,7 @@ const MyProfileForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("presentAddress", { required: "Present address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     rows="2"
                                                     placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
                                                     onFocus={() => handleFocus("presentAddress")}
@@ -540,9 +532,7 @@ const MyProfileForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("permanentAddress", { required: "Permanent address is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     rows="2"
                                                     placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
                                                     onFocus={() => handleFocus("permanentAddress")}
@@ -708,9 +698,7 @@ const MyProfileForm = () => {
                                             <input
                                                 type="text"
                                                 {...register("socialNetworkId")}
-                                                className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                className="w-full py-2 focus:outline-none bg-transparent"
                                                 placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
                                                 onFocus={() => handleFocus("socialNetworkId")}
                                                 onBlur={() => handleBlur("socialNetworkId")}
@@ -734,7 +722,6 @@ const MyProfileForm = () => {
 
                             {openSections.academicInfo && (
                                 <div className="p-6 space-y-6">
-                                    {/* Student Level */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                         {/* User ID */}
                                         <div>
@@ -883,36 +870,6 @@ const MyProfileForm = () => {
                                         )}
 
                                         {/* Semester Dropdown */}
-                                        {/* {availableSemesters.length > 0 && (
-                                            <div className="relative">
-                                                <label className="block">Semester <span className="text-red-500">*</span></label>
-                                                <div
-                                                    onClick={() => setIsSemesterOpen(!isSemesterOpen)}
-                                                    className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
-                                                >
-                                                    <span>{selectedSemester || "Select Semester"}</span>
-                                                    <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
-                                                </div>
-                                                {isSemesterOpen && (
-                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                                                        {availableSemesters.map((semester) => (
-                                                            <div
-                                                                key={semester}
-                                                                onClick={() => handleSemesterSelect(semester)}
-                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
-                                                                    }`}
-                                                            >
-                                                                {semester}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                                {errors.semester && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
-                                                )}
-                                            </div>
-                                        )} */}
-
                                         {availableSemesters.length > 0 && (
                                             <div className="relative">
                                                 <label className="block">Semester <span className="text-red-500">*</span></label>
@@ -967,9 +924,7 @@ const MyProfileForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("fathersName", { required: "Father's name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
                                                     onFocus={() => handleFocus("fathersName")}
                                                     onBlur={() => handleBlur("fathersName")}
@@ -993,9 +948,7 @@ const MyProfileForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("fathersNumber")}
                                                     onBlur={() => handleBlur("fathersNumber")}
@@ -1034,9 +987,7 @@ const MyProfileForm = () => {
                                                 <input
                                                     type="text"
                                                     {...register("mothersName", { required: "Mother's name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
                                                     onFocus={() => handleFocus("mothersName")}
                                                     onBlur={() => handleBlur("mothersName")}
@@ -1060,9 +1011,7 @@ const MyProfileForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("mothersNumber")}
                                                     onBlur={() => handleBlur("mothersNumber")}
@@ -1103,9 +1052,7 @@ const MyProfileForm = () => {
                                                     {...register("localGuardianName", {
                                                         required: "Local guardian name is required"
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
                                                     onFocus={() => handleFocus("localGuardianName")}
                                                     onBlur={() => handleBlur("localGuardianName")}
@@ -1129,9 +1076,7 @@ const MyProfileForm = () => {
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent 
-             [&:-webkit-autofill]:[box-shadow:white_0_0_0_30px_inset] 
-             [&:-webkit-autofill]:[-webkit-text-fill-color:#000]"
+                                                    className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("localGuardianNumber")}
                                                     onBlur={() => handleBlur("localGuardianNumber")}
@@ -1232,5 +1177,3 @@ const MyProfileForm = () => {
 };
 
 export default MyProfileForm;
-
-// ⚠️
