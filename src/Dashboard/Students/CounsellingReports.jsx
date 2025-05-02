@@ -1,12 +1,15 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthContext } from "../../Providers/AuthProviders";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
+    const [selectedFeedback, setSelectedFeedback] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
     const { data: histories = [], isLoading, isError } = useQuery({
         queryKey: ['counselingHistory', user?.email],
@@ -16,6 +19,15 @@ const CounsellingReports = () => {
         },
         enabled: !!user?.email
     });
+    const handleFeedback = (feedback) => {
+        setSelectedFeedback(feedback);
+        setIsModalOpen(true);
+    };
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedFeedback(null);
+    }
+
 
     // Loading spinner
     if (!user || isLoading) {
@@ -62,6 +74,7 @@ const CounsellingReports = () => {
                             <th className="px-4 py-3 border">Details</th>
                             <th className="px-4 py-3 border">Date</th>
                             <th className="px-4 py-3 border">Time</th>
+                            <th className="px-4 py-3 border">Feedback</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -92,6 +105,7 @@ const CounsellingReports = () => {
                                     <td className="px-4 py-3 border">
                                         {new Date(history.request_date).toLocaleTimeString()}
                                     </td>
+                                    <td className="px-4 py-3 border"> <button onClick={() => handleFeedback(history.feedback)}>Click Here</button></td>
                                 </tr>
                             ))
                         ) : (
@@ -104,6 +118,55 @@ const CounsellingReports = () => {
                     </tbody>
                 </table>
             </div>
+            {/* Feedback Modal */}
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white rounded-lg p-6 max-w-md w-full">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-xl font-semibold text-teal-800">Counseling Feedback</h3>
+                            <button
+                                onClick={closeModal}
+                                className="text-gray-500 hover:text-gray-700"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                        <div className="mb-4">
+                            {selectedFeedback ? (
+                                <p className="text-gray-700 mb-4">{selectedFeedback}</p>
+                            ) : (
+                                <p className="text-gray-500 mb-4">No feedback provided for this session.</p>
+                            )}
+                            <div className="mt-4">
+                                <label htmlFor="feedbackInput" className="block text-sm font-medium text-gray-700 mb-1">
+                                    Add Your Feedback
+                                </label>
+                                <textarea
+                                    id="feedbackInput"
+                                    rows={3}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
+                                    placeholder="Enter your feedback here..."
+                                ></textarea>
+                            </div>
+                        </div>
+                        <div className="flex justify-end space-x-2">
+                            <button
+                                onClick={closeModal}
+                                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className="px-4 py-2 bg-teal-600 text-white rounded hover:bg-teal-700 transition"
+                            >
+                                Submit Feedback
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
