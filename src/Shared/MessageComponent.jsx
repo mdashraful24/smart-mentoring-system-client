@@ -1,0 +1,238 @@
+import { useState, useEffect, useRef, useContext } from "react";
+import { AuthContext } from "../Providers/AuthProviders";
+import useAxiosSecure from "../Hooks/useAxiosSecure";
+import { FiSend, FiMic } from "react-icons/fi";
+
+const MessageComponent = ({ receiverEmail, onClose }) => {
+    const { user } = useContext(AuthContext);
+    const axiosSecure = useAxiosSecure();
+    const [messages, setMessages] = useState([]);
+    const [newMessage, setNewMessage] = useState("");
+    const [isLoading, setIsLoading] = useState(true);
+    const messagesEndRef = useRef(null);
+    const inputRef = useRef(null);
+
+    // Fetch messages
+    useEffect(() => {
+        if (user?.email && receiverEmail) {
+            setIsLoading(true);
+            const fetchMessages = async () => {
+                try {
+                    const res = await axiosSecure.get(`/messages/${user.email}/${receiverEmail}`);
+                    setMessages(res.data);
+                } catch (err) {
+                    console.error("Error fetching messages:", err);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+            fetchMessages();
+        }
+    }, [user?.email, receiverEmail, axiosSecure]);
+
+    // Auto-scroll to bottom
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }, [messages]);
+
+    const handleSendMessage = async () => {
+        if (!newMessage.trim()) return;
+
+        try {
+            const messageData = {
+                sender_email: user.email,
+                receiver_email: receiverEmail,
+                message_text: newMessage
+            };
+
+            const res = await axiosSecure.post("/messages", messageData);
+            setMessages([...messages, res.data]);
+            setNewMessage("");
+            inputRef.current.focus();
+        } catch (err) {
+            console.error("Error sending message:", err);
+        }
+    };
+
+    const handleKeyPress = (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            handleSendMessage();
+        }
+    };
+
+    // Get partner info
+    const partnerInfo = messages.find(m =>
+        m.sender_email !== user.email || m.receiver_email !== user.email
+    );
+    const partnerName = partnerInfo?.sender_email === user.email
+        ? partnerInfo?.receiver_name
+        : partnerInfo?.sender_name;
+    const partnerImage = partnerInfo?.sender_email === user.email
+        ? partnerInfo?.receiver_image
+        : partnerInfo?.sender_image;
+
+    const getUserInitials = () => {
+        if (user.displayName) {
+            return user.displayName.split(' ').map(n => n[0]).join('').toUpperCase();
+        }
+        return user.email?.charAt(0).toUpperCase() || "?";
+    };
+
+    return (
+        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-30 rounded-lg shadow-xl overflow-hidden">
+            {/* Header */}
+            <div className="bg-[#008069] text-white p-3 flex items-center justify-between border-b border-[#008069]">
+                <div className="flex items-center space-x-3">
+                    {onClose && (
+                        <button
+                            onClick={onClose}
+                            className="md:hidden text-white p-1 rounded-full hover:bg-[#075E54]"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                        </button>
+                    )}
+                    <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden">
+                        {user.image_url ? (
+                            <img
+                                src={user.image_url}
+                                alt={`${user.first_name} ${user.last_name}`}
+                                className="w-full h-full object-cover"
+                            />
+                        ) : (
+                            <div className="w-full h-full bg-gray-400 flex items-center justify-center">
+                                <span className="text-white text-lg font-semibold">
+                                    {getUserInitials()}
+                                </span>
+                            </div>
+                        )}
+                    </div>
+                    <div>
+                        <h3 className="font-semibold">{`${user.first_name} ${user.last_name}` || "Loading..."}</h3>
+                        <p className="text-xs text-[#a7e6db]">online</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Messages Area */}
+            <div
+                className="flex-1 overflow-y-auto p-4 bg-[#e5ddd5] bg-opacity-30"
+            >
+                {isLoading ? (
+                    <div className="space-y-3">
+                        {[...Array(5)].map((_, i) => (
+                            <div key={i} className={`flex ${i % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
+                                <div className="flex space-x-2 max-w-xs">
+                                    {i % 2 === 0 && (
+                                        <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
+                                    )}
+                                    <div className={`rounded-lg p-3 ${i % 2 === 0 ? 'bg-gray-200' : 'bg-[#DCF8C6]'} animate-pulse w-40 h-12`}></div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                ) : messages.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                        <p>No messages yet</p>
+                        <p className="text-sm">Start a conversation with {partnerName}</p>
+                    </div>
+                ) : (
+                    messages.map((message) => (
+                        <div
+                            key={message.id}
+                            className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
+                        >
+                            <div className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
+                                <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+                                    {message.sender_email === user.email ? (
+                                        user.image_url ? (
+                                            <div className="pl-1">
+                                                <img src={user.image_url} alt={`${user.first_name} ${user.last_name}`} className="w-full h-full object-cover rounded-full" />
+                                            </div>
+                                        ) : (
+                                            <div className="w-full h-full bg-teal-500 flex items-center justify-center">
+                                                <span className="text-white text-sm font-semibold">
+                                                    {getUserInitials()}
+                                                </span>
+                                            </div>
+                                        )
+                                    ) : (
+                                        partnerImage ? (
+                                            <img src={partnerImage} alt={partnerName} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <div className="w-full h-full bg-gray-400 flex items-center justify-center">
+                                                <span className="text-white text-sm font-semibold">
+                                                    {partnerName?.charAt(0).toUpperCase() || "P"}
+                                                </span>
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+
+                                {/* Message bubble */}
+                                <div
+                                    className={`relative rounded-2xl p-2 px-3 ${message.sender_email === user.email
+                                        ? 'bg-[#DCF8C6] rounded-tr-none'
+                                        : 'bg-white rounded-tl-none'}`}
+                                    style={{
+                                        boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
+                                    }}
+                                >
+                                    <p className="whitespace-pre-wrap text-gray-800">{message.message_text}</p>
+                                    <div className={`flex items-center justify-end mt-1 space-x-1`}>
+                                        <span className={`text-xs ${message.sender_email === user.email ? 'text-[#667781]' : 'text-gray-500'}`}>
+                                            {new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                        </span>
+                                    </div>
+
+                                    {/* Bubble tip */}
+                                    {message.sender_email === user.email ? (
+                                        <div className="absolute right-0 top-0 w-2 h-3 overflow-hidden -translate-x-full">
+                                            <div className="w-3 h-3 bg-[#DCF8C6] rotate-45 origin-bottom-right transform -translate-y-1/2"></div>
+                                        </div>
+                                    ) : (
+                                        <div className="absolute left-0 top-0 w-2 h-3 overflow-hidden translate-x-full">
+                                            <div className="w-3 h-3 bg-white rotate-45 origin-bottom-left transform -translate-y-1/2"></div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    ))
+                )}
+                <div ref={messagesEndRef} />
+            </div>
+
+            {/* Input Area */}
+            <div className="bg-gray-100 p-3 border-t border-gray-300">
+                <div className="flex items-center space-x-2">
+                    <button className="p-2 rounded-full text-gray-500 hover:bg-gray-200">
+                        <FiMic className="h-5 w-5" />
+                    </button>
+                    <div className="flex-1 relative">
+                        <input
+                            ref={inputRef}
+                            type="text"
+                            value={newMessage}
+                            onChange={(e) => setNewMessage(e.target.value)}
+                            onKeyPress={handleKeyPress}
+                            placeholder="Type a message"
+                            className="w-full border-0 rounded-full py-2 px-4 pr-12 bg-white focus:outline-none focus:ring-1 focus:ring-[#008069]"
+                        />
+                    </div>
+                    <button
+                        onClick={handleSendMessage}
+                        disabled={!newMessage.trim()}
+                        className={`p-2 rounded-full ${newMessage.trim() ? 'bg-[#008069] text-white hover:bg-[#075E54]' : 'text-gray-400 bg-gray-200'}`}
+                    >
+                        <FiSend className="h-5 w-5" />
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default MessageComponent;

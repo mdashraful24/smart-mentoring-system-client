@@ -1,73 +1,10 @@
-// import { useEffect, useState } from "react";
-
-// export default function CounselingHistory() {
-//   const [histories, setHistories] = useState([]);
-//   const [loading, setLoading] = useState(true);
-
-//   useEffect(() => {
-//     const fetchHistories = async () => {
-//       try {
-//         const res = await fetch("http://localhost:3000/counseling-history");
-//         const data = await res.json();
-//         setHistories(data);
-//       } catch (error) {
-//         console.error("Failed to fetch counseling histories:", error);
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-
-//     fetchHistories();
-//   }, []);
-
-//   if (loading) {
-//     return <div className="text-center py-10 text-gray-500">Loading...</div>;
-//   }
-
-//   return (
-//     <div className="max-w-6xl mx-auto px-4 py-8">
-//       <h1 className="text-2xl font-semibold mb-6 text-center">Counseling History</h1>
-//       <div className="space-y-4">
-//         {histories.map((history) => (
-//           <div
-//             key={history.id}
-//             className="border rounded-xl p-4 hover:shadow-md transition bg-white"
-//           >
-//             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-//               <div>
-//                 <p className="text-sm text-gray-500">Name</p>
-//                 <p className="text-base font-medium">{history.student_name}</p>
-//               </div>
-//               <div>
-//                 <p className="text-sm text-gray-500">Student ID</p>
-//                 <p className="text-base font-medium">{history.student_user_id}</p>
-//               </div>
-//               <div>
-//                 <p className="text-sm text-gray-500">Email</p>
-//                 <p className="text-base font-medium">{history.student_email}</p>
-//               </div>
-//               <div>
-//                 <p className="text-sm text-gray-500">Title</p>
-//                 <p className="text-base font-medium">{history.title}</p>
-//               </div>
-//               <div className="md:col-span-2">
-//                 <p className="text-sm text-gray-500">Reason</p>
-//                 <p className="text-base font-normal text-gray-700">{history.reason}</p>
-//               </div>
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   );
-// }
-
-
 import { useState, useEffect, useContext } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../../../Providers/AuthProviders";
+import MessageComponent from "../../../Shared/MessageComponent";
+import { motion, AnimatePresence } from "framer-motion";
 
 const CounselingHistory = () => {
   const { user } = useContext(AuthContext);
@@ -76,6 +13,7 @@ const CounselingHistory = () => {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
+  const [selectedConversation, setSelectedConversation] = useState(null);
 
   // Debounce Effect
   useEffect(() => {
@@ -100,13 +38,20 @@ const CounselingHistory = () => {
     enabled: !!user?.email
   });
 
-
   const handleSearchChange = (e) => {
     setSearchText(e.target.value);
   };
 
   const handleSearchSubmit = () => {
     setDebouncedSearch(searchText);
+  };
+
+  const openMessageModal = (email) => {
+    setSelectedConversation(email);
+  };
+
+  const closeMessageModal = () => {
+    setSelectedConversation(null);
   };
 
   if (isError) {
@@ -129,10 +74,8 @@ const CounselingHistory = () => {
       </h2>
 
       {/* Search Bar */}
-      {/* Premium Search Bar */}
       <div className="flex justify-end items-center mb-3 px-5">
         <div className="relative w-full max-w-sm group">
-          {/* Floating label */}
           <label
             htmlFor="premium-search"
             className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
@@ -143,7 +86,6 @@ const CounselingHistory = () => {
             Search name, id or semesters...
           </label>
 
-          {/* Search container with proper rounded borders */}
           <div className="flex shadow-sm border border-teal-500 rounded-l-3xl rounded-r-3xl overflow-hidden">
             <input
               id="premium-search"
@@ -188,8 +130,7 @@ const CounselingHistory = () => {
               <th className="px-4 py-3 border">Details</th>
               <th className="px-4 py-3 border">Date</th>
               <th className="px-4 py-3 border">Time</th>
-              {/* <th className="px-4 py-3 border">Mentor</th> */}
-              {/* <th className="px-4 py-3 border">Status</th> */}
+              <th className="px-4 py-3 border">Message</th>
             </tr>
           </thead>
           <tbody>
@@ -204,7 +145,7 @@ const CounselingHistory = () => {
               </tr>
             ) : histories.length > 0 ? (
               histories.map((history) => (
-                <tr key={history.id} className="bg-white hover:bg-teal-50 hover:font-semibold">
+                <tr key={history.id} className="bg-white hover:bg-teal-50">
                   <td className="px-4 py-3 border">{history.student_user_id}</td>
                   <td className="px-4 py-3 border">{history.student_name}</td>
                   <td className="px-4 py-3 border">{history.student_email}</td>
@@ -220,18 +161,14 @@ const CounselingHistory = () => {
                   <td className="px-4 py-3 border">
                     {new Date(history.request_date).toLocaleTimeString()}
                   </td>
-                  {/* <td className="px-4 py-3 border">{history.mentor_name}</td>
-                  <td className="px-4 py-3 border capitalize text-center">
-                    <span
-                      className={`px-2 py-1 rounded-full
-                        ${history.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : ''}
-                        ${history.status === 'approve' ? 'bg-green-100 text-green-800' : ''}
-                      `}
+                  <td className="px-4 py-3 border">
+                    <button
+                      onClick={() => openMessageModal(history.student_email)}
+                      className="text-teal-600 hover:text-teal-800 font-medium"
                     >
-                      {history.status}
-                    </span>
-                  </td> */}
-
+                      Message
+                    </button>
+                  </td>
                 </tr>
               ))
             ) : (
@@ -244,6 +181,52 @@ const CounselingHistory = () => {
           </tbody>
         </table>
       </div>
+
+      {/* Feedback Modal with Framer Motion */}
+      <AnimatePresence>
+        {selectedConversation && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"
+              onClick={closeMessageModal}
+            />
+
+            {/* Modal */}
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{
+                type: "spring",
+                damping: 20,
+                stiffness: 300,
+                duration: 0.3
+              }}
+              className="fixed inset-0 flex items-center justify-center z-50 px-2"
+            >
+              <div className="bg-gray-200 rounded-lg p-4 w-full max-w-2xl h-[80vh] flex flex-col">
+                <div className="flex justify-between items-center mb-4">
+                  <h3 className="text-lg font-bold">Counselling Message</h3>
+                  <button
+                    onClick={closeMessageModal}
+                    className="text-gray-500 hover:text-gray-700"
+                  >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <MessageComponent receiverEmail={selectedConversation} />
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

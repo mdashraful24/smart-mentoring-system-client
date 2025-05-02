@@ -3,13 +3,13 @@ import { AuthContext } from "../../Providers/AuthProviders";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import MessageComponent from "../../Shared/MessageComponent";
+import { motion, AnimatePresence } from "framer-motion";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
-    const [selectedFeedback, setSelectedFeedback] = useState(null);
-    const [isModalOpen, setIsModalOpen] = useState(false);
+    const [selectedConversation, setSelectedConversation] = useState(null);
 
     const { data: histories = [], isLoading, isError } = useQuery({
         queryKey: ['counselingHistory', user?.email],
@@ -19,17 +19,15 @@ const CounsellingReports = () => {
         },
         enabled: !!user?.email
     });
-    const handleFeedback = (feedback) => {
-        setSelectedFeedback(feedback);
-        setIsModalOpen(true);
+
+    const openMessageModal = (email) => {
+        setSelectedConversation(email);
     };
-    const closeModal = () => {
-        setIsModalOpen(false);
-        setSelectedFeedback(null);
-    }
 
+    const closeMessageModal = () => {
+        setSelectedConversation(null);
+    };
 
-    // Loading spinner
     if (!user || isLoading) {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
@@ -74,13 +72,13 @@ const CounsellingReports = () => {
                             <th className="px-4 py-3 border">Details</th>
                             <th className="px-4 py-3 border">Date</th>
                             <th className="px-4 py-3 border">Time</th>
-                            <th className="px-4 py-3 border">Feedback</th>
+                            <th className="px-4 py-3 border">Message</th>
                         </tr>
                     </thead>
                     <tbody>
                         {isLoading ? (
                             <tr>
-                                <td colSpan="13" className="text-center py-8">
+                                <td colSpan="12" className="text-center py-8">
                                     <div className="flex justify-center items-center">
                                         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                         <span className="ml-3 text-gray-600">Loading...</span>
@@ -89,7 +87,7 @@ const CounsellingReports = () => {
                             </tr>
                         ) : histories.length > 0 ? (
                             histories.map((history) => (
-                                <tr key={history.id} className="bg-white hover:bg-teal-50 hover:font-semibold">
+                                <tr key={history.id} className="bg-white hover:bg-teal-50">
                                     <td className="px-4 py-3 border">{history.student_user_id}</td>
                                     <td className="px-4 py-3 border">{history.student_name}</td>
                                     <td className="px-4 py-3 border">{history.student_email}</td>
@@ -105,12 +103,19 @@ const CounsellingReports = () => {
                                     <td className="px-4 py-3 border">
                                         {new Date(history.request_date).toLocaleTimeString()}
                                     </td>
-                                    <td className="px-4 py-3 border"> <button onClick={() => handleFeedback(history.feedback)}>Click Here</button></td>
+                                    <td className="px-4 py-3 border">
+                                        <button
+                                            onClick={() => openMessageModal(history.mentor_email)}
+                                            className="text-teal-600 hover:text-teal-800 font-medium"
+                                        >
+                                            Message
+                                        </button>
+                                    </td>
                                 </tr>
                             ))
                         ) : (
                             <tr>
-                                <td colSpan="13" className="text-center py-8 text-gray-500">
+                                <td colSpan="12" className="text-center py-8 text-gray-500">
                                     No counseling history found.
                                 </td>
                             </tr>
@@ -118,55 +123,50 @@ const CounsellingReports = () => {
                     </tbody>
                 </table>
             </div>
-            {/* Feedback Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white rounded-lg p-6 max-w-md w-full">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-xl font-semibold text-teal-800">Counseling Feedback</h3>
-                            <button
-                                onClick={closeModal}
-                                className="text-gray-500 hover:text-gray-700"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div className="mb-4">
-                            {selectedFeedback ? (
-                                <p className="text-gray-700 mb-4">{selectedFeedback}</p>
-                            ) : (
-                                <p className="text-gray-500 mb-4">No feedback provided for this session.</p>
-                            )}
-                            <div className="mt-4">
-                                <label htmlFor="feedbackInput" className="block text-sm font-medium text-gray-700 mb-1">
-                                    Add Your Feedback
-                                </label>
-                                <textarea
-                                    id="feedbackInput"
-                                    rows={3}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
-                                    placeholder="Enter your feedback here..."
-                                ></textarea>
+
+            {/* Feedback Modal with Framer Motion */}
+            <AnimatePresence>
+                {selectedConversation && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.3 }}
+                            className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40"
+                            onClick={closeMessageModal}
+                        />
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 20 }}
+                            transition={{
+                                type: "spring",
+                                damping: 25,
+                                stiffness: 300,
+                                duration: 0.3
+                            }}
+                            className="fixed inset-0 flex items-center justify-center z-50 px-2"
+                        >
+                            <div className="bg-gray-200 rounded-lg p-4 w-full max-w-2xl h-[80vh] flex flex-col">
+                                <div className="flex justify-between items-center mb-4">
+                                    <h3 className="text-lg font-bold">Counselling Message</h3>
+                                    <button
+                                        onClick={closeMessageModal}
+                                        className="text-gray-500 hover:text-gray-700"
+                                    >
+                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <MessageComponent receiverEmail={selectedConversation} />
                             </div>
-                        </div>
-                        <div className="flex justify-end space-x-2">
-                            <button
-                                onClick={closeModal}
-                                className="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 transition"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                className="px-4 py-2 bg-teal-600 text-white rounded hover:bg-teal-700 transition"
-                            >
-                                Submit Feedback
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     );
 }
