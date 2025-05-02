@@ -95,10 +95,10 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         </button>
                     )}
                     <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden">
-                        {user.image_url ? (
+                        {partnerImage ? (
                             <img
-                                src={user.image_url}
-                                alt={`${user.first_name} ${user.last_name}`}
+                                src={partnerImage}
+                                alt={partnerName}
                                 className="w-full h-full object-cover"
                             />
                         ) : (
@@ -110,7 +110,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         )}
                     </div>
                     <div>
-                        <h3 className="font-semibold">{`${user.first_name} ${user.last_name}` || "Loading..."}</h3>
+                        <h3 className="font-semibold">{partnerName || "Loading..."}</h3>
                         <p className="text-xs text-[#a7e6db]">online</p>
                     </div>
                 </div>
@@ -208,9 +208,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
             {/* Input Area */}
             <div className="bg-gray-100 p-3 border-t border-gray-300">
                 <div className="flex items-center space-x-2">
-                    <button className="p-2 rounded-full text-gray-500 hover:bg-gray-200">
-                        <FiMic className="h-5 w-5" />
-                    </button>
+                    
                     <div className="flex-1 relative">
                         <input
                             ref={inputRef}
