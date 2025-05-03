@@ -7,22 +7,35 @@ const useDataFetch = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
 
-    const { data, isLoading, error, isError } = useQuery({
+    // USer profile fetch
+    const { data: studentData, isLoading: studentLoading, error: studentError, isError: studentIsError } = useQuery({
         queryKey: ['user', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/users/${user.email}`);
+            const res = await axiosSecure.get(`/users/${user?.email}`);
             return res.data;
+        },
+        enabled: !!user?.email,
+    });
+
+    // Sum up all unread counts from all conversations
+    const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
+        queryKey: ['unreadMessages', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/conversations/${user?.email}`);
+            const totalUnread = res.data.reduce((sum, conversation) => sum + Number(conversation.unread_count), 0);
+            return totalUnread;
         },
         enabled: !!user?.email,
     });
 
     return {
         user,
-        student: data,
-        isLoading,
-        error,
-        isError,
-        profileImage: data?.reg_image_url || user?.image_url || "/default-avatar.png"
+        student: studentData,
+        isLoading: studentLoading || unreadLoading,
+        error: studentError || unreadError,
+        isError: studentIsError || unreadIsError,
+        profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
+        unreadMessageCount: unreadCount || 0
     };
 };
 

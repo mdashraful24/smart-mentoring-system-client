@@ -6,6 +6,31 @@ import { AuthContext } from "../../../Providers/AuthProviders";
 import MessageComponent from "../../../Shared/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 
+// Utility function to convert UTC to Bangladesh time (UTC+6)
+const convertToBangladeshTime = (utcDate) => {
+  const date = new Date(utcDate);
+  date.setHours(date.getHours() + 6);
+  return date;
+};
+
+// Format date in Bangladesh time
+const formatBangladeshDate = (dateString) => {
+  return convertToBangladeshTime(dateString).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric'
+  });
+};
+
+// Format time in Bangladesh time
+const formatBangladeshTime = (dateString) => {
+  return convertToBangladeshTime(dateString).toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+};
+
 const CounselingHistory = () => {
   const { user } = useContext(AuthContext);
   const axiosSecure = useAxiosSecure();
@@ -14,6 +39,7 @@ const CounselingHistory = () => {
   const [isTyping, setIsTyping] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const [selectedConversation, setSelectedConversation] = useState(null);
+  const [unreadCounts, setUnreadCounts] = useState({});
 
   // Debounce Effect
   useEffect(() => {
@@ -29,11 +55,25 @@ const CounselingHistory = () => {
     return () => clearTimeout(timer);
   }, [searchText]);
 
-  const { data: histories = [], isLoading, isError } = useQuery({
+  const { data: histories = [], isLoading, isError, refetch } = useQuery({
     queryKey: ['counselingHistory', debouncedSearch, user?.email],
     queryFn: async () => {
-      const res = await axiosSecure.get(`/counseling-history/${user.email}?search=${debouncedSearch}`);
-      return res.data;
+      const [historyRes, conversationsRes] = await Promise.all([
+        axiosSecure.get(`/counseling-history/${user.email}?search=${debouncedSearch}`),
+        axiosSecure.get(`/conversations/${user.email}`)
+      ]);
+
+      // Update unread counts
+      const counts = {};
+      conversationsRes.data.forEach(conv => {
+        counts[conv.participant_email] = conv.unread_count;
+      });
+      setUnreadCounts(counts);
+
+      return historyRes.data.map(history => ({
+        ...history,
+        unread_count: counts[history.student_email] || 0
+      }));
     },
     enabled: !!user?.email
   });
@@ -52,6 +92,14 @@ const CounselingHistory = () => {
 
   const closeMessageModal = () => {
     setSelectedConversation(null);
+    refetch();
+  };
+
+  const updateUnreadCount = (email, count) => {
+    setUnreadCounts(prev => ({
+      ...prev,
+      [email]: count
+    }));
   };
 
   if (isError) {
@@ -69,7 +117,7 @@ const CounselingHistory = () => {
       </Helmet>
 
       {/* Title */}
-      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-10 text-center bg-teal-50 p-3 shadow-md">
+      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 md:mb-10 text-center bg-teal-50 p-3 shadow-md">
         Counseling History
       </h2>
 
@@ -115,7 +163,7 @@ const CounselingHistory = () => {
       </div>
 
       {/* Table */}
-      <div className="w-full mx-auto overflow-x-auto px-5">
+      <div className="w-full mx-auto overflow-x-auto px-4">
         <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
           <thead className="bg-teal-600 text-white">
             <tr>
@@ -156,18 +204,25 @@ const CounselingHistory = () => {
                   <td className="px-4 py-3 border">{history.counselling_title}</td>
                   <td className="px-4 py-3 border">{history.counselling_details}</td>
                   <td className="px-4 py-3 border">
-                    {new Date(history.request_date).toLocaleDateString()}
+                    {formatBangladeshDate(history.request_date)}
                   </td>
                   <td className="px-4 py-3 border">
-                    {new Date(history.request_date).toLocaleTimeString()}
+                    {formatBangladeshTime(history.request_date)}
                   </td>
                   <td className="px-4 py-3 border">
-                    <button
-                      onClick={() => openMessageModal(history.student_email)}
-                      className="text-teal-600 hover:text-teal-800 font-medium"
-                    >
-                      Message
-                    </button>
+                    <div className="relative inline-block">
+                      <button
+                        onClick={() => openMessageModal(history.student_email)}
+                        className="text-teal-600 hover:text-teal-800 font-medium"
+                      >
+                        Message
+                      </button>
+                      {unreadCounts[history.student_email] > 0 && (
+                        <span className="absolute -top-2.5 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
+                          {unreadCounts[history.student_email] > 9 ? '9+' : unreadCounts[history.student_email]}
+                        </span>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))
@@ -221,7 +276,11 @@ const CounselingHistory = () => {
                     </svg>
                   </button>
                 </div>
-                <MessageComponent receiverEmail={selectedConversation} />
+                <MessageComponent
+                  receiverEmail={selectedConversation}
+                  onClose={closeMessageModal}
+                  updateUnreadCount={updateUnreadCount}
+                />
               </div>
             </motion.div>
           </>
