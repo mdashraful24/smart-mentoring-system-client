@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { AuthContext } from "../Providers/AuthProviders";
 import useAxiosSecure from "../Hooks/useAxiosSecure";
-import { FiSend, FiMic } from "react-icons/fi";
+import { FiSend } from "react-icons/fi";
 
 const MessageComponent = ({ receiverEmail, onClose }) => {
     const { user } = useContext(AuthContext);
@@ -72,11 +72,19 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
         ? partnerInfo?.receiver_image
         : partnerInfo?.sender_image;
 
+    // const getUserInitials = () => {
+    //     if (user.displayName) {
+    //         return user.displayName.split(' ').map(n => n[0]).join('').toUpperCase();
+    //     }
+    //     return user.email?.charAt(0).toUpperCase() || "?";
+    // };
+
     const getUserInitials = () => {
-        if (user.displayName) {
-            return user.displayName.split(' ').map(n => n[0]).join('').toUpperCase();
+        if (partnerName) {
+            const names = partnerName.split(' ');
+            return names.map(n => n[0]).join('').toUpperCase();
         }
-        return user.email?.charAt(0).toUpperCase() || "?";
+        return partnerInfo?.sender_email?.charAt(0).toUpperCase() || "?";
     };
 
     return (
@@ -173,7 +181,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
 
                                 {/* Message bubble */}
                                 <div
-                                    className={`relative rounded-2xl p-2 px-3 ${message.sender_email === user.email
+                                    className={`relative rounded-lg p-2 px-3 ${message.sender_email === user.email
                                         ? 'bg-[#DCF8C6] rounded-tr-none'
                                         : 'bg-white rounded-tl-none'}`}
                                     style={{

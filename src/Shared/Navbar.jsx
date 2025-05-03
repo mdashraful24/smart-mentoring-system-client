@@ -131,7 +131,7 @@ const Navbar = () => {
                   }}
                 />
               )}
-              <span className="md:text-lg truncate max-w-[120px]">
+              <span className="md:text-lg">
                 {user.first_name} {user.last_name}
               </span>
             </div>

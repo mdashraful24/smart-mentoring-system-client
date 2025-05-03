@@ -302,17 +302,17 @@ const CourseCounselling = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 p-3 px-5 mb-10 gap-4">
+            <div className="bg-teal-50 p-3 px-5 mb-7 gap-4">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
-                        <h2 className="text-xl md:text-3xl font-bold text-teal-800">
+                        <h2 className="text-xl md:text-2xl font-bold text-teal-800">
                             Course Counselling
                         </h2>
                         <motion.button
                             onClick={() => setIsIntroModalOpen(true)}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.98 }}
-                            className="px-5 py-2 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                            className="px-5 py-1.5 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                         >
                             <FiMessageSquare className="mr-2" />
                             Instruction
@@ -323,7 +323,7 @@ const CourseCounselling = () => {
 
             <div className="container mx-auto px-5">
                 {/* Two Counselling Button */}
-                <div className="flex justify-center mb-8">
+                <div className="flex justify-center mb-10">
                     <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
                         <motion.button
                             onClick={() => handleTabChange("toMentor")}
@@ -544,11 +544,11 @@ const CourseCounselling = () => {
                     {/* Submit Button */}
                     <motion.button
                         onClick={handleSubmit}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
+                        // whileHover={{ scale: 1.02 }}
+                        // whileTap={{ scale: 0.98 }}
                         className="w-full py-3.5 px-5 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
                             font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
-                            flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                            flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
                         disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
                     >
                         {submitting ? (
@@ -572,7 +572,7 @@ const CourseCounselling = () => {
                 <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => {
-                            navigate('/counselingHistory');
+                            navigate('/courseCounselling/counselingHistory');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                         whileHover={{ scale: 1.02 }}

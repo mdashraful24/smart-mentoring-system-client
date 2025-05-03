@@ -54,7 +54,7 @@ const router = createBrowserRouter([
         element: <CourseCounselling></CourseCounselling>
       },
       {
-        path: "counselingHistory",
+        path: "courseCounselling/counselingHistory",
         element: <CounselingHistory></CounselingHistory>
       }
     ],
