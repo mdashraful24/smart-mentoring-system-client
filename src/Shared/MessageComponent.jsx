@@ -117,9 +117,9 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
         }
 
         return dateBD.toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            year: 'numeric'
+            // month: 'short',
+            // day: 'numeric',
+            // year: 'numeric'
         });
     };
 
