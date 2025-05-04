@@ -117,7 +117,7 @@ const CounselingHistory = () => {
       </Helmet>
 
       {/* Title */}
-      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 md:mb-10 text-center bg-teal-50 p-3 shadow-md">
+      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-7 text-center bg-teal-50 p-3 shadow-md">
         Counseling History
       </h2>
 
@@ -127,7 +127,7 @@ const CounselingHistory = () => {
           <label
             htmlFor="premium-search"
             className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
-              ? '-top-7 text-base text-teal-600'
+              ? '-top-6 text-sm text-teal-600'
               : 'top-1/2 -translate-y-1/2 text-gray-500'
               }`}
           >
@@ -142,7 +142,7 @@ const CounselingHistory = () => {
               onChange={handleSearchChange}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
-              className="flex-grow px-5 py-3 focus:outline-none transition-all duration-200"
+              className="flex-grow px-5 py-2 focus:outline-none transition-all duration-200"
             />
             <button
               onClick={handleSearchSubmit}
