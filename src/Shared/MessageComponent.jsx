@@ -204,7 +204,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         )}
                     </div>
                     <div>
-                        <h3 className="font-semibold">{partnerName || "Loading..."}</h3>
+                        <h3 className="font-semibold">{partnerName || "Recipient"}</h3>
                         <p className="text-xs text-[#a7e6db]">online</p>
                     </div>
                 </div>
