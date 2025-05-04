@@ -190,20 +190,23 @@ const CourseCounselling = () => {
 
     const semesters = generateSeasonalSemesters();
 
-    useEffect(() => {
-        const fetchStudents = async () => {
-            try {
-                const response = await axiosSecure.get("/users");
-                const studentUsers = response.data.filter(user => user.role === "student");
-                setStudents(studentUsers);
-            } catch (err) {
-                console.error("Error fetching students:", err);
-                setError("Failed to load student data");
-                showAlert.error("Error", "Failed to load student data");
-            }
-        };
+    const fetchStudents = async (semester = "") => {
+        try {
+            const response = await axiosSecure.get("/users");
+            const studentUsers = response.data.filter(user =>
+                user.role === "student" &&
+                (!semester || user.semester === semester)
+            );
+            setStudents(studentUsers);
+        } catch (err) {
+            console.error("Error fetching students:", err);
+            setError("Failed to load student data");
+            showAlert.error("Error", "Failed to load student data");
+        }
+    };
 
-        fetchStudents();
+    useEffect(() => {
+        fetchStudents(); // Initial fetch without semester filter
     }, [axiosSecure]);
 
     useEffect(() => {
@@ -221,8 +224,6 @@ const CourseCounselling = () => {
                     if (foundStudent.semester && !selectedSemester) {
                         setSelectedSemester(foundStudent.semester);
                     }
-                    // Scroll to top when student data is loaded
-                    // window.scrollTo({ top: 0, behavior: 'smooth' });
                 } else {
                     setStudentName("Student not found");
                     setStudentData(null);
@@ -240,8 +241,13 @@ const CourseCounselling = () => {
 
     const handleTabChange = (tab) => {
         setActiveTab(tab);
-        // Scroll to top when tab changes
         window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSemesterSelect = (semester) => {
+        setSelectedSemester(semester);
+        setShowSemesterDropdown(false);
+        fetchStudents(semester); // Fetch students for the selected semester
     };
 
     const handleSubmit = async (e) => {
@@ -249,7 +255,6 @@ const CourseCounselling = () => {
 
         if (!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails) {
             showAlert.warning("Incomplete Form", "Please fill all required fields");
-            // Scroll to top when form validation fails
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
@@ -269,8 +274,7 @@ const CourseCounselling = () => {
                 reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
-                request_date: new Date().toISOString(),
-                status: "pending"
+                request_date: new Date().toISOString()
             };
 
             await axiosSecure.post("/counselling-requests", requestData);
@@ -285,7 +289,6 @@ const CourseCounselling = () => {
             setIsTitleFocused(false);
             setIsDetailsFocused(false);
 
-            // Scroll to top after successful submission
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error("Error submitting request:", err);
@@ -400,7 +403,7 @@ const CourseCounselling = () => {
                                 <DropdownList
                                     items={semesters.map(sem => sem.value)}
                                     isVisible={showSemesterDropdown}
-                                    onSelect={(semester) => setSelectedSemester(semester)}
+                                    onSelect={handleSemesterSelect}
                                     onClose={() => setShowSemesterDropdown(false)}
                                     selectedValue={selectedSemester}
                                     title="Select Semester"
@@ -544,12 +547,18 @@ const CourseCounselling = () => {
                     {/* Submit Button */}
                     <motion.button
                         onClick={handleSubmit}
-                        // whileHover={{ scale: 1.02 }}
-                        // whileTap={{ scale: 0.98 }}
                         className="w-full py-3.5 px-5 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
                             font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
                             flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
-                        disabled={!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails || submitting}
+                        disabled={
+                            !selectedSemester ||
+                            !studentId ||
+                            !selectedReason ||
+                            !counsellingTitle ||
+                            !counsellingDetails ||
+                            submitting ||
+                            (studentId && !studentData)
+                        }
                     >
                         {submitting ? (
                             <>
