@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useContext } from "react";
 import { AuthContext } from "../Providers/AuthProviders";
 import useAxiosSecure from "../Hooks/useAxiosSecure";
 import { FiSend } from "react-icons/fi";
+import { PiCheckBold, PiChecksBold } from "react-icons/pi";
 
 const MessageComponent = ({ receiverEmail, onClose }) => {
     const { user } = useContext(AuthContext);
@@ -10,6 +11,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
     const [newMessage, setNewMessage] = useState("");
     const [isLoading, setIsLoading] = useState(true);
     const [isSending, setIsSending] = useState(false);
+    const [isInputFocused, setIsInputFocused] = useState(false);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
@@ -84,7 +86,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
             if (messageDate !== currentDate) {
                 grouped.push({
                     type: 'date',
-                    date: message.created_at, // Store original for formatting
+                    date: message.created_at,
                     id: `date-${messageDate}`
                 });
                 currentDate = messageDate;
@@ -118,8 +120,9 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
 
         return dateBD.toLocaleDateString('en-US', {
             // month: 'short',
-            // day: 'numeric',
-            // year: 'numeric'
+            month: 'numeric',
+            day: 'numeric',
+            year: 'numeric'
         });
     };
 
@@ -152,6 +155,14 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
         }
     };
 
+    const handleInputFocus = () => {
+        setIsInputFocused(true);
+    };
+
+    const handleInputBlur = () => {
+        setIsInputFocused(false);
+    };
+
     // Get partner info
     const partnerInfo = messages.find(m =>
         m.sender_email !== user.email || m.receiver_email !== user.email
@@ -174,9 +185,9 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
     const groupedMessages = groupMessagesByDate();
 
     return (
-        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-30 rounded-lg shadow-xl overflow-hidden">
+        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-10 rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
-            <div className="bg-[#008069] text-white p-3 flex items-center justify-between border-b border-[#008069]">
+            <div className=" bg-gradient-to-br from-teal-800 to-gray-900 text-white p-3 flex items-center justify-between border-b border-[#008069]">
                 <div className="flex items-center space-x-3">
                     {onClose && (
                         <button
@@ -235,7 +246,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         if (item.type === 'date') {
                             return (
                                 <div key={item.id} className="flex justify-center my-4">
-                                    <div className="bg-[#008069] bg-opacity-20 text-[#008069] text-xs font-semibold px-2 py-1 rounded-full">
+                                    <div className="bg-[#008069] bg-opacity-20 text-teal-800 text-xs font-semibold px-2 py-1 rounded-full">
                                         {formattedDate(item.date)}
                                     </div>
                                 </div>
@@ -279,19 +290,33 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                                     <div
                                         className={`relative rounded-lg p-2 px-3 ${message.sender_email === user.email
                                             ? 'bg-[#DCF8C6] rounded-tr-none'
-                                            : 'bg-white rounded-tl-none'}`}
+                                            : 'bg-white rounded-tl-none'
+                                            }`}
                                         style={{
                                             boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
                                         }}
                                     >
                                         <p className="whitespace-pre-wrap text-gray-800">{message.message_text}</p>
-                                        <div className={`flex items-center justify-end mt-1 space-x-1`}>
-                                            <span className={`text-xs ${message.sender_email === user.email ? 'text-[#667781]' : 'text-gray-500'}`}>
+                                        <div className="flex items-center justify-end mt-1 space-x-1">
+                                            <span className={`text-xs ${message.sender_email === user.email
+                                                ? 'text-[#667781]'
+                                                : 'text-gray-500'
+                                                }`}>
                                                 {convertToBangladeshTime(message.created_at).toLocaleTimeString('en-US', {
                                                     hour: '2-digit',
                                                     minute: '2-digit'
                                                 })}
                                             </span>
+                                            {/* Read receipt indicators */}
+                                            {message.sender_email === user.email && (
+                                                <span>
+                                                    {message.is_read ? (
+                                                        <PiChecksBold className="text-blue-600" />
+                                                    ) : (
+                                                        <PiCheckBold className="text-gray-500" />
+                                                    )}
+                                                </span>
+                                            )}
                                         </div>
 
                                         {/* Bubble tip */}
@@ -323,7 +348,9 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                             value={newMessage}
                             onChange={(e) => setNewMessage(e.target.value)}
                             onKeyPress={handleKeyPress}
-                            placeholder="Type a message"
+                            onFocus={handleInputFocus}
+                            onBlur={handleInputBlur}
+                            placeholder={!isInputFocused && !newMessage ? "Type a message" : ""}
                             className="w-full border-0 rounded-full py-2 px-4 pr-12 bg-white focus:outline-none focus:ring-1 focus:ring-[#008069]"
                             disabled={isSending}
                         />
@@ -331,7 +358,10 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                     <button
                         onClick={handleSendMessage}
                         disabled={!newMessage.trim() || isSending}
-                        className={`p-2 rounded-full ${newMessage.trim() && !isSending ? 'bg-[#008069] text-white hover:bg-[#075E54]' : 'text-gray-400 bg-gray-200'}`}
+                        className={`p-2 rounded-full ${newMessage.trim() && !isSending
+                            ? 'bg-[#008069] text-white hover:bg-[#075E54]'
+                            : 'text-gray-400 bg-gray-200'
+                            }`}
                     >
                         {isSending ? (
                             <div className="h-5 w-5 animate-spin rounded-full border-t-2 border-b-2 border-teal-700" />
