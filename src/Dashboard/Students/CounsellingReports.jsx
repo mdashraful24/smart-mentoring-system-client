@@ -38,30 +38,31 @@ const CounsellingReports = () => {
     const [unreadCounts, setUnreadCounts] = useState({});
 
     const { data: histories = [], isLoading, isError, refetch } = useQuery({
-        queryKey: ['counselingHistory', user?.email],
+        queryKey: ['studentCounselingHistory', user?.email],
         queryFn: async () => {
             const [historyRes, conversationsRes] = await Promise.all([
                 axiosSecure.get(`/student-counseling-history/${user.email}`),
                 axiosSecure.get(`/conversations/${user.email}`)
             ]);
 
-            // Update unread counts
-            const counts = {};
+            // Create mapping of unread counts by mentor_email and counseling_id
+            const countsMap = {};
             conversationsRes.data.forEach(conv => {
-                counts[conv.participant_email] = conv.unread_count;
+                const key = `${conv.participant_email}_${conv.counseling_id}`;
+                countsMap[key] = conv.unread_count;
             });
-            setUnreadCounts(counts);
+            setUnreadCounts(countsMap);
 
             return historyRes.data.map(history => ({
                 ...history,
-                unread_count: counts[history.mentor_email] || 0
+                unread_count: countsMap[`${history.mentor_email}_${history.id}`] || 0
             }));
         },
         enabled: !!user?.email
     });
 
-    const openMessageModal = (email) => {
-        setSelectedConversation(email);
+    const openMessageModal = (email, counselingId) => {
+        setSelectedConversation({ email, counselingId });
     };
 
     const closeMessageModal = () => {
@@ -118,8 +119,7 @@ const CounsellingReports = () => {
                             <th className="px-4 py-3 border">Reason</th>
                             <th className="px-4 py-3 border">Title</th>
                             <th className="px-4 py-3 border">Details</th>
-                            <th className="px-4 py-3 border">Date</th>
-                            <th className="px-4 py-3 border">Time</th>
+                            <th className="px-4 py-3 border">Date & Time</th>
                             <th className="px-4 py-3 border">Message</th>
                         </tr>
                     </thead>
@@ -146,22 +146,22 @@ const CounsellingReports = () => {
                                     <td className="px-4 py-3 border">{history.counselling_title}</td>
                                     <td className="px-4 py-3 border">{history.counselling_details}</td>
                                     <td className="px-4 py-3 border">
-                                        {formatBangladeshDate(history.request_date)}
-                                    </td>
-                                    <td className="px-4 py-3 border">
-                                        {formatBangladeshTime(history.request_date)}
+                                        {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
                                     </td>
                                     <td className="px-4 py-3 border">
                                         <div className="relative inline-block">
                                             <button
-                                                onClick={() => openMessageModal(history.mentor_email)}
+                                                onClick={() => openMessageModal(history.mentor_email, history.id)}
                                                 className="text-teal-600 hover:text-teal-800 font-medium"
                                             >
                                                 Message
                                             </button>
-                                            {unreadCounts[history.mentor_email] > 0 && (
+                                            {unreadCounts[`${history.mentor_email}_${history.id}`] > 0 && (
                                                 <span className="absolute -top-2.5 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
-                                                    {unreadCounts[history.mentor_email] > 9 ? '9+' : unreadCounts[history.mentor_email]}
+                                                    {unreadCounts[`${history.mentor_email}_${history.id}`] > 9
+                                                        ? '9+'
+                                                        : unreadCounts[`${history.mentor_email}_${history.id}`]
+                                                    }
                                                 </span>
                                             )}
                                         </div>
@@ -216,11 +216,16 @@ const CounsellingReports = () => {
                                         </svg>
                                     </button>
                                 </div>
-                                <MessageComponent
-                                    receiverEmail={selectedConversation}
-                                    onClose={closeMessageModal}
-                                    updateUnreadCount={updateUnreadCount}
-                                />
+                                {selectedConversation && (
+                                    <MessageComponent
+                                        receiverEmail={selectedConversation.email}
+                                        counselingId={selectedConversation.counselingId}
+                                        onClose={closeMessageModal}
+                                        updateUnreadCount={(key, count) => {
+                                            setUnreadCounts(prev => ({ ...prev, [key]: count }));
+                                        }}
+                                    />
+                                )}
                             </div>
                         </motion.div>
                     </>

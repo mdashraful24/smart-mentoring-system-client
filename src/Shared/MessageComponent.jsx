@@ -4,7 +4,7 @@ import useAxiosSecure from "../Hooks/useAxiosSecure";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
 
-const MessageComponent = ({ receiverEmail, onClose }) => {
+const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCount }) => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const [messages, setMessages] = useState([]);
@@ -15,20 +15,14 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
-    // Convert UTC to Bangladesh time (UTC+6)
-    const convertToBangladeshTime = (utcDate) => {
-        const date = new Date(utcDate);
-        date.setHours(date.getHours() + 6);
-        return date;
-    };
-
-    // Fetch messages
+    // Fetch messages with counseling_id filter
     useEffect(() => {
         if (user?.email && receiverEmail) {
             setIsLoading(true);
             const fetchMessages = async () => {
                 try {
-                    const res = await axiosSecure.get(`/messages/${user.email}/${receiverEmail}`);
+                    const url = `/messages/${user.email}/${receiverEmail}?counseling_id=${counselingId}`;
+                    const res = await axiosSecure.get(url);
                     setMessages(res.data);
                 } catch (err) {
                     console.error("Error fetching messages:", err);
@@ -38,39 +32,84 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
             };
             fetchMessages();
         }
-    }, [user?.email, receiverEmail, axiosSecure]);
+    }, [user?.email, receiverEmail, counselingId, axiosSecure]);
 
-    // Mark messages as read
+    // Mark messages as read when they become visible
     useEffect(() => {
-        if (user?.email && receiverEmail && messages.length > 0) {
-            const markAsRead = async () => {
-                try {
-                    const conversationId = generateConversationId(user.email, receiverEmail);
-                    await axiosSecure.put("/messages/mark-as-read", {
-                        conversation_id: conversationId,
-                        reader_email: user.email
-                    });
+        if (!user?.email || !receiverEmail || messages.length === 0) return;
 
-                    setMessages(prev => prev.map(msg =>
-                        msg.receiver_email === user.email ? { ...msg, is_read: true } : msg
-                    ));
-                } catch (err) {
-                    console.error("Error marking messages as read:", err);
-                }
-            };
-            markAsRead();
+        // Function to check if element is in viewport
+        const isInViewport = (element) => {
+            if (!element) return false;
+            const rect = element.getBoundingClientRect();
+            return (
+                rect.top >= 0 &&
+                rect.left >= 0 &&
+                rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
+                rect.right <= (window.innerWidth || document.documentElement.clientWidth)
+            );
+        };
+
+        // Mark visible unread messages as read
+        const markVisibleMessagesAsRead = () => {
+            const unreadMessages = messages.filter(msg =>
+                msg.receiver_email === user.email && !msg.is_read
+            );
+
+            const visibleUnreadMessages = unreadMessages.filter(msg => {
+                const element = document.querySelector(`[data-message-id="${msg.id}"]`);
+                return element && isInViewport(element);
+            });
+
+            if (visibleUnreadMessages.length > 0) {
+                markMessagesAsRead(visibleUnreadMessages.map(m => m.id));
+            }
+        };
+
+        // Initial check
+        markVisibleMessagesAsRead();
+
+        // Add scroll event listener
+        window.addEventListener('scroll', markVisibleMessagesAsRead);
+        return () => window.removeEventListener('scroll', markVisibleMessagesAsRead);
+    }, [messages, user?.email, receiverEmail]);
+
+    const markMessagesAsRead = async (messageIds) => {
+        try {
+            await axiosSecure.put("/messages/mark-messages-read", {
+                message_ids: messageIds,
+                reader_email: user.email
+            });
+
+            setMessages(prev => prev.map(msg =>
+                messageIds.includes(msg.id) ? { ...msg, is_read: true } : msg
+            ));
+
+            if (updateUnreadCount) {
+                updateUnreadCount(`${receiverEmail}_${counselingId}`, prevCount => {
+                    const newCount = prevCount - messageIds.length;
+                    return newCount >= 0 ? newCount : 0;
+                });
+            }
+        } catch (err) {
+            console.error("Error marking messages as read:", err);
         }
-    }, [user?.email, receiverEmail, messages.length, axiosSecure]);
-
-    const generateConversationId = (email1, email2) => {
-        const emails = [email1, email2].sort();
-        return emails.join('_');
     };
 
     // Auto-scroll to bottom
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
+
+    // Date and Time related functions
+    const convertToBangladeshTime = (utcDate) => {
+        return new Date(new Date(utcDate).toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+    };
+
+    const convertToBangladeshTimeZone = (utcDate) => {
+        const date = new Date(utcDate);
+        return new Date(date.getTime() + 6 * 60 * 60 * 1000);
+    }
 
     // Group messages by date (Bangladesh time)
     const groupMessagesByDate = () => {
@@ -103,29 +142,32 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
 
     // Format date in Bangladesh time
     const formattedDate = (dateString) => {
-        const today = new Date();
+        const today = convertToBangladeshTime(new Date());
         const dateBD = convertToBangladeshTime(dateString);
-        const todayBD = convertToBangladeshTime(today);
 
-        if (dateBD.toDateString() === todayBD.toDateString()) {
+        // Create date-only objects for comparison
+        const todayDateOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const messageDateOnly = new Date(dateBD.getFullYear(), dateBD.getMonth(), dateBD.getDate());
+
+        if (messageDateOnly.getTime() === todayDateOnly.getTime()) {
             return 'Today';
         }
 
-        const yesterday = new Date(todayBD);
-        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayDateOnly = new Date(todayDateOnly);
+        yesterdayDateOnly.setDate(yesterdayDateOnly.getDate() - 1);
 
-        if (dateBD.toDateString() === yesterday.toDateString()) {
+        if (messageDateOnly.getTime() === yesterdayDateOnly.getTime()) {
             return 'Yesterday';
         }
 
         return dateBD.toLocaleDateString('en-US', {
-            // month: 'short',
             month: 'numeric',
             day: 'numeric',
             year: 'numeric'
         });
     };
 
+    // Message sending function
     const handleSendMessage = async () => {
         if (!newMessage.trim() || isSending) return;
 
@@ -134,13 +176,18 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
             const messageData = {
                 sender_email: user.email,
                 receiver_email: receiverEmail,
-                message_text: newMessage
+                message_text: newMessage,
+                counseling_id: counselingId
             };
 
             const res = await axiosSecure.post("/messages", messageData);
             setMessages([...messages, res.data]);
             setNewMessage("");
             inputRef.current.focus();
+
+            if (updateUnreadCount) {
+                updateUnreadCount(`${receiverEmail}_${counselingId}`, 0);
+            }
         } catch (err) {
             console.error("Error sending message:", err);
         } finally {
@@ -187,7 +234,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
     return (
         <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-10 rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
-            <div className=" bg-gradient-to-br from-teal-800 to-gray-900 text-white p-3 flex items-center justify-between border-b border-[#008069]">
+            <div className="bg-gradient-to-br from-teal-800 to-gray-900 text-white p-3 flex items-center justify-between border-b border-[#008069]">
                 <div className="flex items-center space-x-3">
                     {onClose && (
                         <button
@@ -215,8 +262,8 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         )}
                     </div>
                     <div>
-                        <h3 className="font-semibold">{partnerName || "Recipient"}</h3>
-                        <p className="text-xs text-[#a7e6db]">online</p>
+                        <h3 className="text-lg font-semibold">{partnerName || "Recipient"}</h3>
+                        {/* <p className="text-xs text-[#a7e6db]">online</p> */}
                     </div>
                 </div>
             </div>
@@ -257,6 +304,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                         return (
                             <div
                                 key={message.id}
+                                data-message-id={message.id}
                                 className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
                             >
                                 <div className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
@@ -302,7 +350,7 @@ const MessageComponent = ({ receiverEmail, onClose }) => {
                                                 ? 'text-[#667781]'
                                                 : 'text-gray-500'
                                                 }`}>
-                                                {convertToBangladeshTime(message.created_at).toLocaleTimeString('en-US', {
+                                                {convertToBangladeshTimeZone(message.created_at).toLocaleTimeString('en-US', {
                                                     hour: '2-digit',
                                                     minute: '2-digit'
                                                 })}

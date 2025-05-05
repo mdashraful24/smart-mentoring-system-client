@@ -154,7 +154,7 @@ const Login = () => {
                     'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-600'
                   }`}
               >
-                Employee ID
+                Employee or Student ID
               </label>
               <div className="relative">
                 <div className="flex items-center border-b-2 border-gray-300 pt-2">
