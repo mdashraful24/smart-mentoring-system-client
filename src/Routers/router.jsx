@@ -12,6 +12,7 @@ import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselli
 import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHistory";
 import CounsellingReports from "../Dashboard/Students/CounsellingReports";
 import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess";
+import HeadAccess from "../Dashboard/Teachers/HeadAccess";
 
 const router = createBrowserRouter([
   {
@@ -63,6 +64,10 @@ const router = createBrowserRouter([
       {
         path: "advisorAccess",
         element: <AdvisorAccess />
+      },
+      {
+        path: "headAccess",
+        element: <HeadAccess />
       }
     ],
   },

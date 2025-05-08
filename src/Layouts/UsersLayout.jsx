@@ -91,7 +91,7 @@ const StudentLayout = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/"
+                            to="/headAccess"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
