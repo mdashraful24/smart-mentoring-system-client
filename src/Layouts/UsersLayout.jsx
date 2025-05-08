@@ -129,6 +129,16 @@ const StudentLayout = () => {
                             }> Course Counselling
                         </NavLink>
                     </li>
+                    <li>
+                        <NavLink
+                            to="/demo"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                                }`
+                            }> Academic Result Create
+                        </NavLink>
+                    </li>
                 </>
             )}
         </>

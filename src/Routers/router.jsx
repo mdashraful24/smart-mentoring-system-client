@@ -13,6 +13,8 @@ import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHisto
 import CounsellingReports from "../Dashboard/Students/CounsellingReports";
 import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess";
 import HeadAccess from "../Dashboard/Teachers/HeadAccess";
+import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
+import DemoForm from "../WorkNeeds/DemoForm";
 
 const router = createBrowserRouter([
   {
@@ -68,6 +70,14 @@ const router = createBrowserRouter([
       {
         path: "headAccess",
         element: <HeadAccess />
+      },
+      {
+        path: "student-monitoring/:studentId",
+        element: <StudentMonitoring />
+      },
+      {
+        path: "demo",
+        element: <DemoForm />
       }
     ],
   },
