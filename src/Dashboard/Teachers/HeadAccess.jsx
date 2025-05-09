@@ -108,7 +108,7 @@ const HeadAccess = () => {
                         </div>
 
                         <div className="overflow-x-auto">
-                            <table className="table table-zebra min-w-full divide-y divide-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-teal-600 text-white">
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
@@ -195,7 +195,7 @@ const HeadAccess = () => {
                         </div>
 
                         <div className="overflow-x-auto">
-                            <table className="table table-zebra min-w-full divide-y divide-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-teal-600 text-white">
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
