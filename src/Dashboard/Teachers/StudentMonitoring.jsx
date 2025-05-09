@@ -1,246 +1,407 @@
 import { Helmet } from 'react-helmet-async';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaUserGraduate, FaBook, FaChartLine, FaMoneyBillWave, FaUserShield, FaKey, FaCalendarAlt, FaEnvelope, FaPhone } from 'react-icons/fa';
+import { FaArrowLeft } from 'react-icons/fa';
+import { useQuery } from '@tanstack/react-query';
+import useAxiosSecure from '../../Hooks/useAxiosSecure';
+import { IoArrowRedoCircle } from 'react-icons/io5';
+import { useState } from 'react';
 
 const StudentMonitoring = () => {
     const { studentId } = useParams();
+    const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
+    const [activeTab, setActiveTab] = useState('');
 
-    // Mock data - in a real app, you would fetch this data based on the studentId
-    const studentData = {
-        id: studentId,
-        name: studentId === '004220005171001' ? 'Ms. Datarul Alom' :
-            studentId === '004220005171002' ? 'Ms. Tabassum Zahara' : 'Joffimoy Debnath',
-        cgpa: studentId === '004220005171001' ? 2.7 :
-            studentId === '004220005171002' ? 2.54 : 3.63,
-        creditsCompleted: studentId === '004220005171001' ? 86 :
-            studentId === '004220005171002' ? 68 : 86,
-        dueAmount: studentId === '004220005171001' ? 87375 :
-            studentId === '004220005171002' ? 25500 : 13400,
-        hasProctor: 'No',
-        courseToken: studentId === '004220005171001' ? 86 :
-            studentId === '004220005171002' ? 71 : 86,
-        tokenExpire: '2026-06-30',
-        email: studentId === '004220005171001' ? 'alom22205171001@diu.edu.bd' :
-            studentId === '004220005171002' ? 'zahara22205171002@diu.edu.bd' : 'debnath22205171003@diu.edu.bd',
-        mobile: studentId === '004220005171001' ? '017852' :
-            studentId === '004220005171002' ? '016372' : '016607',
-        department: 'Computer Science and Engineering',
-        semester: 'Summer 2023',
-        advisor: 'Dr. Mohammad Rahman',
-        lastMeeting: '2023-06-15',
-        nextMeeting: '2023-07-20',
-        attendance: '85%',
-        performance: 'Satisfactory',
-        financialStatus: 'Partial Due',
-        courses: [
-            { code: 'CSE101', title: 'Introduction to Computer Science', grade: 'A-' },
-            { code: 'CSE203', title: 'Data Structures', grade: 'B+' },
-            { code: 'MAT201', title: 'Discrete Mathematics', grade: 'B' },
-        ]
-    };
+    const { data: combinedData, isLoading, isError } = useQuery({
+        queryKey: ['student', studentId],
+        queryFn: async () => {
+            const [demoRes, usersRes] = await Promise.all([
+                axiosSecure.get('/demo-result'),
+                axiosSecure.get('/users')
+            ]);
+
+            const demoStudent = demoRes.data.find(s => s.id === studentId || s.email === studentId);
+            const user = usersRes.data.find(u =>
+                u.user_id === studentId ||
+                u.email === studentId ||
+                u.email === demoStudent?.email
+            );
+
+            return {
+                ...demoStudent,
+                ...user,
+                name: user ? `${user.first_name} ${user.last_name}` : demoStudent?.name,
+                mobile: user?.phone_number || demoStudent?.mobile,
+                email: user?.email || demoStudent?.email,
+                id: user?.user_id || demoStudent?.id
+            };
+        }
+    });
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="flex flex-col items-center">
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+                    <p className="mt-3">Loading...</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (isError || !combinedData) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <div className="text-center p-8 bg-white rounded-lg shadow-sm border border-gray-200 max-w-md">
+                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                        <svg className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">Student Not Found</h3>
+                    <p className="text-sm text-gray-500 mb-6">
+                        The student with ID <span className="font-mono bg-gray-100 px-1 py-0.5 rounded">{studentId}</span> could not be found in our records.
+                    </p>
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+                    >
+                        Return to Students List
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <Helmet>
-                <title>{studentData.name} | Student Monitoring</title>
+                <title>Student Monitoring | Student Monitoring</title>
             </Helmet>
 
-            <div className='w-11/12 mx-auto'>
-                {/* Back button and title */}
-                <div className="flex items-center mb-6">
-                    <button
-                        onClick={() => navigate(-1)}
-                        className="flex items-center text-blue-600 hover:text-blue-800 mr-4"
-                    >
-                        <FaArrowLeft className="mr-2" />
-                        Back
-                    </button>
-                    <h2 className="text-xl md:text-2xl font-bold text-teal-800">
-                        Student Monitoring: {studentData.name}
-                    </h2>
-                </div>
+            {/* Title */}
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
+                Student Monitoring
+            </h2>
 
-                {/* Student Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                    <div className="bg-white p-4 rounded-lg shadow border-l-4 border-indigo-500">
-                        <div className="flex items-center">
-                            <FaUserGraduate className="text-indigo-500 text-xl mr-3" />
-                            <div>
-                                <h3 className="text-gray-600 text-sm">Student ID</h3>
-                                <p className="font-semibold">{studentData.id}</p>
-                            </div>
-                        </div>
+            <div className='lg:w-10/12 mx-auto px-4'>
+                {/* Header with breadcrumb and actions */}
+                <div className="mb-8">
+                    <nav className="flex items-center text-sm font-medium text-gray-500 mb-5">
+                        <button
+                            onClick={() => navigate(-1)}
+                            className="flex items-center text-gray-600 hover:text-gray-900"
+                        >
+                            <FaArrowLeft className="mr-2 h-3 w-3" />
+                            Students
+                        </button>
+                        <span className="mx-2">/</span>
+                        <span className="text-gray-900">{combinedData.name || `${combinedData.first_name} ${combinedData.last_name}`}</span>
+                    </nav>
+
+                    {/* Buttons */}
+                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-0 mb-10">
+                        {/* First button - spans full width on md, 1/3 on lg */}
+                        <button
+                            onClick={() => setActiveTab('registered')}
+                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+            md:col-span-1 lg:col-span-1
+            ${activeTab === 'registered'
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'bg-white font-semibold text-indigo-700 hover:bg-indigo-100 hover:shadow-xl border hover:border-indigo-100'}`}
+                        >
+                            Meeting with Student
+                            <IoArrowRedoCircle className="ml-2" />
+                        </button>
+
+                        {/* Second button - spans full width on md, 1/3 on lg */}
+                        <button
+                            onClick={() => setActiveTab('proctorOffice')}
+                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+            md:col-span-1 lg:col-span-1
+            ${activeTab === 'proctorOffice'
+                                    ? 'bg-purple-600 text-white'
+                                    : 'bg-white font-semibold text-purple-700 hover:bg-purple-100 hover:shadow-xl border hover:border-purple-100'}`}
+                        >
+                            Meeting with Guardian
+                            <IoArrowRedoCircle className="ml-2" />
+                        </button>
+
+                        {/* Third button - spans full width on both md and lg */}
+                        <button
+                            onClick={() => setActiveTab('courseTeacher')}
+                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+            md:col-span-2 lg:col-span-1
+            ${activeTab === 'courseTeacher'
+                                    ? 'bg-teal-600 text-white'
+                                    : 'bg-white font-semibold text-teal-700 hover:bg-teal-100 hover:shadow-xl border hover:border-teal-100'}`}
+                        >
+                            Meeting with Course Teacher
+                            <IoArrowRedoCircle className="ml-2" />
+                        </button>
                     </div>
 
-                    <div className="bg-white p-4 rounded-lg shadow border-l-4 border-blue-500">
-                        <div className="flex items-center">
-                            <FaBook className="text-blue-500 text-xl mr-3" />
-                            <div>
-                                <h3 className="text-gray-600 text-sm">Department</h3>
-                                <p className="font-semibold">{studentData.department}</p>
+                    {/* Profile */}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div className='flex items-center gap-5'>
+                            <div className="flex items-center">
+                                <div className="flex-shrink-0 h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
+                                    {combinedData.image_url ? (
+                                        <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
+                                    ) : (
+                                        <div className="h-10 w-10 text-gray-400" />
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-4 rounded-lg shadow border-l-4 border-green-500">
-                        <div className="flex items-center">
-                            <FaChartLine className="text-green-500 text-xl mr-3" />
                             <div>
-                                <h3 className="text-gray-600 text-sm">CGPA</h3>
-                                <p className="font-semibold">{studentData.cgpa}</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="bg-white p-4 rounded-lg shadow border-l-4 border-purple-500">
-                        <div className="flex items-center">
-                            <FaMoneyBillWave className="text-purple-500 text-xl mr-3" />
-                            <div>
-                                <h3 className="text-gray-600 text-sm">Financial Status</h3>
-                                <p className="font-semibold">{studentData.financialStatus}</p>
+                                <h1 className="text-2xl font-semibold text-gray-900">
+                                    {combinedData.first_name && combinedData.last_name
+                                        ? `${combinedData.first_name} ${combinedData.last_name}`
+                                        : combinedData.name}
+                                </h1>
+                                <div className="mt-1 flex flex-wrap gap-2">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                        ID: {combinedData.id || combinedData.user_id}
+                                    </span>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                                        {combinedData.department || 'Computer Science'}
+                                    </span>
+                                    {combinedData.cgpa && (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+                                            CGPA: {combinedData.cgpa}
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Main Content */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Left Column - Basic Info */}
-                    <div className="lg:col-span-1">
-                        <div className="bg-white p-4 rounded-lg shadow mb-6">
-                            <h3 className="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Basic Information</h3>
-                            <div className="space-y-4">
-                                <div className="flex items-start">
-                                    <FaUserGraduate className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Full Name</h4>
-                                        <p className="font-medium">{studentData.name}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start">
-                                    <FaEnvelope className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Email</h4>
-                                        <p className="font-medium">{studentData.email}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start">
-                                    <FaPhone className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Mobile</h4>
-                                        <p className="font-medium">{studentData.mobile}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start">
-                                    <FaUserShield className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Advisor</h4>
-                                        <p className="font-medium">{studentData.advisor}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start">
-                                    <FaKey className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Course Token</h4>
-                                        <p className="font-medium">{studentData.courseToken}</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start">
-                                    <FaCalendarAlt className="text-gray-500 mt-1 mr-3" />
-                                    <div>
-                                        <h4 className="text-gray-600 text-sm">Token Expires</h4>
-                                        <p className="font-medium">{studentData.tokenExpire}</p>
-                                    </div>
-                                </div>
-                            </div>
+                <div className='grid grid-cols-1 gap-6'>
+                    {/* Personal Information */}
+                    <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+                        <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+                            <h3 className="text-base font-medium text-white">
+                                Personal Information
+                            </h3>
                         </div>
-
-                        {/* Meeting Info */}
-                        <div className="bg-white p-4 rounded-lg shadow">
-                            <h3 className="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Meeting Information</h3>
-                            <div className="space-y-4">
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Last Meeting</h4>
-                                    <p className="font-medium">{studentData.lastMeeting}</p>
+                        <div className="px-5 py-3 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+                            <div className='space-y-3'>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Full Name</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">
+                                        {combinedData.first_name && combinedData.last_name
+                                            ? `${combinedData.first_name} ${combinedData.last_name}`
+                                            : combinedData.name || 'N/A'}
+                                    </dd>
                                 </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Next Meeting</h4>
-                                    <p className="font-medium text-blue-600">{studentData.nextMeeting}</p>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Nick Name</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.nick_name || 'N/A'}</dd>
                                 </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Attendance</h4>
-                                    <p className="font-medium">{studentData.attendance}</p>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Email</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.email || 'N/A'}</dd>
                                 </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Performance</h4>
-                                    <p className="font-medium">{studentData.performance}</p>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Phone Number</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.phone_number || combinedData.mobile || 'N/A'}</dd>
                                 </div>
+                                {combinedData.date_of_birth && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Date of Birth</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            {new Date(combinedData.date_of_birth).toLocaleDateString('en-US', {
+                                                year: 'numeric',
+                                                month: 'long',
+                                                day: 'numeric'
+                                            })}
+                                        </dd>
+                                    </div>
+                                )}
+                                {combinedData.gender && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Gender</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.gender}</dd>
+                                    </div>
+                                )}
+                            </div>
+                            <div className='space-y-3'>
+                                {combinedData.blood_group && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Blood Group</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.blood_group}</dd>
+                                    </div>
+                                )}
+                                {combinedData.marital_status && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Marital Status</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.marital_status}</dd>
+                                    </div>
+                                )}
+                                {combinedData.religion && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Religion</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.religion}</dd>
+                                    </div>
+                                )}
+                                {combinedData.nationality && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Nationality</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.nationality}</dd>
+                                    </div>
+                                )}
+                                {combinedData.nid_image_url && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">NID Image</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            <a href={combinedData.nid_image_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                                                View NID/Birth Certificate
+                                            </a>
+                                        </dd>
+                                    </div>
+                                )}
+                                {combinedData.social_network_id && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Social Network ID</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            <a href={combinedData.social_network_id} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Facebook</a>
+                                        </dd>
+                                    </div>
+                                )}
+                            </div>
+                            <div className='space-y-3'>
+                                {combinedData.role && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Role</dt>
+                                        <dd className="text-sm font-semibold text-gray-900 capitalize">{combinedData.role}</dd>
+                                    </div>
+                                )}
+                                {combinedData.fathers_name && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Father's Name</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_name}</dd>
+                                    </div>
+                                )}
+                                {combinedData.fathers_occupation && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Father's Occupation</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_occupation}</dd>
+                                    </div>
+                                )}
+                                {combinedData.fathers_number && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Father's Number</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_number}</dd>
+                                    </div>
+                                )}
+                                {combinedData.mothers_name && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Mother's Name</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_name}</dd>
+                                    </div>
+                                )}
+                                {combinedData.mothers_occupation && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Mother's Occupation</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_occupation}</dd>
+                                    </div>
+                                )}
+                            </div>
+                            <div className='space-y-3'>
+                                {combinedData.mothers_number && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Mother's Number</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_number}</dd>
+                                    </div>
+                                )}
+                                {combinedData.local_guardian_name && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Name</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_name}</dd>
+                                    </div>
+                                )}
+                                {combinedData.local_guardian_number && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Number</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_number}</dd>
+                                    </div>
+                                )}
+                                {combinedData.local_guardian_occupation && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Occupation</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_occupation}</dd>
+                                    </div>
+                                )}
+                                {combinedData.present_address && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Present Address</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            {combinedData.present_address}
+                                        </dd>
+                                    </div>
+                                )}
+                                {combinedData.permanent_address && (
+                                    <div className='grid grid-cols-2'>
+                                        <dt className="text-sm font-medium text-gray-500">Permanent Address</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            {combinedData.permanent_address}
+                                        </dd>
+                                    </div>
+                                )}
                             </div>
                         </div>
                     </div>
 
-                    {/* Right Column - Academic Details */}
-                    <div className="lg:col-span-2">
-                        {/* Academic Summary */}
-                        <div className="bg-white p-4 rounded-lg shadow mb-6">
-                            <h3 className="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Academic Summary</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Credits Completed</h4>
-                                    <p className="font-medium text-xl">{studentData.creditsCompleted}</p>
+                    {/* Academic & Financial */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {/* Summery of Academic info */}
+                        <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+                            <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+                                <h3 className="text-base font-medium text-white">
+                                    Summery of Academic Info
+                                </h3>
+                            </div>
+                            <div className="px-5 py-3 grid grid-cols-2 gap-5">
+                                <div className='space-y-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Cumulative Credit Taken</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Credit Completed</dt>
+                                    <dt className="text-sm font-medium text-gray-500">CGPA</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Mentor Name</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Student Category</dt>
                                 </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Current Semester</h4>
-                                    <p className="font-medium text-xl">{studentData.semester}</p>
-                                </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Proctor Assigned</h4>
-                                    <p className="font-medium text-xl">{studentData.hasProctor}</p>
-                                </div>
-                                <div>
-                                    <h4 className="text-gray-600 text-sm">Due Amount</h4>
-                                    <p className="font-medium text-xl">৳{studentData.dueAmount}</p>
+                                <div className='space-y-2'>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.coursetoken || '0'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.credits || '0'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.cgpa || 'N/A'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.mentor_name || 'Not assigned'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">Not Found</dd>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Current Courses */}
-                        <div className="bg-white p-4 rounded-lg shadow mb-6">
-                            <h3 className="text-lg font-semibold text-gray-700 mb-4 border-b pb-2">Current Courses</h3>
-                            <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-gray-50">
-                                        <tr>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course Code</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course Title</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Grade</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                        {studentData.courses.map((course, index) => (
-                                            <tr key={index}>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">{course.code}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm">{course.title}</td>
-                                                <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold">{course.grade}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                        {/* Summery of Financial Info */}
+                        <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+                            <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+                                <h3 className="text-base font-medium text-white">
+                                    Financial Information
+                                </h3>
                             </div>
-                        </div>
-
-                        {/* Action Buttons */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <button className="bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg shadow transition-colors">
-                                Schedule Meeting
-                            </button>
-                            <button className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg shadow transition-colors">
-                                Add Note
-                            </button>
-                            <button className="bg-purple-600 hover:bg-purple-700 text-white py-2 px-4 rounded-lg shadow transition-colors">
-                                View Full History
-                            </button>
+                            <div className="px-5 py-3 grid grid-cols-2 gap-5">
+                                <div className='space-y-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Payable</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Paid</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Due</dt>
+                                    <dt className="text-sm font-medium text-gray-500">Other</dt>
+                                </div>
+                                <div className='space-y-2'>
+                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.due || 'N/A'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
