@@ -50,7 +50,7 @@ const AdvisorAccess = () => {
                 Advisor Access
             </h2>
 
-            <div className='w-11/12 mx-auto'>
+            <div className='lg:w-11/12 mx-auto px-4'>
                 {/* Navigation Buttons */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 mb-6">
                     <button
@@ -99,16 +99,21 @@ const AdvisorAccess = () => {
                 </div>
 
                 {/* Summary Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-indigo-500">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                    {/* First card - spans full width on md, 1/3 on lg */}
+                    <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-indigo-500 md:col-span-1 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Assigned Students:</h3>
                         <p className="font-bold text-indigo-600">{students.length}</p>
                     </div>
-                    <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-blue-500">
+
+                    {/* Second card - spans full width on md, 1/3 on lg */}
+                    <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-blue-500 md:col-span-1 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Students for Mentoring:</h3>
                         <p className="font-bold text-blue-600">{students.length}</p>
                     </div>
-                    <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-purple-500">
+
+                    {/* Third card - spans full width on both md and lg */}
+                    <div className="flex justify-center items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-purple-500 md:col-span-2 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Pass Out/Completed:</h3>
                         <p className="font-bold text-purple-600">0</p>
                     </div>
@@ -120,7 +125,7 @@ const AdvisorAccess = () => {
                         <h2 className="text-lg font-semibold mb-4">Mentoring Student List</h2>
 
                         <div className="overflow-x-auto">
-                            <table className="table table-zebra min-w-full divide-y divide-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-teal-600 font-bold text-white">
                                     <tr>
                                         <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Student ID</th>
@@ -132,7 +137,7 @@ const AdvisorAccess = () => {
                                         <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Course Token</th>
                                         <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Expire</th>
                                         <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Email</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Mobile</th>
+                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Mobile No</th>
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white divide-y divide-gray-200">
