@@ -133,13 +133,6 @@ const HeadAccess = () => {
             queryClient.invalidateQueries(['users']);
         },
         onError: (error) => {
-            // Swal.fire({
-            //     icon: 'error',
-            //     title: 'Update Failed',
-            //     text: `Failed to update mentor name: ${error.message}`,
-            //     confirmButtonColor: '#3085d6',
-            // });
-
             Swal.fire({
                 title: 'Update Failed',
                 text: `Failed to update mentor name: ${error.message}`,
@@ -152,17 +145,17 @@ const HeadAccess = () => {
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                            bg-gradient-to-r from-red-500 to-red-600
-                            text-white font-medium py-2.5 px-6 rounded-lg
-                            shadow-md hover:shadow-lg transition-all duration-300
-                        `,
+                        bg-gradient-to-r from-red-500 to-red-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
                 },
                 backdrop: `
-                            rgba(226, 55, 68, 0.1)
-                            center top
-                            no-repeat
-                        `,
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                    `,
                 buttonsStyling: false
             });
         }
@@ -170,13 +163,6 @@ const HeadAccess = () => {
 
     const assignMentors = async () => {
         if (selectedTeachers.length === 0 || selectedStudents.length === 0) {
-            // Swal.fire({
-            //     icon: 'warning',
-            //     title: 'Selection Required',
-            //     text: 'Please select at least one teacher and one student',
-            //     confirmButtonColor: '#3085d6',
-            // });
-
             Swal.fire({
                 title: 'Selection Required',
                 text: 'Please select at least one teacher and one student',
@@ -189,17 +175,17 @@ const HeadAccess = () => {
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                            bg-gradient-to-r from-amber-500 to-amber-600
-                            text-white font-medium py-2.5 px-6 rounded-lg
-                            shadow-md hover:shadow-lg transition-all duration-300
-                        `,
+                        bg-gradient-to-r from-amber-500 to-amber-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
                 },
                 backdrop: `
-                            rgba(226, 55, 68, 0.1)
-                            center top
-                            no-repeat
-                        `,
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                    `,
                 buttonsStyling: false
             });
             return;
@@ -221,17 +207,6 @@ const HeadAccess = () => {
             // For simplicity, assign all selected students to the first selected teacher
             const mentorName = teacherNames[0];
 
-            // Show confirmation dialog
-            // const result = await Swal.fire({
-            //     title: 'Confirm Assignment',
-            //     text: `Are you sure you want to assign ${selectedStudents.length} student(s) to ${mentorName}?`,
-            //     icon: 'question',
-            //     showCancelButton: true,
-            //     confirmButtonColor: '#3085d6',
-            //     cancelButtonColor: '#d33',
-            //     confirmButtonText: 'Yes, assign them!'
-            // });
-
             const result = await Swal.fire({
                 title: 'Confirm Assignment',
                 text: `Are you sure you want to assign ${selectedStudents.length} student(s) to ${mentorName}?`,
@@ -246,7 +221,7 @@ const HeadAccess = () => {
                     url("/images/confetti-teal.svg")
                     center top
                     no-repeat
-                `,
+                    `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
                     title: 'text-2xl font-bold text-teal-800',
@@ -284,7 +259,7 @@ const HeadAccess = () => {
             Swal.fire({
                 icon: 'success',
                 iconColor: '#0d9488',
-                title: 'Assignment Successful',
+                title: 'Assigned Successful',
                 text: 'Mentors assigned successfully!',
                 confirmButtonColor: '#0d9488',
                 backdrop: `
@@ -292,7 +267,7 @@ const HeadAccess = () => {
                     url("/images/confetti-teal.svg")
                     center top
                     no-repeat
-                `,
+                    `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
                     title: 'text-2xl font-bold text-teal-800',
@@ -309,13 +284,6 @@ const HeadAccess = () => {
             setSelectedTeachers([]);
             setSelectedStudents([]);
         } catch (error) {
-            // Swal.fire({
-            //     icon: 'error',
-            //     title: 'Assignment Error',
-            //     text: `Error during assignment: ${error.message}`,
-            //     confirmButtonColor: '#3085d6',
-            // });
-
             Swal.fire({
                 title: 'Assignment Error',
                 text: `Error during assignment: ${error.message}`,
@@ -328,17 +296,17 @@ const HeadAccess = () => {
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                            bg-gradient-to-r from-red-500 to-red-600
-                            text-white font-medium py-2.5 px-6 rounded-lg
-                            shadow-md hover:shadow-lg transition-all duration-300
-                        `,
+                        bg-gradient-to-r from-red-500 to-red-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
                 },
                 backdrop: `
-                            rgba(226, 55, 68, 0.1)
-                            center top
-                            no-repeat
-                        `,
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                    `,
                 buttonsStyling: false
             });
         } finally {
@@ -351,10 +319,40 @@ const HeadAccess = () => {
         ? sortedStudents
         : sortedStudents.filter(s => s.semester === selectedSemester);
 
+    // Calculate counts for the dashboard
+    const totalAvailableTeachers = sortedTeachers.length;
+    const totalAvailableStudents = sortedStudents.length;
+
+    // Count total mentor_name assignments
+    const totalMentorsAssigned = useMemo(() => {
+        return users.filter(user =>
+            user.role === "student" &&
+            user.mentor_name &&
+            user.mentor_name.trim() !== ""
+        ).length;
+    }, [users]);
+
+    // Count assigned and unassigned teachers
+    const [assignedTeachersCount, unassignedTeachersCount] = useMemo(() => {
+        const allTeachers = users.filter(user => user.role === "teacher");
+        const assigned = allTeachers.filter(teacher => {
+            const fullName = `${teacher.first_name} ${teacher.last_name}`;
+            return users.some(student =>
+                student.role === "student" &&
+                student.mentor_name === fullName
+            );
+        }).length;
+
+        return [assigned, allTeachers.length - assigned];
+    }, [users]);
+
+    // Update the stats object to include these counts
     const stats = {
         assigned: statsStudents.length,
         mentoring: statsStudents.filter(s => s.mentor_name).length,
-        completed: statsStudents.filter(s => s.student_level === "Graduate").length
+        completed: statsStudents.filter(s => s.student_level === "Graduate").length,
+        assignedTeachersCount,
+        unassignedTeachersCount
     };
 
     if (isError) {
@@ -385,10 +383,10 @@ const HeadAccess = () => {
                 </div>
             ) : (
                 <div className="flex flex-col">
-                    <div className="flex flex-col lg:flex-row gap-6">
+                    <div className="flex flex-col lg:flex-row gap-6 px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
-                            <div className="flex flex-col md:flex-row justify-center items-center gap-2 mb-4">
+                            <div className="flex flex-col md:flex-row justify-center items-center gap-5 mb-4">
                                 <button
                                     onClick={assignMentors}
                                     disabled={
@@ -396,7 +394,7 @@ const HeadAccess = () => {
                                         selectedStudents.length === 0 ||
                                         isAssigning
                                     }
-                                    className={`btn btn-md ${selectedTeachers.length > 0 && selectedStudents.length > 0
+                                    className={`w-full md:w-auto btn btn-md ${selectedTeachers.length > 0 && selectedStudents.length > 0
                                         ? 'bg-teal-800 hover:bg-teal-700'
                                         : 'bg-gray-400 cursor-not-allowed'
                                         } text-white flex items-center transition-colors`}
@@ -432,11 +430,15 @@ const HeadAccess = () => {
                             </div>
 
                             <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
-                                <div className="flex items-center gap-2 font-bold">
-                                    <h3 className="text-lg flex items-center gap-2">
-                                        <FaChalkboardTeacher /> Available Teachers
+                                <div className="flex items-center gap-2 text-lg font-bold">
+                                    <h3 className="flex items-center gap-2">
+                                        <FaChalkboardTeacher /> Teachers List
                                     </h3>
-                                    <span className="text-sm text-gray-500">(Unassigned only)</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-lg font-bold">
+                                    <h3>Total Available Teachers:</h3>
+                                    <span>{unassignedTeachersCount}</span>
+                                    {/* <span className="text-gray-500">({assignedTeachersCount} assigned)</span> */}
                                 </div>
                                 <div className="relative w-full md:w-auto">
                                     <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
@@ -446,6 +448,7 @@ const HeadAccess = () => {
                                         className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500"
                                         value={teacherSearch}
                                         onChange={(e) => setTeacherSearch(e.target.value)}
+                                        disabled={totalAvailableTeachers === 0}
                                     />
                                 </div>
                             </div>
@@ -460,6 +463,7 @@ const HeadAccess = () => {
                                                     checked={filteredTeachers.length > 0 && selectedTeachers.length === filteredTeachers.length}
                                                     onChange={() => toggleAll('teacher')}
                                                     className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                    disabled={totalAvailableTeachers === 0}
                                                 />
                                             </th>
                                             <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
@@ -499,7 +503,9 @@ const HeadAccess = () => {
                                         ) : (
                                             <tr>
                                                 <td colSpan="5" className="px-6 py-4 text-center">
-                                                    No available teachers found
+                                                    {totalAvailableTeachers === 0 ?
+                                                        "All teachers are currently assigned as mentors" :
+                                                        "No teachers match your search criteria"}
                                                 </td>
                                             </tr>
                                         )}
@@ -511,8 +517,8 @@ const HeadAccess = () => {
                         {/* Students Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
                             <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
-                                <FaUserGraduate /> Available Students
-                                <span className="text-sm text-gray-500">(Unmentored only)</span>
+                                <FaUserGraduate /> Available Students:
+                                <span>{totalAvailableStudents}</span>
                             </h3>
 
                             {/* Stats Cards */}
@@ -522,27 +528,57 @@ const HeadAccess = () => {
                                         <FaUsers className="text-blue-600" />
                                         <h4 className="font-medium text-blue-800">Total Assigned:</h4>
                                     </div>
-                                    <p className="font-bold text-blue-900">{stats.assigned}</p>
+                                    <p className="font-bold text-blue-900">{stats.assignedTeachersCount || "N/A"}</p>
                                 </div>
                                 <div className="flex items-center gap-2 bg-green-50 p-2 rounded-lg border border-green-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUserCheck className="text-green-600" />
                                         <h4 className="font-medium text-green-800">Total Mentoring:</h4>
                                     </div>
-                                    <p className="font-bold text-green-900">{stats.mentoring}</p>
+                                    <p className="font-bold text-green-900">{totalMentorsAssigned || "N/A"}</p>
                                 </div>
                                 <div className="flex items-center gap-2 bg-purple-50 p-2 rounded-lg border border-purple-100">
                                     <div className="flex items-center gap-1.5">
                                         <GiGraduateCap className="text-purple-600" />
-                                        <h4 className="font-medium text-purple-800">Completed:</h4>
+                                        <h4 className="font-medium text-purple-800">Total Pass Out/Completed:</h4>
                                     </div>
-                                    <p className="font-bold text-purple-900">{stats.completed}</p>
+                                    <p className="font-bold text-purple-900">{stats.completed || "N/A"}</p>
                                 </div>
                             </div>
 
+                            {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-7">
+                                <div className="flex items-center gap-2 bg-blue-50 p-2 rounded-lg border border-blue-100">
+                                    <div className="flex items-center gap-1.5">
+                                        <FaUsers className="text-blue-600" />
+                                        <h4 className="font-medium text-blue-800">Total Students:</h4>
+                                    </div>
+                                    <p className="font-bold text-blue-900">{stats.assigned || "N/A"}</p>
+                                </div>
+                                <div className="flex items-center gap-2 bg-green-50 p-2 rounded-lg border border-green-100">
+                                    <div className="flex items-center gap-1.5">
+                                        <FaUserCheck className="text-green-600" />
+                                        <h4 className="font-medium text-green-800">With Mentors:</h4>
+                                    </div>
+                                    <p className="font-bold text-green-900">{stats.mentoring || "N/A"}</p>
+                                </div>
+                                <div className="flex items-center gap-2 bg-purple-50 p-2 rounded-lg border border-purple-100">
+                                    <div className="flex items-center gap-1.5">
+                                        <GiGraduateCap className="text-purple-600" />
+                                        <h4 className="font-medium text-purple-800">Graduated:</h4>
+                                    </div>
+                                    <p className="font-bold text-purple-900">{stats.completed || "N/A"}</p>
+                                </div>
+                                <div className="flex items-center gap-2 bg-amber-50 p-2 rounded-lg border border-amber-100">
+                                    <div className="flex items-center gap-1.5">
+                                        <FaChalkboardTeacher className="text-amber-600" />
+                                        <h4 className="font-medium text-amber-800">Mentors: {stats.assignedTeachersCount}/{stats.assignedTeachersCount + stats.unassignedTeachersCount}</h4>
+                                    </div>
+                                </div>
+                            </div> */}
+
                             <div className="flex flex-col md:flex-row justify-between items-center mb-4 gap-3">
                                 <div className="flex items-center gap-2">
-                                    <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
+                                    <h3 className="text-lg font-bold flex items-center gap-2">
                                         <FaChalkboardTeacher /> Mentoring Student List
                                     </h3>
                                 </div>
@@ -550,7 +586,8 @@ const HeadAccess = () => {
                                     {/* Semester Selector Button */}
                                     <button
                                         onClick={() => setShowSemesterModal(true)}
-                                        className="w-full md:w-48 p-2 border border-gray-400 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                            className="w-full md:w-48 p-2 border border-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                        disabled={totalAvailableStudents === 0}
                                     >
                                         <span className="truncate font-medium">{selectedSemester}</span>
                                         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -567,6 +604,7 @@ const HeadAccess = () => {
                                             className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-teal-500"
                                             value={studentSearch}
                                             onChange={(e) => setStudentSearch(e.target.value)}
+                                            disabled={totalAvailableStudents === 0}
                                         />
                                     </div>
                                 </div>
@@ -596,7 +634,7 @@ const HeadAccess = () => {
                                                     onClick={() => setShowSemesterModal(false)}
                                                     className="text-gray-500 hover:text-gray-700"
                                                 >
-                                                    <FaTimes />
+                                                    <FaTimes className="w-5 h-5"/>
                                                 </button>
                                             </div>
                                             <div className="overflow-y-auto flex-1">
@@ -635,6 +673,7 @@ const HeadAccess = () => {
                                                     checked={filteredStudents.length > 0 && selectedStudents.length === filteredStudents.length}
                                                     onChange={() => toggleAll('student')}
                                                     className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                    disabled={totalAvailableStudents === 0}
                                                 />
                                             </th>
                                             <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
@@ -684,7 +723,9 @@ const HeadAccess = () => {
                                         ) : (
                                             <tr>
                                                 <td colSpan="7" className="px-6 py-4 text-center">
-                                                    No available students found
+                                                    {totalAvailableStudents === 0 ?
+                                                        "All students are currently assigned to mentors" :
+                                                        "No students match your search criteria"}
                                                 </td>
                                             </tr>
                                         )}
