@@ -6,6 +6,11 @@ import useAxiosSecure from '../../Hooks/useAxiosSecure';
 import { IoArrowRedoCircle } from 'react-icons/io5';
 import { useState } from 'react';
 
+// Helper function to display data or N/A if not available
+const displayData = (value) => {
+    return value || 'N/A';
+};
+
 const StudentMonitoring = () => {
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
@@ -96,7 +101,7 @@ const StudentMonitoring = () => {
                             Students
                         </button>
                         <span className="mx-2">/</span>
-                        <span className="text-gray-900">{combinedData.name || `${combinedData.first_name} ${combinedData.last_name}`}</span>
+                        <span className="text-gray-900">{combinedData.name || displayData(`${combinedData.first_name} ${combinedData.last_name}`)}</span>
                     </nav>
 
                     {/* Buttons */}
@@ -157,18 +162,18 @@ const StudentMonitoring = () => {
                                 <h1 className="text-2xl font-semibold text-gray-900">
                                     {combinedData.first_name && combinedData.last_name
                                         ? `${combinedData.first_name} ${combinedData.last_name}`
-                                        : combinedData.name}
+                                        : displayData(combinedData.name)}
                                 </h1>
                                 <div className="mt-1 flex flex-wrap gap-2">
                                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                                        ID: {combinedData.id || combinedData.user_id}
+                                        ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>
                                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
-                                        {combinedData.department || 'Computer Science'}
+                                        {displayData(combinedData.department || 'Computer Science')}
                                     </span>
                                     {combinedData.cgpa && (
                                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
-                                            CGPA: {combinedData.cgpa}
+                                            CGPA: {displayData(combinedData.cgpa)}
                                         </span>
                                     )}
                                 </div>
@@ -186,27 +191,27 @@ const StudentMonitoring = () => {
                                 Personal Information
                             </h3>
                         </div>
-                        <div className="px-5 py-3 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div className="px-5 py-3 grid md:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
                             <div className='space-y-3'>
                                 <div className='grid grid-cols-2'>
                                     <dt className="text-sm font-medium text-gray-500">Full Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">
                                         {combinedData.first_name && combinedData.last_name
                                             ? `${combinedData.first_name} ${combinedData.last_name}`
-                                            : combinedData.name || 'N/A'}
+                                            : displayData(combinedData.name)}
                                     </dd>
                                 </div>
                                 <div className='grid grid-cols-2'>
                                     <dt className="text-sm font-medium text-gray-500">Nick Name</dt>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.nick_name || 'N/A'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.nick_name)}</dd>
                                 </div>
                                 <div className='grid grid-cols-2'>
                                     <dt className="text-sm font-medium text-gray-500">Email</dt>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.email || 'N/A'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.email)}</dd>
                                 </div>
                                 <div className='grid grid-cols-2'>
                                     <dt className="text-sm font-medium text-gray-500">Phone Number</dt>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.phone_number || combinedData.mobile || 'N/A'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.phone_number || combinedData.mobile)}</dd>
                                 </div>
                                 {combinedData.date_of_birth && (
                                     <div className='grid grid-cols-2'>
@@ -223,7 +228,7 @@ const StudentMonitoring = () => {
                                 {combinedData.gender && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Gender</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.gender}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.gender)}</dd>
                                     </div>
                                 )}
                             </div>
@@ -231,25 +236,25 @@ const StudentMonitoring = () => {
                                 {combinedData.blood_group && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Blood Group</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.blood_group}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.blood_group)}</dd>
                                     </div>
                                 )}
                                 {combinedData.marital_status && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Marital Status</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.marital_status}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.marital_status)}</dd>
                                     </div>
                                 )}
                                 {combinedData.religion && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Religion</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.religion}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.religion)}</dd>
                                     </div>
                                 )}
                                 {combinedData.nationality && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Nationality</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.nationality}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.nationality)}</dd>
                                     </div>
                                 )}
                                 {combinedData.nid_image_url && (
@@ -275,81 +280,59 @@ const StudentMonitoring = () => {
                                 {combinedData.role && (
                                     <div className='grid grid-cols-2'>
                                         <dt className="text-sm font-medium text-gray-500">Role</dt>
-                                        <dd className="text-sm font-semibold text-gray-900 capitalize">{combinedData.role}</dd>
+                                        <dd className="text-sm font-semibold text-gray-900 capitalize">{displayData(combinedData.role)}</dd>
                                     </div>
                                 )}
-                                {combinedData.fathers_name && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Father's Name</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_name}</dd>
-                                    </div>
-                                )}
-                                {combinedData.fathers_occupation && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Father's Occupation</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_occupation}</dd>
-                                    </div>
-                                )}
-                                {combinedData.fathers_number && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Father's Number</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.fathers_number}</dd>
-                                    </div>
-                                )}
-                                {combinedData.mothers_name && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Mother's Name</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_name}</dd>
-                                    </div>
-                                )}
-                                {combinedData.mothers_occupation && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Mother's Occupation</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_occupation}</dd>
-                                    </div>
-                                )}
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Father's Name</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_name)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Father's Occupation</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_occupation)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Father's Number</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_number)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Mother's Name</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_name)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Mother's Occupation</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_occupation)}</dd>
+                                </div>
                             </div>
                             <div className='space-y-3'>
-                                {combinedData.mothers_number && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Mother's Number</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.mothers_number}</dd>
-                                    </div>
-                                )}
-                                {combinedData.local_guardian_name && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Name</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_name}</dd>
-                                    </div>
-                                )}
-                                {combinedData.local_guardian_number && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Number</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_number}</dd>
-                                    </div>
-                                )}
-                                {combinedData.local_guardian_occupation && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Local Guardian Occupation</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">{combinedData.local_guardian_occupation}</dd>
-                                    </div>
-                                )}
-                                {combinedData.present_address && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Present Address</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">
-                                            {combinedData.present_address}
-                                        </dd>
-                                    </div>
-                                )}
-                                {combinedData.permanent_address && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">Permanent Address</dt>
-                                        <dd className="text-sm font-semibold text-gray-900">
-                                            {combinedData.permanent_address}
-                                        </dd>
-                                    </div>
-                                )}
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Mother's Number</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_number)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Local Guardian Name</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_name)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Local Guardian Number</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_number)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Local Guardian Occupation</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_occupation)}</dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Present Address</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">
+                                        {displayData(combinedData.present_address)}
+                                    </dd>
+                                </div>
+                                <div className='grid grid-cols-2'>
+                                    <dt className="text-sm font-medium text-gray-500">Permanent Address</dt>
+                                    <dd className="text-sm font-semibold text-gray-900">
+                                        {displayData(combinedData.permanent_address)}
+                                    </dd>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -372,11 +355,11 @@ const StudentMonitoring = () => {
                                     <dt className="text-sm font-medium text-gray-500">Student Category</dt>
                                 </div>
                                 <div className='space-y-2'>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.coursetoken || '0'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.credits || '0'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.cgpa || 'N/A'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.mentor_name || 'Not assigned'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">Not Found</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.coursetoken || '0')}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.credits || '0')}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.cgpa)}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mentor_name || 'Not assigned')}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">N/A</dd>
                                 </div>
                             </div>
                         </div>
@@ -396,10 +379,10 @@ const StudentMonitoring = () => {
                                     <dt className="text-sm font-medium text-gray-500">Other</dt>
                                 </div>
                                 <div className='space-y-2'>
-                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{combinedData.due || 'N/A'}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{"" || '0'}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.due)}</dd>
+                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
                                 </div>
                             </div>
                         </div>

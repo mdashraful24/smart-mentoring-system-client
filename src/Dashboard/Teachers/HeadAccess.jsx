@@ -386,7 +386,7 @@ const HeadAccess = () => {
                     <div className="flex flex-col lg:flex-row gap-6 px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
-                            <div className="flex flex-col md:flex-row justify-center items-center gap-5 mb-4">
+                            <div className="flex flex-col-reverse md:flex-row-reverse justify-center items-center gap-5 mb-4">
                                 <button
                                     onClick={assignMentors}
                                     disabled={
