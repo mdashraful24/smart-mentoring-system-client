@@ -1,22 +1,43 @@
 import { Helmet } from 'react-helmet-async';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { FaUserGraduate, FaChalkboardTeacher, FaUserShield, FaCalendarAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../Hooks/useAxiosPublic';
+import { AuthContext } from '../../Providers/AuthProviders';
 
 const AdvisorAccess = () => {
+    const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosPublic();
     const [activeTab, setActiveTab] = useState('mentoring');
     const navigate = useNavigate();
 
-    // Fetch student data using React Query
+    // Fetch and combine data from both endpoints
     const { data: students = [], isLoading, isError } = useQuery({
-        queryKey: ['demo-result'],
+        queryKey: ['mentor-students', user?.user_id],
         queryFn: async () => {
-            const res = await axiosSecure.get('/demo-result');
-            return res.data;
-        }
+            // 1. Get mentor's assigned students from /users
+            const usersRes = await axiosSecure.get('/users');
+            const mentorStudents = usersRes.data.filter(
+                student => student.role === 'student' &&
+                    student.mentor_id === parseInt(user?.user_id)
+            );
+
+            // 2. Get academic data from /demo-result
+            const demoRes = await axiosSecure.get('/demo-result');
+
+            // 3. Combine the data
+            return mentorStudents.map(student => {
+                const academicData = demoRes.data.find(d => d.id === student.user_id) || {};
+                return {
+                    ...student,
+                    // This will override any matching fields from student
+                    ...academicData
+                };
+                // Sort by student ID
+            }).sort((a, b) => a.user_id.localeCompare(b.user_id));
+        },
+        enabled: !!user?.user_id
     });
 
     const handleRowClick = (studentId) => {
@@ -101,68 +122,71 @@ const AdvisorAccess = () => {
 
                 {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                    {/* First card - spans full width on md, 1/3 on lg */}
                     <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-indigo-500 md:col-span-1 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Assigned Students:</h3>
                         <p className="font-bold text-indigo-600">{students.length}</p>
                     </div>
 
-                    {/* Second card - spans full width on md, 1/3 on lg */}
                     <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-blue-500 md:col-span-1 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Students for Mentoring:</h3>
                         <p className="font-bold text-blue-600">{students.length}</p>
                     </div>
 
-                    {/* Third card - spans full width on both md and lg */}
                     <div className="flex justify-center items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-purple-500 md:col-span-2 lg:col-span-1">
                         <h3 className="text-gray-600 font-medium">Total Pass Out/Completed:</h3>
                         <p className="font-bold text-purple-600">0</p>
                     </div>
                 </div>
 
-                {/* Content based on active tab */}
+                {/* Mentoring Student List Table */}
                 {activeTab === 'mentoring' && (
                     <div className="bg-white p-4 rounded-lg shadow">
                         <h2 className="text-lg font-semibold mb-4">Mentoring Student List</h2>
 
-                        <div className="overflow-x-auto">
-                            <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-teal-600 font-bold text-white">
-                                    <tr>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Student ID</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Name</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">CGPA</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Credit Completed</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">DUE</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Proctor</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Course Token</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Expire</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Email</th>
-                                        <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Mobile No</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="bg-white divide-y divide-gray-200">
-                                    {students.map((student, index) => (
-                                        <tr
-                                            key={index}
-                                            className="hover:bg-teal-50 cursor-pointer transition-colors"
-                                            onClick={() => handleRowClick(student.id)}
-                                        >
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.id}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.name}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.cgpa}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.credits}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.due}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.proctor}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.coursetoken}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.expire}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.email}</td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{student.mobile}</td>
+                        {students.length === 0 ? (
+                            <div className="text-center py-8 text-gray-500">
+                                No students assigned for mentoring
+                            </div>
+                        ) : (
+                            <div className="overflow-x-auto">
+                                <table className="min-w-full divide-y divide-gray-200">
+                                    <thead className="bg-teal-600 font-bold text-white">
+                                        <tr>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">SL</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Student ID</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Name</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">CGPA</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Credits</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">DUE</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Proctor</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Course Token</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Email</th>
+                                            <th className="px-6 py-3 text-left text-xs uppercase tracking-wider">Mobile</th>
                                         </tr>
-                                    ))}
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody className="bg-white divide-y divide-gray-200">
+                                        {students.map((student, index) => (
+                                            <tr
+                                                key={index}
+                                                className="hover:bg-teal-50 cursor-pointer transition-colors"
+                                                onClick={() => handleRowClick(student.user_id)}
+                                            >
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{index + 1}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.user_id}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.first_name} {student.last_name}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.cgpa || 'N/A'}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.credits || 'N/A'}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.due || 'N/A'}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.proctor || 'N/A'}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.coursetoken || 'N/A'}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.email}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{student.phone_number}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        )}
                     </div>
                 )}
 
