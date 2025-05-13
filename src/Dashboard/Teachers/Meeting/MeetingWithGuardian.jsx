@@ -1,28 +1,41 @@
 import { Helmet } from "react-helmet-async";
-import { useParams, useNavigate } from "react-router-dom";
-import { FaArrowLeft, FaChevronDown } from "react-icons/fa";
+import { useParams } from "react-router-dom";
+import { FaChevronDown } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { toast } from "react-toastify";
 
 const MeetingWithGuardian = () => {
     const { studentId } = useParams();
-    const navigate = useNavigate();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
-    const [formData, setFormData] = useState({
-        semester: '',
-        guardianType: '',
-        reason: '',
-        remarks: '',
-        title: ''
+
+    // React Hook Form initialization
+    const {
+        register,
+        handleSubmit,
+        setValue,
+        watch,
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm({
+        defaultValues: {
+            semester: '',
+            guardianType: '',
+            reason: '',
+            remarks: '',
+            title: ''
+        }
     });
+
     const [dropdownOpen, setDropdownOpen] = useState({
         semester: false,
         guardianType: false,
         reason: false
     });
+
     const dropdownRefs = {
         semester: useRef(null),
         guardianType: useRef(null),
@@ -55,6 +68,7 @@ const MeetingWithGuardian = () => {
         "Other"
     ];
 
+    // Handle click outside dropdown
     useEffect(() => {
         const handleClickOutside = (event) => {
             Object.keys(dropdownRefs).forEach(key => {
@@ -68,6 +82,7 @@ const MeetingWithGuardian = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
+    // Fetch meetings data
     const { data: meetings = [], isLoading, isError } = useQuery({
         queryKey: ['guardianMeetings', studentId],
         queryFn: async () => {
@@ -77,6 +92,7 @@ const MeetingWithGuardian = () => {
         refetchOnWindowFocus: false,
     });
 
+    // Mutation for adding new meeting
     const addMeetingMutation = useMutation({
         mutationFn: async (meetingData) => {
             const response = await axiosSecure.post('/guardian-meetings', {
@@ -88,48 +104,35 @@ const MeetingWithGuardian = () => {
         onSuccess: () => {
             toast.success("Meeting scheduled successfully!");
             queryClient.invalidateQueries(['guardianMeetings', studentId]);
-            setFormData({
-                semester: '',
-                guardianType: '',
-                reason: '',
-                remarks: '',
-                title: ''
-            });
+            reset();
         },
         onError: (error) => {
             console.error("Error scheduling meeting:", error);
-            toast.error("Failed to schedule meeting");
+            toast.error(error.response?.data?.error || "Failed to schedule meeting");
         }
     });
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: value
-        }));
-    };
-
+    // Handle dropdown selection
     const handleSelect = (field, value) => {
-        setFormData(prev => ({
-            ...prev,
-            [field]: value
-        }));
+        setValue(field, value, { shouldValidate: true });
         setDropdownOpen(prev => ({ ...prev, [field]: false }));
     };
 
+    // Toggle dropdown
     const toggleDropdown = (field) => {
         setDropdownOpen(prev => ({
-            guardianType: false,
-            reason: false,
+            ...prev,
             [field]: !prev[field]
         }));
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        addMeetingMutation.mutate(formData);
+    // Form submission handler
+    const onSubmit = async (data) => {
+        await addMeetingMutation.mutateAsync(data);
     };
+
+    // Watch form values for dropdown display
+    const formValues = watch();
 
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
@@ -137,191 +140,188 @@ const MeetingWithGuardian = () => {
                 <title>Meeting With Guardian | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">Meeting With Guardian</h2>
-
-            {/* <div className="flex items-center justify-between mb-5">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 px-4 py-2 text-gray-700 hover:text-teal-600 transition-colors duration-200"
-                >
-                    <FaArrowLeft className="h-4 w-4" />
-                    <span className="font-medium">Back to Student</span>
-                </button>
-
-                <div className="w-24"></div>
-            </div> */}
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
+                Meeting With Guardian
+            </h2>
 
             <div className="w-11/12 mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+                {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
                         <div className="h-10 w-1 bg-teal-500 rounded-full"></div>
-                        <h3 className="text-xl font-semibold text-gray-800">
+                        <h3 className="text-xl font-bold">
                             Meeting Details
                         </h3>
                     </div>
 
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        <form onSubmit={handleSubmit} className="space-y-6">
-                            {/* Title Field */}
-                            <div className="space-y-1">
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Meeting Title
-                                </label>
-                                <input
-                                    type="text"
-                                    name="title"
-                                    value={formData.title}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
-                                    placeholder="Enter meeting title"
-                                    required
-                                />
-                            </div>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                        {/* Title Field */}
+                        <div className="space-y-1">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Meeting Title <span className="text-red-500">*</span>
+                            </label>
+                            <input
+                                {...register("title", { required: "Meeting title is required" })}
+                                className={`w-full px-4 py-2.5 border ${errors.title ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200`}
+                                placeholder="Enter meeting title"
+                            />
+                            {errors.title && (
+                                <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
+                            )}
+                        </div>
 
-                            {/* Semester Dropdown */}
-                            <div className="space-y-1 relative" ref={dropdownRefs.semester}>
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Semester
-                                </label>
-                                <div
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white"
-                                    onClick={() => toggleDropdown('semester')}
-                                >
-                                    <span className={formData.semester ? "text-gray-800" : "text-gray-400"}>
-                                        {formData.semester || "Select semester"}
-                                    </span>
-                                    <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
+                        {/* Semester Dropdown */}
+                        <div className="space-y-1 relative" ref={dropdownRefs.semester}>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Semester <span className="text-red-500">*</span>
+                            </label>
+                            <div
+                                className={`w-full px-4 py-2.5 border ${errors.semester ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                onClick={() => toggleDropdown('semester')}
+                            >
+                                <span className={formValues.semester ? "text-gray-800" : "text-gray-400"}>
+                                    {formValues.semester || "Select semester"}
+                                </span>
+                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
+                            </div>
+                            <input
+                                type="hidden"
+                                {...register("semester", { required: "Semester is required" })}
+                            />
+                            {errors.semester && (
+                                <p className="mt-1 text-sm text-red-600">{errors.semester.message}</p>
+                            )}
+                            {dropdownOpen.semester && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                    {semesterOptions.map((option) => (
+                                        <div
+                                            key={option}
+                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formValues.semester === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
+                                            onClick={() => handleSelect('semester', option)}
+                                        >
+                                            {option}
+                                        </div>
+                                    ))}
                                 </div>
-                                {dropdownOpen.semester && (
-                                    <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
-                                        {semesterOptions.map((option) => (
-                                            <div
-                                                key={option}
-                                                className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formData.semester === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
-                                                onClick={() => handleSelect('semester', option)}
-                                            >
-                                                {option}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                            )}
+                        </div>
 
-                            {/* Guardian Type Dropdown */}
-                            <div className="space-y-1 relative" ref={dropdownRefs.guardianType}>
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Guardian Type
-                                </label>
-                                <div
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white"
-                                    onClick={() => toggleDropdown('guardianType')}
-                                >
-                                    <span className={formData.guardianType ? "text-gray-800" : "text-gray-400"}>
-                                        {formData.guardianType || "Select guardian type"}
-                                    </span>
-                                    <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
+                        {/* Guardian Type Dropdown */}
+                        <div className="space-y-1 relative" ref={dropdownRefs.guardianType}>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Guardian Type <span className="text-red-500">*</span>
+                            </label>
+                            <div
+                                className={`w-full px-4 py-2.5 border ${errors.guardianType ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                onClick={() => toggleDropdown('guardianType')}
+                            >
+                                <span className={formValues.guardianType ? "text-gray-800" : "text-gray-400"}>
+                                    {formValues.guardianType || "Select guardian type"}
+                                </span>
+                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
+                            </div>
+                            <input
+                                type="hidden"
+                                {...register("guardianType", { required: "Guardian type is required" })}
+                            />
+                            {errors.guardianType && (
+                                <p className="mt-1 text-sm text-red-600">{errors.guardianType.message}</p>
+                            )}
+                            {dropdownOpen.guardianType && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                    {guardianTypeOptions.map((option) => (
+                                        <div
+                                            key={option}
+                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formValues.guardianType === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
+                                            onClick={() => handleSelect('guardianType', option)}
+                                        >
+                                            {option}
+                                        </div>
+                                    ))}
                                 </div>
-                                {dropdownOpen.guardianType && (
-                                    <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
-                                        {guardianTypeOptions.map((option) => (
-                                            <div
-                                                key={option}
-                                                className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formData.guardianType === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
-                                                onClick={() => handleSelect('guardianType', option)}
-                                            >
-                                                {option}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
+                            )}
+                        </div>
 
-                            {/* Reason Dropdown */}
-                            <div className="space-y-1 relative" ref={dropdownRefs.reason}>
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Reason for Meeting
-                                </label>
-                                <div
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white"
-                                    onClick={() => toggleDropdown('reason')}
-                                >
-                                    <span className={formData.reason ? "text-gray-800" : "text-gray-400"}>
-                                        {formData.reason || "Select reason"}
-                                    </span>
-                                    <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
+                        {/* Reason Dropdown */}
+                        <div className="space-y-1 relative" ref={dropdownRefs.reason}>
+                            <label className="block text-sm font-medium text-gray-700">
+                                Reason for Meeting <span className="text-red-500">*</span>
+                            </label>
+                            <div
+                                className={`w-full px-4 py-2.5 border ${errors.reason ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                onClick={() => toggleDropdown('reason')}
+                            >
+                                <span className={formValues.reason ? "text-gray-800" : "text-gray-400"}>
+                                    {formValues.reason || "Select reason"}
+                                </span>
+                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
+                            </div>
+                            <input
+                                type="hidden"
+                                {...register("reason", { required: "Reason is required" })}
+                            />
+                            {errors.reason && (
+                                <p className="mt-1 text-sm text-red-600">{errors.reason.message}</p>
+                            )}
+                            {dropdownOpen.reason && (
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                    {reasonOptions.map((option) => (
+                                        <div
+                                            key={option}
+                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formValues.reason === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
+                                            onClick={() => handleSelect('reason', option)}
+                                        >
+                                            {option}
+                                        </div>
+                                    ))}
                                 </div>
-                                {dropdownOpen.reason && (
-                                    <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
-                                        {reasonOptions.map((option) => (
-                                            <div
-                                                key={option}
-                                                className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formData.reason === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
-                                                onClick={() => handleSelect('reason', option)}
-                                            >
-                                                {option}
-                                            </div>
-                                        ))}
-                                    </div>
+                            )}
+                        </div>
+
+                        {/* Remarks Field */}
+                        <div className="space-y-1">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Additional Remarks
+                            </label>
+                            <textarea
+                                rows={3}
+                                {...register("remarks")}
+                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
+                                placeholder="Any additional comments or notes..."
+                            />
+                        </div>
+
+                        {/* Form Actions */}
+                        <div className="flex justify-end gap-4 pt-4">
+                            <button
+                                type="button"
+                                onClick={() => reset()}
+                                className="px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-200"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="px-6 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200"
+                            >
+                                {isSubmitting ? (
+                                    <span className="flex items-center justify-center gap-2">
+                                        <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        Scheduling...
+                                    </span>
+                                ) : (
+                                    "Schedule Meeting"
                                 )}
-                            </div>
-
-                            {/* Remarks Field */}
-                            <div className="space-y-1">
-                                <label className="block text-sm font-medium text-gray-700">
-                                    Additional Remarks
-                                </label>
-                                <textarea
-                                    rows={3}
-                                    name="remarks"
-                                    value={formData.remarks}
-                                    onChange={handleChange}
-                                    className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
-                                    placeholder="Any additional comments or notes..."
-                                />
-                            </div>
-
-                            {/* Form Actions */}
-                            <div className="flex justify-end gap-4 pt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setFormData({
-                                            semester: '',
-                                            guardianType: '',
-                                            reason: '',
-                                            remarks: '',
-                                            title: ''
-                                        });
-                                    }}
-                                    className="px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-200"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={addMeetingMutation.isLoading}
-                                    className="px-6 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200"
-                                >
-                                    {addMeetingMutation.isLoading ? (
-                                        <span className="flex items-center justify-center gap-2">
-                                            <svg className="animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                            </svg>
-                                            Scheduling...
-                                        </span>
-                                    ) : (
-                                        "Schedule Meeting"
-                                    )}
-                                </button>
-                            </div>
-                        </form>
+                            </button>
+                        </div>
                     </form>
                 </div>
 
-                {/* Table */}
+                {/* Table Section */}
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
                         <div className="h-10 w-1 bg-indigo-500 rounded-full"></div>
