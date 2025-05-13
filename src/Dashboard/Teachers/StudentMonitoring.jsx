@@ -106,7 +106,7 @@ const StudentMonitoring = () => {
 
                     {/* Buttons */}
                     <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-0 mb-10">
-                        {/* First button - spans full width on md, 1/3 on lg */}
+                        {/* First button */}
                         <button
                             onClick={() => setActiveTab('registered')}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
@@ -119,12 +119,12 @@ const StudentMonitoring = () => {
                             <IoArrowRedoCircle className="ml-2" />
                         </button>
 
-                        {/* Second button - spans full width on md, 1/3 on lg */}
+                        {/* Second button */}
                         <button
-                            onClick={() => setActiveTab('proctorOffice')}
+                            onClick={() => navigate(`/meeting-guardian/${studentId}`)}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
-            md:col-span-1 lg:col-span-1
-            ${activeTab === 'proctorOffice'
+                            md:col-span-1 lg:col-span-1
+                            ${activeTab === 'proctorOffice'
                                     ? 'bg-purple-600 text-white'
                                     : 'bg-white font-semibold text-purple-700 hover:bg-purple-100 hover:shadow-xl border hover:border-purple-100'}`}
                         >
@@ -132,7 +132,7 @@ const StudentMonitoring = () => {
                             <IoArrowRedoCircle className="ml-2" />
                         </button>
 
-                        {/* Third button - spans full width on both md and lg */}
+                        {/* Third button */}
                         <button
                             onClick={() => setActiveTab('courseTeacher')}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 

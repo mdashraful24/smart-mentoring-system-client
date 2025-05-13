@@ -15,6 +15,7 @@ import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess";
 import HeadAccess from "../Dashboard/Teachers/HeadAccess";
 import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
 import DemoForm from "../WorkNeeds/DemoForm";
+import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
 
 const router = createBrowserRouter([
   {
@@ -54,7 +55,7 @@ const router = createBrowserRouter([
         element: <CounsellingReports></CounsellingReports>
       },
 
-      // Others
+      // Others Officials
       {
         path: "courseCounselling",
         element: <CourseCounselling></CourseCounselling>
@@ -74,6 +75,10 @@ const router = createBrowserRouter([
       {
         path: "student-monitoring/:studentId",
         element: <StudentMonitoring />
+      },
+      {
+        path: "meeting-guardian/:studentId",
+        element: <MeetingWithGuardian />
       },
       {
         path: "demo",
