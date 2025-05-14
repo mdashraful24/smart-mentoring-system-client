@@ -172,7 +172,7 @@ const MeetingWithGuardian = () => {
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
-                        <div className="h-10 w-1 bg-teal-500 rounded-full"></div>
+                        <div className="h-7 w-1 bg-teal-500 rounded-full"></div>
                         <h3 className="text-xl font-bold">
                             Meeting Details
                         </h3>
@@ -184,14 +184,14 @@ const MeetingWithGuardian = () => {
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.title || formValues.title
                                     ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-4 text-sm text-gray-500"
+                                    : "top-5 text-sm text-gray-500"
                                     }`}
                             >
                                 Meeting Title <span className="text-red-500">*</span>
                             </label>
                             <input
                                 {...register("title", { required: "Meeting title is required" })}
-                                className={`w-full pt-5 pb-2 px-0 border-0 border-b-2 ${errors.title
+                                className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${errors.title
                                     ? "border-red-500"
                                     : focusedFields.title
                                         ? "border-teal-500"
@@ -210,13 +210,13 @@ const MeetingWithGuardian = () => {
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.semester || formValues.semester
                                     ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-4 text-sm text-gray-500"
+                                    : "top-5 text-sm text-gray-500"
                                     }`}
                             >
                                 Semester <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.semester
+                                className={`w-full pt-5 pb-1 px-0 border-b-2 ${errors.semester
                                     ? "border-red-500"
                                     : focusedFields.semester || dropdownOpen.semester
                                         ? "border-teal-500"
@@ -256,13 +256,13 @@ const MeetingWithGuardian = () => {
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.guardianType || formValues.guardianType
                                     ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-4 text-sm text-gray-500"
+                                    : "top-5 text-sm text-gray-500"
                                     }`}
                             >
                                 Guardian Type <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.guardianType
+                                className={`w-full pt-5 pb-1 px-0 border-b-2 ${errors.guardianType
                                     ? "border-red-500"
                                     : focusedFields.guardianType || dropdownOpen.guardianType
                                         ? "border-teal-500"
@@ -302,13 +302,13 @@ const MeetingWithGuardian = () => {
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.reason || formValues.reason
                                     ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-4 text-sm text-gray-500"
+                                    : "top-5 text-sm text-gray-500"
                                     }`}
                             >
                                 Reason for Meeting <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.reason
+                                className={`w-full pt-5 pb-1 px-0 border-b-2 ${errors.reason
                                     ? "border-red-500"
                                     : focusedFields.reason || dropdownOpen.reason
                                         ? "border-teal-500"
@@ -348,15 +348,15 @@ const MeetingWithGuardian = () => {
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
                                     ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-4 text-sm text-gray-500"
+                                    : "top-5 text-sm text-gray-500"
                                     }`}
                             >
                                 Additional Remarks
                             </label>
-                            <textarea
-                                rows={3}
+                            <input
+                                // rows={3}
                                 {...register("remarks")}
-                                className={`w-full pt-5 pb-2 px-0 border-0 border-b-2 ${focusedFields.remarks
+                                className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${focusedFields.remarks
                                     ? "border-teal-500"
                                     : "border-gray-300"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
@@ -366,7 +366,7 @@ const MeetingWithGuardian = () => {
                         </div>
 
                         {/* Form Actions */}
-                        <div className="flex justify-between gap-4 pt-8">
+                        <div className="flex justify-between gap-4 pt-5">
                             <button
                                 type="button"
                                 onClick={() => reset()}
@@ -398,7 +398,7 @@ const MeetingWithGuardian = () => {
                 {/* Table Section */}
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
-                        <div className="h-10 w-1 bg-indigo-500 rounded-full"></div>
+                        <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
                         <h3 className="text-xl font-bold">
                             Meeting List with Guardian
                         </h3>
