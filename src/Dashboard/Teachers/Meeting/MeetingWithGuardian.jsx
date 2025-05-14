@@ -36,6 +36,14 @@ const MeetingWithGuardian = () => {
         reason: false
     });
 
+    const [focusedFields, setFocusedFields] = useState({
+        title: false,
+        semester: false,
+        guardianType: false,
+        reason: false,
+        remarks: false
+    });
+
     const dropdownRefs = {
         semester: useRef(null),
         guardianType: useRef(null),
@@ -74,13 +82,18 @@ const MeetingWithGuardian = () => {
             Object.keys(dropdownRefs).forEach(key => {
                 if (dropdownRefs[key].current && !dropdownRefs[key].current.contains(event.target)) {
                     setDropdownOpen(prev => ({ ...prev, [key]: false }));
+                    // When clicking outside, check if there's a value to determine if label should stay up
+                    setFocusedFields(prev => ({
+                        ...prev,
+                        [key]: !!watch()[key]
+                    }));
                 }
             });
         };
 
         document.addEventListener("mousedown", handleClickOutside);
         return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    }, [watch]);
 
     // Fetch meetings data
     const { data: meetings = [], isLoading, isError } = useQuery({
@@ -116,6 +129,7 @@ const MeetingWithGuardian = () => {
     const handleSelect = (field, value) => {
         setValue(field, value, { shouldValidate: true });
         setDropdownOpen(prev => ({ ...prev, [field]: false }));
+        setFocusedFields(prev => ({ ...prev, [field]: true }));
     };
 
     // Toggle dropdown
@@ -124,6 +138,7 @@ const MeetingWithGuardian = () => {
             ...prev,
             [field]: !prev[field]
         }));
+        setFocusedFields(prev => ({ ...prev, [field]: true }));
     };
 
     // Form submission handler
@@ -133,6 +148,15 @@ const MeetingWithGuardian = () => {
 
     // Watch form values for dropdown display
     const formValues = watch();
+
+    // Handle focus and blur events
+    const handleFocus = (field) => {
+        setFocusedFields(prev => ({ ...prev, [field]: true }));
+    };
+
+    const handleBlur = (field) => {
+        setFocusedFields(prev => ({ ...prev, [field]: !!formValues[field] }));
+    };
 
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
@@ -144,7 +168,7 @@ const MeetingWithGuardian = () => {
                 Meeting With Guardian
             </h2>
 
-            <div className="w-11/12 mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="w-full lg:w-11/12 mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
@@ -156,14 +180,25 @@ const MeetingWithGuardian = () => {
 
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Title Field */}
-                        <div className="space-y-1">
-                            <label className="block text-sm font-medium text-gray-700">
+                        <div className="relative">
+                            <label
+                                className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.title || formValues.title
+                                    ? "top-0 text-xs text-teal-600 font-medium"
+                                    : "top-4 text-sm text-gray-500"
+                                    }`}
+                            >
                                 Meeting Title <span className="text-red-500">*</span>
                             </label>
                             <input
                                 {...register("title", { required: "Meeting title is required" })}
-                                className={`w-full px-4 py-2.5 border ${errors.title ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200`}
-                                placeholder="Enter meeting title"
+                                className={`w-full pt-5 pb-2 px-0 border-0 border-b-2 ${errors.title
+                                    ? "border-red-500"
+                                    : focusedFields.title
+                                        ? "border-teal-500"
+                                        : "border-gray-300"
+                                    } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
+                                onFocus={() => handleFocus('title')}
+                                onBlur={() => handleBlur('title')}
                             />
                             {errors.title && (
                                 <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
@@ -171,15 +206,25 @@ const MeetingWithGuardian = () => {
                         </div>
 
                         {/* Semester Dropdown */}
-                        <div className="space-y-1 relative" ref={dropdownRefs.semester}>
-                            <label className="block text-sm font-medium text-gray-700">
+                        <div className="relative" ref={dropdownRefs.semester}>
+                            <label
+                                className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.semester || formValues.semester
+                                    ? "top-0 text-xs text-teal-600 font-medium"
+                                    : "top-4 text-sm text-gray-500"
+                                    }`}
+                            >
                                 Semester <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full px-4 py-2.5 border ${errors.semester ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.semester
+                                    ? "border-red-500"
+                                    : focusedFields.semester || dropdownOpen.semester
+                                        ? "border-teal-500"
+                                        : "border-gray-300"
+                                    } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('semester')}
                             >
-                                <span className={formValues.semester ? "text-gray-800" : "text-gray-400"}>
+                                <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
                                     {formValues.semester || "Select semester"}
                                 </span>
                                 <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
@@ -207,15 +252,25 @@ const MeetingWithGuardian = () => {
                         </div>
 
                         {/* Guardian Type Dropdown */}
-                        <div className="space-y-1 relative" ref={dropdownRefs.guardianType}>
-                            <label className="block text-sm font-medium text-gray-700">
+                        <div className="relative" ref={dropdownRefs.guardianType}>
+                            <label
+                                className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.guardianType || formValues.guardianType
+                                    ? "top-0 text-xs text-teal-600 font-medium"
+                                    : "top-4 text-sm text-gray-500"
+                                    }`}
+                            >
                                 Guardian Type <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full px-4 py-2.5 border ${errors.guardianType ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.guardianType
+                                    ? "border-red-500"
+                                    : focusedFields.guardianType || dropdownOpen.guardianType
+                                        ? "border-teal-500"
+                                        : "border-gray-300"
+                                    } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('guardianType')}
                             >
-                                <span className={formValues.guardianType ? "text-gray-800" : "text-gray-400"}>
+                                <span className={formValues.guardianType ? "text-gray-800" : "text-transparent"}>
                                     {formValues.guardianType || "Select guardian type"}
                                 </span>
                                 <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
@@ -243,15 +298,25 @@ const MeetingWithGuardian = () => {
                         </div>
 
                         {/* Reason Dropdown */}
-                        <div className="space-y-1 relative" ref={dropdownRefs.reason}>
-                            <label className="block text-sm font-medium text-gray-700">
+                        <div className="relative" ref={dropdownRefs.reason}>
+                            <label
+                                className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.reason || formValues.reason
+                                    ? "top-0 text-xs text-teal-600 font-medium"
+                                    : "top-4 text-sm text-gray-500"
+                                    }`}
+                            >
                                 Reason for Meeting <span className="text-red-500">*</span>
                             </label>
                             <div
-                                className={`w-full px-4 py-2.5 border ${errors.reason ? 'border-red-500' : 'border-gray-300'} rounded-lg shadow-sm flex items-center justify-between cursor-pointer bg-white`}
+                                className={`w-full pt-5 pb-2 px-0 border-b-2 ${errors.reason
+                                    ? "border-red-500"
+                                    : focusedFields.reason || dropdownOpen.reason
+                                        ? "border-teal-500"
+                                        : "border-gray-300"
+                                    } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('reason')}
                             >
-                                <span className={formValues.reason ? "text-gray-800" : "text-gray-400"}>
+                                <span className={formValues.reason ? "text-gray-800" : "text-transparent"}>
                                     {formValues.reason || "Select reason"}
                                 </span>
                                 <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
@@ -279,20 +344,29 @@ const MeetingWithGuardian = () => {
                         </div>
 
                         {/* Remarks Field */}
-                        <div className="space-y-1">
-                            <label className="block text-sm font-medium text-gray-700">
+                        <div className="relative">
+                            <label
+                                className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
+                                    ? "top-0 text-xs text-teal-600 font-medium"
+                                    : "top-4 text-sm text-gray-500"
+                                    }`}
+                            >
                                 Additional Remarks
                             </label>
                             <textarea
                                 rows={3}
                                 {...register("remarks")}
-                                className="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-all duration-200"
-                                placeholder="Any additional comments or notes..."
+                                className={`w-full pt-5 pb-2 px-0 border-0 border-b-2 ${focusedFields.remarks
+                                    ? "border-teal-500"
+                                    : "border-gray-300"
+                                    } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
+                                onFocus={() => handleFocus('remarks')}
+                                onBlur={() => handleBlur('remarks')}
                             />
                         </div>
 
                         {/* Form Actions */}
-                        <div className="flex justify-end gap-4 pt-4">
+                        <div className="flex justify-between gap-4 pt-8">
                             <button
                                 type="button"
                                 onClick={() => reset()}
