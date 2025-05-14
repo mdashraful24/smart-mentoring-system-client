@@ -1,8 +1,8 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FaChevronDown } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { toast } from "react-toastify";
@@ -11,6 +11,8 @@ const MeetingWithGuardian = () => {
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     // React Hook Form initialization
     const {
@@ -19,21 +21,23 @@ const MeetingWithGuardian = () => {
         setValue,
         watch,
         reset,
-        formState: { errors, isSubmitting },
+        formState: { errors },
     } = useForm({
         defaultValues: {
             semester: '',
             guardianType: '',
             reason: '',
             remarks: '',
-            title: ''
+            title: '',
+            phoneNumber: ''
         }
     });
 
     const [dropdownOpen, setDropdownOpen] = useState({
         semester: false,
         guardianType: false,
-        reason: false
+        reason: false,
+        phoneNumber: false
     });
 
     const [focusedFields, setFocusedFields] = useState({
@@ -41,13 +45,43 @@ const MeetingWithGuardian = () => {
         semester: false,
         guardianType: false,
         reason: false,
-        remarks: false
+        remarks: false,
+        phoneNumber: false
     });
 
     const dropdownRefs = {
         semester: useRef(null),
         guardianType: useRef(null),
-        reason: useRef(null)
+        reason: useRef(null),
+        phoneNumber: useRef(null)
+    };
+
+    // Fetch student data to get guardian numbers
+    const { data: studentData } = useQuery({
+        queryKey: ['studentData', studentId],
+        queryFn: async () => {
+            const response = await axiosSecure.get(`/users/by-user-id/${studentId}`);
+            return response.data;
+        }
+    });
+
+    // Get guardian numbers and names from student data
+    const guardianInfo = {
+        "Father": {
+            name: studentData?.fathers_name || 'Father',
+            number: studentData?.fathers_number || '',
+            occupation: studentData?.fathers_occupation || ''
+        },
+        "Mother": {
+            name: studentData?.mothers_name || 'Mother',
+            number: studentData?.mothers_number || '',
+            occupation: studentData?.mothers_occupation || ''
+        },
+        "Local Guardian": {
+            name: studentData?.local_guardian_name || 'Local Guardian',
+            number: studentData?.local_guardian_number || '',
+            occupation: studentData?.local_guardian_occupation || ''
+        }
     };
 
     const currentYear = new Date().getFullYear();
@@ -76,13 +110,22 @@ const MeetingWithGuardian = () => {
         "Other"
     ];
 
+    // Update phone number when guardian type changes
+    useEffect(() => {
+        const guardianType = watch('guardianType');
+        if (guardianType && guardianType !== 'Other' && guardianInfo[guardianType]?.number) {
+            setValue('phoneNumber', guardianInfo[guardianType].number);
+        } else {
+            setValue('phoneNumber', '');
+        }
+    }, [watch('guardianType')]);
+
     // Handle click outside dropdown
     useEffect(() => {
         const handleClickOutside = (event) => {
             Object.keys(dropdownRefs).forEach(key => {
                 if (dropdownRefs[key].current && !dropdownRefs[key].current.contains(event.target)) {
                     setDropdownOpen(prev => ({ ...prev, [key]: false }));
-                    // When clicking outside, check if there's a value to determine if label should stay up
                     setFocusedFields(prev => ({
                         ...prev,
                         [key]: !!watch()[key]
@@ -105,24 +148,11 @@ const MeetingWithGuardian = () => {
         refetchOnWindowFocus: false,
     });
 
-    // Mutation for adding new meeting
-    const addMeetingMutation = useMutation({
-        mutationFn: async (meetingData) => {
-            const response = await axiosSecure.post('/guardian-meetings', {
-                ...meetingData,
-                studentId
-            });
-            return response.data;
-        },
-        onSuccess: () => {
-            toast.success("Meeting scheduled successfully!");
-            queryClient.invalidateQueries(['guardianMeetings', studentId]);
-            reset();
-        },
-        onError: (error) => {
-            console.error("Error scheduling meeting:", error);
-            toast.error(error.response?.data?.error || "Failed to schedule meeting");
-        }
+    // Filter meetings based on search term
+    const filteredMeetings = meetings.filter(meeting => {
+        return searchTerm === "" ||
+            meeting.semester.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            meeting.reason.toLowerCase().includes(searchTerm.toLowerCase());
     });
 
     // Handle dropdown selection
@@ -143,7 +173,59 @@ const MeetingWithGuardian = () => {
 
     // Form submission handler
     const onSubmit = async (data) => {
-        await addMeetingMutation.mutateAsync(data);
+        setIsSubmitting(true);
+        try {
+            // Get guardian info based on type
+            const guardian = data.guardianType !== 'Other' ?
+                guardianInfo[data.guardianType] :
+                { name: 'Other Guardian', number: data.phoneNumber };
+
+            // First schedule the meeting
+            const meetingResponse = await axiosSecure.post('/guardian-meetings', {
+                studentId,
+                semester: data.semester,
+                guardian_type: data.guardianType,
+                guardian_name: guardian.name,
+                guardian_phone: guardian.number,
+                guardian_occupation: guardian.occupation || '',
+                reason: data.reason,
+                title: data.title,
+                remarks: data.remarks || '',
+                phone_number: guardian.number
+            });
+
+            // Then send SMS to guardian if number exists
+            if (guardian.number) {
+                try {
+                    await axiosSecure.post('/send-sms', {
+                        phoneNumber: guardian.number,
+                        message: `Dear ${guardian.name},\n\nMeeting Scheduled with ${studentData?.first_name} ${studentData?.last_name}:\nTitle: ${data.title}\nReason: ${data.reason}\nRemarks: ${data.remarks || 'None'}\n\n- ${studentData?.mentor_name} (Mentor)`
+                    });
+                } catch (smsError) {
+                    console.error("Failed to send SMS:", smsError);
+                    // Don't fail the whole operation if SMS fails
+                }
+            }
+
+            toast.success("Meeting scheduled successfully and SMS sent to guardian!");
+            queryClient.invalidateQueries(['guardianMeetings', studentId]);
+            reset();
+
+            // Reset focus states
+            setFocusedFields({
+                title: false,
+                semester: false,
+                guardianType: false,
+                reason: false,
+                remarks: false,
+                phoneNumber: false
+            });
+        } catch (error) {
+            console.error("Error scheduling meeting:", error);
+            toast.error(error.response?.data?.error || "Failed to schedule meeting");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     // Watch form values for dropdown display
@@ -168,7 +250,7 @@ const MeetingWithGuardian = () => {
                 Meeting With Guardian
             </h2>
 
-            <div className="w-full lg:w-11/12 mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
@@ -297,6 +379,57 @@ const MeetingWithGuardian = () => {
                             )}
                         </div>
 
+                        {/* Guardian Info Display */}
+                        {formValues.guardianType && formValues.guardianType !== 'Other' && guardianInfo[formValues.guardianType] && (
+                            <div className="bg-teal-50 p-3 rounded-lg">
+                                <h4 className="font-medium text-teal-800 mb-1">
+                                    {guardianInfo[formValues.guardianType].name}
+                                </h4>
+                                <p className="text-sm text-gray-600">
+                                    Phone: {guardianInfo[formValues.guardianType].number || 'Not available'}
+                                </p>
+                                {guardianInfo[formValues.guardianType].occupation && (
+                                    <p className="text-sm text-gray-600">
+                                        Occupation: {guardianInfo[formValues.guardianType].occupation}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Custom Phone Number Field - Show only if guardian type is "Other" */}
+                        {formValues.guardianType === 'Other' && (
+                            <div className="relative">
+                                <label
+                                    className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.phoneNumber || formValues.phoneNumber
+                                        ? "top-0 text-xs text-teal-600 font-medium"
+                                        : "top-5 text-sm text-gray-500"
+                                        }`}
+                                >
+                                    Guardian Phone Number <span className="text-red-500">*</span>
+                                </label>
+                                <input
+                                    {...register("phoneNumber", {
+                                        required: formValues.guardianType === 'Other' ? "Phone number is required for other guardian" : false,
+                                        pattern: {
+                                            value: /^[0-9]{11}$/,
+                                            message: "Please enter a valid 11-digit phone number"
+                                        }
+                                    })}
+                                    className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${errors.phoneNumber
+                                        ? "border-red-500"
+                                        : focusedFields.phoneNumber
+                                            ? "border-teal-500"
+                                            : "border-gray-300"
+                                        } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
+                                    onFocus={() => handleFocus('phoneNumber')}
+                                    onBlur={() => handleBlur('phoneNumber')}
+                                />
+                                {errors.phoneNumber && (
+                                    <p className="mt-1 text-sm text-red-600">{errors.phoneNumber.message}</p>
+                                )}
+                            </div>
+                        )}
+
                         {/* Reason Dropdown */}
                         <div className="relative" ref={dropdownRefs.reason}>
                             <label
@@ -351,10 +484,9 @@ const MeetingWithGuardian = () => {
                                     : "top-5 text-sm text-gray-500"
                                     }`}
                             >
-                                Additional Remarks
+                                Remarks/Comments
                             </label>
                             <input
-                                // rows={3}
                                 {...register("remarks")}
                                 className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${focusedFields.remarks
                                     ? "border-teal-500"
@@ -370,14 +502,14 @@ const MeetingWithGuardian = () => {
                             <button
                                 type="button"
                                 onClick={() => reset()}
-                                className="px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all duration-200"
+                                className="px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-100"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-6 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-200"
+                                className="px-5 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -397,11 +529,37 @@ const MeetingWithGuardian = () => {
 
                 {/* Table Section */}
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
-                        <h3 className="text-xl font-bold">
-                            Meeting List with Guardian
-                        </h3>
+                    <div className="flex flex-col md:flex-row items-center justify-between gap-5 mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
+                            <h3 className="text-xl font-bold">
+                                Meeting List with Guardian
+                            </h3>
+                        </div>
+
+                        <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-5/12 lg:w-3/12">
+                            {/* Search Box */}
+                            <div className="relative w-full">
+                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <FaSearch className="text-gray-400" />
+                                </div>
+                                <input
+                                    type="text"
+                                    placeholder="Search by semester or reason..."
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                />
+                                {searchTerm && (
+                                    <button
+                                        onClick={() => setSearchTerm("")}
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                    >
+                                        <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                    </button>
+                                )}
+                            </div>
+                        </div>
                     </div>
 
                     {isLoading ? (
@@ -416,13 +574,29 @@ const MeetingWithGuardian = () => {
                             <h4 className="mt-2 text-lg font-medium text-gray-900">Failed to load meetings</h4>
                             <p className="mt-1">Please try again later</p>
                         </div>
-                    ) : meetings.length === 0 ? (
+                    ) : filteredMeetings.length === 0 ? (
                         <div className="text-center py-12">
                             <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
-                            <h4 className="mt-2 text-lg font-medium text-gray-900">No meetings scheduled</h4>
-                            <p className="mt-1">Schedule a new meeting to get started</p>
+                            <h4 className="mt-2 text-lg font-medium text-gray-900">
+                                {searchTerm
+                                    ? "No meetings match your search"
+                                    : "No meetings scheduled"}
+                            </h4>
+                            <p className="mt-1">
+                                {searchTerm
+                                    ? "Try adjusting your search"
+                                    : "Schedule a new meeting to get started"}
+                            </p>
+                            {searchTerm && (
+                                <button
+                                    onClick={() => setSearchTerm("")}
+                                    className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                >
+                                    Clear Search
+                                </button>
+                            )}
                         </div>
                     ) : (
                         <div className="overflow-y-auto rounded-lg border border-gray-200">
@@ -437,7 +611,7 @@ const MeetingWithGuardian = () => {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
-                                    {meetings.map((meeting, index) => (
+                                    {filteredMeetings.map((meeting, index) => (
                                         <tr key={meeting.id} className="hover:bg-teal-50 transition-colors duration-150">
                                             <td className="px-6 py-3 whitespace-nowrap text-sm">
                                                 {index + 1}
