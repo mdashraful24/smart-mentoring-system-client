@@ -1,4 +1,4 @@
-import React, { createContext, useEffect, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useAxiosSecure from "../Hooks/useAxiosSecure";
 
@@ -10,28 +10,30 @@ const AuthProvider = ({ children }) => {
   const navigate = useNavigate();
   const axiosSecure = useAxiosSecure();
 
-  
+
   // Check auth state if user is logged in on initial load
-  useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoading(false);
-        return;
-      }
+  // useEffect(() => {
+  //   const checkAuth = async () => {
+  //     const token = localStorage.getItem("token");
+  //     if (!token) {
+  //       setLoading(false);
+  //       return;
+  //     }
 
-      try {
-        const res = await axiosSecure.get("/profile");
-        setUser(res.data.user);
-      } catch (error) {
-        localStorage.removeItem("token");
-      } finally {
-        setLoading(false);
-      }
-    };
+  //     try {
+  //       setLoading(true);
+  //       const res = await axiosSecure.get("/profile");
+  //       setUser(res.data.user);
+  //     } catch (error) {
+  //       localStorage.removeItem("token");
+  //       setUser(null);
+  //     } finally {
+  //       setLoading(false);
+  //     }
+  //   };
 
-    checkAuth();
-  }, []);
+  //   checkAuth();
+  // }, [axiosSecure]);
 
 
   // Token verification
@@ -79,18 +81,37 @@ const AuthProvider = ({ children }) => {
 
 
   // Login user
+  // const login = async (email, password) => {
+  //   try {
+  //     const res = await axiosSecure.post("/login", { email, password });
+
+  //     // Check if token exists in response
+  //     if (res.data.token) {
+  //       localStorage.setItem("token", res.data.token);
+  //       console.log("Token saved to localStorage:", res.data.token);
+  //     }
+
+  //     setUser(res.data.user);
+  //     return { success: true };
+  //   } catch (error) {
+  //     console.error("Login error:", error);
+  //     return {
+  //       success: false,
+  //       error: error.response?.data?.error || "Login failed"
+  //     };
+  //   }
+  // };
   const login = async (email, password) => {
     try {
       const res = await axiosSecure.post("/login", { email, password });
 
-      // Check if token exists in response
       if (res.data.token) {
         localStorage.setItem("token", res.data.token);
-        console.log("Token saved to localStorage:", res.data.token);
+        setUser(res.data.user);
+        await verifyToken();
+        return { success: true, user: res.data.user };
       }
-
-      setUser(res.data.user);
-      return { success: true };
+      return { success: false, error: "No token received" };
     } catch (error) {
       console.error("Login error:", error);
       return {
