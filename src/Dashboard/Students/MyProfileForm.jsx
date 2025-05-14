@@ -346,7 +346,7 @@ const MyProfileForm = () => {
             console.log("Form submitted successfully:", response.data);
             toast.success("Profile information saved successfully!");
             setAllFieldsFilled(true);
-            navigate("/studentsProfile");
+            navigate("/");
 
         } catch (error) {
             console.error("Error submitting form:", error);
@@ -381,7 +381,7 @@ const MyProfileForm = () => {
                         Your profile information is complete. You can visit your profile page to view your information or visit the profile edit page to edit your information.
                     </p>
                     <button
-                        onClick={() => navigate('/studentsProfile')}
+                        onClick={() => navigate('/')}
                         className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
                     >
                         View Profile

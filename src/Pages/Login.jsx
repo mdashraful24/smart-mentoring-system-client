@@ -45,7 +45,7 @@ const Login = () => {
         setEmail("");
         setPassword("");
         toast.success("Login successful!");
-        navigate("/studentsProfile");
+        navigate("/");
       } else {
         setError(result.error || "Login failed");
       }

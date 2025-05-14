@@ -26,6 +26,10 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/",
+        element: <MyProfile></MyProfile>
+      },
+      {
+        path: "login",
         element: <Login></Login>,
       },
       {
@@ -41,10 +45,6 @@ const router = createBrowserRouter([
       {
         path: "studentForm",
         element: <MyProfileForm></MyProfileForm>
-      },
-      {
-        path: "studentsProfile",
-        element: <MyProfile></MyProfile>
       },
       {
         path: "studentProfileEdit",

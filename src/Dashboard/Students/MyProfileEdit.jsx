@@ -160,7 +160,7 @@ const MyProfileEdit = () => {
                     confirmButton: 'bg-teal-600 hover:bg-teal-700 text-white font-medium py-2 px-4 rounded-md'
                 }
             }).then(() => {
-                navigate('/studentsProfile');
+                navigate('/');
             });
         },
         onError: (error) => {
@@ -915,7 +915,7 @@ const MyProfileEdit = () => {
                         <div className="flex justify-between items-center gap-2 md:gap-5">
                             <button
                                 type="button"
-                                onClick={() => navigate('/studentsProfile')}
+                                onClick={() => navigate('/')}
                                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
                                 disabled={isUploading}
                             >

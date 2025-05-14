@@ -20,7 +20,7 @@ const Navbar = () => {
       const result = await logOut();
       if (result?.success) {
         toast.success("Logout Successful!");
-        navigate("/");
+        navigate("/login");
         window.location.reload();
       } else {
         toast.error(result?.error || "Logout Failed. Please try again.");
@@ -29,7 +29,7 @@ const Navbar = () => {
       console.error("Logout Error:", error);
       toast.error("Logout Failed. Please try again.");
       localStorage.removeItem("token");
-      navigate("/");
+      navigate("/login");
       window.location.reload();
     }
   };
@@ -39,10 +39,10 @@ const Navbar = () => {
       {!user && (
         <li>
           <NavLink
-            to="/"
+            to="/login"
             onClick={closeMenu}
             className={({ isActive }) =>
-              `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+              `block text-lg hover:text-teal-300 ${isActive || location.pathname === "/" ? "text-teal-300 font-bold" : "text-white"}`
             }
           >
             Login
@@ -138,7 +138,7 @@ const Navbar = () => {
           ) : (
             <>
               <NavLink
-                to="/"
+                to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
                   `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
