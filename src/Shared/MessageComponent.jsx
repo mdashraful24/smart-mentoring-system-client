@@ -308,14 +308,16 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
                             >
                                 <div className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
-                                    <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0">
+                                    <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ml-2">
                                         {message.sender_email === user.email ? (
                                             user.image_url ? (
-                                                <div className="pl-1">
-                                                    <img src={user.image_url} alt={`${user.first_name} ${user.last_name}`} className="w-full h-full object-cover rounded-full" />
-                                                </div>
+                                                <img
+                                                    src={user.image_url}
+                                                    alt={`${user.first_name} ${user.last_name}`}
+                                                    className="w-full h-full object-cover rounded-full"
+                                                />
                                             ) : (
-                                                <div className="w-full h-full bg-teal-500 flex items-center justify-center">
+                                                <div className="w-full h-full bg-teal-500 rounded-full flex items-center justify-center">
                                                     <span className="text-white text-sm font-semibold">
                                                         {getUserInitials()}
                                                     </span>
