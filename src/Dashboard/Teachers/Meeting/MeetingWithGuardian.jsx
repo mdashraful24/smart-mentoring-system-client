@@ -265,8 +265,8 @@ const MeetingWithGuardian = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.title || formValues.title
-                                    ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-5 text-sm text-gray-500"
+                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    : "top-5 text-base"
                                     }`}
                             >
                                 Meeting Title <span className="text-red-500">*</span>
@@ -277,7 +277,7 @@ const MeetingWithGuardian = () => {
                                     ? "border-red-500"
                                     : focusedFields.title
                                         ? "border-teal-500"
-                                        : "border-gray-300"
+                                        : "border-gray-500"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
                                 onFocus={() => handleFocus('title')}
                                 onBlur={() => handleBlur('title')}
@@ -291,8 +291,8 @@ const MeetingWithGuardian = () => {
                         <div className="relative" ref={dropdownRefs.semester}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.semester || formValues.semester
-                                    ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-5 text-sm text-gray-500"
+                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    : "top-5 text-base"
                                     }`}
                             >
                                 Semester <span className="text-red-500">*</span>
@@ -302,14 +302,14 @@ const MeetingWithGuardian = () => {
                                     ? "border-red-500"
                                     : focusedFields.semester || dropdownOpen.semester
                                         ? "border-teal-500"
-                                        : "border-gray-300"
+                                        : "border-gray-500"
                                     } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('semester')}
                             >
                                 <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
                                     {formValues.semester || "Select semester"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -319,7 +319,7 @@ const MeetingWithGuardian = () => {
                                 <p className="mt-1 text-sm text-red-600">{errors.semester.message}</p>
                             )}
                             {dropdownOpen.semester && (
-                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-40 overflow-auto">
                                     {semesterOptions.map((option) => (
                                         <div
                                             key={option}
@@ -337,8 +337,8 @@ const MeetingWithGuardian = () => {
                         <div className="relative" ref={dropdownRefs.guardianType}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.guardianType || formValues.guardianType
-                                    ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-5 text-sm text-gray-500"
+                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    : "top-5 text-base"
                                     }`}
                             >
                                 Guardian Type <span className="text-red-500">*</span>
@@ -348,14 +348,14 @@ const MeetingWithGuardian = () => {
                                     ? "border-red-500"
                                     : focusedFields.guardianType || dropdownOpen.guardianType
                                         ? "border-teal-500"
-                                        : "border-gray-300"
+                                        : "border-gray-500"
                                     } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('guardianType')}
                             >
                                 <span className={formValues.guardianType ? "text-gray-800" : "text-transparent"}>
                                     {formValues.guardianType || "Select guardian type"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -365,7 +365,7 @@ const MeetingWithGuardian = () => {
                                 <p className="mt-1 text-sm text-red-600">{errors.guardianType.message}</p>
                             )}
                             {dropdownOpen.guardianType && (
-                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-40 overflow-auto">
                                     {guardianTypeOptions.map((option) => (
                                         <div
                                             key={option}
@@ -385,11 +385,11 @@ const MeetingWithGuardian = () => {
                                 <h4 className="font-medium text-teal-800 mb-1">
                                     {guardianInfo[formValues.guardianType].name}
                                 </h4>
-                                <p className="text-sm text-gray-600">
+                                <p className="text-sm">
                                     Phone: {guardianInfo[formValues.guardianType].number || 'Not available'}
                                 </p>
                                 {guardianInfo[formValues.guardianType].occupation && (
-                                    <p className="text-sm text-gray-600">
+                                    <p className="text-sm">
                                         Occupation: {guardianInfo[formValues.guardianType].occupation}
                                     </p>
                                 )}
@@ -401,8 +401,8 @@ const MeetingWithGuardian = () => {
                             <div className="relative">
                                 <label
                                     className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.phoneNumber || formValues.phoneNumber
-                                        ? "top-0 text-xs text-teal-600 font-medium"
-                                        : "top-5 text-sm text-gray-500"
+                                        ? "top-0 text-sm text-teal-600 font-medium"
+                                        : "top-5 text-base"
                                         }`}
                                 >
                                     Guardian Phone Number <span className="text-red-500">*</span>
@@ -419,7 +419,7 @@ const MeetingWithGuardian = () => {
                                         ? "border-red-500"
                                         : focusedFields.phoneNumber
                                             ? "border-teal-500"
-                                            : "border-gray-300"
+                                            : "border-gray-500"
                                         } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
                                     onFocus={() => handleFocus('phoneNumber')}
                                     onBlur={() => handleBlur('phoneNumber')}
@@ -434,8 +434,8 @@ const MeetingWithGuardian = () => {
                         <div className="relative" ref={dropdownRefs.reason}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.reason || formValues.reason
-                                    ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-5 text-sm text-gray-500"
+                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    : "top-5 text-base"
                                     }`}
                             >
                                 Reason for Meeting <span className="text-red-500">*</span>
@@ -445,14 +445,14 @@ const MeetingWithGuardian = () => {
                                     ? "border-red-500"
                                     : focusedFields.reason || dropdownOpen.reason
                                         ? "border-teal-500"
-                                        : "border-gray-300"
+                                        : "border-gray-500"
                                     } flex items-center justify-between cursor-pointer bg-transparent`}
                                 onClick={() => toggleDropdown('reason')}
                             >
                                 <span className={formValues.reason ? "text-gray-800" : "text-transparent"}>
                                     {formValues.reason || "Select reason"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -462,7 +462,7 @@ const MeetingWithGuardian = () => {
                                 <p className="mt-1 text-sm text-red-600">{errors.reason.message}</p>
                             )}
                             {dropdownOpen.reason && (
-                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-60 overflow-auto">
+                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-40 overflow-auto">
                                     {reasonOptions.map((option) => (
                                         <div
                                             key={option}
@@ -480,8 +480,8 @@ const MeetingWithGuardian = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
-                                    ? "top-0 text-xs text-teal-600 font-medium"
-                                    : "top-5 text-sm text-gray-500"
+                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    : "top-5 text-base"
                                     }`}
                             >
                                 Remarks/Comments
@@ -490,7 +490,7 @@ const MeetingWithGuardian = () => {
                                 {...register("remarks")}
                                 className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${focusedFields.remarks
                                     ? "border-teal-500"
-                                    : "border-gray-300"
+                                    : "border-gray-500"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
                                 onFocus={() => handleFocus('remarks')}
                                 onBlur={() => handleBlur('remarks')}
@@ -502,7 +502,7 @@ const MeetingWithGuardian = () => {
                             <button
                                 type="button"
                                 onClick={() => reset()}
-                                className="px-6 py-2.5 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-100"
+                                className="px-6 py-2.5 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-100"
                             >
                                 Cancel
                             </button>
