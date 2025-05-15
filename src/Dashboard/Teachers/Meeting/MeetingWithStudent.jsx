@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -13,6 +13,9 @@ const MeetingWithStudent = () => {
     const queryClient = useQueryClient();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [previewFile, setPreviewFile] = useState(null);
+    const fileInputRef = useRef(null);
 
     // React Hook Form initialization
     const {
@@ -76,6 +79,46 @@ const MeetingWithStudent = () => {
         "Other"
     ];
 
+    // Handle file download
+    const handleDownloadFile = async (meetingId, fileName) => {
+        try {
+            const response = await axiosSecure.get(
+                `/student-meetings/${meetingId}/file`,
+                {
+                    responseType: 'blob' // Important for file downloads
+                }
+            );
+
+            // Create a blob from the response
+            const blob = new Blob([response.data], {
+                type: response.headers['content-type']
+            });
+
+            // Create a temporary URL for the blob
+            const url = window.URL.createObjectURL(blob);
+
+            // Create a temporary anchor element to trigger the download
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName || 'meeting_attachment';
+            document.body.appendChild(a);
+            a.click();
+
+            // Clean up
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+        } catch (error) {
+            console.error('Error downloading file:', error);
+            Swal.fire({
+                title: 'Download Failed',
+                text: 'Could not download the file. Please try again later.',
+                icon: 'error',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#dc2626',
+            });
+        }
+    };
+
     // Handle click outside dropdown
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -108,7 +151,8 @@ const MeetingWithStudent = () => {
     const filteredMeetings = meetings.filter(meeting => {
         return searchTerm === "" ||
             meeting.semester.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            meeting.reason.toLowerCase().includes(searchTerm.toLowerCase());
+            meeting.reason.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            meeting.title.toLowerCase().includes(searchTerm.toLowerCase());
     });
 
     // Handle dropdown selection
@@ -127,16 +171,75 @@ const MeetingWithStudent = () => {
         setFocusedFields(prev => ({ ...prev, [field]: true }));
     };
 
+    // Handle file selection
+    const handleFileChange = (event) => {
+        const file = event.target.files[0];
+        if (file) {
+            // Check file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                Swal.fire({
+                    title: 'File too large',
+                    text: 'Please select a file smaller than 5MB',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc2626',
+                });
+                return;
+            }
+            setSelectedFile(file);
+        }
+    };
+
+    // Remove selected file
+    const removeFile = () => {
+        setSelectedFile(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+        }
+    };
+
+    // Format file size
+    // const formatFileSize = (bytes) => {
+    //     if (bytes === 0) return '0 Bytes';
+    //     const k = 1024;
+    //     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    //     const i = Math.floor(Math.log(bytes) / Math.log(k));
+    //     return parseFloat((bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i]);
+    // };
+    // Format file size like "102.9 KB"
+    const formatFileSize = (bytes) => {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        const size = (bytes / Math.pow(k, i)).toFixed(1);
+        return `${size} ${sizes[i]}`;
+    };
+
+
     // Form submission handler
     const onSubmit = async (data) => {
         setIsSubmitting(true);
         try {
-            // Post meeting data without file
-            const response = await axiosSecure.post('/student-meetings', {
-                ...data,
-                studentId,
-                studentEmail: studentData?.email,
-                studentName: `${studentData?.first_name} ${studentData?.last_name}`
+            // Create FormData for file upload
+            const formData = new FormData();
+            formData.append('title', data.title);
+            formData.append('semester', data.semester);
+            formData.append('reason', data.reason);
+            formData.append('remarks', data.remarks || '');
+            formData.append('studentId', studentId);
+            formData.append('studentEmail', studentData?.email);
+            formData.append('studentName', `${studentData?.first_name} ${studentData?.last_name}`);
+
+            if (selectedFile) {
+                formData.append('file', selectedFile);
+            }
+
+            // Post meeting data with file
+            const response = await axiosSecure.post('/student-meetings', formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
             });
 
             Swal.fire({
@@ -149,6 +252,10 @@ const MeetingWithStudent = () => {
 
             queryClient.invalidateQueries(['studentMeetings', studentId]);
             reset();
+            setSelectedFile(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
 
             // Reset focus states
             setFocusedFields({
@@ -188,6 +295,54 @@ const MeetingWithStudent = () => {
             <Helmet>
                 <title>Meeting With Student | Smart Mentoring System</title>
             </Helmet>
+
+            {/* File Preview Modal */}
+            {previewFile && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                    <div className="bg-white p-4 rounded-lg max-w-4xl max-h-[90vh] overflow-auto">
+                        <div className="flex justify-between items-center mb-4">
+                            <h3 className="text-lg font-bold">{previewFile.name}</h3>
+                            <button
+                                onClick={() => setPreviewFile(null)}
+                                className="text-gray-500 hover:text-gray-700"
+                            >
+                                <FaTimes />
+                            </button>
+                        </div>
+                        {previewFile.type.startsWith('image/') ? (
+                            <img
+                                src={URL.createObjectURL(previewFile)}
+                                alt="Preview"
+                                className="max-w-full max-h-[70vh]"
+                            />
+                        ) : (
+                            <div className="p-4 text-center">
+                                <FaPaperclip className="mx-auto text-4xl text-gray-400 mb-2" />
+                                <p>No preview available for this file type</p>
+                                <p className="text-sm text-gray-500 mt-2">
+                                    {previewFile.name} ({formatFileSize(previewFile.size)})
+                                </p>
+                                <button
+                                    onClick={() => {
+                                        const url = URL.createObjectURL(previewFile);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = previewFile.name;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        URL.revokeObjectURL(url);
+                                        document.body.removeChild(a);
+                                    }}
+                                    className="mt-4 inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                >
+                                    <FaDownload className="mr-2" />
+                                    Download File
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
                 Meeting With Student
@@ -343,12 +498,68 @@ const MeetingWithStudent = () => {
                             />
                         </div>
 
+                        {/* File Upload Field */}
+                        <div className="space-y-2">
+                            <label className="block text-sm font-medium text-gray-700">
+                                Attach File (Optional)
+                            </label>
+                            <div className="flex items-center gap-3">
+                                <label className="flex-1">
+                                    <div className={`flex items-center justify-between px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer ${selectedFile ? "border-teal-500 bg-teal-50" : "border-gray-300 hover:border-teal-500"}`}>
+                                        <div className="flex items-center gap-2">
+                                            <FaPaperclip className="text-gray-500" />
+                                            <span className="text-sm truncate max-w-[180px]">
+                                                {selectedFile ? selectedFile.name : "Choose a file"}
+                                            </span>
+                                        </div>
+                                        <span className="text-xs text-gray-500">
+                                            {selectedFile ? formatFileSize(selectedFile.size) : "Max 5MB"}
+                                        </span>
+                                    </div>
+                                    <input
+                                        type="file"
+                                        ref={fileInputRef}
+                                        onChange={handleFileChange}
+                                        className="hidden"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                    />
+                                </label>
+                                {selectedFile && (
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewFile(selectedFile)}
+                                            className="p-2 text-teal-600 hover:text-teal-800"
+                                            title="Preview file"
+                                        >
+                                            <FaEye />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={removeFile}
+                                            className="p-2 text-red-500 hover:text-red-700"
+                                            title="Remove file"
+                                        >
+                                            <FaTimes />
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                            <p className="text-xs text-gray-500">
+                                Supported formats: PDF, DOC, DOCX, JPG, PNG (max 5MB)
+                            </p>
+                        </div>
+
                         {/* Form Actions */}
                         <div className="flex justify-between gap-4 pt-5">
                             <button
                                 type="button"
                                 onClick={() => {
                                     reset();
+                                    setSelectedFile(null);
+                                    if (fileInputRef.current) {
+                                        fileInputRef.current.value = '';
+                                    }
                                     setFocusedFields({
                                         title: false,
                                         semester: false,
@@ -399,7 +610,7 @@ const MeetingWithStudent = () => {
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search by semester or reason..."
+                                    placeholder="Search meetings..."
                                     className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -462,6 +673,7 @@ const MeetingWithStudent = () => {
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Title</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Reason</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Remarks</th>
+                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Attachment</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
@@ -472,6 +684,20 @@ const MeetingWithStudent = () => {
                                             <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.title}</td>
                                             <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.reason}</td>
                                             <td className="px-6 py-3 text-sm">{meeting.remarks || '-'}</td>
+                                            <td className="px-6 py-3 text-sm">
+                                                {meeting.file_name ? (
+                                                    <button
+                                                        onClick={() => handleDownloadFile(meeting.id, meeting.file_name)}
+                                                        className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
+                                                    >
+                                                        {/* <FaPaperclip /> */}
+                                                        <span className="hidden md:inline">Download</span>
+                                                        <span className="text-xs text-gray-500 ml-1 hidden md:inline">
+                                                            ({meeting.file_size ? formatFileSize(meeting.file_size) : 'N/A'})
+                                                        </span>
+                                                    </button>
+                                                ) : '-'}
+                                            </td>
                                         </tr>
                                     ))}
                                 </tbody>
