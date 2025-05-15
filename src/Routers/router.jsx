@@ -16,6 +16,7 @@ import HeadAccess from "../Dashboard/Teachers/HeadAccess";
 import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
 import DemoForm from "../WorkNeeds/DemoForm";
 import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
+import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent";
 
 const router = createBrowserRouter([
   {
@@ -79,6 +80,10 @@ const router = createBrowserRouter([
       {
         path: "meeting-guardian/:studentId",
         element: <MeetingWithGuardian />
+      },
+      {
+        path: "meeting-student/:studentId",
+        element: <MeetingWithStudent />
       },
       {
         path: "demo",
