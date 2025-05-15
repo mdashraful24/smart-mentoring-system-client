@@ -309,7 +309,7 @@ const MeetingWithGuardian = () => {
                                 <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
                                     {formValues.semester || "Select semester"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -355,7 +355,7 @@ const MeetingWithGuardian = () => {
                                 <span className={formValues.guardianType ? "text-gray-800" : "text-transparent"}>
                                     {formValues.guardianType || "Select guardian type"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.guardianType ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -452,7 +452,7 @@ const MeetingWithGuardian = () => {
                                 <span className={formValues.reason ? "text-gray-800" : "text-transparent"}>
                                     {formValues.reason || "Select reason"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -529,7 +529,7 @@ const MeetingWithGuardian = () => {
 
                 {/* Table Section */}
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                    <div className="flex flex-col md:flex-row items-center justify-between gap-5 mb-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
                             <h3 className="text-xl font-bold">
@@ -537,8 +537,8 @@ const MeetingWithGuardian = () => {
                             </h3>
                         </div>
 
-                        <div className="flex flex-col md:flex-row items-center gap-3 w-full md:w-5/12 lg:w-3/12">
-                            {/* Search Box */}
+                        {/* Search Box */}
+                        <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <FaSearch className="text-gray-400" />
