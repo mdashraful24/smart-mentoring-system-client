@@ -97,7 +97,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('registered')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'registered'
-                                        ? 'bg-indigo-600 text-white'
+                                        ? 'bg-indigo-100 font-semibold'
                                         : 'bg-white font-semibold text-indigo-700 hover:bg-indigo-100 hover:shadow-xl border hover:border-indigo-100'}`}
                             >
                                 <FaUserGraduate className="mr-2 text-xl" />
@@ -108,7 +108,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('proctorOffice')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'proctorOffice'
-                                        ? 'bg-purple-600 text-white'
+                                        ? 'bg-purple-100 font-semibold'
                                         : 'bg-white font-semibold text-purple-700 hover:bg-purple-100 hover:shadow-xl border hover:border-purple-100'}`}
                             >
                                 <FaUserShield className="mr-2 text-xl" />
@@ -119,7 +119,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('courseTeacher')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
-                                        ? 'bg-teal-600 text-white'
+                                        ? 'bg-teal-100 font-semibold'
                                         : 'bg-white font-semibold text-teal-700 hover:bg-teal-100 hover:shadow-xl border hover:border-teal-100'}`}
                             >
                                 <FaChalkboardTeacher className="mr-2 text-xl" />
@@ -130,7 +130,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('nextMeeting')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'nextMeeting'
-                                        ? 'bg-blue-600 text-white'
+                                        ? 'bg-blue-100 font-semibold'
                                         : 'bg-white font-semibold text-blue-700 hover:bg-blue-100 hover:shadow-xl border hover:border-blue-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
@@ -140,12 +140,12 @@ const AdvisorAccess = () => {
 
                         {/* Summary Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                            <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-indigo-500 md:col-span-1 lg:col-span-1">
+                            <div className="flex justify-center items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-indigo-500 md:col-span-1 lg:col-span-1">
                                 <h3 className="text-gray-600 font-medium">Total Assigned Students:</h3>
                                 <p className="font-bold text-indigo-600">{students.length}</p>
                             </div>
 
-                            <div className="flex items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-blue-500 md:col-span-1 lg:col-span-1">
+                            <div className="flex justify-center items-center gap-2 bg-teal-50 p-3 rounded-lg shadow border-l-4 border-blue-500 md:col-span-1 lg:col-span-1">
                                 <h3 className="text-gray-600 font-medium">Total Students for Mentoring:</h3>
                                 <p className="font-bold text-blue-600">{students.length}</p>
                             </div>

@@ -112,7 +112,7 @@ const StudentMonitoring = () => {
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
             md:col-span-1 lg:col-span-1
             ${activeTab === 'registered'
-                                    ? 'bg-indigo-600 text-white'
+                                    ? 'bg-indigo-100 font-semibold'
                                     : 'bg-white font-semibold text-indigo-700 hover:bg-indigo-100 hover:shadow-xl border hover:border-indigo-100'}`}
                         >
                             Meeting with Student
@@ -125,7 +125,7 @@ const StudentMonitoring = () => {
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                             md:col-span-1 lg:col-span-1
                             ${activeTab === 'proctorOffice'
-                                    ? 'bg-purple-600 text-white'
+                                    ? 'bg-purple-100 font-semibold'
                                     : 'bg-white font-semibold text-purple-700 hover:bg-purple-100 hover:shadow-xl border hover:border-purple-100'}`}
                         >
                             Meeting with Guardian
@@ -138,7 +138,7 @@ const StudentMonitoring = () => {
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
             md:col-span-2 lg:col-span-1
             ${activeTab === 'courseTeacher'
-                                    ? 'bg-teal-600 text-white'
+                                    ? 'bg-teal-100 font-semibold'
                                     : 'bg-white font-semibold text-teal-700 hover:bg-teal-100 hover:shadow-xl border hover:border-teal-100'}`}
                         >
                             Meeting with Course Teacher
