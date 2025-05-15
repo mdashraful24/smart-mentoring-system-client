@@ -446,6 +446,7 @@ const MeetingWithStudent = () => {
                                     <tr>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">SL</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Semester</th>
+                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Title</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Reason</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Remarks</th>
                                     </tr>
@@ -458,6 +459,9 @@ const MeetingWithStudent = () => {
                                             </td>
                                             <td className="px-6 py-3 whitespace-nowrap text-sm">
                                                 {meeting.semester}
+                                            </td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                {meeting.title}
                                             </td>
                                             <td className="px-6 py-3 whitespace-nowrap text-sm">
                                                 {meeting.reason}

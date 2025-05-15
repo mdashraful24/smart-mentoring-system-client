@@ -65,7 +65,7 @@ const AdvisorAccess = () => {
     });
 
     const handleRowClick = (studentId) => {
-        navigate(`/student-monitoring/${studentId}`);
+        navigate(`/advisorAccess/student-monitoring/${studentId}`);
     };
 
     return (

@@ -108,7 +108,7 @@ const StudentMonitoring = () => {
                     <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-0 mb-10">
                         {/* First button */}
                         <button
-                            onClick={() => navigate(`/meeting-student/${studentId}`)}
+                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
             md:col-span-1 lg:col-span-1
             ${activeTab === 'registered'
@@ -121,7 +121,7 @@ const StudentMonitoring = () => {
 
                         {/* Second button */}
                         <button
-                            onClick={() => navigate(`/meeting-guardian/${studentId}`)}
+                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                             md:col-span-1 lg:col-span-1
                             ${activeTab === 'proctorOffice'

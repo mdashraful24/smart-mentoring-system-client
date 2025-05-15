@@ -66,23 +66,23 @@ const router = createBrowserRouter([
         element: <CounselingHistory></CounselingHistory>
       },
       {
-        path: "advisorAccess",
-        element: <AdvisorAccess />
-      },
-      {
         path: "headAccess",
         element: <HeadAccess />
       },
       {
-        path: "student-monitoring/:studentId",
+        path: "advisorAccess",
+        element: <AdvisorAccess />
+      },
+      {
+        path: "advisorAccess/student-monitoring/:studentId",
         element: <StudentMonitoring />
       },
       {
-        path: "meeting-guardian/:studentId",
+        path: "advisorAccess/student-monitoring/meeting-guardian/:studentId",
         element: <MeetingWithGuardian />
       },
       {
-        path: "meeting-student/:studentId",
+        path: "advisorAccess/student-monitoring/meeting-student/:studentId",
         element: <MeetingWithStudent />
       },
       {
