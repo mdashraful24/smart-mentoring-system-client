@@ -129,7 +129,7 @@ const StudentLayout = () => {
                             }> Course Counselling
                         </NavLink>
                     </li>
-                    <li>
+                    {/* <li>
                         <NavLink
                             to="/demo"
                             onClick={closeMenu}
@@ -138,7 +138,7 @@ const StudentLayout = () => {
                                 }`
                             }> Academic Result Create
                         </NavLink>
-                    </li>
+                    </li> */}
                 </>
             )}
         </>

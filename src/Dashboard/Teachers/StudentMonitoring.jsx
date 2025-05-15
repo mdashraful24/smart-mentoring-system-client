@@ -89,7 +89,7 @@ const StudentMonitoring = () => {
                 Student Monitoring
             </h2>
 
-            <div className='lg:w-10/12 mx-auto px-4'>
+            <div className='lg:w-11/12 mx-auto px-4'>
                 {/* Header with breadcrumb and actions */}
                 <div className="mb-8">
                     <nav className="flex items-center text-sm font-medium text-gray-500 mb-5">

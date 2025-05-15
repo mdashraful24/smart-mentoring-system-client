@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 
 const MeetingWithGuardian = () => {
     const { studentId } = useParams();
@@ -201,13 +201,34 @@ const MeetingWithGuardian = () => {
                         phoneNumber: guardian.number,
                         message: `Dear ${guardian.name},\n\nMeeting Scheduled with ${studentData?.first_name} ${studentData?.last_name}:\nTitle: ${data.title}\nReason: ${data.reason}\nRemarks: ${data.remarks || 'None'}\n\n- ${studentData?.mentor_name} (Mentor)`
                     });
+
+                    Swal.fire({
+                        title: 'Success!',
+                        text: 'Meeting scheduled successfully and SMS sent to guardian!',
+                        icon: 'success',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0d9488',
+                    });
                 } catch (smsError) {
                     console.error("Failed to send SMS:", smsError);
-                    // Don't fail the whole operation if SMS fails
+                    Swal.fire({
+                        title: 'Meeting Scheduled',
+                        text: 'Meeting was scheduled but SMS could not be sent to guardian',
+                        icon: 'warning',
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0d9488',
+                    });
                 }
+            } else {
+                Swal.fire({
+                    title: 'Success!',
+                    text: 'Meeting scheduled successfully! (No SMS sent - guardian number not available)',
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0d9488',
+                });
             }
 
-            toast.success("Meeting scheduled successfully and SMS sent to guardian!");
             queryClient.invalidateQueries(['guardianMeetings', studentId]);
             reset();
 
@@ -222,7 +243,13 @@ const MeetingWithGuardian = () => {
             });
         } catch (error) {
             console.error("Error scheduling meeting:", error);
-            toast.error(error.response?.data?.error || "Failed to schedule meeting");
+            Swal.fire({
+                title: 'Error!',
+                text: error.response?.data?.error || "Failed to schedule meeting",
+                icon: 'error',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#dc2626',
+            });
         } finally {
             setIsSubmitting(false);
         }
@@ -250,7 +277,7 @@ const MeetingWithGuardian = () => {
                 Meeting With Guardian
             </h2>
 
-            <div className="w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="lg:w-11/12 w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">

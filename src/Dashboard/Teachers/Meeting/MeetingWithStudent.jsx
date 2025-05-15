@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { toast } from "react-toastify";
+import Swal from "sweetalert2";
 
 const MeetingWithStudent = () => {
     const { studentId } = useParams();
@@ -139,7 +139,14 @@ const MeetingWithStudent = () => {
                 studentName: `${studentData?.first_name} ${studentData?.last_name}`
             });
 
-            toast.success("Meeting scheduled successfully!");
+            Swal.fire({
+                title: 'Success!',
+                text: 'Meeting scheduled successfully!',
+                icon: 'success',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0d9488',
+            });
+
             queryClient.invalidateQueries(['studentMeetings', studentId]);
             reset();
 
@@ -152,7 +159,13 @@ const MeetingWithStudent = () => {
             });
         } catch (error) {
             console.error("Error scheduling meeting:", error);
-            toast.error(error.response?.data?.error || "Failed to schedule meeting");
+            Swal.fire({
+                title: 'Error!',
+                text: error.response?.data?.error || "Failed to schedule meeting",
+                icon: 'error',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#dc2626',
+            });
         } finally {
             setIsSubmitting(false);
         }
@@ -180,7 +193,7 @@ const MeetingWithStudent = () => {
                 Meeting With Student
             </h2>
 
-            <div className="w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="lg:w-11/12 w-full mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
@@ -454,21 +467,11 @@ const MeetingWithStudent = () => {
                                 <tbody className="divide-y divide-gray-200">
                                     {filteredMeetings.map((meeting, index) => (
                                         <tr key={meeting.id} className="hover:bg-teal-50 transition-colors duration-150">
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {index + 1}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.semester}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.title}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.reason}
-                                            </td>
-                                            <td className="px-6 py-3 text-sm">
-                                                {meeting.remarks || '-'}
-                                            </td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{index + 1}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.semester}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.title}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.reason}</td>
+                                            <td className="px-6 py-3 text-sm">{meeting.remarks || '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
