@@ -198,14 +198,6 @@ const MeetingWithStudent = () => {
         }
     };
 
-    // Format file size
-    // const formatFileSize = (bytes) => {
-    //     if (bytes === 0) return '0 Bytes';
-    //     const k = 1024;
-    //     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
-    //     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    //     return parseFloat((bytes / Math.pow(k, i)).toFixed(1) + ' ' + sizes[i]);
-    // };
     // Format file size like "102.9 KB"
     const formatFileSize = (bytes) => {
         if (bytes === 0) return '0 Bytes';
@@ -216,7 +208,6 @@ const MeetingWithStudent = () => {
         return `${size} ${sizes[i]}`;
     };
 
-
     // Form submission handler
     const onSubmit = async (data) => {
         setIsSubmitting(true);
@@ -226,7 +217,7 @@ const MeetingWithStudent = () => {
             formData.append('title', data.title);
             formData.append('semester', data.semester);
             formData.append('reason', data.reason);
-            formData.append('remarks', data.remarks || '');
+            formData.append('remarks', data.remarks);
             formData.append('studentId', studentId);
             formData.append('studentEmail', studentData?.email);
             formData.append('studentName', `${studentData?.first_name} ${studentData?.last_name}`);
@@ -295,54 +286,6 @@ const MeetingWithStudent = () => {
             <Helmet>
                 <title>Meeting With Student | Smart Mentoring System</title>
             </Helmet>
-
-            {/* File Preview Modal */}
-            {previewFile && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                    <div className="bg-white p-4 rounded-lg max-w-4xl max-h-[90vh] overflow-auto">
-                        <div className="flex justify-between items-center mb-4">
-                            <h3 className="text-lg font-bold">{previewFile.name}</h3>
-                            <button
-                                onClick={() => setPreviewFile(null)}
-                                className="text-gray-500 hover:text-gray-700"
-                            >
-                                <FaTimes />
-                            </button>
-                        </div>
-                        {previewFile.type.startsWith('image/') ? (
-                            <img
-                                src={URL.createObjectURL(previewFile)}
-                                alt="Preview"
-                                className="max-w-full max-h-[70vh]"
-                            />
-                        ) : (
-                            <div className="p-4 text-center">
-                                <FaPaperclip className="mx-auto text-4xl text-gray-400 mb-2" />
-                                <p>No preview available for this file type</p>
-                                <p className="text-sm text-gray-500 mt-2">
-                                    {previewFile.name} ({formatFileSize(previewFile.size)})
-                                </p>
-                                <button
-                                    onClick={() => {
-                                        const url = URL.createObjectURL(previewFile);
-                                        const a = document.createElement('a');
-                                        a.href = url;
-                                        a.download = previewFile.name;
-                                        document.body.appendChild(a);
-                                        a.click();
-                                        URL.revokeObjectURL(url);
-                                        document.body.removeChild(a);
-                                    }}
-                                    className="mt-4 inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
-                                >
-                                    <FaDownload className="mr-2" />
-                                    Download File
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </div>
-            )}
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
                 Meeting With Student
@@ -481,21 +424,27 @@ const MeetingWithStudent = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-600 font-medium bg-white"
                                     : "top-5 text-base"
                                     }`}
                             >
-                                Remarks/Comments
+                                Remarks/Comments <span className="text-red-500">*</span>
                             </label>
-                            <input
-                                {...register("remarks")}
-                                className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${focusedFields.remarks
-                                    ? "border-teal-500"
-                                    : "border-gray-500"
+                            <textarea
+                                rows={3}
+                                {...register("remarks", { required: "Remarks are required" })}
+                                className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${errors.remarks
+                                    ? "border-red-500"
+                                    : focusedFields.remarks
+                                        ? "border-teal-500"
+                                        : "border-gray-500"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
                                 onFocus={() => handleFocus('remarks')}
                                 onBlur={() => handleBlur('remarks')}
                             />
+                            {errors.remarks && (
+                                <p className="mt-1 text-sm text-red-600">{errors.remarks.message}</p>
+                            )}
                         </div>
 
                         {/* File Upload Field */}
@@ -690,9 +639,9 @@ const MeetingWithStudent = () => {
                                                         onClick={() => handleDownloadFile(meeting.id, meeting.file_name)}
                                                         className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
                                                     >
-                                                        {/* <FaPaperclip /> */}
-                                                        <span className="hidden md:inline">Download</span>
-                                                        <span className="text-xs text-gray-500 ml-1 hidden md:inline">
+                                                        <FaDownload />
+                                                        <span className="">Download</span>
+                                                        <span className="text-xs text-gray-600 ml-1">
                                                             ({meeting.file_size ? formatFileSize(meeting.file_size) : 'N/A'})
                                                         </span>
                                                     </button>
@@ -706,6 +655,52 @@ const MeetingWithStudent = () => {
                     )}
                 </div>
             </div>
+
+            {/* File Preview Modal */}
+            {previewFile && (
+                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
+                    <div className="bg-white p-4 rounded-lg max-w-xl max-h-[90vh] overflow-auto">
+                        <div className="flex justify-end items-center gap-5 mb-2">
+                            <button
+                                onClick={() => setPreviewFile(null)}
+                                className="text-gray-500 hover:text-gray-700"
+                            >
+                                <FaTimes className="w-5 h-5" />
+                            </button>
+                        </div>
+                        {previewFile.type.startsWith('image/') ? (
+                            <img
+                                src={URL.createObjectURL(previewFile)}
+                                alt="Preview"
+                                className="max-w-full max-h-[70vh]"
+                            />
+                        ) : (
+                            <div className="p-4 text-center">
+                                <FaPaperclip className="mx-auto text-4xl text-gray-400 mb-5" />
+                                <p className="text- font-bold px-3 mt-2">
+                                    {previewFile.name} ({formatFileSize(previewFile.size)})
+                                </p>
+                                <button
+                                    onClick={() => {
+                                        const url = URL.createObjectURL(previewFile);
+                                        const a = document.createElement('a');
+                                        a.href = url;
+                                        a.download = previewFile.name;
+                                        document.body.appendChild(a);
+                                        a.click();
+                                        URL.revokeObjectURL(url);
+                                        document.body.removeChild(a);
+                                    }}
+                                    className="mt-4 inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                >
+                                    <FaDownload className="mr-2" />
+                                    Download File
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
