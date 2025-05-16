@@ -189,14 +189,14 @@ const AdvisorAccess = () => {
                                                         className="hover:bg-teal-50 cursor-pointer transition-colors"
                                                         onClick={() => handleRowClick(student.user_id)}
                                                     >
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{index + 1}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{index + 1}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap text-sm">{student.user_id}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap text-sm">{student.first_name} {student.last_name}</td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{student.cgpa || 'N/A'}</td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{student.credits || 'N/A'}</td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{student.due || 'N/A'}</td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{student.proctor || 'N/A'}</td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm text-center">{student.coursetoken || 'N/A'}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{student.cgpa || 'N/A'}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{student.credits || 'N/A'}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{student.due || 'N/A'}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{student.proctor || 'N/A'}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">{student.coursetoken || 'N/A'}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap text-sm">{student.email}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap text-sm">{student.phone_number}</td>
                                                     </tr>
