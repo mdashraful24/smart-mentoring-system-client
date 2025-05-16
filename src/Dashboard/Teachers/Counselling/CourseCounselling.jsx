@@ -116,7 +116,7 @@ const generateSeasonalSemesters = () => {
     let currentSeason;
     if (currentMonth >= 1 && currentMonth <= 4) {
         currentSeason = 'Spring';
-    } else if (currentMonth >= 5 && currentMonth <= 7) {
+    } else if (currentMonth >= 5 && currentMonth <= 8) {
         currentSeason = 'Summer';
     } else {
         currentSeason = 'Fall';
@@ -125,7 +125,7 @@ const generateSeasonalSemesters = () => {
     const seasons = ['Spring', 'Summer', 'Fall'];
     const semesters = [];
 
-    for (let yearOffset = 0; yearOffset < 3; yearOffset++) {
+    for (let yearOffset = 0; yearOffset < 2; yearOffset++) {
         const year = currentYear + yearOffset;
         const startSeason = year === currentYear ?
             seasons.indexOf(currentSeason) : 0;

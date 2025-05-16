@@ -19,7 +19,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                     onClick={onClose}
                 >
                     <motion.div
-                        className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[50vh] flex flex-col"
+                        className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[40vh] flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                         initial={{ y: 20 }}
                         animate={{ y: 0 }}
