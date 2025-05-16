@@ -394,3 +394,336 @@ const StudentMonitoring = () => {
 };
 
 export default StudentMonitoring;
+
+
+
+
+
+
+// // 🔴RESERVE CODE
+// import { Helmet } from 'react-helmet-async';
+// import { useParams, useNavigate } from 'react-router-dom';
+// import { FaArrowLeft } from 'react-icons/fa';
+// import { useQuery } from '@tanstack/react-query';
+// import useAxiosSecure from '../../Hooks/useAxiosSecure';
+// import { IoArrowRedoCircle } from 'react-icons/io5';
+// import { useState, useMemo } from 'react';
+
+// // Helper function to display data or N/A if not available
+// const displayData = (value) => value || 'N/A';
+
+// // Format date consistently
+// const formatDate = (dateString) => {
+//     if (!dateString) return 'N/A';
+//     return new Date(dateString).toLocaleDateString('en-US', {
+//         year: 'numeric',
+//         month: 'long',
+//         day: 'numeric'
+//     });
+// };
+
+// // Reusable InfoRow component
+// const InfoRow = ({ label, value, isLink = false, href = '' }) => (
+//     <div className='grid grid-cols-2'>
+//         <dt className="text-sm font-medium text-gray-500">{label}</dt>
+//         <dd className="text-sm font-semibold text-gray-900">
+//             {isLink ? (
+//                 <a href={href} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+//                     {displayData(value)}
+//                 </a>
+//             ) : (
+//                 displayData(value)
+//             )}
+//         </dd>
+//     </div>
+// );
+
+// // Section components
+// const PersonalInfoSection = ({ data }) => {
+//     const personalInfo = useMemo(() => [
+//         { label: 'Full Name', value: data.first_name && data.last_name ? `${data.first_name} ${data.last_name}` : displayData(data.name) },
+//         { label: 'Nick Name', value: data.nick_name },
+//         { label: 'Email', value: data.email },
+//         { label: 'Phone Number', value: data.phone_number || data.mobile },
+//         { label: 'Date of Birth', value: formatDate(data.date_of_birth) },
+//         { label: 'Gender', value: data.gender },
+//         { label: 'Blood Group', value: data.blood_group },
+//         { label: 'Marital Status', value: data.marital_status },
+//         { label: 'Religion', value: data.religion },
+//         { label: 'Nationality', value: data.nationality },
+//         { label: 'NID Image', value: 'View NID/Birth Certificate', isLink: true, href: data.nid_image_url },
+//         { label: 'Social Network ID', value: 'Facebook', isLink: true, href: data.social_network_id },
+//         { label: 'Role', value: data.role, capitalize: true }
+//     ], [data]);
+
+//     const familyInfo = useMemo(() => [
+//         { label: "Father's Name", value: data.fathers_name },
+//         { label: "Father's Occupation", value: data.fathers_occupation },
+//         { label: "Father's Number", value: data.fathers_number },
+//         { label: "Mother's Name", value: data.mothers_name },
+//         { label: "Mother's Occupation", value: data.mothers_occupation },
+//         { label: "Mother's Number", value: data.mothers_number },
+//         { label: "Local Guardian Name", value: data.local_guardian_name },
+//         { label: "Local Guardian Number", value: data.local_guardian_number },
+//         { label: "Local Guardian Occupation", value: data.local_guardian_occupation },
+//         { label: "Present Address", value: data.present_address },
+//         { label: "Permanent Address", value: data.permanent_address }
+//     ], [data]);
+
+//     return (
+//         <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+//             <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+//                 <h3 className="text-base font-medium text-white">Personal Information</h3>
+//             </div>
+//             <div className="px-5 py-3 grid md:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
+//                 <div className='space-y-3'>
+//                     {personalInfo.slice(0, 6).map((item, index) => (
+//                         <InfoRow key={index} {...item} />
+//                     ))}
+//                 </div>
+//                 <div className='space-y-3'>
+//                     {personalInfo.slice(6, 12).map((item, index) => (
+//                         <InfoRow key={index} {...item} />
+//                     ))}
+//                 </div>
+//                 <div className='space-y-3'>
+//                     {familyInfo.slice(0, 6).map((item, index) => (
+//                         <InfoRow key={index} {...item} />
+//                     ))}
+//                 </div>
+//                 <div className='space-y-3'>
+//                     {familyInfo.slice(6).map((item, index) => (
+//                         <InfoRow key={index} {...item} />
+//                     ))}
+//                 </div>
+//             </div>
+//         </div>
+//     );
+// };
+
+// const AcademicInfoSection = ({ data }) => {
+//     const academicInfo = [
+//         { label: 'Cumulative Credit Taken', value: data.coursetoken || '0' },
+//         { label: 'Credit Completed', value: data.credits || '0' },
+//         { label: 'CGPA', value: data.cgpa },
+//         { label: 'Mentor Name', value: data.mentor_name || 'Not assigned' },
+//         { label: 'Student Category', value: 'N/A' }
+//     ];
+
+//     const financialInfo = [
+//         { label: 'Payable', value: '' },
+//         { label: 'Paid', value: '' },
+//         { label: 'Due', value: data.due },
+//         { label: 'Other', value: '' }
+//     ];
+
+//     return (
+//         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+//             <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+//                 <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+//                     <h3 className="text-base font-medium text-white">Summery of Academic Info</h3>
+//                 </div>
+//                 <div className="px-5 py-3 grid grid-cols-2 gap-5">
+//                     <div className='space-y-2'>
+//                         {academicInfo.map((item) => (
+//                             <dt key={item.label} className="text-sm font-medium text-gray-500">{item.label}</dt>
+//                         ))}
+//                     </div>
+//                     <div className='space-y-2'>
+//                         {academicInfo.map((item) => (
+//                             <dd key={item.label} className="text-sm font-semibold text-gray-900">{displayData(item.value)}</dd>
+//                         ))}
+//                     </div>
+//                 </div>
+//             </div>
+
+//             <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
+//                 <div className="px-5 py-2 border-b border-gray-200 bg-teal-600">
+//                     <h3 className="text-base font-medium text-white">Financial Information</h3>
+//                 </div>
+//                 <div className="px-5 py-3 grid grid-cols-2 gap-5">
+//                     <div className='space-y-2'>
+//                         {financialInfo.map((item) => (
+//                             <dt key={item.label} className="text-sm font-medium text-gray-500">{item.label}</dt>
+//                         ))}
+//                     </div>
+//                     <div className='space-y-2'>
+//                         {financialInfo.map((item) => (
+//                             <dd key={item.label} className="text-sm font-semibold text-gray-900">{displayData(item.value)}</dd>
+//                         ))}
+//                     </div>
+//                 </div>
+//             </div>
+//         </div>
+//     );
+// };
+
+// const StudentMonitoring = () => {
+//     const { studentId } = useParams();
+//     const axiosSecure = useAxiosSecure();
+//     const navigate = useNavigate();
+//     const [activeTab, setActiveTab] = useState('');
+
+//     const { data: combinedData, isLoading, isError } = useQuery({
+//         queryKey: ['student', studentId],
+//         queryFn: async () => {
+//             const [demoRes, usersRes] = await Promise.all([
+//                 axiosSecure.get('/demo-result'),
+//                 axiosSecure.get('/users')
+//             ]);
+
+//             const demoStudent = demoRes.data.find(s => s.id === studentId || s.email === studentId);
+//             const user = usersRes.data.find(u =>
+//                 u.user_id === studentId ||
+//                 u.email === studentId ||
+//                 u.email === demoStudent?.email
+//             );
+
+//             return {
+//                 ...demoStudent,
+//                 ...user,
+//                 name: user ? `${user.first_name} ${user.last_name}` : demoStudent?.name,
+//                 mobile: user?.phone_number || demoStudent?.mobile,
+//                 email: user?.email || demoStudent?.email,
+//                 id: user?.user_id || demoStudent?.id
+//             };
+//         }
+//     });
+
+//     const ActionButton = ({ to, label, colorClass, active }) => (
+//         <button
+//             onClick={() => to ? navigate(to) : setActiveTab(label)}
+//             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+//       ${active ? `${colorClass}-100 font-semibold` :
+//                     `bg-white font-semibold text-${colorClass}-700 hover:bg-${colorClass}-100 hover:shadow-xl border hover:border-${colorClass}-100`}`}
+//         >
+//             {label}
+//             <IoArrowRedoCircle className="ml-2" />
+//         </button>
+//     );
+
+//     return (
+//         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+//             <Helmet>
+//                 <title>Student Monitoring | Smart Mentoring System</title>
+//             </Helmet>
+
+//             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
+//                 Student Monitoring
+//             </h2>
+
+//             <div className='lg:w-11/12 mx-auto px-4'>
+//                 {isLoading ? (
+//                     <div className="flex flex-col items-center justify-center py-40" aria-live="polite">
+//                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+//                         <p className="mt-3">Loading student data...</p>
+//                     </div>
+//                 ) : isError || !combinedData ? (
+//                     <div className="flex justify-center items-center py-20" aria-live="assertive">
+//                         <div className="text-center p-8 bg-white rounded-lg shadow-sm border border-gray-200 max-w-md">
+//                             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+//                                 <svg className="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+//                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+//                                 </svg>
+//                             </div>
+//                             <h3 className="text-lg font-medium text-gray-900 mb-2">Student Not Found</h3>
+//                             <p className="text-sm text-gray-500 mb-6">
+//                                 The student with ID <span className="font-mono bg-gray-100 px-1 py-0.5 rounded">{studentId}</span> could not be found.
+//                             </p>
+//                             <button
+//                                 onClick={() => navigate(-1)}
+//                                 className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-600 hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
+//                             >
+//                                 Return to Students List
+//                             </button>
+//                         </div>
+//                     </div>
+//                 ) : (
+//                     <>
+//                         <div className="mb-8">
+//                             <nav className="flex items-center text-sm font-medium text-gray-500 mb-5">
+//                                 <button
+//                                     onClick={() => navigate(-1)}
+//                                     className="flex items-center text-gray-600 hover:text-gray-900 focus:outline-none"
+//                                 >
+//                                     <FaArrowLeft className="mr-2 h-3 w-3" />
+//                                     Students
+//                                 </button>
+//                                 <span className="mx-2">/</span>
+//                                 <span className="text-gray-900">
+//                                     {combinedData.name || displayData(`${combinedData.first_name} ${combinedData.last_name}`)}
+//                                 </span>
+//                             </nav>
+
+//                             <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-0 mb-10">
+//                                 <ActionButton
+//                                     to={`/advisorAccess/student-monitoring/meeting-student/${studentId}`}
+//                                     label="Meeting with Student"
+//                                     colorClass="indigo"
+//                                     active={activeTab === 'registered'}
+//                                 />
+//                                 <ActionButton
+//                                     to={`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`}
+//                                     label="Meeting with Guardian"
+//                                     colorClass="purple"
+//                                     active={activeTab === 'proctorOffice'}
+//                                 />
+//                                 <ActionButton
+//                                     label="Meeting with Course Teacher"
+//                                     colorClass="teal"
+//                                     active={activeTab === 'courseTeacher'}
+//                                 />
+//                             </div>
+
+//                             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+//                                 <div className='flex items-center gap-5'>
+//                                     <div className="flex items-center">
+//                                         <div className="flex-shrink-0 h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300 overflow-hidden">
+//                                             {combinedData.image_url ? (
+//                                                 <img
+//                                                     src={combinedData.image_url}
+//                                                     alt="Student"
+//                                                     className="h-full w-full object-cover"
+//                                                     loading="lazy"
+//                                                 />
+//                                             ) : (
+//                                                 <div className="h-10 w-10 text-gray-400" />
+//                                             )}
+//                                         </div>
+//                                     </div>
+//                                     <div>
+//                                         <h1 className="text-2xl font-semibold text-gray-900">
+//                                             {combinedData.first_name && combinedData.last_name
+//                                                 ? `${combinedData.first_name} ${combinedData.last_name}`
+//                                                 : displayData(combinedData.name)}
+//                                         </h1>
+//                                         <div className="mt-1 flex flex-wrap gap-2">
+//                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+//                                                 ID: {displayData(combinedData.id || combinedData.user_id)}
+//                                             </span>
+//                                             <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800">
+//                                                 {displayData(combinedData.department || 'Computer Science')}
+//                                             </span>
+//                                             {combinedData.cgpa && (
+//                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-purple-100 text-purple-800">
+//                                                     CGPA: {displayData(combinedData.cgpa)}
+//                                                 </span>
+//                                             )}
+//                                         </div>
+//                                     </div>
+//                                 </div>
+//                             </div>
+//                         </div>
+
+//                         <div className='grid grid-cols-1 gap-6'>
+//                             <PersonalInfoSection data={combinedData} />
+//                             <AcademicInfoSection data={combinedData} />
+//                         </div>
+//                     </>
+//                 )}
+//             </div>
+//         </div>
+//     );
+// };
+
+// export default StudentMonitoring;
