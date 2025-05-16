@@ -185,9 +185,9 @@ const CounselingHistory = () => {
             {(isLoading || isTyping) ? (
               <tr>
                 <td colSpan="13" className="text-center py-8">
-                  <div className="flex justify-center items-center">
+                  <div className="flex flex-col justify-center items-center gap-3">
                     <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                    <span className="ml-3 text-gray-600">Searching...</span>
+                    <span className="ml-3">Searching...</span>
                   </div>
                 </td>
               </tr>
