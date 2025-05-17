@@ -273,6 +273,7 @@ const MeetingWithGuardian = () => {
                 <title>Meeting With Guardian | Smart Mentoring System</title>
             </Helmet>
 
+            {/* Title */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
                 Meeting With Guardian
             </h2>
