@@ -21,73 +21,75 @@ import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <AuthProvider>
-      <MainLayout></MainLayout>
-    </AuthProvider>,
+    element: (
+      <AuthProvider>
+        <MainLayout />
+      </AuthProvider>
+    ),
     children: [
       {
         path: "/",
-        element: <MyProfile></MyProfile>
+        element: <PrivateRoute><MyProfile /></PrivateRoute>
       },
       {
         path: "login",
-        element: <Login></Login>,
+        element: <Login />
       },
       {
         path: "register",
-        element: <Register></Register>,
+        element: <Register />
       },
       {
         path: "dashboard",
-        element: <PrivateRoute><Dashboard></Dashboard></PrivateRoute>
+        element: <PrivateRoute><Dashboard /></PrivateRoute>
       },
 
-      // Student
+      // Student routes
       {
         path: "studentForm",
-        element: <MyProfileForm></MyProfileForm>
+        element: <PrivateRoute><MyProfileForm /></PrivateRoute>
       },
       {
         path: "studentProfileEdit",
-        element: <MyProfileEdit></MyProfileEdit>
+        element: <PrivateRoute><MyProfileEdit /></PrivateRoute>
       },
       {
         path: "counsellingReports",
-        element: <CounsellingReports></CounsellingReports>
+        element: <PrivateRoute><CounsellingReports /></PrivateRoute>
       },
 
       // Others Officials
       {
         path: "courseCounselling",
-        element: <CourseCounselling></CourseCounselling>
+        element: <PrivateRoute><CourseCounselling /></PrivateRoute>
       },
       {
         path: "courseCounselling/counselingHistory",
-        element: <CounselingHistory></CounselingHistory>
+        element: <PrivateRoute><CounselingHistory /></PrivateRoute>
       },
       {
         path: "headAccess",
-        element: <HeadAccess />
+        element: <PrivateRoute><HeadAccess /></PrivateRoute>
       },
       {
         path: "advisorAccess",
-        element: <AdvisorAccess />
+        element: <PrivateRoute><AdvisorAccess /></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/:studentId",
-        element: <StudentMonitoring />
+        element: <PrivateRoute><StudentMonitoring /></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/meeting-guardian/:studentId",
-        element: <MeetingWithGuardian />
+        element: <PrivateRoute><MeetingWithGuardian /></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/meeting-student/:studentId",
-        element: <MeetingWithStudent />
+        element: <PrivateRoute><MeetingWithStudent /></PrivateRoute>
       },
       {
         path: "demo",
-        element: <DemoForm />
+        element: <PrivateRoute><DemoForm /></PrivateRoute>
       }
     ],
   },
