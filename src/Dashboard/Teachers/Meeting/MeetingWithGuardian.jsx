@@ -197,9 +197,13 @@ const MeetingWithGuardian = () => {
             // Then send SMS to guardian if number exists
             if (guardian.number) {
                 try {
+                    // await axiosSecure.post('/send-sms', {
+                    //     phoneNumber: guardian.number,
+                    //     message: `Dear ${guardian.name},\n\nMeeting Scheduled with ${studentData?.first_name} ${studentData?.last_name}:\nTitle: ${data.title}\nReason: ${data.reason}\nRemarks: ${data.remarks || 'None'}\n\n- ${studentData?.mentor_name} (Mentor)`
+                    // });
                     await axiosSecure.post('/send-sms', {
                         phoneNumber: guardian.number,
-                        message: `Dear ${guardian.name},\n\nMeeting Scheduled with ${studentData?.first_name} ${studentData?.last_name}:\nTitle: ${data.title}\nReason: ${data.reason}\nRemarks: ${data.remarks || 'None'}\n\n- ${studentData?.mentor_name} (Mentor)`
+                        message: `Dear ${guardian.name},\n\n--Meeting Scheduled--\nTitle: ${data.title}\nReason: ${data.reason}\nComments: ${data.remarks || 'None'}\n\n${studentData?.mentor_name} (Mentor)\nDaffodil International University (DIU)`
                     });
 
                     Swal.fire({
