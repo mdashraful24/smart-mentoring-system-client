@@ -512,13 +512,14 @@ const MeetingWithGuardian = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-600 font-medium bg-white"
                                     : "top-5 text-base"
                                     }`}
                             >
                                 Remarks/Comments
                             </label>
-                            <input
+                            <textarea
+                                rows={3}
                                 {...register("remarks")}
                                 className={`w-full pt-5 pb-1 px-0 border-0 border-b-2 ${focusedFields.remarks
                                     ? "border-teal-500"
