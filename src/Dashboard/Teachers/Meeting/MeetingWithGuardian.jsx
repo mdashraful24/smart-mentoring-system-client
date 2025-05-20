@@ -562,7 +562,7 @@ const MeetingWithGuardian = () => {
 
                 {/* Table Section */}
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
                             <h3 className="text-xl font-bold">
@@ -579,7 +579,7 @@ const MeetingWithGuardian = () => {
                                 <input
                                     type="text"
                                     placeholder="Search by semester or reason..."
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -646,21 +646,11 @@ const MeetingWithGuardian = () => {
                                 <tbody className="divide-y divide-gray-200">
                                     {filteredMeetings.map((meeting, index) => (
                                         <tr key={meeting.id} className="hover:bg-teal-50 transition-colors duration-150">
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {index + 1}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.semester}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.guardian_type}
-                                            </td>
-                                            <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                {meeting.reason}
-                                            </td>
-                                            <td className="px-6 py-3 text-sm">
-                                                {meeting.remarks || '-'}
-                                            </td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{index + 1}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.semester}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.guardian_type}</td>
+                                            <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.reason}</td>
+                                            <td className="px-6 py-3 text-sm">{meeting.remarks || '-'}</td>
                                         </tr>
                                     ))}
                                 </tbody>
