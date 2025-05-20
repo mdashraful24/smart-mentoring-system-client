@@ -92,12 +92,23 @@ const AdvisorAccess = () => {
                 ) : (
                     <>
                         {/* Navigation Buttons */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-0 mb-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-0 mb-6">
+                            <button
+                                onClick={() => setActiveTab('mentoring')}
+                                className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                                    ${activeTab === 'mentoring'
+                                        ? 'bg-teal-100 font-semibold shadow-xl'
+                                        : 'bg-white font-semibold text-teal-700 hover:bg-teal-100 hover:shadow-xl border hover:border-teal-100'}`}
+                            >
+                                <FaCalendarAlt className="mr-2 text-xl" />
+                                <span>Monitoring Table</span>
+                            </button>
+                            
                             <button
                                 onClick={() => setActiveTab('registered')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'registered'
-                                        ? 'bg-indigo-100 font-semibold'
+                                        ? 'bg-indigo-100 font-semibold shadow-xl'
                                         : 'bg-white font-semibold text-indigo-700 hover:bg-indigo-100 hover:shadow-xl border hover:border-indigo-100'}`}
                             >
                                 <FaUserGraduate className="mr-2 text-xl" />
@@ -108,7 +119,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('proctorOffice')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'proctorOffice'
-                                        ? 'bg-purple-100 font-semibold'
+                                        ? 'bg-purple-100 font-semibold shadow-xl'
                                         : 'bg-white font-semibold text-purple-700 hover:bg-purple-100 hover:shadow-xl border hover:border-purple-100'}`}
                             >
                                 <FaUserShield className="mr-2 text-xl" />
@@ -119,7 +130,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('courseTeacher')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
-                                        ? 'bg-teal-100 font-semibold'
+                                        ? 'bg-teal-100 font-semibold shadow-xl'
                                         : 'bg-white font-semibold text-teal-700 hover:bg-teal-100 hover:shadow-xl border hover:border-teal-100'}`}
                             >
                                 <FaChalkboardTeacher className="mr-2 text-xl" />
@@ -130,7 +141,7 @@ const AdvisorAccess = () => {
                                 onClick={() => setActiveTab('nextMeeting')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
                                     ${activeTab === 'nextMeeting'
-                                        ? 'bg-blue-100 font-semibold'
+                                        ? 'bg-blue-100 font-semibold shadow-xl'
                                         : 'bg-white font-semibold text-blue-700 hover:bg-blue-100 hover:shadow-xl border hover:border-blue-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
