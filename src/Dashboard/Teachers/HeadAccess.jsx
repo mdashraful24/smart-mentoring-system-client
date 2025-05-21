@@ -122,10 +122,12 @@ const HeadAccess = () => {
         mutationFn: async ({ studentId, mentorId }) => {
             const teacher = users.find(t => t.user_id === mentorId);
             const mentorName = teacher ? `${teacher.first_name} ${teacher.last_name}` : null;
+            const mentorEmail = teacher ? `${teacher.email}` : null;
 
             const res = await axiosSecure.patch(`/users/${studentId}`, {
                 mentor_id: mentorId,
-                mentor_name: mentorName
+                mentor_name: mentorName,
+                mentor_email: mentorEmail
             });
             return res.data;
         },
