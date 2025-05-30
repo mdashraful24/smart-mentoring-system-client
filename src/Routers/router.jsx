@@ -17,6 +17,7 @@ import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
 import DemoForm from "../WorkNeeds/DemoForm";
 import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent";
+import OpenDiscussion from "../Shared/OpenDiscussion";
 
 const router = createBrowserRouter([
   {
@@ -42,6 +43,10 @@ const router = createBrowserRouter([
       {
         path: "dashboard",
         element: <PrivateRoute><Dashboard /></PrivateRoute>
+      },
+      {
+        path: "open-discussion",
+        element: <OpenDiscussion />
       },
 
       // Student routes
