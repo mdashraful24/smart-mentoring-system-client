@@ -984,10 +984,6 @@ const Register = () => {
         setFirstNameError("First Name is required.");
         isValid = false;
       }
-      if (!lastName) {
-        setLastNameError("Last Name is required.");
-        isValid = false;
-      }
       if (!id) {
         setIdError("ID is required.");
         isValid = false;
@@ -1083,7 +1079,7 @@ const Register = () => {
 
   useEffect(() => {
     const checkFormValidity = () => {
-      const basicFieldsValid = firstName && lastName && id && email && role && phone && password && confirmPassword;
+      const basicFieldsValid = firstName && id && email && role && phone && password && confirmPassword;
 
       const passwordValid =
         password.length >= 10 &&
@@ -1100,10 +1096,10 @@ const Register = () => {
     };
 
     checkFormValidity();
-  }, [firstName, lastName, id, email, role, phone, password, confirmPassword]);
+  }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-16">
+    <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-20 pb-16">
       <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-6" />
@@ -1143,10 +1139,10 @@ const Register = () => {
               )}
             </div>
 
-            {/* Last Name */}
+            {/* Last Name - Now Optional */}
             <div className="form-control">
               <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
-                Last Name <span className="text-red-600">*</span>
+                Last Name (Optional)
               </label>
               <div className="flex items-center border-b border-teal-800 mb-1">
                 <input
@@ -1444,7 +1440,7 @@ const Register = () => {
           </div>
 
           {/* Submit Button */}
-          <div className="form-control pt-5">
+          <div className="form-control">
             <button
               type="submit"
               disabled={!isFormValid || loading}
