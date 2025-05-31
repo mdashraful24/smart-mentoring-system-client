@@ -14,8 +14,12 @@ const OpenDiscussion = () => {
     const [newMessage, setNewMessage] = useState('');
     const [activeConversation, setActiveConversation] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [conversations, setConversations] = useState([]);
-    const [messages, setMessages] = useState([]);
+
+    // Generate conversation ID based on emails
+    const generateConversationId = (email1, email2) => {
+        const emails = [email1, email2].sort();
+        return emails.join('_');
+    };
 
     // Fetch all users (excluding current user)
     const { data: allUsers = [], isLoading: usersLoading } = useQuery({
@@ -24,30 +28,28 @@ const OpenDiscussion = () => {
             const res = await axiosSecure.get('/users');
             return res.data.filter(u => u.user_id !== user?.user_id);
         },
-        onSuccess: (users) => {
-            // Initialize conversations from localStorage or create empty ones
-            const savedConversations = JSON.parse(localStorage.getItem('conversations')) || [];
-            const userConversations = savedConversations.filter(conv =>
-                conv.participants.includes(user?.user_id)
-            );
+        enabled: !!user?.user_id
+    });
 
-            // Merge with existing users
-            const mergedConversations = userConversations.map(conv => {
-                const otherUserId = conv.participants.find(id => id !== user?.user_id);
-                const otherUser = users.find(u => u.user_id === otherUserId);
-                return {
-                    ...conv,
-                    otherUser: otherUser || {
-                        user_id: otherUserId,
-                        first_name: 'Unknown',
-                        last_name: 'User',
-                        image_url: '/default-avatar.png'
-                    }
-                };
-            });
+    // Fetch conversations for current user
+    const { data: conversations = [], isLoading: conversationsLoading } = useQuery({
+        queryKey: ['conversations', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/conversations-sms/user/${user?.email}`);
+            return res.data;
+        },
+        enabled: !!user?.email
+    });
 
-            setConversations(mergedConversations);
-        }
+    // Fetch messages for active conversation
+    const { data: messages = [], isLoading: messagesLoading, refetch: refetchMessages } = useQuery({
+        queryKey: ['messages', activeConversation],
+        queryFn: async () => {
+            if (!activeConversation) return [];
+            const res = await axiosSecure.get(`/conversations-sms/${activeConversation}`);
+            return res.data;
+        },
+        enabled: !!activeConversation
     });
 
     // Filter users based on search term
@@ -63,89 +65,48 @@ const OpenDiscussion = () => {
         })
         : allUsers;
 
-    // Load messages for active conversation
-    useEffect(() => {
-        if (activeConversation) {
-            const savedMessages = JSON.parse(localStorage.getItem('messages')) || [];
-            const conversationMessages = savedMessages
-                .filter(msg => msg.conversationId === activeConversation)
-                .sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-            setMessages(conversationMessages);
-        } else {
-            setMessages([]);
+    // Mutation for sending a message
+    const { mutate: sendMessageMutation, isPending: isSending } = useMutation({
+        mutationFn: async (messageData) => {
+            const res = await axiosSecure.post('/conversations-sms', messageData);
+            return res.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['messages', activeConversation]);
+            queryClient.invalidateQueries(['conversations', user?.email]);
+            setNewMessage('');
+        },
+        onError: (error) => {
+            console.error('Failed to send message:', error);
+            alert('Failed to send message. Please try again.');
         }
-    }, [activeConversation]);
+    });
 
-    // Send message
-    const sendMessage = () => {
-        if (!newMessage.trim() || !selectedUser || !user) return;
+    // Send message handler
+    const sendMessage = (e) => {
+        e?.preventDefault();
+        if (!newMessage.trim() || !selectedUser || !user || isSending) return;
 
-        const conversationId = activeConversation || Date.now().toString();
-        const newMsg = {
-            id: Date.now().toString(),
+        const conversationId = generateConversationId(user.email, selectedUser.email);
+
+        const messageData = {
             sender_id: user.user_id,
+            sender_email: user.email,
+            sender_role: user.role,
+            sender_image: user.image_url,
+            sender_name: `${user.first_name} ${user.last_name}`,
             receiver_id: selectedUser.user_id,
-            content: newMessage,
-            conversationId,
-            created_at: new Date().toISOString()
+            receiver_email: selectedUser.email,
+            receiver_role: selectedUser.role,
+            receiver_image: selectedUser.image_url,
+            receiver_name: `${selectedUser.first_name} ${selectedUser.last_name}`,
+            message_content: newMessage,
+            conversation_id: conversationId,
+            counseling_id: null,
+            is_read: false
         };
 
-        // Update messages
-        const updatedMessages = [...messages, newMsg];
-        setMessages(updatedMessages);
-
-        // Save to localStorage
-        const allMessages = JSON.parse(localStorage.getItem('messages')) || [];
-        localStorage.setItem('messages', JSON.stringify([...allMessages, newMsg]));
-
-        // Update conversations if new
-        if (!activeConversation) {
-            const newConversation = {
-                conversation_id: conversationId,
-                participants: [user.user_id, selectedUser.user_id],
-                last_message: newMessage,
-                created_at: new Date().toISOString(),
-                otherUser: selectedUser
-            };
-
-            const updatedConversations = [...conversations, newConversation];
-            setConversations(updatedConversations);
-
-            const allConversations = JSON.parse(localStorage.getItem('conversations')) || [];
-            localStorage.setItem('conversations', JSON.stringify([...allConversations, newConversation]));
-
-            setActiveConversation(conversationId);
-        } else {
-            // Update last message in conversation
-            const updatedConversations = conversations.map(conv => {
-                if (conv.conversation_id === activeConversation) {
-                    return {
-                        ...conv,
-                        last_message: newMessage,
-                        created_at: new Date().toISOString()
-                    };
-                }
-                return conv;
-            });
-            setConversations(updatedConversations);
-
-            const allConversations = JSON.parse(localStorage.getItem('conversations')) || [];
-            localStorage.setItem('conversations', JSON.stringify(
-                allConversations.map(conv => {
-                    if (conv.conversation_id === activeConversation) {
-                        return {
-                            ...conv,
-                            last_message: newMessage,
-                            created_at: new Date().toISOString()
-                        };
-                    }
-                    return conv;
-                })
-            ));
-        }
-
-        setNewMessage('');
-        setTimeout(scrollToBottom, 100);
+        sendMessageMutation(messageData);
     };
 
     // Auto-scroll to bottom when messages change
@@ -153,11 +114,11 @@ const OpenDiscussion = () => {
         scrollToBottom();
     }, [messages]);
 
-    const startNewConversation = (user) => {
-        setSelectedUser(user);
-        setActiveConversation(null);
+    const startNewConversation = (userToChatWith) => {
+        setSelectedUser(userToChatWith);
+        const conversationId = generateConversationId(user.email, userToChatWith.email);
+        setActiveConversation(conversationId);
         setSearchTerm('');
-        setMessages([]);
     };
 
     const loadConversation = (conversationId, otherUser) => {
@@ -171,11 +132,11 @@ const OpenDiscussion = () => {
     };
 
     return (
-        <div className = 'pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <div className="flex h-[calc(100vh-80px)] bg-gray-100">
                 {/* Sidebar */}
                 <div className="w-full md:w-1/3 lg:w-1/4 bg-white border-r border-gray-200 px-4 py-2 overflow-y-auto">
-                    <h2 className="text-xl font-bold mb-4">Conversations</h2>
+                    <h2 className="text-xl font-bold mb-4">Open Conversations</h2>
 
                     {/* Search Box */}
                     <div className="mb-4">
@@ -188,7 +149,7 @@ const OpenDiscussion = () => {
                         />
                     </div>
 
-                    {/* Users List - Always visible */}
+                    {/* Users List */}
                     <div className="mb-6">
                         <h3 className="font-medium mb-2">All Users</h3>
                         {usersLoading ? (
@@ -200,7 +161,7 @@ const OpenDiscussion = () => {
                                 {filteredUsers.map((userItem) => (
                                     <div
                                         key={userItem.user_id}
-                                        className="p-2 rounded cursor-pointer flex items-center hover:bg-gray-100 transition-colors"
+                                        className={`p-2 rounded cursor-pointer flex items-center hover:bg-gray-100 transition-colors ${selectedUser?.user_id === userItem.user_id ? 'bg-gray-200' : ''}`}
                                         onClick={() => startNewConversation(userItem)}
                                     >
                                         <img
@@ -208,9 +169,17 @@ const OpenDiscussion = () => {
                                             alt={userItem.first_name}
                                             className="w-8 h-8 rounded-full mr-2 object-cover"
                                         />
-                                        <div>
-                                            <p className="font-medium">{userItem.first_name} {userItem.last_name}</p>
-                                            <p className="text-xs text-gray-500">ID: {userItem.user_id}</p>
+                                        <div className="flex flex-col">
+                                            <span className="font-medium text-gray-800">{userItem.first_name} {userItem.last_name}</span>
+                                            <span
+                                                className={`text-xs font-semibold text-gray-600 capitalize px-2 py-0.5 rounded-full mt-0.5 w-max
+                                                    ${userItem.role === 'teacher'
+                                                        ? 'bg-blue-100 text-blue-700'
+                                                        : 'bg-green-100 text-green-700'
+                                                    }`}
+                                            >
+                                                {userItem.role || 'User'}
+                                            </span>
                                         </div>
                                     </div>
                                 ))}
@@ -221,36 +190,6 @@ const OpenDiscussion = () => {
                             </p>
                         )}
                     </div>
-
-                    {/* Conversation list */}
-                    {/* <div className="space-y-2">
-                        <h3 className="font-medium mb-2">Your Conversations</h3>
-                        {conversations.length === 0 ? (
-                            <p className="text-gray-500 text-center py-4">No conversations yet</p>
-                        ) : (
-                            conversations.map((conv) => (
-                                <div
-                                    key={conv.conversation_id}
-                                    className={`p-2 rounded cursor-pointer flex items-center ${activeConversation === conv.conversation_id ? 'bg-teal-100' : 'hover:bg-gray-100'
-                                        } transition-colors`}
-                                    onClick={() => loadConversation(conv.conversation_id, conv.otherUser)}
-                                >
-                                    <img
-                                        src={conv.otherUser.image_url || '/default-avatar.png'}
-                                        alt={conv.otherUser.first_name}
-                                        className="w-8 h-8 rounded-full mr-2 object-cover"
-                                    />
-                                    <div className="flex-1 min-w-0">
-                                        <p className="font-medium truncate">{conv.otherUser.first_name} {conv.otherUser.last_name}</p>
-                                        <p className="text-sm text-gray-600 truncate">{conv.last_message || 'No messages yet'}</p>
-                                    </div>
-                                    <span className="text-xs text-gray-500 whitespace-nowrap ml-2">
-                                        {conv.created_at ? new Date(conv.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}
-                                    </span>
-                                </div>
-                            ))
-                        )}
-                    </div> */}
                 </div>
 
                 {/* Chat area */}
@@ -272,27 +211,47 @@ const OpenDiscussion = () => {
 
                             {/* Messages */}
                             <div className="flex-1 p-4 overflow-y-auto bg-gray-50">
-                                {messages.length > 0 ? (
+                                {messagesLoading ? (
+                                    <div className="flex justify-center py-4">
+                                        <span className="inline-block h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
+                                    </div>
+                                ) : messages.length > 0 ? (
                                     messages.map((message) => (
                                         <div
                                             key={message.id}
-                                            className={`mb-4 flex ${message.sender_id === user.user_id ? 'justify-end' : 'justify-start'
+                                            className={`mb-4 flex ${message.sender_email === user.email ? 'justify-end' : 'justify-start'
                                                 }`}
                                         >
                                             <div
-                                                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.sender_id === user.user_id
+                                                className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.sender_email === user.email
                                                     ? 'bg-teal-500 text-white'
                                                     : 'bg-white border border-gray-200'
                                                     }`}
                                             >
-                                                <p>{message.content}</p>
-                                                <p className={`text-xs mt-1 ${message.sender_id === user.user_id ? 'text-teal-100' : 'text-gray-500'
-                                                    }`}>
-                                                    {new Date(message.created_at).toLocaleTimeString([], {
-                                                        hour: '2-digit',
-                                                        minute: '2-digit'
-                                                    })}
-                                                </p>
+                                                {message.sender_email !== user.email && (
+                                                    <div className="flex items-center mb-1">
+                                                        <img
+                                                            src={message.sender_image || '/default-avatar.png'}
+                                                            alt={message.sender_name}
+                                                            className="w-6 h-6 rounded-full mr-2 object-cover"
+                                                        />
+                                                        <span className="font-medium text-sm">{message.sender_name}</span>
+                                                    </div>
+                                                )}
+                                                <p>{message.message_content}</p>
+                                                <div className="flex justify-between items-center mt-1">
+                                                    <p className={`text-xs ${message.sender_email === user.email ? 'text-teal-100' : 'text-gray-500'}`}>
+                                                        {new Date(message.created_at).toLocaleTimeString([], {
+                                                            hour: '2-digit',
+                                                            minute: '2-digit'
+                                                        })}
+                                                    </p>
+                                                    {message.sender_email === user.email && (
+                                                        <span className={`text-xs ml-2 ${message.is_read ? 'text-blue-300' : 'text-gray-400'}`}>
+                                                            {message.is_read ? 'Read' : 'Sent'}
+                                                        </span>
+                                                    )}
+                                                </div>
                                             </div>
                                         </div>
                                     ))
@@ -310,26 +269,27 @@ const OpenDiscussion = () => {
 
                             {/* Message input */}
                             <div className="p-4 border-t border-gray-200 bg-white">
-                                <div className="flex">
+                                <form onSubmit={sendMessage} className="flex">
                                     <input
                                         type="text"
                                         placeholder="Type your message..."
                                         className="flex-1 p-2 border rounded-l focus:outline-none focus:ring-1 focus:ring-teal-500"
                                         value={newMessage}
                                         onChange={(e) => setNewMessage(e.target.value)}
-                                        onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
                                     />
                                     <button
-                                        onClick={sendMessage}
-                                        disabled={!newMessage.trim()}
-                                        className={`px-4 rounded-r ${newMessage.trim()
+                                        type="submit"
+                                        disabled={!newMessage.trim() || isSending}
+                                        className={`px-4 rounded-r ${newMessage.trim() && !isSending
                                             ? 'bg-teal-500 text-white hover:bg-teal-600'
                                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                             } transition-colors`}
                                     >
-                                        Send
+                                        {isSending ? (
+                                            <span className="inline-block h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                        ) : 'Send'}
                                     </button>
-                                </div>
+                                </form>
                             </div>
                         </>
                     ) : (
