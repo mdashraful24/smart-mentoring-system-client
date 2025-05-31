@@ -4,6 +4,7 @@ import useAxiosSecure from '../../Hooks/useAxiosSecure';
 import { AuthContext } from '../../Providers/AuthProviders';
 import { Helmet } from 'react-helmet-async';
 import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
+import MessageSkeleton from '../../Shared/MessageSkeleton';
 
 const OpenDiscussion = () => {
     const { user } = useContext(AuthContext);
@@ -20,6 +21,7 @@ const OpenDiscussion = () => {
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
     const [unreadCounts, setUnreadCounts] = useState({});
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
 
     // Generate conversation ID based on emails
     const generateConversationId = (email1, email2) => {
@@ -27,11 +29,24 @@ const OpenDiscussion = () => {
         return emails.join('_');
     };
 
-    // Calculate unread messages for a conversation
+    // Calculate unread messages where current user is the receiver
     const calculateUnreadMessages = (messages, currentUserEmail) => {
         return messages.filter(
             message => message.receiver_email === currentUserEmail && !message.is_read
         ).length;
+    };
+
+    // Sort users by unread count (putting those with unread messages first)
+    const sortUsersByUnread = (users) => {
+        return [...users].sort((a, b) => {
+            const conversationIdA = generateConversationId(user.email, a.email);
+            const conversationIdB = generateConversationId(user.email, b.email);
+            const unreadA = unreadCounts[conversationIdA] || 0;
+            const unreadB = unreadCounts[conversationIdB] || 0;
+
+            // Sort by unread count descending
+            return unreadB - unreadA;
+        });
     };
 
     // Format time in Dhaka Time (UTC+6)
@@ -137,8 +152,8 @@ const OpenDiscussion = () => {
             setNewMessage('');
             setIsAutoScrollEnabled(true);
 
-            // Update unread count for receiver
-            if (variables.receiver_email !== user.email) {
+            // Don't update unread count for sender's own messages
+            if (variables.receiver_email === user.email) {
                 setUnreadCounts(prev => ({
                     ...prev,
                     [variables.conversation_id]: (prev[variables.conversation_id] || 0) + 1
@@ -174,7 +189,10 @@ const OpenDiscussion = () => {
                 const conversationId = generateConversationId(user.email, userItem.email);
                 try {
                     const res = await axiosSecure.get(`/conversations-sms/${conversationId}`);
-                    counts[conversationId] = calculateUnreadMessages(res.data, user.email);
+                    // Only count messages where current user is the receiver
+                    counts[conversationId] = res.data.filter(
+                        msg => msg.receiver_email === user.email && !msg.is_read
+                    ).length;
                 } catch (error) {
                     console.error('Error fetching messages:', error);
                     counts[conversationId] = 0;
@@ -183,6 +201,7 @@ const OpenDiscussion = () => {
 
             await Promise.all(promises);
             setUnreadCounts(counts);
+            setIsInitialLoad(false);
         };
 
         fetchUnreadCounts();
@@ -243,7 +262,7 @@ const OpenDiscussion = () => {
                 `${user.first_name} ${user.last_name}`.toLowerCase().includes(searchLower)
             );
         })
-        : allUsers;
+        : sortUsersByUnread(allUsers); // Apply sorting when not searching
 
     // Send message handler
     const sendMessage = (e) => {
@@ -306,7 +325,7 @@ const OpenDiscussion = () => {
 
             <div className="flex h-[calc(100vh-100px)] bg-gray-100">
                 {/* Sidebar */}
-                <div className="w-full md:w-1/3 lg:w-1/4 bg-white border-r border-gray-200 px-4 py-2 overflow-y-auto">
+                <div className="w-full md:w-1/3 lg:w-1/5 bg-white border-r border-gray-200 px-4 py-2 overflow-y-auto">
                     <div className="flex items-center justify-between mb-4">
                         <h2 className="text-xl font-bold">Open Conversations</h2>
                         {totalUnreadCount > 0 && (
@@ -330,13 +349,60 @@ const OpenDiscussion = () => {
                     {/* Users List */}
                     <div className="mb-6">
                         <h3 className="font-medium mb-2">All Users</h3>
-                        {usersLoading ? (
-                            <div className="flex justify-center py-2">
-                                <span className="inline-block h-4 w-4 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
+                        {usersLoading || isInitialLoad ? (
+                            <div className="flex justify-center py-4">
+                                <span className="inline-block h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
                             </div>
                         ) : filteredUsers.length > 0 ? (
                             <div className="space-y-2 overflow-y-auto">
-                                {filteredUsers.map((userItem) => {
+                                {/* Show unread conversations first */}
+                                {filteredUsers.filter(userItem => {
+                                    const conversationId = generateConversationId(user.email, userItem.email);
+                                    return (unreadCounts[conversationId] || 0) > 0;
+                                }).map((userItem) => {
+                                    const conversationId = generateConversationId(user.email, userItem.email);
+                                    const unreadCount = unreadCounts[conversationId] || 0;
+
+                                    return (
+                                        <div
+                                            key={userItem.user_id}
+                                            className={`p-2 rounded cursor-pointer flex items-center hover:bg-gray-100 transition-colors relative bg-blue-50 ${selectedUser?.user_id === userItem.user_id ? 'bg-gray-200' : ''}`}
+                                            onClick={() => startNewConversation(userItem)}
+                                        >
+                                            <img
+                                                src={userItem.image_url || '/default-avatar.png'}
+                                                alt={userItem.first_name}
+                                                className="w-8 h-8 rounded-full mr-2 object-cover"
+                                            />
+                                            <div className="flex flex-col flex-1">
+                                                <span className="font-medium text-gray-800 capitalize">{userItem.first_name} {userItem.last_name}</span>
+                                                <span className={`text-xs font-semibold text-gray-600 capitalize px-2 py-0.5 rounded-full mt-0.5 w-max ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                                                    {userItem.role || 'User'}
+                                                </span>
+                                            </div>
+                                            <span className="absolute right-2 top-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                                {unreadCount}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+
+                                {/* Separator if there are both read and unread conversations */}
+                                {filteredUsers.some(userItem => {
+                                    const conversationId = generateConversationId(user.email, userItem.email);
+                                    return (unreadCounts[conversationId] || 0) > 0;
+                                }) && filteredUsers.some(userItem => {
+                                    const conversationId = generateConversationId(user.email, userItem.email);
+                                    return (unreadCounts[conversationId] || 0) === 0;
+                                }) && (
+                                        <div className="border-t border-gray-200 my-2"></div>
+                                    )}
+
+                                {/* Show read conversations */}
+                                {filteredUsers.filter(userItem => {
+                                    const conversationId = generateConversationId(user.email, userItem.email);
+                                    return (unreadCounts[conversationId] || 0) === 0;
+                                }).map((userItem) => {
                                     const conversationId = generateConversationId(user.email, userItem.email);
                                     const unreadCount = unreadCounts[conversationId] || 0;
 
@@ -398,8 +464,14 @@ const OpenDiscussion = () => {
                                 className="flex-1 p-4 overflow-y-auto bg-gray-50"
                             >
                                 {messagesLoading ? (
-                                    <div className="flex justify-center py-4">
-                                        <span className="inline-block h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
+                                    <div className="space-y-4">
+                                        {/* Date skeleton */}
+                                        <div className="flex justify-center my-4">
+                                            <div className="bg-gray-200 h-6 w-24 rounded-full animate-pulse"></div>
+                                        </div>
+                                        <MessageSkeleton isIncoming={true} />
+                                        <MessageSkeleton />
+                                        <MessageSkeleton isIncoming={true} />
                                     </div>
                                 ) : groupedMessages.length > 0 ? (
                                     groupedMessages.map((item) => {
@@ -457,9 +529,7 @@ const OpenDiscussion = () => {
                                 ) : (
                                     <div className="flex items-center justify-center h-full">
                                         <p className="text-gray-500">
-                                            {activeConversation
-                                                ? "No messages yet. Start the conversation!"
-                                                : "New conversation with " + selectedUser.first_name}
+                                            No messages yet. Start the conversation!
                                         </p>
                                     </div>
                                 )}
@@ -497,10 +567,16 @@ const OpenDiscussion = () => {
                     ) : (
                         <div className="flex items-center justify-center h-full">
                             <div className="text-center p-6 max-w-md">
-                                <h3 className="text-xl font-medium text-gray-700 mb-2">No conversation selected</h3>
-                                <p className="text-gray-500 mb-4">
-                                    Select a user or conversation to start chatting
-                                </p>
+                                {isInitialLoad ? (
+                                    <span className="inline-block h-8 w-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
+                                ) : (
+                                    <>
+                                        <h3 className="text-xl font-medium text-gray-700 mb-2">No conversation selected</h3>
+                                        <p className="text-gray-500 mb-4">
+                                            Select a user or conversation to start chatting
+                                        </p>
+                                    </>
+                                )}
                             </div>
                         </div>
                     )}
