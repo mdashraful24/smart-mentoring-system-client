@@ -17,7 +17,7 @@ import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
 import DemoForm from "../WorkNeeds/DemoForm";
 import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent";
-import OpenDiscussion from "../Shared/OpenDiscussion";
+import OpenDiscussion from "../Dashboard/Components/OpenDiscussion";
 
 const router = createBrowserRouter([
   {

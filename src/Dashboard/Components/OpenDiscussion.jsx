@@ -1,7 +1,7 @@
 import { useState, useRef, useContext, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import useAxiosSecure from '../Hooks/useAxiosSecure';
-import { AuthContext } from '../Providers/AuthProviders';
+import useAxiosSecure from '../../Hooks/useAxiosSecure';
+import { AuthContext } from '../../Providers/AuthProviders';
 import { Helmet } from 'react-helmet-async';
 import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
 
@@ -17,14 +17,21 @@ const OpenDiscussion = () => {
     const [newMessage, setNewMessage] = useState('');
     const [activeConversation, setActiveConversation] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [unreadCounts, setUnreadCounts] = useState({});
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
+    const [unreadCounts, setUnreadCounts] = useState({});
 
     // Generate conversation ID based on emails
     const generateConversationId = (email1, email2) => {
         const emails = [email1, email2].sort();
         return emails.join('_');
+    };
+
+    // Calculate unread messages for a conversation
+    const calculateUnreadMessages = (messages, currentUserEmail) => {
+        return messages.filter(
+            message => message.receiver_email === currentUserEmail && !message.is_read
+        ).length;
     };
 
     // Format time in Dhaka Time (UTC+6)
@@ -119,37 +126,24 @@ const OpenDiscussion = () => {
         enabled: !!activeConversation
     });
 
-    // Fetch unread counts
-    const { data: initialUnreadCounts = [], refetch: refetchUnreadCounts } = useQuery({
-        queryKey: ['unread-messages', user?.email],
-        queryFn: async () => {
-            if (!user?.email) return [];
-            const res = await axiosSecure.get('/conversations-sms/unread-counts', {
-                params: { email: user.email }
-            });
-            return res.data;
-        },
-        enabled: !!user?.email,
-        onSuccess: (data) => {
-            const counts = {};
-            data.forEach(item => {
-                counts[item.conversation_id] = item.count;
-            });
-            setUnreadCounts(counts);
-        }
-    });
-
     // Mutation for sending a message
     const { mutate: sendMessageMutation, isPending: isSending } = useMutation({
         mutationFn: async (messageData) => {
             const res = await axiosSecure.post('/conversations-sms', messageData);
             return res.data;
         },
-        onSuccess: () => {
+        onSuccess: (data, variables) => {
             queryClient.invalidateQueries(['messages', activeConversation]);
-            refetchUnreadCounts();
             setNewMessage('');
-            setIsAutoScrollEnabled(true); // Re-enable auto-scroll after sending
+            setIsAutoScrollEnabled(true);
+
+            // Update unread count for receiver
+            if (variables.receiver_email !== user.email) {
+                setUnreadCounts(prev => ({
+                    ...prev,
+                    [variables.conversation_id]: (prev[variables.conversation_id] || 0) + 1
+                }));
+            }
         },
         onError: (error) => {
             console.error('Failed to send message:', error);
@@ -167,9 +161,32 @@ const OpenDiscussion = () => {
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['messages', activeConversation]);
-            refetchUnreadCounts();
         }
     });
+
+    // Effect: Initialize unread counts for all conversations
+    useEffect(() => {
+        if (!allUsers.length || !user?.email) return;
+
+        const fetchUnreadCounts = async () => {
+            const counts = {};
+            const promises = allUsers.map(async (userItem) => {
+                const conversationId = generateConversationId(user.email, userItem.email);
+                try {
+                    const res = await axiosSecure.get(`/conversations-sms/${conversationId}`);
+                    counts[conversationId] = calculateUnreadMessages(res.data, user.email);
+                } catch (error) {
+                    console.error('Error fetching messages:', error);
+                    counts[conversationId] = 0;
+                }
+            });
+
+            await Promise.all(promises);
+            setUnreadCounts(counts);
+        };
+
+        fetchUnreadCounts();
+    }, [allUsers, user?.email]);
 
     // Effect: Mark messages as read when viewed
     useEffect(() => {
@@ -185,6 +202,12 @@ const OpenDiscussion = () => {
                 messageIds,
                 readerEmail: user.email
             });
+
+            // Update unread counts
+            setUnreadCounts(prev => ({
+                ...prev,
+                [activeConversation]: 0
+            }));
         }
     }, [messages, user?.email, activeConversation, messagesLoading]);
 
@@ -204,7 +227,7 @@ const OpenDiscussion = () => {
     const handleScroll = () => {
         if (messagesContainerRef.current) {
             const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-            const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50; // 50px threshold
+            const isNearBottom = scrollHeight - (scrollTop + clientHeight) < 50;
             setIsAutoScrollEnabled(isNearBottom);
         }
     };
@@ -273,6 +296,7 @@ const OpenDiscussion = () => {
     };
 
     const groupedMessages = groupMessagesByDate(messages);
+    const totalUnreadCount = Object.values(unreadCounts).reduce((sum, count) => sum + count, 0);
 
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
@@ -280,10 +304,17 @@ const OpenDiscussion = () => {
                 <title>Open Discussion | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="flex h-[calc(100vh-80px)] bg-gray-100">
+            <div className="flex h-[calc(100vh-100px)] bg-gray-100">
                 {/* Sidebar */}
                 <div className="w-full md:w-1/3 lg:w-1/4 bg-white border-r border-gray-200 px-4 py-2 overflow-y-auto">
-                    <h2 className="text-xl font-bold mb-4">Open Conversations</h2>
+                    <div className="flex items-center justify-between mb-4">
+                        <h2 className="text-xl font-bold">Open Conversations</h2>
+                        {totalUnreadCount > 0 && (
+                            <span className="bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                {totalUnreadCount}
+                            </span>
+                        )}
+                    </div>
 
                     {/* Search Box */}
                     <div className="mb-4">
@@ -360,7 +391,7 @@ const OpenDiscussion = () => {
                                 </div>
                             </div>
 
-                            {/* Messages (now with controlled scrolling) */}
+                            {/* Messages */}
                             <div
                                 ref={messagesContainerRef}
                                 onScroll={handleScroll}
