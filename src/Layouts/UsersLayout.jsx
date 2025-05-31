@@ -5,7 +5,7 @@ import useDataFetch from "../Hooks/useDataFetch";
 
 const StudentLayout = () => {
     const { user } = useContext(AuthContext);
-    const { totalUnreadMessagesCount } = useDataFetch();
+    const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
 
     // Function to close the menu
     const closeMenu = () => setIsOpen(false);
@@ -45,14 +45,20 @@ const StudentLayout = () => {
                             }> Profile Update
                         </NavLink>
                     </li>
-                    <li>
+                    <li className="relative">
                         <NavLink
                             to="/counsellingReports"
                             onClick={closeMenu}
                             className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Counselling Report
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            Counselling Reports
+                            {unreadMessageCount > 0 && (
+                                <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                                    {unreadMessageCount}
+                                </span>
+                            )}
                         </NavLink>
                     </li>
                 </>
