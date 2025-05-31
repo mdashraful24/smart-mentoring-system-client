@@ -149,6 +149,7 @@ const CourseCounselling = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user } = useDataFetch();
+    const { unreadMessageCount } = useDataFetch();
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
@@ -578,7 +579,7 @@ const CourseCounselling = () => {
                 </motion.div>
 
                 {/* Counselling History Button */}
-                <div className="flex justify-start mt-8">
+                {/* <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => {
                             navigate('/courseCounselling/counselingHistory');
@@ -589,7 +590,27 @@ const CourseCounselling = () => {
                         className="px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
                     >
                         <FiClock className="mr-2" />
+                        View Counselling History {unreadMessageCount}
+                    </motion.button>
+                </div> */}
+
+                <div className="flex justify-start mt-8">
+                    <motion.button
+                        onClick={() => {
+                            navigate('/courseCounselling/counselingHistory');
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        className="relative px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
+                    >
+                        <FiClock className="mr-2" />
                         View Counselling History
+                        {unreadMessageCount > 0 && (
+                            <span className="absolute -top-0.5 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                            </span>
+                        )}
                     </motion.button>
                 </div>
             </div>
