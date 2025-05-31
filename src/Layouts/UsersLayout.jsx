@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../Providers/AuthProviders";
+import useDataFetch from "../Hooks/useDataFetch";
 
 const StudentLayout = () => {
     const { user } = useContext(AuthContext);
+    const { totalUnreadMessagesCount } = useDataFetch();
 
     // Function to close the menu
     const closeMenu = () => setIsOpen(false);
@@ -133,14 +135,21 @@ const StudentLayout = () => {
             )}
 
             {/* Common links for all roles */}
-            <li>
+            <li className="relative">
                 <NavLink
                     to="/open-discussion"
                     onClick={closeMenu}
                     className={({ isActive }) =>
                         `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
                         }`
-                    }> Open Discussion
+                    }
+                >
+                    Open Discussion
+                    {totalUnreadMessagesCount > 0 && (
+                        <span className="absolute -top-0 left-[8.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                            {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
+                        </span>
+                    )}
                 </NavLink>
             </li>
         </>
