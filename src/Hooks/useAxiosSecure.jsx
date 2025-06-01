@@ -2,7 +2,7 @@ import axios from "axios";
 
 const axiosInstance = axios.create({
     baseURL: "https://smart-mentoring-system-server-seven.vercel.app", //http://localhost:3000
-    // withCredentials: true // This is crucial for cookies
+    withCredentials: true // This is crucial for cookies
 });
 
 axiosInstance.interceptors.request.use(
