@@ -176,7 +176,7 @@ const MyProfile = () => {
             </Helmet>
 
             {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-3 text-center bg-teal-50 p-3 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-teal-50 mb-5 p-2 shadow-md">
                 Profile of {`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
             </h2>
 
@@ -196,7 +196,7 @@ const MyProfile = () => {
                 </div>
             )}
 
-            <div className="px-5 max-w-7xl mx-auto mt-10">
+            <div className="px-5 max-w-7xl mx-auto">
                 {/* Profile Header */}
                 <div className="bg-white rounded-xl shadow-md overflow-hidden mb-6">
                     <div className="md:flex">
