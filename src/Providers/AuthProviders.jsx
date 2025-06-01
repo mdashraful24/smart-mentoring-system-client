@@ -101,9 +101,9 @@ const AuthProvider = ({ children }) => {
   //     };
   //   }
   // };
-  const login = async (email, password) => {
+  const login = async (employeeId, email, password) => {
     try {
-      const res = await axiosSecure.post("/login", { email, password });
+      const res = await axiosSecure.post("/login", { employeeId, email, password });
 
       if (res.data.token) {
         localStorage.setItem("token", res.data.token);
@@ -111,7 +111,7 @@ const AuthProvider = ({ children }) => {
         await verifyToken();
         return { success: true, user: res.data.user };
       }
-      return { success: false, error: "No token received" };
+      return { success: false, error: res.data.error || "No token received" };
     } catch (error) {
       console.error("Login error:", error);
       return {
@@ -119,7 +119,7 @@ const AuthProvider = ({ children }) => {
         error: error.response?.data?.error || "Login failed"
       };
     }
-  };
+  }; 
 
 
   // In your logout function
