@@ -532,7 +532,7 @@ const CourseCounselling = () => {
                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
-                                        rows={8}
+                                        rows={6}
                                         value={counsellingDetails}
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}
@@ -579,21 +579,6 @@ const CourseCounselling = () => {
                 </motion.div>
 
                 {/* Counselling History Button */}
-                {/* <div className="flex justify-start mt-8">
-                    <motion.button
-                        onClick={() => {
-                            navigate('/courseCounselling/counselingHistory');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
-                    >
-                        <FiClock className="mr-2" />
-                        View Counselling History {unreadMessageCount}
-                    </motion.button>
-                </div> */}
-
                 <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => {
@@ -607,7 +592,7 @@ const CourseCounselling = () => {
                         <FiClock className="mr-2" />
                         View Counselling History
                         {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0.5 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
                                 {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                             </span>
                         )}
