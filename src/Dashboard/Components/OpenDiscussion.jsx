@@ -45,19 +45,18 @@ const OpenDiscussion = () => {
         return [...users].sort((a, b) => {
             const conversationIdA = generateConversationId(user.email, a.email);
             const conversationIdB = generateConversationId(user.email, b.email);
-            return (unreadCounts[conversationIdB] || 0) - (unreadCounts[conversationIdA] || 0);
-        });
-    };
+            const unreadA = unreadCounts[conversationIdA] || 0;
+            const unreadB = unreadCounts[conversationIdB] || 0;
 
-    // Sort users by ID in ascending order (221-50-076, 077, etc.)
-    const sortUsersById = (users) => {
-        return [...users].sort((a, b) => {
-            // Extract the numeric part after the last hyphen for comparison
+            // First sort by unread count (descending)
+            if (unreadA > unreadB) return -1;
+            if (unreadA < unreadB) return 1;
+
+            // If unread counts are equal, sort by user ID
             const getNumericPart = (id) => {
                 const parts = id.split('-');
                 return parseInt(parts[parts.length - 1], 10);
             };
-
             return getNumericPart(a.user_id) - getNumericPart(b.user_id);
         });
     };
@@ -233,7 +232,7 @@ const OpenDiscussion = () => {
         }
     };
 
-    // Filter users
+    // Filter users and always sort by unread first
     const filteredUsers = searchTerm
         ? allUsers.filter(user => {
             const searchLower = searchTerm.toLowerCase();
@@ -242,7 +241,7 @@ const OpenDiscussion = () => {
                 `${user.first_name} ${user.last_name}`.toLowerCase().includes(searchLower)
             )
         })
-        : sortUsersById(sortUsersByUnread(allUsers)); // First sort by unread, then by ID
+        : sortUsersByUnread(allUsers);
 
     // Send message
     const sendMessage = (e) => {
@@ -305,7 +304,7 @@ const OpenDiscussion = () => {
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: -300, opacity: 0 }}
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            className="fixed md:relative z-20 w-4/5 md:w-72 lg:w-1/4 bg-white border-r border-gray-200 h-full shadow-lg"
+                            className="fixed md:relative z-20 w-4/5 md:w-72 lg:w-1/4 bg-white border-r border-gray-200 h-full shadow-lg pb-14 md:pb-0"
                         >
                             <div className="p-4 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
@@ -355,7 +354,12 @@ const OpenDiscussion = () => {
                                                         key={userItem.user_id}
                                                         whileHover={{ scale: 1.02 }}
                                                         whileTap={{ scale: 0.98 }}
-                                                        className={`p-3 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected ? 'bg-teal-100' : 'bg-white hover:bg-gray-50'} ${unreadCount > 0 ? 'border-l-4 border-teal-500' : ''}`}
+                                                        className={`p-3 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected
+                                                            ? 'bg-teal-100'
+                                                            : unreadCount > 0
+                                                                ? 'border-l-4 border-teal-500'
+                                                                : 'bg-white hover:bg-teal-50'
+                                                            }`}
                                                         onClick={() => startNewConversation(userItem)}
                                                     >
                                                         <motion.div className="relative">
@@ -540,7 +544,7 @@ const OpenDiscussion = () => {
                                             No messages yet
                                         </h3>
                                         <p className="text-gray-500 max-w-md">
-                                            Start the conversation with {selectedUser.first_name} by sending your first message
+                                                    Start the conversation with {selectedUser.first_name} {selectedUser.last_name} by sending your first message
                                         </p>
                                     </motion.div>
                                 )}
