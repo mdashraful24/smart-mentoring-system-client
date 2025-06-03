@@ -141,7 +141,7 @@ const CounselingHistory = () => {
         <title>Counseling History | Smart Mentoring System</title>
       </Helmet>
 
-      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-7 text-center bg-teal-50 p-3 shadow-md">
+      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-2 shadow-md">
         Counseling History
       </h2>
 
@@ -150,14 +150,15 @@ const CounselingHistory = () => {
           <label
             htmlFor="premium-search"
             className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
-              ? '-top-6 text-sm text-teal-600'
+              ? '-top-3 text-sm bg-gray-100 px-2 rounded-xl'
               : 'top-1/2 -translate-y-1/2 text-gray-500'
               }`}
           >
             Search name, id or semesters...
           </label>
 
-          <div className="flex shadow-sm border border-teal-500 rounded-l-3xl rounded-r-3xl overflow-hidden">
+          <div className={`flex shadow-sm rounded-xl overflow-hidden ${isFocused ? 'ring-2 ring-teal-500 border border-teal-500' : 'border border-gray-300'
+            }`}>
             <input
               id="premium-search"
               type="text"
@@ -165,7 +166,7 @@ const CounselingHistory = () => {
               onChange={handleSearchChange}
               onFocus={() => setIsFocused(true)}
               onBlur={() => setIsFocused(false)}
-              className="flex-grow px-5 py-2 focus:outline-none transition-all duration-200"
+              className="flex-grow px-5 py-2.5 focus:outline-none transition-all duration-200"
             />
             <button
               onClick={handleSearchSubmit}
@@ -246,7 +247,7 @@ const CounselingHistory = () => {
                           Message
                         </button>
                         {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
+                          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                             {unreadCounts[`${history.student_email}_${history.id}`] > 9
                               ? '9+'
                               : unreadCounts[`${history.student_email}_${history.id}`]
