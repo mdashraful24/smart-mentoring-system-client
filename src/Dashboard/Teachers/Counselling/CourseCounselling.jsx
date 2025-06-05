@@ -272,6 +272,7 @@ const CourseCounselling = () => {
                 mentor_user_id: user?.user_id || user?.id,
                 mentor_name: studentData?.mentor_name || "Not assigned",
                 mentor_email: user?.email,
+                mentor_phone: user?.phone_number,
                 reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
