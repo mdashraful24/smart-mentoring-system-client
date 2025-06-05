@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, useRef } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { Helmet } from "react-helmet-async";
@@ -217,9 +217,8 @@ const CounselingHistory = () => {
                 </tr>
               ) : histories.length > 0 ? (
                 histories.map((history) => (
-                  <>
+                  <React.Fragment key={history.id}>
                     <tr
-                      key={history.id}
                       className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
                         ? 'bg-teal-50 border-l-4 border-teal-500'
                         : 'bg-white hover:bg-teal-50'
@@ -298,7 +297,7 @@ const CounselingHistory = () => {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </React.Fragment>
                 ))
               ) : (
                 <tr>
@@ -374,7 +373,7 @@ export default CounselingHistory;
 
 
 
-// ⚠️Please don't remove without permission.
+// // ⚠️Please don't remove without permission.
 // import { useState, useEffect, useContext } from "react";
 // import { useQuery } from "@tanstack/react-query";
 // import useAxiosSecure from "../../../Hooks/useAxiosSecure";
