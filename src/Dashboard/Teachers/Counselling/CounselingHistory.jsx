@@ -145,168 +145,171 @@ const CounselingHistory = () => {
         Counseling History
       </h2>
 
-      <div className="flex justify-end items-center mb-3 px-5">
-        <div className="relative w-full max-w-sm group">
-          <label
-            htmlFor="premium-search"
-            className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
-              ? '-top-3 text-sm bg-gray-100 px-2 rounded-xl'
-              : 'top-1/2 -translate-y-1/2 text-gray-500'
-              }`}
-          >
-            Search name, id or semesters...
-          </label>
-
-          <div className={`flex shadow-sm rounded-xl overflow-hidden ${isFocused ? 'ring-2 ring-teal-500 border border-teal-500' : 'border border-gray-300'
-            }`}>
-            <input
-              id="premium-search"
-              type="text"
-              value={searchText}
-              onChange={handleSearchChange}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
-              className="flex-grow px-5 py-2.5 focus:outline-none transition-all duration-200"
-            />
-            <button
-              onClick={handleSearchSubmit}
-              className="px-6 bg-teal-600 hover:bg-teal-700 transition-colors duration-200 flex items-center justify-center"
+      <div className="px-4">
+        {/* Search Box */}
+        <div className="flex justify-end items-center mb-3">
+          <div className="relative w-full max-w-sm group">
+            <label
+              htmlFor="premium-search"
+              className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
+                ? '-top-3 text-sm bg-gray-100 px-2 rounded-xl'
+                : 'top-1/2 -translate-y-1/2 text-gray-500'
+                }`}
             >
-              <svg
-                className="w-5 h-5 text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
+              Search name, id or semesters...
+            </label>
+
+            <div className={`flex shadow-sm rounded-xl overflow-hidden ${isFocused ? 'ring-2 ring-teal-500 border border-teal-500' : 'border border-gray-300'
+              }`}>
+              <input
+                id="premium-search"
+                type="text"
+                value={searchText}
+                onChange={handleSearchChange}
+                onFocus={() => setIsFocused(true)}
+                onBlur={() => setIsFocused(false)}
+                className="flex-grow px-5 py-2.5 focus:outline-none transition-all duration-200"
+              />
+              <button
+                onClick={handleSearchSubmit}
+                className="px-6 bg-teal-600 hover:bg-teal-700 transition-colors duration-200 flex items-center justify-center"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
+                <svg
+                  className="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Table */}
-      <div className="w-full mx-auto overflow-x-auto px-4" ref={tableRef}>
-        <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-          <thead className="bg-teal-600 text-white">
-            <tr>
-              <th className="px-3 py-3 border">Student Id</th>
-              <th className="px-3 py-3 border">Student Name</th>
-              <th className="px-3 py-3 border">Email</th>
-              <th className="px-3 py-3 border">Phone</th>
-              <th className="px-3 py-3 border">Department</th>
-              <th className="px-3 py-3 border">Semester</th>
-              <th className="px-3 py-3 border">Reason</th>
-              <th className="px-3 py-3 border">Session</th>
-              <th className="px-3 py-3 border">Date & Time</th>
-              <th className="px-4 py-3 border">Message</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(isLoading || isTyping) ? (
+        {/* Table */}
+        <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+          <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
+            <thead className="bg-teal-600 text-white">
               <tr>
-                <td colSpan="10" className="text-center py-8">
-                  <div className="flex flex-col justify-center items-center gap-3">
-                    <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                    <span className="ml-3">Searching...</span>
-                  </div>
-                </td>
+                <th className="px-3 py-3 border">Student Id</th>
+                <th className="px-3 py-3 border">Student Name</th>
+                <th className="px-3 py-3 border">Email</th>
+                <th className="px-3 py-3 border">Phone</th>
+                <th className="px-3 py-3 border">Department</th>
+                <th className="px-3 py-3 border">Semester</th>
+                <th className="px-3 py-3 border">Reason</th>
+                <th className="px-3 py-3 border">Session</th>
+                <th className="px-3 py-3 border">Date & Time</th>
+                <th className="px-4 py-3 border">Message</th>
               </tr>
-            ) : histories.length > 0 ? (
-              histories.map((history) => (
-                <>
-                  <tr
-                    key={history.id}
-                    className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
-                      ? 'bg-teal-50 border-l-4 border-teal-500'
-                      : 'bg-white hover:bg-teal-50'
-                      }`}
-                    onClick={(e) => toggleRowExpansion(history.id, e)}
-                  >
-                    <td className="px-3 py-3 border">{history.student_user_id}</td>
-                    <td className="px-3 py-3 border">{history.student_name}</td>
-                    <td className="px-3 py-3 border">{history.student_email}</td>
-                    <td className="px-3 py-3 border">{history.student_phone}</td>
-                    <td className="px-3 py-3 border">{history.student_department}</td>
-                    <td className="px-3 py-3 border">{history.semester}</td>
-                    <td className="px-3 py-3 border">{history.reason}</td>
-                    <td className="px-3 py-3 border">{history.counselling_title}</td>
-                    <td className="px-3 py-3 border">
-                      {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
-                    </td>
-                    <td className="px-3 py-3 border">
-                      <div className="relative inline-block message-button">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openMessageModal(history.student_email, history.id);
-                          }}
-                          className="px-3 py-1.5 bg-teal-500 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
-                        >
-                          Message
-                        </button>
-                        {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                            {unreadCounts[`${history.student_email}_${history.id}`] > 9
-                              ? '9+'
-                              : unreadCounts[`${history.student_email}_${history.id}`]
-                            }
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                  {expandedRow === history.id && (
-                    <tr className="bg-teal-50">
-                      <td colSpan="10" className="px-4 py-3 border">
-                        <motion.div
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          transition={{ duration: 0.2 }}
-                          className="overflow-hidden"
-                        >
-                          <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                            <h4 className="font-bold text-teal-800 mb-2">Details:</h4>
-                            <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
-
-                            <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
-                              <div>
-                                <h4 className="font-bold text-teal-800 mb-1">Student Information:</h4>
-                                <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
-                                <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                <p><span className="font-semibold">Email:</span> {history.student_email}</p>
-                                <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
-                              </div>
-                              <div>
-                                <h4 className="font-bold text-teal-800 mb-1">Session Information:</h4>
-                                <p><span className="font-semibold">Department:</span> {history.student_department}</p>
-                                <p><span className="font-semibold">Semester:</span> {history.semester}</p>
-                                <p><span className="font-semibold">Reason:</span> {history.reason}</p>
-                                <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
-                              </div>
-                            </div>
-
-                            <div className="mt-3">
-                              <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
-                              <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
-                            </div>
-                          </div>
-                        </motion.div>
+            </thead>
+            <tbody>
+              {(isLoading || isTyping) ? (
+                <tr>
+                  <td colSpan="10" className="text-center py-8">
+                    <div className="flex flex-col justify-center items-center gap-3">
+                      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
+                      <span className="ml-3">Searching...</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : histories.length > 0 ? (
+                histories.map((history) => (
+                  <>
+                    <tr
+                      key={history.id}
+                      className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
+                        ? 'bg-teal-50 border-l-4 border-teal-500'
+                        : 'bg-white hover:bg-teal-50'
+                        }`}
+                      onClick={(e) => toggleRowExpansion(history.id, e)}
+                    >
+                      <td className="px-3 py-3 border">{history.student_user_id}</td>
+                      <td className="px-3 py-3 border">{history.student_name}</td>
+                      <td className="px-3 py-3 border">{history.student_email}</td>
+                      <td className="px-3 py-3 border">{history.student_phone}</td>
+                      <td className="px-3 py-3 border">{history.student_department}</td>
+                      <td className="px-3 py-3 border">{history.semester}</td>
+                      <td className="px-3 py-3 border">{history.reason}</td>
+                      <td className="px-3 py-3 border">{history.counselling_title}</td>
+                      <td className="px-3 py-3 border">
+                        {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
+                      </td>
+                      <td className="px-3 py-3 border">
+                        <div className="relative inline-block message-button">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openMessageModal(history.student_email, history.id);
+                            }}
+                            className="px-3 py-1.5 bg-teal-500 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
+                          >
+                            Message
+                          </button>
+                          {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
+                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                              {unreadCounts[`${history.student_email}_${history.id}`] > 9
+                                ? '9+'
+                                : unreadCounts[`${history.student_email}_${history.id}`]
+                              }
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
-                  )}
-                </>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="10" className="text-center py-8 text-gray-500">
-                  No counseling history found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                    {expandedRow === history.id && (
+                      <tr className="bg-teal-50">
+                        <td colSpan="10" className="px-3 py-3 border">
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                              <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
+                              <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
+
+                              <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="space-y-1">
+                                  <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                  <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
+                                  <p><span className="font-semibold">Name:</span> {history.student_name}</p>
+                                  <p><span className="font-semibold">Email:</span> {history.student_email}</p>
+                                  <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                </div>
+                                <div className="space-y-1">
+                                  <h4 className="font-bold text-teal-800">Session Information:</h4>
+                                  <p><span className="font-semibold">Department:</span> {history.student_department}</p>
+                                  <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+                                  <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                  <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
+                                </div>
+                              </div>
+
+                              <div className="mt-5">
+                                <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
+                                <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
+                              </div>
+                            </div>
+                          </motion.div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan="10" className="text-center py-8 text-gray-500">
+                    No counseling history found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Message Modal */}
