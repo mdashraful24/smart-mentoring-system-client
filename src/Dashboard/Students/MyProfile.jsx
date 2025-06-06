@@ -12,6 +12,7 @@ import { Helmet } from 'react-helmet-async';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from "framer-motion";
 import { IoMdClose } from 'react-icons/io';
+import { MdBloodtype } from "react-icons/md";
 
 // Helper function to display data or N/A
 const displayData = (value) => value || 'N/A';
@@ -20,7 +21,7 @@ const displayData = (value) => value || 'N/A';
 const InfoRow = ({ icon, label, value }) => (
     <div className="flex items-center">
         <span className="text-teal-600 mr-2">{icon}</span>
-        <span className="font-medium w-40">{label}:</span>
+        <span className="font-medium w-40 lg:w-60">{label}:</span>
         <span className="text-gray-700">{displayData(value)}</span>
     </div>
 );
@@ -201,9 +202,9 @@ const MyProfile = () => {
             <div className="px-5 max-w-7xl mx-auto">
                 {/* Profile Header */}
                 <div className="bg-white rounded-xl shadow-md overflow-hidden mb-6">
-                    <div className="md:flex">
+                    <div className="lg:flex">
                         {/* Profile Image */}
-                        <div className="md:w-1/3 p-6 flex justify-center items-center bg-gradient-to-br from-teal-50 to-indigo-50">
+                        <div className="lg:w-1/3 p-6 flex justify-center items-center bg-gradient-to-br from-teal-50 to-indigo-50">
                             <motion.div
                                 whileHover={{ scale: 1.03 }}
                                 whileTap={{ scale: 0.98 }}
@@ -211,7 +212,7 @@ const MyProfile = () => {
                                 onClick={() => setShowImageModal(true)}
                             >
                                 <img
-                                    className="h-60 w-60 rounded-full object-cover border-4 border-white shadow-lg group-hover:shadow-xl transition-shadow"
+                                    className="w-52 h-52 md:w-72 md:h-72 lg:h-60 lg:w-60 rounded-full object-cover border-4 border-white shadow-lg group-hover:shadow-xl transition-shadow"
                                     src={profileData.image_url || '/default-avatar.png'}
                                     alt={`${displayData(profileData.first_name)} ${displayData(profileData.last_name)}`}
                                 />
@@ -224,17 +225,17 @@ const MyProfile = () => {
                         </div>
 
                         {/* Profile Info */}
-                        <div className="md:w-2/3 p-6 md:p-8">
+                        <div className="lg:w-2/3 p-6">
                             <div className="flex justify-between items-start">
                                 <div>
-                                    <h1 className="text-3xl font-bold text-gray-800">
+                                    <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-800">
                                         {displayData(profileData.first_name)} {displayData(profileData.last_name)}
                                     </h1>
                                     <p className="text-teal-600 font-medium mt-1">
                                         {displayData(profileData.student_level)} • {displayData(profileData.department)}
                                     </p>
                                 </div>
-                                <div className="hidden lg:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
+                                <div className="hidden md:block bg-indigo-100 text-indigo-800 px-3 py-1 rounded-full text-sm font-semibold">
                                     ID: {displayData(profileData.user_id)}
                                 </div>
                             </div>
@@ -247,7 +248,7 @@ const MyProfile = () => {
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {/* Student ID */}
-                                <span className="lg:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
+                                <span className="md:hidden px-3 py-1 bg-indigo-100 text-indigo-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="user-id-tooltip"
                                     data-tooltip-content="Your student id"
                                 >
@@ -259,7 +260,7 @@ const MyProfile = () => {
                                     effect="solid"
                                     className="z-50"
                                     style={{
-                                        backgroundColor: '#718CF8',
+                                        // backgroundColor: '#718CF8',
                                         color: 'white',
                                         borderRadius: '0.5rem',
                                         padding: '0.5rem 1rem',
@@ -272,7 +273,7 @@ const MyProfile = () => {
                                 {profileData.id_card_expiry_date && new Date(profileData.id_card_expiry_date) > new Date() ? (
                                     <>
                                         <span
-                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
+                                            className="px-3 py-1 bg-green-100 text-green-900 rounded-full text-sm font-medium flex items-center"
                                             data-tooltip-id="id-card-tooltip"
                                             data-tooltip-content={`Valid until ${formattedIdCardExpiryDate}`}
                                         >
@@ -284,7 +285,7 @@ const MyProfile = () => {
                                             effect="solid"
                                             className="z-50"
                                             style={{
-                                                backgroundColor: '#13b11a',
+                                                // backgroundColor: '#13b11a',
                                                 color: 'white',
                                                 borderRadius: '0.5rem',
                                                 padding: '0.5rem 1rem',
@@ -308,7 +309,7 @@ const MyProfile = () => {
                                             effect="solid"
                                             className="z-50"
                                             style={{
-                                                backgroundColor: '#dc2626',
+                                                // backgroundColor: '#dc2626',
                                                 color: 'white',
                                                 borderRadius: '0.5rem',
                                                 padding: '0.5rem 1rem',
@@ -320,7 +321,7 @@ const MyProfile = () => {
                                 )}
 
                                 {/* Blood Group */}
-                                <span
+                                {/* <span
                                     className="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="blood-group-tooltip"
                                     data-tooltip-content="Your blood type for emergency situations"
@@ -333,17 +334,17 @@ const MyProfile = () => {
                                     effect="solid"
                                     className="z-50"
                                     style={{
-                                        backgroundColor: '#dc2626',
+                                        // backgroundColor: '#dc2626',
                                         color: 'white',
                                         borderRadius: '0.5rem',
                                         padding: '0.5rem 1rem',
                                         fontSize: '0.875rem',
                                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
                                     }}
-                                />
+                                /> */}
 
                                 {/* Gender */}
-                                <span
+                                {/* <span
                                     className="px-3 py-1 bg-purple-100 text-purple-800 rounded-full text-sm font-medium flex items-center"
                                     data-tooltip-id="gender-tooltip"
                                     data-tooltip-content="Your gender identity"
@@ -356,20 +357,20 @@ const MyProfile = () => {
                                     effect="solid"
                                     className="z-50"
                                     style={{
-                                        backgroundColor: '#7e22ce',
+                                        // backgroundColor: '#7e22ce',
                                         color: 'white',
                                         borderRadius: '0.5rem',
                                         padding: '0.5rem 1rem',
                                         fontSize: '0.875rem',
                                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
                                     }}
-                                />
+                                /> */}
 
                                 {/* Mentor Name */}
                                 {profileData.mentor_name && (
                                     <>
                                         <span
-                                            className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium flex items-center"
+                                            className="px-3 py-1 bg-blue-100 text-blue-900 rounded-full text-sm font-medium flex items-center"
                                             data-tooltip-id="mentor-tooltip"
                                             data-tooltip-content="Your assigned academic mentor"
                                         >
@@ -381,7 +382,7 @@ const MyProfile = () => {
                                             effect="solid"
                                             className="z-50"
                                             style={{
-                                                backgroundColor: '#16a34a',
+                                                // backgroundColor: '#16a34a',
                                                 color: 'white',
                                                 borderRadius: '0.5rem',
                                                 padding: '0.5rem 1rem',
@@ -406,6 +407,7 @@ const MyProfile = () => {
                         <div className="p-6 space-y-4">
                             <InfoRow icon={<FaBirthdayCake />} label="Date of Birth" value={formattedDateOfBirth} />
                             <InfoRow icon={<FaVenusMars />} label="Gender" value={profileData.gender} />
+                            <InfoRow icon={<MdBloodtype />} label="Blood Group" value={profileData.blood_group} />
                             <InfoRow icon={<FaHeart />} label="Marital Status" value={profileData.marital_status} />
                             <InfoRow icon={<FaPray />} label="Religion" value={profileData.religion} />
                             <InfoRow icon={<FaGlobe />} label="Nationality" value={profileData.nationality} />
@@ -441,7 +443,7 @@ const MyProfile = () => {
                                         label="Father"
                                         value={<>
                                             <p>{displayData(profileData.fathers_name)}</p>
-                                            <p className="text-sm text-gray-600">{displayData(profileData.fathers_number)}</p>
+                                            <p className="text-sm py-1 text-gray-600">{displayData(profileData.fathers_number)}</p>
                                             <p className="text-sm text-gray-500">{displayData(profileData.fathers_occupation)}</p>
                                         </>}
                                     />
@@ -450,7 +452,7 @@ const MyProfile = () => {
                                         label="Mother"
                                         value={<>
                                             <p>{displayData(profileData.mothers_name)}</p>
-                                            <p className="text-sm text-gray-600">{displayData(profileData.mothers_number)}</p>
+                                            <p className="text-sm py-1 text-gray-600">{displayData(profileData.mothers_number)}</p>
                                             <p className="text-sm text-gray-500">{displayData(profileData.mothers_occupation)}</p>
                                         </>}
                                     />
@@ -459,7 +461,7 @@ const MyProfile = () => {
                                         label="Local Guardian"
                                         value={<>
                                             <p>{displayData(profileData.local_guardian_name)}</p>
-                                            <p className="text-sm text-gray-600">{displayData(profileData.local_guardian_number)}</p>
+                                            <p className="text-sm py-1 text-gray-600">{displayData(profileData.local_guardian_number)}</p>
                                             <p className="text-sm text-gray-500">{displayData(profileData.local_guardian_occupation)}</p>
                                         </>}
                                     />
@@ -534,7 +536,7 @@ const MyProfile = () => {
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
                             transition={{ type: 'spring', damping: 20, stiffness: 300 }}
-                            className="relative max-w-xl w-full"
+                            className="relative"
                             onClick={(e) => e.stopPropagation()}
                         >
                             {/* <motion.button
@@ -556,7 +558,7 @@ const MyProfile = () => {
                                 />
                             </motion.div>
                             <motion.div
-                                className="text-center mt-4 text-white"
+                                className="text-center mt-2 text-white"
                                 initial={{ y: 20, opacity: 0 }}
                                 animate={{ y: 0, opacity: 1 }}
                                 transition={{ delay: 0.1 }}
