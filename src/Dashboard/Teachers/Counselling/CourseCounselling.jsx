@@ -112,7 +112,10 @@ const showAlert = {
 const generateSeasonalSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
+    const START_YEAR = 2008;
+    const seasons = ['Spring', 'Summer', 'Fall'];
 
+    // Determine current season
     let currentSeason;
     if (currentMonth >= 1 && currentMonth <= 4) {
         currentSeason = 'Spring';
@@ -122,21 +125,20 @@ const generateSeasonalSemesters = () => {
         currentSeason = 'Fall';
     }
 
-    const seasons = ['Spring', 'Summer', 'Fall'];
     const semesters = [];
 
-    for (let yearOffset = 0; yearOffset < 2; yearOffset++) {
-        const year = currentYear + yearOffset;
-        const startSeason = year === currentYear ?
-            seasons.indexOf(currentSeason) : 0;
+    for (let year = currentYear + 1; year >= START_YEAR; year--) {
+        let seasonsForYear = [...seasons].reverse(); // Fall first
 
-        for (let i = startSeason; i < seasons.length; i++) {
-            const semester = `${seasons[i]} ${year}`;
-            const isCurrent = year === currentYear && seasons[i] === currentSeason;
+        for (let season of seasonsForYear) {
+            let isCurrent = year === currentYear && season === currentSeason;
+
+            // Only include up to current year + 1
+            if (year > currentYear + 1) continue;
 
             semesters.push({
-                value: semester,
-                label: semester,
+                value: `${season} ${year}`,
+                label: `${season} ${year}`,
                 isCurrent
             });
         }
@@ -533,7 +535,7 @@ const CourseCounselling = () => {
                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
-                                        rows={6}
+                                        rows={8}
                                         value={counsellingDetails}
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}
@@ -549,8 +551,8 @@ const CourseCounselling = () => {
                     {/* Submit Button */}
                     <motion.button
                         onClick={handleSubmit}
-                        className="w-full py-3.5 px-5 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
-                            font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 
+                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
+                            font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 
                             flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
                         disabled={
                             !selectedSemester ||
@@ -615,10 +617,10 @@ const CourseCounselling = () => {
                             initial={{ scale: 0.9, y: 20 }}
                             animate={{ scale: 1, y: 0 }}
                             exit={{ scale: 1, y: 20 }}
-                            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto border border-white/30"
+                            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[70vh] md:max-h-[90vh] overflow-y-auto border border-white/30"
                             onClick={(e) => e.stopPropagation()}
                         >
-                            <div className="p-5 lg:p-8">
+                            <div className="p-5">
                                 <div className="flex justify-between items-start mb-6">
                                     <h3 className="text-xl md:text-2xl font-bold text-teal-800">About Course Counselling</h3>
                                     <button
@@ -674,7 +676,7 @@ const CourseCounselling = () => {
                                     </div>
                                 </div>
 
-                                <div className="mt-8 pt-5 border-t border-gray-200/50">
+                                <div className="pt-5 border-t border-gray-200/50">
                                     <motion.button
                                         onClick={() => setIsIntroModalOpen(false)}
                                         whileHover={{ scale: 1.02 }}
