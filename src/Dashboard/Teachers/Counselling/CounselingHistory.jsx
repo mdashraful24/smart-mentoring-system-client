@@ -201,7 +201,7 @@ const CounselingHistory = () => {
                 <th className="px-3 py-3 border">Semester</th>
                 <th className="px-3 py-3 border">Reason</th>
                 <th className="px-3 py-3 border">Session</th>
-                <th className="px-3 py-3 border">Date & Time</th>
+                {/* <th className="px-3 py-3 border">Date & Time</th> */}
                 <th className="px-4 py-3 border">Message</th>
               </tr>
             </thead>
@@ -233,9 +233,9 @@ const CounselingHistory = () => {
                       <td className="px-3 py-3 border">{history.semester}</td>
                       <td className="px-3 py-3 border">{history.reason}</td>
                       <td className="px-3 py-3 border">{history.counselling_title}</td>
-                      <td className="px-3 py-3 border">
+                      {/* <td className="px-3 py-3 border">
                         {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
-                      </td>
+                      </td> */}
                       <td className="px-3 py-3 border">
                         <div className="relative inline-block message-button">
                           <button
