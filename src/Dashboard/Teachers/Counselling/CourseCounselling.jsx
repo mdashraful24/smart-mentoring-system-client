@@ -309,17 +309,17 @@ const CourseCounselling = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 p-3 px-5 mb-7 gap-4">
+            <div className="bg-teal-50 p-2 px-5 mb-5 gap-4">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
-                        <h2 className="text-xl md:text-2xl font-bold text-teal-800">
+                        <h2 className="text-lg md:text-2xl font-bold text-teal-800">
                             Course Counselling
                         </h2>
                         <motion.button
                             onClick={() => setIsIntroModalOpen(true)}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.98 }}
-                            className="px-5 py-1.5 bg-gradient-to-r from-teal-700 to-teal-600 md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                            className="px-3 md:px-5 py-1.5 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                         >
                             <FiMessageSquare className="mr-2" />
                             Instruction
@@ -330,28 +330,28 @@ const CourseCounselling = () => {
 
             <div className="container mx-auto px-5">
                 {/* Two Counselling Button */}
-                <div className="flex justify-center mb-10">
-                    <div className="inline-flex rounded-xl shadow-sm overflow-hidden" role="group">
+                <div className="flex justify-center mb-5">
+                    <div className="inline-flex rounded-lg shadow-sm overflow-hidden" role="group">
                         <motion.button
                             onClick={() => handleTabChange("toMentor")}
                             whileTap={{ scale: 0.98 }}
-                            className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
+                            className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
                                 ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
                                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
                                 }`}
                         >
-                            <FiUser className="mr-2" />
+                            <FiUser className="hidden md:block mr-2" />
                             Counselling Request to Mentor
                         </motion.button>
                         <motion.button
                             onClick={() => handleTabChange("fromMentor")}
                             whileTap={{ scale: 0.98 }}
-                            className={`px-6 py-3 text-sm md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
+                            className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
                                 ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
                                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
                                 }`}
                         >
-                            <FiUser className="mr-2" />
+                            <FiUser className="hidden md:block mr-2" />
                             Counselling Request from Mentor
                         </motion.button>
                     </div>
@@ -380,14 +380,14 @@ const CourseCounselling = () => {
                     className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-xl border border-white/30 mb-8"
                 >
                     {/* Form Title */}
-                    <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-8 flex items-center">
+                    <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
                         <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
                             <FiBook className="text-teal-600" />
                         </span>
                         Request Counselling Session
                     </h3>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
                         <div>
                             {/* Select Semester */}
                             <div className="mb-8">
