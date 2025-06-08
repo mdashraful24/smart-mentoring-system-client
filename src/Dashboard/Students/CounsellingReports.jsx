@@ -236,7 +236,7 @@ const CounsellingReports = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="8" className="text-center py-8 text-gray-500">
+                                    <td colSpan="10" className="text-center py-8 text-gray-500">
                                         No counseling history found.
                                     </td>
                                 </tr>

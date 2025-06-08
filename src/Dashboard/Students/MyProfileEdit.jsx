@@ -454,7 +454,7 @@ const MyProfileEdit = () => {
                 <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-7xl mx-auto">
                 <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md overflow-hidden">
                     <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-6 text-white">
                         <h1 className="text-2xl font-bold flex items-center">
@@ -465,14 +465,14 @@ const MyProfileEdit = () => {
                         <p className="text-teal-100 mt-1">Update your personal and academic information</p>
                     </div>
 
-                    <div className="p-6">
-                        <div className="md:flex gap-10 mb-8">
-                            <div className="md:w-1/4 mb-6 md:mb-0">
+                    <div className="p-6 lg:p-10">
+                        <div className="lg:flex gap-10 mb-8">
+                            <div className="lg:w-1/4 mb-6 md:mb-10 lg:mb-0">
                                 {/* Left side image */}
                                 <div className="relative">
                                     <label
                                         htmlFor="profile-image"
-                                        className="w-48 h-48 mx-auto rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-200 relative block cursor-pointer"
+                                        className="w-48 h-48 md:w-60 md:h-60 mx-auto rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-200 relative block cursor-pointer"
                                         onMouseEnter={() => setIsHoveringProfile(true)}
                                         onMouseLeave={() => setIsHoveringProfile(false)}
                                     >
@@ -519,7 +519,7 @@ const MyProfileEdit = () => {
                                 </div>
                             </div>
 
-                            <div className="md:w-3/4">
+                            <div className="lg:w-3/4">
                                 <div className='space-y-6'>
                                     <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
                                         {/* First Name */}
