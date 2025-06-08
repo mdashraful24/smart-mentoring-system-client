@@ -21,7 +21,6 @@ const OpenDiscussion = () => {
     const [newMessage, setNewMessage] = useState('');
     const [activeConversation, setActiveConversation] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
-    const [isInputFocused, setIsInputFocused] = useState(false);
     const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
     const [unreadCounts, setUnreadCounts] = useState({});
     const [isInitialLoad, setIsInitialLoad] = useState(true);
@@ -31,13 +30,6 @@ const OpenDiscussion = () => {
     const generateConversationId = (email1, email2) => {
         const emails = [email1, email2].sort();
         return emails.join('_');
-    };
-
-    // Calculate unread messages
-    const calculateUnreadMessages = (messages, currentUserEmail) => {
-        return messages.filter(
-            message => message.receiver_email === currentUserEmail && !message.is_read
-        ).length;
     };
 
     // Sort users by unread count
@@ -331,11 +323,11 @@ const OpenDiscussion = () => {
                                 <div className="flex-1 overflow-x-hidden overflow-y-auto">
                                     <h3 className="font-medium mb-2">All Users</h3>
                                     {usersLoading || isInitialLoad ? (
-                                        <div className="flex justify-center py-52">
+                                        <div className="flex justify-center py-40">
                                             <motion.div
                                                 animate={{ rotate: 360 }}
                                                 transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                                className="h-6 w-6 border-2 border-teal-500 border-t-transparent rounded-full"
+                                                className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"
                                             />
                                         </div>
                                     ) : filteredUsers.length > 0 ? (
@@ -434,7 +426,7 @@ const OpenDiscussion = () => {
                                         <h3 className="font-bold text-gray-800">
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-gray-500 capitalize">
                                             {selectedUser.role || 'User'} • ID: {selectedUser.user_id}
                                         </p>
                                     </div>
