@@ -361,20 +361,20 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
                                         }}
                                     >
-                                        <p className="whitespace-pre-wrap text-gray-800">{message.message_text}</p>
+                                        <p className="text-sm whitespace-pre-wrap text-gray-800">{message.message_text}</p>
                                         <div className="flex items-center justify-end mt-1 space-x-1">
-                                            <span className={`text-xs ${message.sender_email === user.email
+                                            <span className={`text-[10px] ${message.sender_email === user.email
                                                 ? 'text-[#667781]'
                                                 : 'text-gray-500'
                                                 }`}>
                                                 {convertToBangladeshTimeZone(message.created_at).toLocaleTimeString('en-US', {
-                                                    hour: '2-digit',
+                                                    hour: 'numeric',
                                                     minute: '2-digit'
                                                 })}
                                             </span>
                                             {/* Read receipt indicators */}
                                             {message.sender_email === user.email && (
-                                                <span>
+                                                <span className="text-xs">
                                                     {message.is_read ? (
                                                         <PiChecksBold className="text-blue-600" />
                                                     ) : (
