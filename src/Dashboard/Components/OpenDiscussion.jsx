@@ -482,25 +482,30 @@ const OpenDiscussion = () => {
                                                         transition={{ delay: 0.05 }}
                                                         className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                                                     >
+                                                        {!isCurrentUser && (
+                                                            <div>
+                                                                <img
+                                                                    src={selectedUser.image_url || '/default-avatar.png'}
+                                                                    alt={selectedUser.first_name}
+                                                                    className="w-6 h-6 rounded-full mr-2 object-cover"
+                                                                />
+                                                            </div>
+                                                        )}
+
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
                                                             className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg relative shadow-sm ${isCurrentUser
-                                                                ? 'bg-gray-500 text-white rounded-tr-none'
+                                                                ? 'bg-[#DCF8C6] rounded-tr-none'
                                                                 : 'bg-white border border-gray-200 rounded-tl-none'
                                                                 }`}
                                                         >
                                                             {!isCurrentUser && (
                                                                 <div className="flex items-center mb-1">
-                                                                    <img
-                                                                        src={message.sender_image || '/default-avatar.png'}
-                                                                        alt={message.sender_name}
-                                                                        className="w-6 h-6 rounded-full mr-2 object-cover"
-                                                                    />
-                                                                    <span className="font-medium text-sm">{message.sender_name}</span>
+                                                                    <span className="font-medium text-sm text-blue-700">{message.sender_name}</span>
                                                                 </div>
                                                             )}
 
-                                                            {isCurrentUser && (
+                                                            {/* {isCurrentUser && (
                                                                 <div className="flex items-center justify-end mb-1">
                                                                     <span className="font-medium text-sm mr-2">
                                                                         {`${user?.first_name} ${user?.last_name}`}
@@ -511,17 +516,17 @@ const OpenDiscussion = () => {
                                                                         className="w-6 h-6 rounded-full ml-2 object-cover"
                                                                     />
                                                                 </div>
-                                                            )}
-                                                            <p className="whitespace-pre-wrap">{message.message_content}</p>
+                                                            )} */}
+                                                            <p className="text-sm whitespace-pre-wrap">{message.message_content}</p>
 
-                                                            <div className="flex justify-between items-center mt-1">
-                                                                <p className={`text-xs ${isCurrentUser ? 'text-white' : 'text-gray-500'}`}>
+                                                            <div className="flex justify-end items-center mt-1">
+                                                                <p className={`text-[11px] ${isCurrentUser ? 'text-gray-600' : 'text-gray-500'}`}>
                                                                     {formatDhakaTime(message.created_at)}
                                                                 </p>
                                                                 {isCurrentUser && (
-                                                                    <span className={`ml-2 ${message.is_read ? 'text-blue-300' : 'text-white'}`}>
+                                                                    <span className={`ml-2 ${message.is_read ? 'text-blue-600' : 'text-gray-500'}`}>
                                                                         {message.is_read ? (
-                                                                            <PiChecksBold className="text-white" />
+                                                                            <PiChecksBold />
                                                                         ) : (
                                                                             <PiCheckBold />
                                                                         )}
@@ -544,7 +549,7 @@ const OpenDiscussion = () => {
                                             No messages yet
                                         </h3>
                                         <p className="text-gray-500 max-w-md">
-                                                    Start the conversation with {selectedUser.first_name} {selectedUser.last_name} by sending your first message
+                                            Start the conversation with {selectedUser.first_name} {selectedUser.last_name} by sending your first message
                                         </p>
                                     </motion.div>
                                 )}
@@ -654,8 +659,7 @@ export default OpenDiscussion;
 
 
 
-
-// ⚠️Please don't remove without permission.
+// // ⚠️Please don't remove without permission.
 // import { useState, useRef, useContext, useEffect } from 'react';
 // import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 // import useAxiosSecure from '../../Hooks/useAxiosSecure';
@@ -703,7 +707,19 @@ export default OpenDiscussion;
 //         return [...users].sort((a, b) => {
 //             const conversationIdA = generateConversationId(user.email, a.email);
 //             const conversationIdB = generateConversationId(user.email, b.email);
-//             return (unreadCounts[conversationIdB] || 0) - (unreadCounts[conversationIdA] || 0);
+//             const unreadA = unreadCounts[conversationIdA] || 0;
+//             const unreadB = unreadCounts[conversationIdB] || 0;
+
+//             // First sort by unread count (descending)
+//             if (unreadA > unreadB) return -1;
+//             if (unreadA < unreadB) return 1;
+
+//             // If unread counts are equal, sort by user ID
+//             const getNumericPart = (id) => {
+//                 const parts = id.split('-');
+//                 return parseInt(parts[parts.length - 1], 10);
+//             };
+//             return getNumericPart(a.user_id) - getNumericPart(b.user_id);
 //         });
 //     };
 
@@ -878,7 +894,7 @@ export default OpenDiscussion;
 //         }
 //     };
 
-//     // Filter users
+//     // Filter users and always sort by unread first
 //     const filteredUsers = searchTerm
 //         ? allUsers.filter(user => {
 //             const searchLower = searchTerm.toLowerCase();
@@ -950,7 +966,7 @@ export default OpenDiscussion;
 //                             animate={{ x: 0, opacity: 1 }}
 //                             exit={{ x: -300, opacity: 0 }}
 //                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-//                             className="fixed md:relative z-20 w-4/5 md:w-80 lg:w-1/5 bg-white border-r border-gray-200 h-full shadow-lg"
+//                             className="fixed md:relative z-20 w-4/5 md:w-72 lg:w-1/4 bg-white border-r border-gray-200 h-full shadow-lg pb-14 md:pb-0"
 //                         >
 //                             <div className="p-4 h-full flex flex-col">
 //                                 <div className="flex items-center justify-between mb-4">
@@ -1000,7 +1016,12 @@ export default OpenDiscussion;
 //                                                         key={userItem.user_id}
 //                                                         whileHover={{ scale: 1.02 }}
 //                                                         whileTap={{ scale: 0.98 }}
-//                                                         className={`p-3 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected ? 'bg-teal-100' : 'bg-white hover:bg-gray-50'} ${unreadCount > 0 ? 'border-l-4 border-teal-500' : ''}`}
+//                                                         className={`p-3 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected
+//                                                             ? 'bg-teal-100'
+//                                                             : unreadCount > 0
+//                                                                 ? 'border-l-4 border-teal-500'
+//                                                                 : 'bg-white hover:bg-teal-50'
+//                                                             }`}
 //                                                         onClick={() => startNewConversation(userItem)}
 //                                                     >
 //                                                         <motion.div className="relative">
@@ -1009,32 +1030,23 @@ export default OpenDiscussion;
 //                                                                 alt={userItem.first_name}
 //                                                                 className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-sm"
 //                                                             />
-//                                                             {/* {unreadCount > 0 && (
-//                                                                 <motion.span
-//                                                                     initial={{ scale: 0 }}
-//                                                                     animate={{ scale: 1 }}
-//                                                                     className="absolute -top-3 left-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md"
-//                                                                 >
-//                                                                     {unreadCount}
-//                                                                 </motion.span>
-//                                                             )} */}
-//                                                             {/* For individual user unread count (shown on avatar) */}
 //                                                             {unreadCount > 0 && (
 //                                                                 <motion.span
 //                                                                     initial={{ scale: 0 }}
 //                                                                     animate={{ scale: 1 }}
 //                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-//                                                                     className="absolute -top-3 left-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-white"
+//                                                                     className="absolute -top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
 //                                                                 >
 //                                                                     {unreadCount > 9 ? "9+" : unreadCount}
 //                                                                 </motion.span>
 //                                                             )}
-
 //                                                         </motion.div>
 //                                                         <div className="flex-1 min-w-0">
-//                                                             <p className="font-medium text-gray-800 truncate capitalize">
-//                                                                 {userItem.first_name} {userItem.last_name}
-//                                                             </p>
+//                                                             <div>
+//                                                                 <p className="font-medium text-gray-800 truncate capitalize">
+//                                                                     {userItem.first_name} {userItem.last_name}
+//                                                                 </p>
+//                                                             </div>
 //                                                             <p className={`text-xs font-medium capitalize px-2 py-0.5 rounded-full mt-1 w-max ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
 //                                                                 {userItem.role || 'User'}
 //                                                             </p>
@@ -1085,7 +1097,7 @@ export default OpenDiscussion;
 //                                             {selectedUser.first_name} {selectedUser.last_name}
 //                                         </h3>
 //                                         <p className="text-xs text-gray-500">
-//                                             {selectedUser.role || 'User'} • {selectedUser.email}
+//                                             {selectedUser.role || 'User'} • ID: {selectedUser.user_id}
 //                                         </p>
 //                                     </div>
 //                                 </div>
@@ -1150,7 +1162,6 @@ export default OpenDiscussion;
 //                                                                 </div>
 //                                                             )}
 
-//                                                             {/* Show receiver info for outgoing messages */}
 //                                                             {isCurrentUser && (
 //                                                                 <div className="flex items-center justify-end mb-1">
 //                                                                     <span className="font-medium text-sm mr-2">
@@ -1163,7 +1174,6 @@ export default OpenDiscussion;
 //                                                                     />
 //                                                                 </div>
 //                                                             )}
-//                                                             {/* Message */}
 //                                                             <p className="whitespace-pre-wrap">{message.message_content}</p>
 
 //                                                             <div className="flex justify-between items-center mt-1">
@@ -1171,7 +1181,7 @@ export default OpenDiscussion;
 //                                                                     {formatDhakaTime(message.created_at)}
 //                                                                 </p>
 //                                                                 {isCurrentUser && (
-//                                                                     <span className={`text-xs ml-2 ${message.is_read ? 'text-blue-300' : 'text-white'}`}>
+//                                                                     <span className={`ml-2 ${message.is_read ? 'text-blue-300' : 'text-white'}`}>
 //                                                                         {message.is_read ? (
 //                                                                             <PiChecksBold className="text-white" />
 //                                                                         ) : (
@@ -1196,7 +1206,7 @@ export default OpenDiscussion;
 //                                             No messages yet
 //                                         </h3>
 //                                         <p className="text-gray-500 max-w-md">
-//                                             Start the conversation with {selectedUser.first_name} by sending your first message
+//                                                     Start the conversation with {selectedUser.first_name} {selectedUser.last_name} by sending your first message
 //                                         </p>
 //                                     </motion.div>
 //                                 )}
@@ -1258,7 +1268,6 @@ export default OpenDiscussion;
 //                             <div className="flex items-center justify-center h-full">
 //                                 <div className="text-center p-6 max-w-md">
 //                                     {isInitialLoad ? (
-//                                         // <span className="inline-block h-8 w-8 border-2 border-teal-500 border-t-transparent rounded-full animate-spin"></span>
 //                                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
 //                                     ) : (
 //                                         <>
