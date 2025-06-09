@@ -18,6 +18,7 @@ import DemoForm from "../WorkNeeds/DemoForm";
 import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent";
 import OpenDiscussion from "../Dashboard/Components/OpenDiscussion";
+import ErrorPage from "../Shared/ErrorPage/ErrorPage";
 
 const router = createBrowserRouter([
   {
@@ -98,6 +99,10 @@ const router = createBrowserRouter([
       }
     ],
   },
+  {
+    path: "*",
+    element: <ErrorPage />
+  }
 ]);
 
 export default router;
