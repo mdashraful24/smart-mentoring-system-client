@@ -69,7 +69,7 @@ const StudentLayout = () => {
                 <>
                     <li>
                         <NavLink
-                            to="/"
+                            to="/assign-student"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
@@ -79,7 +79,7 @@ const StudentLayout = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/"
+                            to="/reassign-student"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
@@ -89,7 +89,7 @@ const StudentLayout = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/"
+                            to="/deanAccess"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
@@ -109,7 +109,7 @@ const StudentLayout = () => {
                     </li>
                     <li>
                         <NavLink
-                            to="/"
+                            to="/associate-headAccess"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
@@ -163,40 +163,3 @@ const StudentLayout = () => {
 };
 
 export default StudentLayout;
-
-
-
-// // ⚠️⚠️ Reserve code
-// <li className="relative">
-//     <NavLink
-//         to="/counsellingReports"
-//         onClick={closeMenu}
-//         className={({ isActive }) =>
-//             `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-//         }
-//     >
-//         Counselling Reports
-//         {unreadMessageCount > 0 && (
-//             <span className="absolute -top-2.5 right-16 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-//                 {unreadMessageCount}
-//             </span>
-//         )}
-//     </NavLink>
-// </li>
-
-// <li className="relative">
-//                         <NavLink
-//                             to="/courseCounselling"
-//                             onClick={closeMenu}
-//                             className={({ isActive }) =>
-//                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-//                             }
-//                         >
-//                             Course Counselling
-//                             {unreadMessageCount > 0 && (
-//                                 <span className="absolute -top-2.5 right-20 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-//                                     {unreadMessageCount}
-//                                 </span>
-//                             )}
-//                         </NavLink>
-//                     </li>
