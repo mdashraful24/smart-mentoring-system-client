@@ -11,6 +11,28 @@ const displayData = (value) => {
     return value || 'N/A';
 };
 
+// Separate Social Network Link
+const getSocialNetworkName = (url) => {
+    if (!url) return 'N/A';
+
+    try {
+        const domain = new URL(url).hostname;
+
+        if (domain.includes('facebook.com')) return 'Facebook';
+        if (domain.includes('twitter.com')) return 'Twitter';
+        if (domain.includes('linkedin.com')) return 'LinkedIn';
+        if (domain.includes('instagram.com')) return 'Instagram';
+        if (domain.includes('youtube.com')) return 'YouTube';
+        if (domain.includes('reddit.com')) return 'Reddit';
+        if (domain.includes('pinterest.com')) return 'Pinterest';
+        if (domain.includes('tiktok.com')) return 'TikTok';
+
+        return 'Social Link'; // Default name if none matched
+    } catch {
+        return 'Social Link'; // Fallback if URL parsing fails
+    }
+};
+
 const StudentMonitoring = () => {
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
@@ -89,7 +111,7 @@ const StudentMonitoring = () => {
                 Student Monitoring
             </h2>
 
-            <div className='lg:w-11/12 mx-auto px-4'>
+            <div className='container mx-auto px-4'>
                 {/* Header with breadcrumb and actions */}
                 <div className="mb-8">
                     <nav className="flex items-center text-sm font-medium text-gray-500 mb-5">
@@ -193,7 +215,7 @@ const StudentMonitoring = () => {
                         </div>
                         <div className="px-5 py-3 grid md:grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-5">
                             <div className='space-y-3'>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Full Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">
                                         {combinedData.first_name && combinedData.last_name
@@ -201,20 +223,20 @@ const StudentMonitoring = () => {
                                             : displayData(combinedData.name)}
                                     </dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Nick Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.nick_name)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Email</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.email)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Phone Number</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.phone_number || combinedData.mobile)}</dd>
                                 </div>
                                 {combinedData.date_of_birth && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Date of Birth</dt>
                                         <dd className="text-sm font-semibold text-gray-900">
                                             {new Date(combinedData.date_of_birth).toLocaleDateString('en-US', {
@@ -226,7 +248,7 @@ const StudentMonitoring = () => {
                                     </div>
                                 )}
                                 {combinedData.gender && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Gender</dt>
                                         <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.gender)}</dd>
                                     </div>
@@ -234,100 +256,115 @@ const StudentMonitoring = () => {
                             </div>
                             <div className='space-y-3'>
                                 {combinedData.blood_group && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Blood Group</dt>
                                         <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.blood_group)}</dd>
                                     </div>
                                 )}
                                 {combinedData.marital_status && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Marital Status</dt>
                                         <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.marital_status)}</dd>
                                     </div>
                                 )}
                                 {combinedData.religion && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Religion</dt>
                                         <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.religion)}</dd>
                                     </div>
                                 )}
                                 {combinedData.nationality && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Nationality</dt>
                                         <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.nationality)}</dd>
                                     </div>
                                 )}
                                 {combinedData.nid_image_url && (
-                                    <div className='grid grid-cols-2'>
-                                        <dt className="text-sm font-medium text-gray-500">NID Image</dt>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">NID/Birth Certificate</dt>
                                         <dd className="text-sm font-semibold text-gray-900">
                                             <a href={combinedData.nid_image_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                                                View NID/Birth Certificate
+                                                Documents
                                             </a>
                                         </dd>
                                     </div>
                                 )}
-                                {combinedData.social_network_id && (
-                                    <div className='grid grid-cols-2'>
+                                {/* {combinedData.social_network_id && (
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Social Network ID</dt>
                                         <dd className="text-sm font-semibold text-gray-900">
                                             <a href={combinedData.social_network_id} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Facebook</a>
+                                        </dd>
+                                    </div>
+                                )} */}
+                                {combinedData.social_network_id && (
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">Social Network</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">
+                                            <a
+                                                href={combinedData.social_network_id}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:underline"
+                                            >
+                                                {getSocialNetworkName(combinedData.social_network_id)}
+                                            </a>
                                         </dd>
                                     </div>
                                 )}
                             </div>
                             <div className='space-y-3'>
                                 {combinedData.role && (
-                                    <div className='grid grid-cols-2'>
+                                    <div className='grid grid-cols-2 gap-3'>
                                         <dt className="text-sm font-medium text-gray-500">Role</dt>
                                         <dd className="text-sm font-semibold text-gray-900 capitalize">{displayData(combinedData.role)}</dd>
                                     </div>
                                 )}
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Father's Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_name)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Father's Occupation</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_occupation)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Father's Number</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.fathers_number)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Mother's Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_name)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Mother's Occupation</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_occupation)}</dd>
                                 </div>
                             </div>
                             <div className='space-y-3'>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Mother's Number</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mothers_number)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Local Guardian Name</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_name)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Local Guardian Number</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_number)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Local Guardian Occupation</dt>
                                     <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.local_guardian_occupation)}</dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Present Address</dt>
                                     <dd className="text-sm font-semibold text-gray-900">
                                         {displayData(combinedData.present_address)}
                                     </dd>
                                 </div>
-                                <div className='grid grid-cols-2'>
+                                <div className='grid grid-cols-2 gap-3'>
                                     <dt className="text-sm font-medium text-gray-500">Permanent Address</dt>
                                     <dd className="text-sm font-semibold text-gray-900">
                                         {displayData(combinedData.permanent_address)}
@@ -346,20 +383,28 @@ const StudentMonitoring = () => {
                                     Summery of Academic Info
                                 </h3>
                             </div>
-                            <div className="px-5 py-3 grid grid-cols-2 gap-5">
+                            <div className="px-5 py-3">
                                 <div className='space-y-2'>
-                                    <dt className="text-sm font-medium text-gray-500">Cumulative Credit Taken</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Credit Completed</dt>
-                                    <dt className="text-sm font-medium text-gray-500">CGPA</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Mentor Name</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Student Category</dt>
-                                </div>
-                                <div className='space-y-2'>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.coursetoken || '0')}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.credits || '0')}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.cgpa)}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mentor_name || 'Not assigned')}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">N/A</dd>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">Cumulative Credit Taken</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.coursetoken || '0')}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">Credit Completed</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.credits || '0')}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">CGPA</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.cgpa)}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">Mentor Name</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.mentor_name || 'Not assigned')}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt className="text-sm font-medium text-gray-500">Student Category</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">N/A</dd>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -371,18 +416,24 @@ const StudentMonitoring = () => {
                                     Financial Information
                                 </h3>
                             </div>
-                            <div className="px-5 py-3 grid grid-cols-2 gap-5">
+                            <div className="px-5 py-3">
                                 <div className='space-y-2'>
-                                    <dt className="text-sm font-medium text-gray-500">Payable</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Paid</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Due</dt>
-                                    <dt className="text-sm font-medium text-gray-500">Other</dt>
-                                </div>
-                                <div className='space-y-2'>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.due)}</dd>
-                                    <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm font-medium text-gray-500">Payable</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm font-medium text-gray-500">Paid</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm font-medium text-gray-500">Due</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData(combinedData.due)}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm font-medium text-gray-500">Other</dt>
+                                        <dd className="text-sm font-semibold text-gray-900">{displayData('')}</dd>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -593,7 +644,7 @@ export default StudentMonitoring;
 //     const ActionButton = ({ to, label, colorClass, active }) => (
 //         <button
 //             onClick={() => to ? navigate(to) : setActiveTab(label)}
-//             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+//             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300
 //       ${active ? `${colorClass}-100 font-semibold` :
 //                     `bg-white font-semibold text-${colorClass}-700 hover:bg-${colorClass}-100 hover:shadow-xl border hover:border-${colorClass}-100`}`}
 //         >
