@@ -47,7 +47,7 @@ const router = createBrowserRouter([
       },
       {
         path: "open-discussion",
-        element: <OpenDiscussion />
+        element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
       },
 
       // Student routes
