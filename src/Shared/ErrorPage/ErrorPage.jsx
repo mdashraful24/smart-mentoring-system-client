@@ -17,7 +17,7 @@ const ErrorPage = () => {
                     to="/"
                     className="inline-block px-6 py-3 bg-teal-700 text-white font-medium rounded-full hover:bg-teal-900 transition duration-300"
                 >
-                    Go to Homepage
+                    Go to My Profile
                 </Link>
             </div>
             <div className="mt-10 text-gray-500 text-sm">
