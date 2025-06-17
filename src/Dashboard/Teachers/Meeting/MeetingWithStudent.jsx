@@ -288,7 +288,7 @@ const MeetingWithStudent = () => {
                 Meeting With Student
             </h2>
 
-            <div className="container mx-auto grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">
@@ -610,16 +610,16 @@ const MeetingWithStudent = () => {
                             )}
                         </div>
                     ) : (
-                        <div className="overflow-y-auto rounded-lg border border-gray-200">
-                            <table className="min-w-full divide-y divide-gray-200">
+                        <div className="overflow-y-auto">
+                            <table className="min-w-full text-sm border border-gray-200">
                                 <thead className="bg-teal-600 text-white">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">SL</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Semester</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Title</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Reason</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Remarks</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Attachment</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">SL</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Semester</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Title</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Reason</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Remarks</th>
+                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Attachment</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
@@ -627,20 +627,22 @@ const MeetingWithStudent = () => {
                                         <React.Fragment key={meeting.id}>
                                             <tr
                                                 key={meeting.id}
-                                                className={`hover:bg-teal-50 transition-colors duration-150 cursor-pointer ${expandedRow === meeting.id ? 'bg-teal-50' : ''
+                                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
+                                                    ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                    : 'bg-white hover:bg-teal-50'
                                                     }`}
                                                 onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                             >
-                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{index + 1}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.semester}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.title}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap text-sm">{meeting.reason}</td>
-                                                <td className="px-6 py-3 text-sm">
+                                                <td className="px-6 py-3 whitespace-nowrap">{index + 1}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
+                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
+                                                <td className="px-6 py-3">
                                                     {meeting.remarks ? (
                                                         <span className="line-clamp-1">{meeting.remarks}</span>
                                                     ) : '-'}
                                                 </td>
-                                                <td className="px-6 py-3 text-sm">
+                                                <td className="px-6 py-3">
                                                     {meeting.file_name ? (
                                                         <button
                                                             onClick={(e) => {
@@ -670,9 +672,9 @@ const MeetingWithStudent = () => {
                                                             className="overflow-hidden"
                                                         >
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <h4 className="font-bold text-teal-800 mb-2">Meeting Details:</h4>
+                                                                <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                                    <div className="space-y-2">
+                                                                    <div className="space-y-1.5">
                                                                         <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
                                                                         <p><span className="font-semibold">Title:</span> {meeting.title}</p>
