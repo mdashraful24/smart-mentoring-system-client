@@ -9,6 +9,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 
+// Breakpoint constants
+const LG_BREAKPOINT = 1024; // Large screens (lg in Tailwind)
+const MD_BREAKPOINT = 768;   // Medium screens (md in Tailwind)
+
 const OpenDiscussion = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
@@ -207,7 +211,7 @@ const OpenDiscussion = () => {
     // Handle window resize
     useEffect(() => {
         const handleResize = () => {
-            if (window.innerWidth >= 768) setIsSidebarOpen(true);
+            if (window.innerWidth >= LG_BREAKPOINT) setIsSidebarOpen(true);
         };
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
@@ -266,7 +270,7 @@ const OpenDiscussion = () => {
         setSelectedUser(userToChatWith);
         setActiveConversation(generateConversationId(user.email, userToChatWith.email));
         setSearchTerm('');
-        if (window.innerWidth < 768) setIsSidebarOpen(false);
+        if (window.innerWidth < LG_BREAKPOINT) setIsSidebarOpen(false);
     };
 
     const handleKeyPress = (e) => {
@@ -290,20 +294,20 @@ const OpenDiscussion = () => {
             <div className="flex h-[calc(100vh-100px)] bg-gray-100 overflow-hidden">
                 {/* Sidebar */}
                 <AnimatePresence>
-                    {(isSidebarOpen || window.innerWidth >= 768) && (
+                    {(isSidebarOpen || window.innerWidth >= LG_BREAKPOINT) && (
                         <motion.div
                             initial={{ x: -300, opacity: 0 }}
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: -300, opacity: 0 }}
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            className="fixed md:relative z-20 w-4/5 md:w-72 lg:w-1/4 bg-white border-r border-gray-200 h-full shadow-lg pb-14 md:pb-0"
+                            className="fixed lg:relative z-20 w-80 lg:w-1/4 bg-white border-r border-gray-200 h-full shadow-lg pb-16 lg:pb-0"
                         >
-                            <div className="p-4 h-full flex flex-col">
+                            <div className="px-5 py-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="text-xl font-bold text-gray-800">Open Discussion</h2>
                                     <button
                                         onClick={toggleSidebar}
-                                        className="md:hidden p-2 rounded-full hover:bg-gray-100 transition-colors"
+                                        className="lg:hidden p-2 rounded-full hover:bg-gray-100 transition-colors"
                                     >
                                         <FiChevronLeft className="w-6 h-6" />
                                     </button>
@@ -411,7 +415,7 @@ const OpenDiscussion = () => {
                             >
                                 <button
                                     onClick={toggleSidebar}
-                                    className="md:hidden mr-2 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                                    className="lg:hidden mr-2 p-2 rounded-full hover:bg-gray-100 transition-colors"
                                 >
                                     <FiMenu className="w-5 h-5 text-gray-600" />
                                 </button>
@@ -438,7 +442,7 @@ const OpenDiscussion = () => {
                                 onScroll={handleScroll}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="flex-1 p-4 overflow-y-auto bg-gradient-to-b from-gray-50 to-gray-100"
+                                className="flex-1 px-4 overflow-y-auto bg-gradient-to-b from-gray-50 to-gray-100"
                             >
                                 {messagesLoading ? (
                                     <div className="space-y-4">
@@ -472,7 +476,7 @@ const OpenDiscussion = () => {
                                                         initial={{ y: 20, opacity: 0 }}
                                                         animate={{ y: 0, opacity: 1 }}
                                                         transition={{ delay: 0.05 }}
-                                                        className={`lg:max-w-5xl mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+                                                        className={`lg:max-w-5xl mx-auto mb-4 px-1 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                                                     >
                                                         {!isCurrentUser && (
                                                             <div>
@@ -486,7 +490,7 @@ const OpenDiscussion = () => {
 
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
-                                                            className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg relative shadow-sm ${isCurrentUser
+                                                            className={`max-w-60 md:max-w-md px-4 py-2 rounded-lg relative shadow-sm ${isCurrentUser
                                                                 ? 'bg-[#DCF8C6] rounded-tr-none'
                                                                 : 'bg-white border border-gray-200 rounded-tl-none'
                                                                 }`}
@@ -595,7 +599,7 @@ const OpenDiscussion = () => {
                         >
                             <button
                                 onClick={toggleSidebar}
-                                className="md:hidden absolute left-4 top-20 p-3 rounded-full bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors"
+                                className="lg:hidden absolute left-4 top-20 p-3 rounded-full bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors"
                             >
                                 <FiMenu className="w-6 h-6 text-gray-600" />
                             </button>
