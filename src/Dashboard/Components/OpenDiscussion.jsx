@@ -472,7 +472,7 @@ const OpenDiscussion = () => {
                                                         initial={{ y: 20, opacity: 0 }}
                                                         animate={{ y: 0, opacity: 1 }}
                                                         transition={{ delay: 0.05 }}
-                                                        className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+                                                        className={`lg:max-w-5xl mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                                                     >
                                                         {!isCurrentUser && (
                                                             <div>
@@ -516,11 +516,11 @@ const OpenDiscussion = () => {
                                                                     {formatDhakaTime(message.created_at)}
                                                                 </p>
                                                                 {isCurrentUser && (
-                                                                    <span className={`ml-2 ${message.is_read ? 'text-blue-600' : 'text-gray-500'}`}>
+                                                                    <span className={`ml-1 ${message.is_read ? 'text-blue-600' : 'text-gray-500'}`}>
                                                                         {message.is_read ? (
                                                                             <PiChecksBold />
                                                                         ) : (
-                                                                            <PiCheckBold />
+                                                                            <PiCheckBold className='text-[14px]'/>
                                                                         )}
                                                                     </span>
                                                                 )}
