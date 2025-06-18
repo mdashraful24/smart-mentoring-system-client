@@ -10,8 +10,8 @@ import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 
 // Breakpoint constants
-const LG_BREAKPOINT = 1024; // Large screens (lg in Tailwind)
-const MD_BREAKPOINT = 768;   // Medium screens (md in Tailwind)
+const LG_BREAKPOINT = 1024; // Large screens
+const MD_BREAKPOINT = 768;   // Medium screens
 
 const OpenDiscussion = () => {
     const { user } = useContext(AuthContext);

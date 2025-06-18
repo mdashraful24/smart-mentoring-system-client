@@ -328,7 +328,7 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-5">
+            <div className="container mx-auto px-5 lg:px-0">
                 {/* Two Counselling Button */}
                 <div className="flex justify-center mb-5">
                     <div className="inline-flex rounded-lg shadow-sm overflow-hidden" role="group">
