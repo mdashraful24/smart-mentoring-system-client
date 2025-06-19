@@ -642,7 +642,7 @@ const MeetingWithGuardian = () => {
                             <table className="min-w-full text-sm border border-gray-200">
                                 <thead className="bg-teal-600 text-white">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">SL</th>
+                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Serial</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Semester</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Guardian Type</th>
                                         <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Reason</th>
