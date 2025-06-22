@@ -348,7 +348,7 @@ const OpenDiscussion = () => {
                                                 return (
                                                     <motion.div
                                                         key={userItem.user_id}
-                                                        whileHover={{ scale: 1.02 }}
+                                                        whileHover={{ scale: 1.01 }}
                                                         whileTap={{ scale: 0.98 }}
                                                         className={`p-3 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected
                                                             ? 'bg-teal-100'
