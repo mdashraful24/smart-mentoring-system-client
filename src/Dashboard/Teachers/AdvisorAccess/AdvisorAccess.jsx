@@ -3,8 +3,8 @@ import { useContext, useState } from 'react';
 import { FaUserGraduate, FaChalkboardTeacher, FaUserShield, FaCalendarAlt } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import useAxiosPublic from '../../Hooks/useAxiosPublic';
-import { AuthContext } from '../../Providers/AuthProviders';
+import useAxiosPublic from '../../../Hooks/useAxiosPublic';
+import { AuthContext } from '../../../Providers/AuthProviders';
 
 const AdvisorAccess = () => {
     const { user } = useContext(AuthContext);

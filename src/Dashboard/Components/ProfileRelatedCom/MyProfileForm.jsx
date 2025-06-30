@@ -1,10 +1,10 @@
 import { useState, useRef, useContext, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool } from "react-icons/fa";
-import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
-import { AuthContext } from "../../Providers/AuthProviders";
+import { AuthContext } from "../../../Providers/AuthProviders";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 

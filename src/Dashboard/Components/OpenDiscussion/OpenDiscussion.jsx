@@ -1,10 +1,10 @@
 import { useState, useRef, useContext, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import useAxiosSecure from '../../Hooks/useAxiosSecure';
-import { AuthContext } from '../../Providers/AuthProviders';
+import useAxiosSecure from '../../../Hooks/useAxiosSecure';
+import { AuthContext } from '../../../Providers/AuthProviders';
 import { Helmet } from 'react-helmet-async';
 import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
-import MessageSkeleton from '../../Shared/MessageSkeleton';
+import MessageSkeleton from './MessageSkeleton';
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';

@@ -4,21 +4,21 @@ import Login from "../Pages/Login";
 import Register from "../Pages/Register";
 import Dashboard from "../Pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
-import MyProfileEdit from "../Dashboard/Students/MyProfileEdit";
 import AuthProvider from "../Providers/AuthProviders";
-import MyProfile from "../Dashboard/Students/MyProfile";
-import MyProfileForm from "../Dashboard/Students/MyProfileForm";
+import MyProfile from "../Dashboard/Components/ProfileRelatedCom/MyProfile";
+import MyProfileEdit from "../Dashboard/Components/ProfileRelatedCom/MyProfileEdit";
+import MyProfileForm from "../Dashboard/Components/ProfileRelatedCom/MyProfileForm";
 import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
 import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHistory";
-import CounsellingReports from "../Dashboard/Students/CounsellingReports";
-import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess";
-import HeadAccess from "../Dashboard/Teachers/HeadAccess";
-import StudentMonitoring from "../Dashboard/Teachers/StudentMonitoring";
+import CounsellingReports from "../Dashboard/Students/CounsellingReports/CounsellingReports";
 import DemoForm from "../WorkNeeds/DemoForm";
-import MeetingWithGuardian from "../Dashboard/Teachers/Meeting/MeetingWithGuardian";
-import MeetingWithStudent from "../Dashboard/Teachers/Meeting/MeetingWithStudent";
-import OpenDiscussion from "../Dashboard/Components/OpenDiscussion";
 import ErrorPage from "../Shared/ErrorPage/ErrorPage";
+import OpenDiscussion from "../Dashboard/Components/OpenDiscussion/OpenDiscussion";
+import HeadAccess from "../Dashboard/Teachers/HeadAccess/HeadAccess";
+import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess/AdvisorAccess";
+import StudentMonitoring from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/StudentMonitoring";
+import MeetingWithStudent from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
+import MeetingWithGuardian from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
 
 const router = createBrowserRouter([
   {

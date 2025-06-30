@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { Tooltip } from 'react-tooltip';
 import { useContext, useState } from 'react';
-import { AuthContext } from '../../Providers/AuthProviders';
-import useAxiosSecure from '../../Hooks/useAxiosSecure';
+import { AuthContext } from '../../../Providers/AuthProviders';
+import useAxiosSecure from '../../../Hooks/useAxiosSecure';
 import {
     FaEnvelope, FaPhone, FaIdCard, FaBook, FaTint, FaVenusMars,
     FaBirthdayCake, FaHeart, FaPray, FaGlobe, FaUser, FaUserTie,
