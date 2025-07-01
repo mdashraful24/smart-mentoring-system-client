@@ -12,39 +12,41 @@ const StudentLayout = () => {
 
     return (
         <>
+            {/* Common links for all roles */}
+            <li>
+                <NavLink
+                    to="/"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                        }`
+                    }>My Profile
+                </NavLink>
+            </li>
+            <li>
+                <NavLink
+                    to="/studentProfileEdit"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                        }`
+                    }> Profile Edit
+                </NavLink>
+            </li>
+            <li>
+                <NavLink
+                    to="/studentForm"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                        }`
+                    }> Profile Update
+                </NavLink>
+            </li>
+
             {/* Show student layout items if user role is "student" */}
             {user?.role === "student" && (
                 <>
-                    <li>
-                        <NavLink
-                            to="/"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }>My Profile
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/studentProfileEdit"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Profile Edit
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/studentForm"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Profile Update
-                        </NavLink>
-                    </li>
                     <li className="relative">
                         <NavLink
                             to="/counsellingReports"
@@ -67,36 +69,6 @@ const StudentLayout = () => {
             {/* Show teacher layout items if user role is "teacher" */}
             {user?.role === "teacher" && (
                 <>
-                    <li>
-                        <NavLink
-                            to="/assign-student"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Assign Student
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/reassign-student"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Reassign Student
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/deanAccess"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Dean Access
-                        </NavLink>
-                    </li>
                     <li>
                         <NavLink
                             to="/headAccess"
