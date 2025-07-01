@@ -37,25 +37,6 @@ const MyProfileEdit = () => {
         { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
     ];
 
-    // Helper function to generate seasonal semesters (Spring 2025, Fall 2025...)
-    // const generateSeasonalSemesters = (yearsToShow = 3) => {
-    //     const currentYear = new Date().getFullYear();
-    //     const seasons = ["Spring", "Summer", "Fall"];
-    //     const semesters = [];
-
-    //     for (let i = 0; i < yearsToShow; i++) {
-    //         const year = currentYear + i;
-    //         seasons.forEach(season => {
-    //             semesters.push({
-    //                 value: `${season} ${year}`,
-    //                 label: `${season} ${year}`
-    //             });
-    //         });
-    //     }
-
-    //     return semesters;
-    // };
-
     // Generate Automatically Semester
     const generateSeasonalSemesters = () => {
         const currentYear = new Date().getFullYear();
@@ -217,8 +198,8 @@ const MyProfileEdit = () => {
     const validate = () => {
         const newErrors = {};
         if (!student.first_name?.trim()) newErrors.firstName = 'First name is required';
-        if (!student.last_name?.trim()) newErrors.lastName = 'Last name is required';
-        if (!student.nick_name?.trim()) newErrors.nickName = 'Nick name is required';
+        // if (!student.last_name?.trim()) newErrors.lastName = 'Last name is required';
+        // if (!student.nick_name?.trim()) newErrors.nickName = 'Nick name is required';
         if (!student.email?.trim()) {
             newErrors.email = 'Email is required';
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email)) {

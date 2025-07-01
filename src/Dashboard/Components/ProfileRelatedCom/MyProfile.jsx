@@ -15,7 +15,12 @@ import { IoMdClose } from 'react-icons/io';
 import { MdBloodtype } from "react-icons/md";
 
 // Helper function to display data or N/A
-const displayData = (value) => value || 'N/A';
+// const displayData = (value) => value || 'N/A';
+const displayData = (value) => {
+    if (value === undefined || value === null) return 'N/A';
+    if (value === '') return ' ';
+    return value;
+};
 
 // All icons, label, value control
 const InfoRow = ({ icon, label, value }) => (
