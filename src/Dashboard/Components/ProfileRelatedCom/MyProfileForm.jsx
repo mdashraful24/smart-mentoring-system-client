@@ -23,7 +23,6 @@ const MyProfileForm = () => {
     const checkAllFieldsFilled = (data) => {
         const requiredFields = [
             'first_name',
-            'last_name',
             'phone_number',
             'date_of_birth',
             'gender',
@@ -234,6 +233,45 @@ const MyProfileForm = () => {
     const nationalities = ["Bangladeshi", "Other"];
     const studentLevels = ["Undergraduate", "Graduate", "Diploma"];
 
+    // Generate Automatically Semester
+    const generateSemesters = () => {
+        const currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth();
+        const START_YEAR = 2008;
+        const seasons = ['Spring', 'Summer', 'Fall'];
+
+        // Determine current season
+        let currentSeason;
+        if (currentMonth >= 1 && currentMonth <= 4) {
+            currentSeason = 'Spring';
+        } else if (currentMonth >= 5 && currentMonth <= 8) {
+            currentSeason = 'Summer';
+        } else {
+            currentSeason = 'Fall';
+        }
+
+        const semesters = [];
+
+        for (let year = currentYear + 1; year >= START_YEAR; year--) {
+            let seasonsForYear = [...seasons].reverse(); // Fall first
+
+            for (let season of seasonsForYear) {
+                let isCurrent = year === currentYear && season === currentSeason;
+
+                // Only include up to current year + 1
+                if (year > currentYear + 1) continue;
+
+                semesters.push({
+                    value: `${season} ${year}`,
+                    label: `${season} ${year}`,
+                    isCurrent
+                });
+            }
+        }
+
+        return semesters;
+    };
+
     // Departments and semesters based on student level
     const departments = {
         "Undergraduate": [
@@ -260,22 +298,6 @@ const MyProfileForm = () => {
             "Diploma in Business",
             "Diploma in Computer Applications"
         ]
-    };
-
-    // Helper function to generate semesters
-    const generateSemesters = (yearsToShow = 3) => {
-        const currentYear = new Date().getFullYear();
-        const seasons = ["Spring", "Summer", "Fall"];
-        const semesters = [];
-
-        for (let i = 0; i < yearsToShow; i++) {
-            const year = currentYear + i;
-            seasons.forEach(season => {
-                semesters.push(`${season} ${year}`);
-            });
-        }
-
-        return semesters;
     };
 
     const semesters = {
@@ -343,7 +365,7 @@ const MyProfileForm = () => {
                 nidImage: imageUrl
             });
 
-            console.log("Form submitted successfully:", response.data);
+            // console.log("Form submitted successfully:", response.data);
             toast.success("Profile information saved successfully!");
             setAllFieldsFilled(true);
             navigate("/");
@@ -884,12 +906,13 @@ const MyProfileForm = () => {
                                                     <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
                                                         {availableSemesters.map((semester) => (
                                                             <div
-                                                                key={semester}
-                                                                onClick={() => handleSemesterSelect(semester)}
+                                                                key={semester.value}
+                                                                onClick={() => handleSemesterSelect(semester.value)}
                                                                 className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
                                                                     }`}
                                                             >
-                                                                {semester}
+                                                                {semester.label}
+                                                                {/* {semester.isCurrent && " (Current)"} */}
                                                             </div>
                                                         ))}
                                                     </div>

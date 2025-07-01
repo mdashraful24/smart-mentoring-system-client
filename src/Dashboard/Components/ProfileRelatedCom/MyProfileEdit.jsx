@@ -38,19 +38,58 @@ const MyProfileEdit = () => {
     ];
 
     // Helper function to generate seasonal semesters (Spring 2025, Fall 2025...)
-    const generateSeasonalSemesters = (yearsToShow = 3) => {
+    // const generateSeasonalSemesters = (yearsToShow = 3) => {
+    //     const currentYear = new Date().getFullYear();
+    //     const seasons = ["Spring", "Summer", "Fall"];
+    //     const semesters = [];
+
+    //     for (let i = 0; i < yearsToShow; i++) {
+    //         const year = currentYear + i;
+    //         seasons.forEach(season => {
+    //             semesters.push({
+    //                 value: `${season} ${year}`,
+    //                 label: `${season} ${year}`
+    //             });
+    //         });
+    //     }
+
+    //     return semesters;
+    // };
+
+    // Generate Automatically Semester
+    const generateSeasonalSemesters = () => {
         const currentYear = new Date().getFullYear();
-        const seasons = ["Spring", "Summer", "Fall"];
+        const currentMonth = new Date().getMonth();
+        const START_YEAR = 2008;
+        const seasons = ['Spring', 'Summer', 'Fall'];
+
+        // Determine current season
+        let currentSeason;
+        if (currentMonth >= 1 && currentMonth <= 4) {
+            currentSeason = 'Spring';
+        } else if (currentMonth >= 5 && currentMonth <= 8) {
+            currentSeason = 'Summer';
+        } else {
+            currentSeason = 'Fall';
+        }
+
         const semesters = [];
 
-        for (let i = 0; i < yearsToShow; i++) {
-            const year = currentYear + i;
-            seasons.forEach(season => {
+        for (let year = currentYear + 1; year >= START_YEAR; year--) {
+            let seasonsForYear = [...seasons].reverse(); // Fall first
+
+            for (let season of seasonsForYear) {
+                let isCurrent = year === currentYear && season === currentSeason;
+
+                // Only include up to current year + 1
+                if (year > currentYear + 1) continue;
+
                 semesters.push({
                     value: `${season} ${year}`,
-                    label: `${season} ${year}`
+                    label: `${season} ${year}`,
+                    isCurrent
                 });
-            });
+            }
         }
 
         return semesters;
@@ -144,7 +183,7 @@ const MyProfileEdit = () => {
     // Patch user info
     const mutation = useMutation({
         mutationFn: (updatedStudent) => {
-            console.log(updatedStudent)
+            // console.log(updatedStudent)
             return axiosSecure.patch(`/users/${updatedStudent.user_id}`, updatedStudent);
         },
         onSuccess: () => {
