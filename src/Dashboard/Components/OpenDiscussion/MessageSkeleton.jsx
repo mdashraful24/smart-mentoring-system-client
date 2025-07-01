@@ -1,6 +1,6 @@
 const MessageSkeleton = () => {
     return (
-        <div className="space-y-4">
+        <div className="space-y-4 lg:max-w-5xl mx-auto pt-3">
             {/* Date skeleton */}
             <div className="flex justify-center">
                 <div className="bg-gray-200 h-6 w-24 rounded-full animate-pulse"></div>
