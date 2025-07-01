@@ -228,7 +228,7 @@ const MyProfileForm = () => {
     };
 
     const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
-    const genders = ["Male", "Female", "Other"];
+    const genders = ["Male", "Female"];
     const maritalStatuses = ["Single", "Married"];
     const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
@@ -397,12 +397,12 @@ const MyProfileForm = () => {
                 <title>Student Information Form | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-3 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-2 shadow-md">
                 Student Information Form
             </h2>
 
             <div className="px-5 bg-gray-100 mt-10">
-                <div className="bg-white max-w-5xl mx-auto rounded-lg shadow-md p-5">
+                <div className="bg-white max-w-7xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}
                         <div ref={personalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
@@ -415,11 +415,11 @@ const MyProfileForm = () => {
                             </div>
 
                             {openSections.personalInfo && (
-                                <div className="p-6 space-y-6">
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10">
+                                <div className="p-4 space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
                                         {/* First Name */}
                                         <div>
-                                            <label className="block">First Name</label>
+                                            <label className="block font-medium">First Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -433,7 +433,7 @@ const MyProfileForm = () => {
 
                                         {/* Last Name */}
                                         <div>
-                                            <label className="block">Last Name</label>
+                                            <label className="block font-medium">Last Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -447,7 +447,7 @@ const MyProfileForm = () => {
 
                                         {/* Nick Name (Optional) */}
                                         <div>
-                                            <label className="block">Nick Name (Optional)</label>
+                                            <label className="block font-medium">Nick Name (Optional)</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -462,10 +462,10 @@ const MyProfileForm = () => {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
                                         {/* Email */}
                                         <div>
-                                            <label className="block">Email</label>
+                                            <label className="block font-medium">Email</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="email"
@@ -478,7 +478,7 @@ const MyProfileForm = () => {
 
                                         {/* Phone Number */}
                                         <div>
-                                            <label className="block">Phone Number</label>
+                                            <label className="block font-medium">Phone Number</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -492,7 +492,7 @@ const MyProfileForm = () => {
 
                                         {/* Date of Birth */}
                                         <div>
-                                            <label className="block">Date of Birth <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Date of Birth <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="date"
@@ -506,10 +506,10 @@ const MyProfileForm = () => {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* Present Address */}
                                         <div>
-                                            <label className="block">Present Address <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Present Address <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("presentAddress", { required: "Present address is required" })}
@@ -528,7 +528,7 @@ const MyProfileForm = () => {
 
                                         {/* Permanent Address */}
                                         <div>
-                                            <label className="block">Permanent Address <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Permanent Address <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     {...register("permanentAddress", { required: "Permanent address is required" })}
@@ -548,8 +548,8 @@ const MyProfileForm = () => {
 
                                     {/* Gender */}
                                     <div>
-                                        <label className="block">Gender <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-3 gap-3 mt-2">
+                                        <label className="block font-medium">Gender <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-4 gap-3 mt-2">
                                             {genders.map((gender) => (
                                                 <div key={gender} className="flex items-center">
                                                     <input
@@ -578,9 +578,9 @@ const MyProfileForm = () => {
                                     {/* Blood Group */}
                                     <div>
                                         <div className="flex items-center mb-3">
-                                            <label className="block">Blood Group <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Blood Group <span className="text-red-500">*</span></label>
                                         </div>
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                        <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
                                             {bloodGroups.map((group) => (
                                                 <div key={group} className="flex items-center">
                                                     <input
@@ -607,7 +607,7 @@ const MyProfileForm = () => {
 
                                     {/* Marital Status */}
                                     <div>
-                                        <label className="block">Marital Status <span className="text-red-500">*</span></label>
+                                        <label className="block font-medium">Marital Status <span className="text-red-500">*</span></label>
                                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
                                             {maritalStatuses.map((status) => (
                                                 <div key={status} className="flex items-center">
@@ -636,8 +636,8 @@ const MyProfileForm = () => {
 
                                     {/* Religion */}
                                     <div>
-                                        <label className="block">Religion <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-2">
+                                        <label className="block font-medium">Religion <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-2">
                                             {religions.map((religion) => (
                                                 <div key={religion} className="flex items-center">
                                                     <input
@@ -664,7 +664,7 @@ const MyProfileForm = () => {
 
                                     {/* Nationality */}
                                     <div>
-                                        <label className="block">Nationality <span className="text-red-500">*</span></label>
+                                        <label className="block font-medium">Nationality <span className="text-red-500">*</span></label>
                                         <div className="grid grid-cols-2 gap-3 mt-2">
                                             {nationalities.map((nationality) => (
                                                 <div key={nationality} className="flex items-center">
@@ -693,7 +693,7 @@ const MyProfileForm = () => {
 
                                     {/* Social Network ID (Optional) */}
                                     <div>
-                                        <label className="block">Social Network ID (Optional)</label>
+                                        <label className="block font-medium">Social Network ID (Optional)</label>
                                         <div className="flex items-center border-b border-teal-800">
                                             <input
                                                 type="text"
@@ -721,11 +721,11 @@ const MyProfileForm = () => {
                             </div>
 
                             {openSections.academicInfo && (
-                                <div className="p-6 space-y-6">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                <div className="p-4 space-y-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         {/* User ID */}
                                         <div>
-                                            <label className="block">Student ID</label>
+                                            <label className="block font-medium">Student ID</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -738,7 +738,7 @@ const MyProfileForm = () => {
 
                                         {/* Role */}
                                         <div>
-                                            <label className="block">Role</label>
+                                            <label className="block font-medium">Role</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -751,7 +751,7 @@ const MyProfileForm = () => {
 
                                         {/* Mentor Name Input */}
                                         <div>
-                                            <label className="block">Mentor Name <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mentor Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -768,10 +768,10 @@ const MyProfileForm = () => {
                                     </div>
 
                                     {/* ID Card Dates */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* ID Card Issue Date */}
                                         <div>
-                                            <label className="block">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">ID Card Issue Date <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="date"
@@ -786,7 +786,7 @@ const MyProfileForm = () => {
 
                                         {/* ID Card Expiry Date */}
                                         <div>
-                                            <label className="block">ID Card Expiry Date <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">ID Card Expiry Date <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="date"
@@ -802,8 +802,8 @@ const MyProfileForm = () => {
 
                                     {/* Student Level */}
                                     <div>
-                                        <label className="block">Student Level <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-2">
+                                        <label className="block font-medium">Student Level <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-10 mt-2">
                                             {studentLevels.map((level) => (
                                                 <div key={level} className="flex items-center">
                                                     <input
@@ -837,11 +837,11 @@ const MyProfileForm = () => {
                                     </div>
 
                                     {/* Department Semester */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-10">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* Department Dropdown */}
                                         {getValues("studentLevel") && (
                                             <div className="relative">
-                                                <label className="block">Department <span className="text-red-500">*</span></label>
+                                                <label className="block font-medium">Department <span className="text-red-500">*</span></label>
                                                 <div
                                                     onClick={() => setIsDepartmentOpen(!isDepartmentOpen)}
                                                     className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
@@ -872,7 +872,7 @@ const MyProfileForm = () => {
                                         {/* Semester Dropdown */}
                                         {availableSemesters.length > 0 && (
                                             <div className="relative">
-                                                <label className="block">Semester <span className="text-red-500">*</span></label>
+                                                <label className="block font-medium">Semester <span className="text-red-500">*</span></label>
                                                 <div
                                                     onClick={() => setIsSemesterOpen(!isSemesterOpen)}
                                                     className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
@@ -915,11 +915,11 @@ const MyProfileForm = () => {
                             </div>
 
                             {openSections.familyInfo && (
-                                <div className="p-6 space-y-10">
+                                <div className="p-4 space-y-6">
                                     {/* Father's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block">Father's Name <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Father's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -937,7 +937,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -961,7 +961,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Father's Occupation <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Father's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -980,9 +980,9 @@ const MyProfileForm = () => {
                                     </div>
 
                                     {/* Mother's Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block">Mother's Name <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mother's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1000,7 +1000,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1024,7 +1024,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Mother's Occupation <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mother's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1043,9 +1043,9 @@ const MyProfileForm = () => {
                                     </div>
 
                                     {/* Local Guardian Information */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block">Local Guardian's Name <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Local Guardian's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1065,7 +1065,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1089,7 +1089,7 @@ const MyProfileForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block">Local Guardian's Occupation <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Local Guardian's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -1121,10 +1121,10 @@ const MyProfileForm = () => {
                             </div>
 
                             {openSections.documents && (
-                                <div className="p-6">
+                                <div className="p-4">
                                     {/* NID Image Upload */}
                                     <div>
-                                        <label className="block mb-2">NID/Birth Certificate Upload <span className="text-red-500">*</span></label>
+                                        <label className="block font-medium mb-2">NID/Birth Certificate Upload <span className="text-red-500">*</span></label>
                                         <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-800 rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                                             <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                                 <FaCloudUploadAlt className="w-8 h-8 mb-3 text-teal-800" />
