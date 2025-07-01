@@ -2,23 +2,23 @@ import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../Layouts/MainLayout";
 import Login from "../Pages/Login";
 import Register from "../Pages/Register";
-import Dashboard from "../Pages/Dashboard";
 import PrivateRoute from "./PrivateRoute";
 import AuthProvider from "../Providers/AuthProviders";
-import MyProfile from "../Dashboard/Components/ProfileRelatedCom/MyProfile";
-import MyProfileEdit from "../Dashboard/Components/ProfileRelatedCom/MyProfileEdit";
-import MyProfileForm from "../Dashboard/Components/ProfileRelatedCom/MyProfileForm";
-import CourseCounselling from "../Dashboard/Teachers/Counselling/CourseCounselling";
-import CounselingHistory from "../Dashboard/Teachers/Counselling/CounselingHistory";
-import CounsellingReports from "../Dashboard/Students/CounsellingReports/CounsellingReports";
 import DemoForm from "../WorkNeeds/DemoForm";
 import ErrorPage from "../Shared/ErrorPage/ErrorPage";
-import OpenDiscussion from "../Dashboard/Components/OpenDiscussion/OpenDiscussion";
-import HeadAccess from "../Dashboard/Teachers/HeadAccess/HeadAccess";
-import AdvisorAccess from "../Dashboard/Teachers/AdvisorAccess/AdvisorAccess";
-import StudentMonitoring from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/StudentMonitoring";
-import MeetingWithStudent from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
-import MeetingWithGuardian from "../Dashboard/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
+import Dashboard from "../Components/ComComponents/Dashboard/Dashboard";
+import OpenDiscussion from "../Components/ComComponents/OpenDiscussion/OpenDiscussion";
+import MyProfile from "../Components/ComComponents/ProfileRelatedCom/MyProfile";
+import MyProfileEdit from "../Components/ComComponents/ProfileRelatedCom/MyProfileEdit";
+import MyProfileForm from "../Components/ComComponents/ProfileRelatedCom/MyProfileForm";
+import CounsellingReports from "../Components/Students/CounsellingReports/CounsellingReports";
+import CourseCounselling from "../Components/Teachers/Counselling/CourseCounselling";
+import CounselingHistory from "../Components/Teachers/Counselling/CounselingHistory";
+import HeadAccess from "../Components/Teachers/HeadAccess/HeadAccess";
+import AdvisorAccess from "../Components/Teachers/AdvisorAccess/AdvisorAccess";
+import StudentMonitoring from "../Components/Teachers/AdvisorAccess/StudentsMonitor/StudentMonitoring";
+import MeetingWithGuardian from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
+import MeetingWithStudent from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
 
 const router = createBrowserRouter([
   {
