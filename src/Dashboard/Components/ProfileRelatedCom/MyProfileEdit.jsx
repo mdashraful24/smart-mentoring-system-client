@@ -36,7 +36,7 @@ const MyProfileEdit = () => {
         { value: "Business Administration", label: "Business Administration" },
         { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
     ];
-    
+
     // Helper function to generate seasonal semesters (Spring 2025, Fall 2025...)
     const generateSeasonalSemesters = (yearsToShow = 3) => {
         const currentYear = new Date().getFullYear();
@@ -80,9 +80,7 @@ const MyProfileEdit = () => {
     // Marital Status
     const maritalStatusOptions = [
         { value: "Single", label: "Single" },
-        { value: "Married", label: "Married" },
-        { value: "Divorced", label: "Divorced" },
-        { value: "Widowed", label: "Widowed" }
+        { value: "Married", label: "Married" }
     ];
 
     // Updated state to match API response structure
@@ -456,16 +454,17 @@ const MyProfileEdit = () => {
 
             <div className="max-w-7xl mx-auto">
                 <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md overflow-hidden">
-                    <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-6 text-white">
-                        <h1 className="text-2xl font-bold flex items-center">
+                    <div className="bg-gradient-to-r from-teal-700 to-teal-900 px-4 py-2 text-white">
+                        <h1 className="text-xl md:text-2xl font-bold flex items-center">
                             <FiUser className="mr-2" />
                             {/* Edit Student Profile */}
                             Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile
                         </h1>
-                        <p className="text-teal-100 mt-1">Update your personal and academic information</p>
+                        <p className="text-sm md:text-base text-teal-100 mt-1">Update your personal and academic information</p>
                     </div>
 
                     <div className="p-6 lg:p-10">
+                        {/* Personal Info */}
                         <div className="lg:flex gap-10 mb-8">
                             <div className="lg:w-1/4 mb-6 md:mb-10 lg:mb-0">
                                 {/* Left side image */}
@@ -524,13 +523,13 @@ const MyProfileEdit = () => {
                                     <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
                                         {/* First Name */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                            <label className="block font-medium">First Name</label>
                                             <input
                                                 type="text"
                                                 name="first_name"
                                                 value={student.first_name || ''}
                                                 onChange={handleChange}
-                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-500' : 'border-gray-300'}`}
+                                                className={`w-full py-1 border-b-2 focus:border-teal-500 focus:outline-none ${errors.firstName ? 'border-red-600' : 'border-gray-400'}`}
                                             />
                                             {errors.firstName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
@@ -539,13 +538,13 @@ const MyProfileEdit = () => {
 
                                         {/* Last Name */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                            <label className="block font-medium">Last Name</label>
                                             <input
                                                 type="text"
                                                 name="last_name"
                                                 value={student.last_name || ''}
                                                 onChange={handleChange}
-                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-300'}`}
+                                                className={`w-full py-1 border-b-2 focus:border-teal-500 focus:outline-none ${errors.lastName ? 'border-red-500' : 'border-gray-400'}`}
                                             />
                                             {errors.lastName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
@@ -554,13 +553,13 @@ const MyProfileEdit = () => {
 
                                         {/* Nick Name */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Nick Name</label>
+                                            <label className="block font-medium">Nick Name</label>
                                             <input
                                                 type="text"
                                                 name="nick_name"
                                                 value={student.nick_name || ''}
                                                 onChange={handleChange}
-                                                className={`w-full p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.nickName ? 'border-red-500' : 'border-gray-300'}`}
+                                                className={`w-full py-1 border-b-2 focus:border-teal-500 focus:outline-none ${errors.nickName ? 'border-red-500' : 'border-gray-400'}`}
                                             />
                                             {errors.nickName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.nickName}</p>
@@ -568,13 +567,13 @@ const MyProfileEdit = () => {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                         {/* Email */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                                            <label className="block font-medium">Email</label>
                                             <div className="relative">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <FiMail className="text-gray-400" />
+                                                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                                                    <FiMail className="text-gray-600" />
                                                 </div>
                                                 <input
                                                     type="email"
@@ -582,7 +581,7 @@ const MyProfileEdit = () => {
                                                     value={student.email || ''}
                                                     onChange={handleChange}
                                                     readOnly
-                                                    className={`w-full pl-10 p-2 border-b-2 focus:outline-none cursor-not-allowed ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
+                                                    className={`w-full pl-7 py-1 border-b-2 focus:outline-none cursor-not-allowed ${errors.email ? 'border-red-500' : 'border-gray-400'}`}
                                                 />
                                             </div>
                                             {errors.email && (
@@ -592,17 +591,17 @@ const MyProfileEdit = () => {
 
                                         {/* Phone Number */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                                            <label className="block font-medium">Phone</label>
                                             <div className="relative">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <FiPhone className="text-gray-400" />
+                                                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                                                    <FiPhone className="text-gray-600" />
                                                 </div>
                                                 <input
                                                     type="tel"
                                                     name="phone_number"
                                                     value={student.phone_number || ''}
                                                     onChange={handleChange}
-                                                    className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'}`}
+                                                    className={`w-full pl-7 py-1 border-b-2 focus:border-teal-500 focus:outline-none ${errors.phoneNumber ? 'border-red-500' : 'border-gray-400'}`}
                                                 />
                                             </div>
                                             {errors.phoneNumber && (
@@ -612,17 +611,17 @@ const MyProfileEdit = () => {
 
                                         {/* Birthday */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+                                            <label className="block font-medium">Date of Birth</label>
                                             <div className="relative">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                                    <FiCalendar className="text-gray-400" />
+                                                <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                                                    <FiCalendar className="text-gray-600" />
                                                 </div>
                                                 <input
                                                     type="date"
                                                     name="date_of_birth"
                                                     value={student.date_of_birth || ''}
                                                     onChange={handleChange}
-                                                    className={`w-full pl-10 p-2 border-b-2 focus:border-teal-500 focus:outline-none ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-300'}`}
+                                                    className={`w-full pl-7 py-1 border-b-2 focus:border-teal-500 focus:outline-none ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-400'}`}
                                                 />
                                             </div>
                                             {errors.dateOfBirth && (
@@ -632,7 +631,7 @@ const MyProfileEdit = () => {
 
                                         {/* Gender */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                            <label className="block font-medium">Gender</label>
                                             <CustomSelect
                                                 options={genderOptions}
                                                 value={student.gender || ''}
@@ -642,7 +641,7 @@ const MyProfileEdit = () => {
 
                                         {/* Blood Group */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Blood Group</label>
+                                            <label className="block font-medium">Blood Group</label>
                                             <CustomSelect
                                                 options={bloodGroupOptions}
                                                 value={student.blood_group || ''}
@@ -652,7 +651,7 @@ const MyProfileEdit = () => {
 
                                         {/* Marital Status */}
                                         <div>
-                                            <label className="block text-sm font-medium text-gray-700 mb-1">Marital Status</label>
+                                            <label className="block font-medium">Marital Status</label>
                                             <CustomSelect
                                                 options={maritalStatusOptions}
                                                 value={student.marital_status || ''}
@@ -664,31 +663,180 @@ const MyProfileEdit = () => {
                             </div>
                         </div>
 
+                        {/* Family Info */}
+                        <div className="mb-8">
+                            <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                                <FaUsers className="mr-2 text-teal-700" />
+                                Family Information
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                {/* Father's Name */}
+                                <div>
+                                    <label className="block font-medium">Father's Name</label>
+                                    <input
+                                        type="text"
+                                        name="fathers_name"
+                                        value={student.fathers_name || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Father's Phone */}
+                                <div>
+                                    <label className="block font-medium">Father's Phone</label>
+                                    <input
+                                        type="tel"
+                                        name="fathers_number"
+                                        value={student.fathers_number || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Father's Phone */}
+                                <div>
+                                    <label className="block font-medium">Father's Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="fathers_occupation"
+                                        value={student.fathers_occupation || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Mother's Name */}
+                                <div>
+                                    <label className="block font-medium">Mother's Name</label>
+                                    <input
+                                        type="text"
+                                        name="mothers_name"
+                                        value={student.mothers_name || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Mother's Phone */}
+                                <div>
+                                    <label className="block font-medium">Mother's Phone</label>
+                                    <input
+                                        type="tel"
+                                        name="mothers_number"
+                                        value={student.mothers_number || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Mother's Phone */}
+                                <div>
+                                    <label className="block font-medium">Mother's Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="mothers_occupation"
+                                        value={student.mothers_occupation || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Local Guardian */}
+                                <div>
+                                    <label className="block font-medium">Local Guardian</label>
+                                    <input
+                                        type="text"
+                                        name="local_guardian_name"
+                                        value={student.local_guardian_name || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Guardian's Phone */}
+                                <div>
+                                    <label className="block font-medium">Local Guardian Phone</label>
+                                    <input
+                                        type="tel"
+                                        name="local_guardian_number"
+                                        value={student.local_guardian_number || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Guardian's Phone */}
+                                <div>
+                                    <label className="block font-medium">Local Guardian Occupation</label>
+                                    <input
+                                        type="tel"
+                                        name="local_guardian_occupation"
+                                        value={student.local_guardian_occupation || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Address Info */}
+                        <div className="mb-8">
+                            <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
+                                <FaHome className="mr-2 text-teal-700" />
+                                Address Information
+                            </h2>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Present Address */}
+                                <div>
+                                    <label className="block font-medium">Present Address</label>
+                                    <input
+                                        name="present_address"
+                                        value={student.present_address || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+
+                                {/* Permanent Address */}
+                                <div>
+                                    <label className="block font-medium">Permanent Address</label>
+                                    <input
+                                        name="permanent_address"
+                                        value={student.permanent_address || ''}
+                                        onChange={handleChange}
+                                        className="w-full py-1 border-b-2 border-gray-400 focus:border-teal-500 focus:outline-none"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Academic Info */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaUniversity className="mr-2 text-teal-700" />
                                 Academic Information
                             </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {/* Student ID */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Student ID</label>
+                                    <label className="block font-medium">Student ID</label>
                                     <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <FaIdCard className="text-gray-400" />
+                                        <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
+                                            <FaIdCard className="text-gray-600" />
                                         </div>
                                         <input
                                             type="text"
                                             value={student.user_id || ''}
                                             readOnly
-                                            className="w-full pl-10 p-2 border-b-2 border-gray-300 focus:outline-none cursor-not-allowed"
+                                            className="w-full pl-7 py-1 border-b-2 border-gray-400 focus:outline-none cursor-not-allowed"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Department */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                                    <label className="block font-medium">Department</label>
                                     <CustomSelect
                                         options={departmentOptions}
                                         value={student.department || ''}
@@ -698,7 +846,7 @@ const MyProfileEdit = () => {
 
                                 {/* Semester */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Semester</label>
+                                    <label className="block font-medium">Semester</label>
                                     <CustomSelect
                                         options={semesterOptions}
                                         value={student.semester || ''}
@@ -708,161 +856,16 @@ const MyProfileEdit = () => {
                             </div>
                         </div>
 
-                        <div className="mb-8">
-                            <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                                <FaUsers className="mr-2 text-teal-700" />
-                                Family Information
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                                {/* Father's Name */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Father's Name</label>
-                                    <input
-                                        type="text"
-                                        name="fathers_name"
-                                        value={student.fathers_name || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Father's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Father's Phone</label>
-                                    <input
-                                        type="tel"
-                                        name="fathers_number"
-                                        value={student.fathers_number || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Father's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Father's Occupation</label>
-                                    <input
-                                        type="tel"
-                                        name="fathers_occupation"
-                                        value={student.fathers_occupation || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Mother's Name */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Name</label>
-                                    <input
-                                        type="text"
-                                        name="mothers_name"
-                                        value={student.mothers_name || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Mother's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Phone</label>
-                                    <input
-                                        type="tel"
-                                        name="mothers_number"
-                                        value={student.mothers_number || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Mother's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Mother's Occupation</label>
-                                    <input
-                                        type="tel"
-                                        name="mothers_occupation"
-                                        value={student.mothers_occupation || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Local Guardian */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian</label>
-                                    <input
-                                        type="text"
-                                        name="local_guardian_name"
-                                        value={student.local_guardian_name || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Guardian's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian Phone</label>
-                                    <input
-                                        type="tel"
-                                        name="local_guardian_number"
-                                        value={student.local_guardian_number || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Guardian's Phone */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Local Guardian Occupation</label>
-                                    <input
-                                        type="tel"
-                                        name="local_guardian_occupation"
-                                        value={student.local_guardian_occupation || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="mb-8">
-                            <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
-                                <FaHome className="mr-2 text-teal-700" />
-                                Address Information
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {/* Present Address */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Present Address</label>
-                                    <input
-                                        name="present_address"
-                                        value={student.present_address || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-
-                                {/* Permanent Address */}
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Permanent Address</label>
-                                    <input
-                                        name="permanent_address"
-                                        value={student.permanent_address || ''}
-                                        onChange={handleChange}
-                                        className="w-full p-2 border-b-2 border-gray-300 focus:border-teal-500 focus:outline-none"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-
+                        {/* Documentation */}
                         <div className="mb-8">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaFileAlt className="mr-2 text-teal-700" />
                                 Documents
                             </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                 {/* NID/Birth Certificate */}
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">NID/Birth Certificate</label>
+                                    <label className="block font-medium">NID/Birth Certificate</label>
                                     <div className="flex items-center">
                                         {isUploading ? (
                                             <div className="flex items-center">

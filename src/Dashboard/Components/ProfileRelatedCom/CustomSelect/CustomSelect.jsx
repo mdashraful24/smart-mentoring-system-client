@@ -27,7 +27,7 @@ const CustomSelect = ({ options, value, onChange, icon: Icon, className = '', er
         <div ref={selectRef} className={`relative ${className}`}>
             <button
                 type="button"
-                className={`w-full p-2 border-b-2 flex items-center justify-between ${error ? 'border-red-500' : 'border-gray-300'} focus:border-teal-500 focus:outline-none`}
+                className={`w-full py-1 border-b-2 flex items-center justify-between ${error ? 'border-red-500' : 'border-gray-400'} focus:border-teal-500 focus:outline-none`}
                 onClick={() => setIsOpen(!isOpen)}
             >
                 <div className="flex items-center">
