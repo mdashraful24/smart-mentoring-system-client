@@ -39,13 +39,13 @@ const Dashboard = () => {
       {
         label: 'Counselling Sessions',
         data: [12, 19, 15, 22, 18, 25, 28],
-        backgroundColor: 'rgba(79, 70, 229, 0.7)',
+        backgroundColor: 'rgba(19, 78, 74, 0.9)',
         borderRadius: 6
       },
       {
         label: 'Course Advising',
         data: [8, 12, 10, 14, 12, 15, 15],
-        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+        backgroundColor: 'rgba(79, 70, 229, 0.9)',
         borderRadius: 6
       }
     ]
@@ -58,13 +58,13 @@ const Dashboard = () => {
       {
         label: 'Messages Sent',
         data: [15, 12, 8, 14, 16, 5, 10],
-        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+        backgroundColor: 'rgba(59, 130, 246, 0.9)',
         borderRadius: 6
       },
       {
         label: 'Messages Received',
         data: [10, 8, 12, 9, 14, 3, 7],
-        backgroundColor: 'rgba(6, 182, 212, 0.7)',
+        backgroundColor: 'rgba(15, 118, 110, 0.9)',
         borderRadius: 6
       }
     ]
@@ -88,61 +88,62 @@ const Dashboard = () => {
         </Marquee>
       </div>
 
-      <div className="px-4 sm:px-6 lg:px-8 py-6">
+      <div className="px-5 py-6">
         {/* Main Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
           <StatCard
             title="Total Students"
             value={mockStats.totalStudents}
-            icon={<FaUserGraduate className="w-6 h-6" />}
+            icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
             trend="up"
             change="12%"
-            color="indigo"
             isVisible={isVisible}
           />
           <StatCard
             title="Under Mentorship"
             value={mockStats.studentsUnderMentor}
-            icon={<FaUserFriends className="w-6 h-6" />}
+            icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
             trend="up"
             change="8%"
-            color="blue"
             isVisible={isVisible}
           />
           <StatCard
             title="Counselled (30d)"
             value={mockStats.lastMonthCounselledStudents}
-            icon={<FaHandshake className="w-6 h-6" />}
+            icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
             trend="up"
             change="24%"
-            color="emerald"
             isVisible={isVisible}
           />
           <StatCard
             title="Messages Sent"
             value={mockStats.lastMonthMessagesSentToMentor}
-            icon={<FaComments className="w-6 h-6" />}
+            icon={<FaComments className="w-6 h-6 text-teal-300" />}
             trend="steady"
             change="2%"
-            color="pink"
             isVisible={isVisible}
           />
-          <MiniStatCard
+          <StatCard
             title="Course Advising"
             value={mockStats.lastMonthCourseCounsellingCompleted}
-            icon={<FaChartLine />}
-            color="emerald"
+            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
             description="Completed this month"
           />
-          <MiniStatCard
+          <StatCard
             title="Messages Received"
             value={mockStats.lastMonthMessagesReceived}
-            icon={<FaComments />}
-            color="cyan"
+            icon={<FaComments className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
             description="From students"
           />
+          {/* <MiniStatCard
+            title="Messages Received"
+            value={mockStats.lastMonthMessagesReceived}
+            icon={<FaComments className="w-5 h-5 text-teal-300" />}
+            isVisible={isVisible}
+            description="From students"
+          /> */}
         </div>
 
         {/* Charts Section */}
@@ -229,42 +230,7 @@ const Dashboard = () => {
 };
 
 // Enhanced Stat Card Component
-const StatCard = ({ title, value, icon, trend, change, color, isVisible }) => {
-  const colorClasses = {
-    indigo: {
-      bg: "bg-indigo-50",
-      text: "text-indigo-600",
-      iconBg: "bg-indigo-100",
-      iconColor: "text-indigo-600",
-      trendUp: "text-emerald-500",
-      trendDown: "text-red-500"
-    },
-    blue: {
-      bg: "bg-blue-50",
-      text: "text-blue-600",
-      iconBg: "bg-blue-100",
-      iconColor: "text-blue-600",
-      trendUp: "text-emerald-500",
-      trendDown: "text-red-500"
-    },
-    emerald: {
-      bg: "bg-emerald-50",
-      text: "text-emerald-600",
-      iconBg: "bg-emerald-100",
-      iconColor: "text-emerald-600",
-      trendUp: "text-emerald-500",
-      trendDown: "text-red-500"
-    },
-    pink: {
-      bg: "bg-cyan-50",
-      text: "text-cyan-600",
-      iconBg: "bg-cyan-100",
-      iconColor: "text-cyan-600",
-      trendUp: "text-emerald-600",
-      trendDown: "text-amber-600"
-    },
-  }[color];
-
+const StatCard = ({ title, value, icon, trend, change, isVisible }) => {
   const trendIcon = trend === "up" ? (
     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
@@ -280,12 +246,12 @@ const StatCard = ({ title, value, icon, trend, change, color, isVisible }) => {
   );
 
   return (
-    <div className={`rounded-xl shadow-sm overflow-hidden border border-gray-100 ${colorClasses.bg}`}>
+    <div className="rounded-xl shadow-sm overflow-hidden bg-gradient-to-br from-teal-900 to-gray-950">
       <div className="p-5">
         <div className="flex justify-between">
           <div>
-            <p className="text-sm font-medium text-gray-500">{title}</p>
-            <p className={`text-2xl font-bold ${colorClasses.text} mt-1`}>
+            <p className="text-sm font-medium text-teal-100">{title}</p>
+            <p className="text-2xl font-bold text-white mt-1">
               {isVisible ? (
                 <CountUp
                   end={value}
@@ -295,14 +261,17 @@ const StatCard = ({ title, value, icon, trend, change, color, isVisible }) => {
               ) : value}
             </p>
           </div>
-          <div className={`h-12 w-12 rounded-lg ${colorClasses.iconBg} flex items-center justify-center ${colorClasses.iconColor}`}>
+          <div className="h-12 w-12 rounded-lg bg-teal-800/30 flex items-center justify-center backdrop-blur-sm">
             {icon}
           </div>
         </div>
-        <div className={`mt-4 flex items-center text-sm ${trend === "up" ? colorClasses.trendUp : trend === "down" ? colorClasses.trendDown : "text-gray-500"}`}>
+        <div className={`mt-4 flex items-center text-sm ${trend === "up" ? "text-emerald-300" :
+            trend === "down" ? "text-amber-300" :
+              "text-teal-200"
+          }`}>
           {trendIcon}
           <span className="ml-1">{change}</span>
-          <span className="text-gray-500 ml-1">vs last month</span>
+          <span className="text-teal-200/80 ml-1">vs last month</span>
         </div>
       </div>
     </div>
@@ -310,37 +279,16 @@ const StatCard = ({ title, value, icon, trend, change, color, isVisible }) => {
 };
 
 // Mini Stat Card Component
-const MiniStatCard = ({ title, value, icon, color, isVisible, description }) => {
-  const colorClasses = {
-    indigo: {
-      bg: "bg-indigo-50",
-      text: "text-indigo-600",
-      iconBg: "bg-indigo-100",
-      iconColor: "text-indigo-600"
-    },
-    emerald: {
-      bg: "bg-emerald-50",
-      text: "text-emerald-600",
-      iconBg: "bg-emerald-100",
-      iconColor: "text-emerald-600"
-    },
-    cyan: {
-      bg: "bg-cyan-50",
-      text: "text-cyan-600",
-      iconBg: "bg-cyan-100",
-      iconColor: "text-cyan-600"
-    },
-  }[color];
-
+const MiniStatCard = ({ title, value, icon, isVisible, description }) => {
   return (
-    <div className={`rounded-lg shadow-sm p-4 border border-gray-100 ${colorClasses.bg}`}>
+    <div className="rounded-lg shadow-sm p-4 bg-gradient-to-br from-teal-900 to-gray-950">
       <div className="flex items-center">
-        <div className={`h-10 w-10 rounded-lg ${colorClasses.iconBg} flex items-center justify-center ${colorClasses.iconColor} mr-3`}>
+        <div className="h-10 w-10 rounded-lg bg-teal-800/30 flex items-center justify-center backdrop-blur-sm mr-3">
           {icon}
         </div>
         <div>
-          <p className="text-sm font-medium text-gray-500">{title}</p>
-          <p className={`text-xl font-bold ${colorClasses.text}`}>
+          <p className="text-sm font-medium text-teal-100">{title}</p>
+          <p className="text-xl font-bold text-white">
             {isVisible ? (
               <CountUp
                 end={value}
@@ -349,7 +297,7 @@ const MiniStatCard = ({ title, value, icon, color, isVisible, description }) => 
               />
             ) : value}
           </p>
-          {description && <p className="text-xs text-gray-500 mt-1">{description}</p>}
+          {description && <p className="text-xs text-teal-200/80 mt-1">{description}</p>}
         </div>
       </div>
     </div>
