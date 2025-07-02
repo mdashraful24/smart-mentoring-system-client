@@ -1,15 +1,17 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
 import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import { AuthContext } from "../../../../../Providers/AuthProviders";
 
 const MeetingWithGuardian = () => {
     const { studentId } = useParams();
+    const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -193,7 +195,9 @@ const MeetingWithGuardian = () => {
                 reason: data.reason,
                 title: data.title,
                 remarks: data.remarks || '',
-                phone_number: guardian.number
+                phone_number: guardian.number,
+                mentor_id: user?.user_id,
+                mentor_email: user?.email
             });
 
             // Then send SMS to guardian if number exists
