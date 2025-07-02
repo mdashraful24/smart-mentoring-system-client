@@ -79,7 +79,7 @@ const AdvisorAccess = () => {
                 Advisor Access
             </h2>
 
-            <div className='container mx-auto px-4'>
+            <div className='px-4'>
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-40">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
