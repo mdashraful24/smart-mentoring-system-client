@@ -16,7 +16,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const { totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount } = useDataFetch();
+  const { totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount, lastMonthSentMessagesCount, lastMonthReceivedMessagesCount, lastMonthSentCounselingCount, lastMonthReceivedCounselingCount } = useDataFetch();
 
   // Mock data for dashboard metrics
   const mockStats = {
@@ -27,11 +27,11 @@ const Dashboard = () => {
     studentsUnderMentor: underMentorshipCount,
     lastMonthCounselledStudents: lastMonthCounselledCount,
     lastMonthCourseCounsellingCompleted: lastMonthCounselledCount,
-    lastMonthMessagesSentToMentor: 63,
-    lastMonthMessagesReceived: 37,
+    lastMonthMessagesSentToMentor: lastMonthSentMessagesCount,
+    lastMonthMessagesReceived: lastMonthReceivedMessagesCount,
     lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
-    todayRegistrations: 5,
-    weekRegistrations: 18
+    lastMonthSentCounselingSms: lastMonthSentCounselingCount,
+    lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount
   };
 
   // Counseling activity data for chart
@@ -144,6 +144,20 @@ const Dashboard = () => {
           <StatCard
             title="Messages Received (30d)"
             value={mockStats.lastMonthMessagesReceived}
+            icon={<FaComments className="w-5 h-5 text-teal-300" />}
+            isVisible={isVisible}
+            description="From students (30d)"
+          />
+          <StatCard
+            title="Counselling Messages Sent (30d)"
+            value={mockStats.lastMonthSentCounselingSms}
+            icon={<FaComments className="w-5 h-5 text-teal-300" />}
+            isVisible={isVisible}
+            description="From students (30d)"
+          />
+          <StatCard
+            title="Counselling Messages Received (30d)"
+            value={mockStats.lastMonthReceivedCounselingSms}
             icon={<FaComments className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
             description="From students (30d)"

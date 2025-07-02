@@ -98,7 +98,7 @@ const useDataFetch = () => {
         queryKey: ['lastMonthGuardianMeetings', user?.email],
         queryFn: async () => {
             const res = await axiosSecure.get('/guardian-meetings');
-            const allMeetings = res.data.data || res.data; // Handle both paginated and non-paginated responses
+            const allMeetings = res.data.data || res.data;
 
             // Calculate date range for last month
             const today = new Date();
@@ -124,12 +124,123 @@ const useDataFetch = () => {
         enabled: !!user?.email && !!user?.user_id,
     });
 
+    // Last month's sent messages count (Open discussion)
+    const { data: lastMonthSentMessagesCount, isLoading: sentMessagesLoading } = useQuery({
+        queryKey: ['lastMonthSentMessages', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/conversations-sms');
+            const allMessages = res.data;
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const sentMessages = allMessages.filter((message) => {
+                const createdAt = new Date(message.created_at);
+                return (
+                    (message.sender_email === user?.email || message.sender_id === user?.user_id) &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return sentMessages.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
+    // Last month's received messages count (Open discussion)
+    const { data: lastMonthReceivedMessagesCount, isLoading: receivedMessagesLoading } = useQuery({
+        queryKey: ['lastMonthReceivedMessages', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/conversations-sms');
+            const allMessages = res.data;
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const receivedMessages = allMessages.filter((message) => {
+                const createdAt = new Date(message.created_at);
+                return (
+                    (message.receiver_email === user?.email || message.receiver_id === user?.user_id) &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return receivedMessages.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
+    // Last month's sent counseling messages count
+    const { data: lastMonthSentCounselingCount, isLoading: sentCounselingLoading } = useQuery({
+        queryKey: ['lastMonthSentCounseling', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/messages');
+            const allMessages = res.data;
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const sentMessages = allMessages.filter((message) => {
+                const createdAt = new Date(message.created_at);
+                return (
+                    (message.sender_email === user?.email) &&
+                    message.counseling_id &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return sentMessages.length;
+        },
+        enabled: !!user?.email,
+    });
+
+    // Last month's received counseling messages count
+    const { data: lastMonthReceivedCounselingCount, isLoading: receivedCounselingLoading } = useQuery({
+        queryKey: ['lastMonthReceivedCounseling', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/messages');
+            const allMessages = res.data;
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const receivedMessages = allMessages.filter((message) => {
+                const createdAt = new Date(message.created_at);
+                return (
+                    (message.receiver_email === user?.email) &&
+                    message.counseling_id &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return receivedMessages.length;
+        },
+        enabled: !!user?.email,
+    });
+
     return {
         user,
         student: studentData,
         isLoading: studentLoading || unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || counsellingLoading ||
-            guardianMeetingsLoading,
+            guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
+            sentCounselingLoading || receivedCounselingLoading,
         error: studentError || unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
             guardianMeetingsError,
@@ -143,6 +254,10 @@ const useDataFetch = () => {
         totalStudentsCount,
         lastMonthCounselledCount,
         lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
+        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
+        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
+        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
+        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 0,
     };
 };
 
