@@ -93,18 +93,56 @@ const useDataFetch = () => {
     // Calculate total unread message count for the logged-in user
     const totalUnreadMessagesCount = unreadMessages ? unreadMessages.length : 0;
 
+    // Last month's guardian meetings count
+    const { data: lastMonthGuardianMeetingsCount, isLoading: guardianMeetingsLoading, error: guardianMeetingsError, isError: guardianMeetingsIsError } = useQuery({
+        queryKey: ['lastMonthGuardianMeetings', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/guardian-meetings');
+            const allMeetings = res.data.data || res.data; // Handle both paginated and non-paginated responses
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const filtered = allMeetings.filter((meeting) => {
+                const createdAt = new Date(meeting.created_at);
+                const isMentorMeeting =
+                    meeting.mentor_id === user?.user_id ||
+                    meeting.mentor_email === user?.email;
+
+                return (
+                    isMentorMeeting &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return filtered.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
     return {
         user,
         student: studentData,
-        isLoading: studentLoading || unreadLoading || unreadMessagesLoading || mentorshipLoading || studentsLoading || counsellingLoading,
-        error: studentError || unreadError || unreadMessagesError || mentorshipError || studentsError || counsellingError,
-        isError: studentIsError || unreadIsError || unreadMessagesIsError || mentorshipIsError || studentsIsError || counsellingIsError,
+        isLoading: studentLoading || unreadLoading || unreadMessagesLoading ||
+            mentorshipLoading || studentsLoading || counsellingLoading ||
+            guardianMeetingsLoading,
+        error: studentError || unreadError || unreadMessagesError ||
+            mentorshipError || studentsError || counsellingError ||
+            guardianMeetingsError,
+        isError: studentIsError || unreadIsError || unreadMessagesIsError ||
+            mentorshipIsError || studentsIsError || counsellingIsError ||
+            guardianMeetingsIsError,
         profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount,
         underMentorshipCount: underMentorshipData || 0,
         totalStudentsCount,
         lastMonthCounselledCount,
+        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
     };
 };
 

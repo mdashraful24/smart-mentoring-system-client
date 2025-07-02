@@ -16,7 +16,7 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 
 const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const { totalStudentsCount, underMentorshipCount, lastMonthCounselledCount } = useDataFetch();
+  const { totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount } = useDataFetch();
 
   // Mock data for dashboard metrics
   const mockStats = {
@@ -29,7 +29,7 @@ const Dashboard = () => {
     lastMonthCourseCounsellingCompleted: lastMonthCounselledCount,
     lastMonthMessagesSentToMentor: 63,
     lastMonthMessagesReceived: 37,
-    activeUsers: 118,
+    lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
     todayRegistrations: 5,
     weekRegistrations: 18
   };
@@ -94,7 +94,7 @@ const Dashboard = () => {
 
       <div className="px-5 py-6">
         {/* Main Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-8">
           <StatCard
             title="Total Students"
             value={mockStats.totalStudents}
@@ -122,6 +122,13 @@ const Dashboard = () => {
           <StatCard
             title="Course Advising (30d)"
             value={mockStats.lastMonthCourseCounsellingCompleted}
+            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+            isVisible={isVisible}
+            description="Completed this month"
+          />
+          <StatCard
+            title="Guardian Meeting (30d)"
+            value={mockStats.lastMonthGuardianMeetings}
             icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
             description="Completed this month"
@@ -269,40 +276,14 @@ const StatCard = ({ title, value, icon, trend, change, isVisible }) => {
             {icon}
           </div>
         </div>
-        <div className={`mt-4 flex items-center text-sm ${trend === "up" ? "text-emerald-300" :
+        {/* <div className={`mt-4 flex items-center text-sm ${trend === "up" ? "text-emerald-300" :
             trend === "down" ? "text-amber-300" :
               "text-teal-200"
           }`}>
           {trendIcon}
           <span className="ml-1">{change}</span>
           <span className="text-teal-200/80 ml-1">vs last month</span>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// Mini Stat Card Component
-const MiniStatCard = ({ title, value, icon, isVisible, description }) => {
-  return (
-    <div className="rounded-lg shadow-sm p-4 bg-gradient-to-br from-teal-900 to-gray-950">
-      <div className="flex items-center">
-        <div className="h-10 w-10 rounded-lg bg-teal-800/30 flex items-center justify-center backdrop-blur-sm mr-3">
-          {icon}
-        </div>
-        <div>
-          <p className="text-sm font-medium text-teal-100">{title}</p>
-          <p className="text-xl font-bold text-white">
-            {isVisible ? (
-              <CountUp
-                end={value}
-                duration={2}
-                separator=","
-              />
-            ) : value}
-          </p>
-          {description && <p className="text-xs text-teal-200/80 mt-1">{description}</p>}
-        </div>
+        </div> */}
       </div>
     </div>
   );
