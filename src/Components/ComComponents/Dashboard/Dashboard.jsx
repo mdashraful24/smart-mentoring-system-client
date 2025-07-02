@@ -10,21 +10,23 @@ import Marquee from "react-fast-marquee";
 import CountUp from "react-countup";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
+import useDataFetch from "../../../Hooks/useDataFetch";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const { totalStudentsCount, underMentorshipCount, lastMonthCounselledCount } = useDataFetch();
 
   // Mock data for dashboard metrics
   const mockStats = {
     totalUsers: 125,
-    totalStudents: 89,
+    totalStudents: totalStudentsCount,
     totalTeachers: 25,
     totalAdmins: 11,
-    studentsUnderMentor: 42,
-    lastMonthCounselledStudents: 28,
-    lastMonthCourseCounsellingCompleted: 15,
+    studentsUnderMentor: underMentorshipCount,
+    lastMonthCounselledStudents: lastMonthCounselledCount,
+    lastMonthCourseCounsellingCompleted: lastMonthCounselledCount,
     lastMonthMessagesSentToMentor: 63,
     lastMonthMessagesReceived: 37,
     activeUsers: 118,
@@ -85,12 +87,14 @@ const Dashboard = () => {
           <span className="mx-8">New counseling features now available</span>
           <span className="mx-8">•</span>
           <span className="mx-8">Upcoming workshop: Effective Student Mentoring (July 15)</span>
+          <span className="mx-8">•</span>
+          <span className="mx-8">Upcoming workshop: Effective Student Mentoring (July 15)</span>
         </Marquee>
       </div>
 
       <div className="px-5 py-6">
         {/* Main Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 mb-8">
           <StatCard
             title="Total Students"
             value={mockStats.totalStudents}
@@ -116,7 +120,14 @@ const Dashboard = () => {
             isVisible={isVisible}
           />
           <StatCard
-            title="Messages Sent"
+            title="Course Advising (30d)"
+            value={mockStats.lastMonthCourseCounsellingCompleted}
+            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+            isVisible={isVisible}
+            description="Completed this month"
+          />
+          <StatCard
+            title="Messages Sent (30d)"
             value={mockStats.lastMonthMessagesSentToMentor}
             icon={<FaComments className="w-6 h-6 text-teal-300" />}
             trend="steady"
@@ -124,18 +135,11 @@ const Dashboard = () => {
             isVisible={isVisible}
           />
           <StatCard
-            title="Course Advising"
-            value={mockStats.lastMonthCourseCounsellingCompleted}
-            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-            description="Completed this month"
-          />
-          <StatCard
-            title="Messages Received"
+            title="Messages Received (30d)"
             value={mockStats.lastMonthMessagesReceived}
             icon={<FaComments className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
-            description="From students"
+            description="From students (30d)"
           />
           {/* <MiniStatCard
             title="Messages Received"
@@ -147,8 +151,8 @@ const Dashboard = () => {
         </div>
 
         {/* Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-semibold text-gray-800">Counseling Activity</h3>
               <select className="text-sm border border-gray-200 rounded-lg px-3 py-1 bg-white">
@@ -186,7 +190,7 @@ const Dashboard = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+          <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-semibold text-gray-800">Message Activity</h3>
               <select className="text-sm border border-gray-200 rounded-lg px-3 py-1 bg-white">
@@ -250,7 +254,7 @@ const StatCard = ({ title, value, icon, trend, change, isVisible }) => {
       <div className="p-5">
         <div className="flex justify-between">
           <div>
-            <p className="text-sm font-medium text-teal-100">{title}</p>
+            <p className="font-semibold text-teal-100">{title}</p>
             <p className="text-2xl font-bold text-white mt-1">
               {isVisible ? (
                 <CountUp

@@ -17,6 +17,63 @@ const useDataFetch = () => {
         enabled: !!user?.email,
     });
 
+    // Under mentorship count
+    const { data: underMentorshipData, isLoading: mentorshipLoading, error: mentorshipError, isError: mentorshipIsError } = useQuery({
+        queryKey: ['underMentorship', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/users');
+            const filtered = res.data.filter(
+                (u) => u.mentor_email === user?.email || u.mentor_id === user?.id
+            );
+            return filtered.length;
+        },
+        enabled: !!user?.email && !!user?.id,
+    });
+
+    // Total user count
+    const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
+        queryKey: ['totalStudents'],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/users');
+            const filtered = res.data.filter(user => user.role === 'student');
+            return filtered.length;
+        },
+    });
+
+    // Total Counselling
+    const {
+        data: lastMonthCounselledCount,
+        isLoading: counsellingLoading,
+        error: counsellingError,
+        isError: counsellingIsError,
+    } = useQuery({
+        queryKey: ['lastMonthCounselled', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/counseling-history/${user?.email}`);
+            const allCounselling = res.data;
+
+            // Get today's date
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const filtered = allCounselling.filter((entry) => {
+                const createdAt = new Date(entry.created_at);
+                const mentorMatch = entry.mentor_email === user.email;
+
+                return (
+                    mentorMatch &&
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth
+                );
+            });
+
+            return filtered.length;
+        },
+        enabled: !!user?.email,
+    });
+
     // Sum up all unread counts from all conversations (existing code - DO NOT REMOVE!)
     const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
         queryKey: ['unreadMessages', user?.email],
@@ -44,12 +101,15 @@ const useDataFetch = () => {
     return {
         user,
         student: studentData,
-        isLoading: studentLoading || unreadLoading || unreadMessagesLoading,
-        error: studentError || unreadError || unreadMessagesError,
-        isError: studentIsError || unreadIsError || unreadMessagesIsError,
+        isLoading: studentLoading || unreadLoading || unreadMessagesLoading || mentorshipLoading || studentsLoading || counsellingLoading,
+        error: studentError || unreadError || unreadMessagesError || mentorshipError || studentsError || counsellingError,
+        isError: studentIsError || unreadIsError || unreadMessagesIsError || mentorshipIsError || studentsIsError || counsellingIsError,
         profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount,
+        underMentorshipCount: underMentorshipData || 0,
+        totalStudentsCount,
+        lastMonthCounselledCount,
     };
 };
 
