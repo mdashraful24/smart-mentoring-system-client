@@ -41,12 +41,7 @@ const useDataFetch = () => {
     });
 
     // Total Counselling
-    const {
-        data: lastMonthCounselledCount,
-        isLoading: counsellingLoading,
-        error: counsellingError,
-        isError: counsellingIsError,
-    } = useQuery({
+    const { data: lastMonthCounselledCount, isLoading: counsellingLoading, error: counsellingError, isError: counsellingIsError } = useQuery({
         queryKey: ['lastMonthCounselled', user?.email],
         queryFn: async () => {
             const res = await axiosSecure.get(`/counseling-history/${user?.email}`);
