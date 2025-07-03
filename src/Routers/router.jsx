@@ -20,6 +20,7 @@ import StudentMonitoring from "../Components/Teachers/AdvisorAccess/StudentsMoni
 import MeetingWithGuardian from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
 import AssociateHeadAccess from "../Components/Teachers/AssociateHeadAccess/AssociateHeadAccess";
+import MeetingWithCourseTeacher from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithCourseTeacher";
 
 const router = createBrowserRouter([
   {
@@ -97,6 +98,10 @@ const router = createBrowserRouter([
       {
         path: "advisorAccess/student-monitoring/meeting-student/:studentId",
         element: <PrivateRoute><MeetingWithStudent /></PrivateRoute>
+      },
+      {
+        path: "advisorAccess/student-monitoring/meeting-course-teacher/:studentId",
+        element: <PrivateRoute><MeetingWithCourseTeacher /></PrivateRoute>
       },
       {
         path: "demo",

@@ -69,8 +69,8 @@ const StudentMonitoring = () => {
         return (
             <div className="flex justify-center items-center min-h-screen">
                 <div className="flex flex-col items-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
-                    <p className="mt-3">Loading...</p>
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                    {/* <p className="mt-3">Loading...</p> */}
                 </div>
             </div>
         );
@@ -156,7 +156,7 @@ const StudentMonitoring = () => {
 
                         {/* Third button */}
                         <button
-                            onClick={() => setActiveTab('courseTeacher')}
+                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
                             className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
             md:col-span-2 lg:col-span-1
             ${activeTab === 'courseTeacher'
