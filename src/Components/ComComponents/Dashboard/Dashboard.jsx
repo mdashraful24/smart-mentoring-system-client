@@ -12,6 +12,8 @@ ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
 const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
   const {
+    user,
+    student,
     totalStudentsCount,
     underMentorshipCount,
     lastMonthCounselledCount,
@@ -22,9 +24,14 @@ const Dashboard = () => {
     lastMonthReceivedCounselingCount
   } = useDataFetch();
 
+  const isTeacher = user?.role === 'teacher';
+  const isStudent = user?.role === 'student';
+
   const stats = {
-    totalStudents: totalStudentsCount,
-    studentsUnderMentor: underMentorshipCount,
+    ...(isTeacher && {
+      totalStudents: totalStudentsCount,
+      studentsUnderMentor: underMentorshipCount,
+    }),
     lastMonthCounselledStudents: lastMonthCounselledCount,
     lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
     lastMonthMessagesSent: lastMonthSentMessagesCount,
@@ -35,7 +42,15 @@ const Dashboard = () => {
 
   // Prepare counseling data for chart
   const counselingData = {
-    labels: ['Counseling Sessions', 'Course Advising', 'Guardian Meetings', 'Counseling Sent', 'Counseling Received', 'Messages Sent', 'Messages Received'],
+    labels: [
+      'Counseling Sessions',
+      'Course Advising',
+      'Guardian Meetings',
+      'Counseling Sent',
+      'Counseling Received',
+      'Messages Sent',
+      'Messages Received'
+    ],
     datasets: [
       {
         label: 'Monthly Activities',
@@ -53,31 +68,6 @@ const Dashboard = () => {
       }
     ]
   };
-
-  // Another style
-  // const counselingData = {
-  //   labels: ['Activities'], // X-axis label
-  //   datasets: [
-  //     {
-  //       label: 'Counseling Sessions',
-  //       data: [lastMonthCounselledCount || 0],
-  //       backgroundColor: 'rgba(19, 78, 74, 0.9)',
-  //       borderRadius: 6
-  //     },
-  //     {
-  //       label: 'Course Advising',
-  //       data: [lastMonthCounselledCount || 0],
-  //       backgroundColor: 'rgba(79, 70, 229, 0.9)',
-  //       borderRadius: 6
-  //     },
-  //     {
-  //       label: 'Guardian Meetings',
-  //       data: [lastMonthGuardianMeetingsCount || 0],
-  //       backgroundColor: 'rgba(15, 118, 110, 0.9)',
-  //       borderRadius: 6
-  //     }
-  //   ]
-  // };
 
   // In Dashboard component
   const lineChartData = [
@@ -110,18 +100,25 @@ const Dashboard = () => {
 
       <div className="px-5 py-6">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-8">
-          <StatCard
-            title="Total Students"
-            value={stats.totalStudents}
-            icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Under Mentorship"
-            value={stats.studentsUnderMentor}
-            icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
+          {/* Conditionally render teacher-only stats */}
+          {isTeacher && (
+            <>
+              <StatCard
+                title="Total Students"
+                value={stats.totalStudents}
+                icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Under Mentorship"
+                value={stats.studentsUnderMentor}
+                icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+            </>
+          )}
+
+          {/* Common stats for all roles */}
           <StatCard
             title="Counselled (30d)"
             value={stats.lastMonthCounselledStudents}
