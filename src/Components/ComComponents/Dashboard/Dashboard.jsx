@@ -5,6 +5,7 @@ import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Toolti
 import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
+import TinyLineChart from "./Others/TinyLineChart";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -34,20 +35,20 @@ const Dashboard = () => {
 
   // Prepare counseling data for chart
   const counselingData = {
-    labels: ['Counseling Sessions', 'Course Advising', 'Guardian Meetings'],
+    labels: ['Counseling Sessions', 'Course Advising', 'Guardian Meetings', 'Counseling Sent', 'Counseling Received', 'Messages Sent', 'Messages Received'],
     datasets: [
       {
-        label: 'Activities',
+        label: 'Monthly Activities',
         data: [
           lastMonthCounselledCount || 0,
           lastMonthCounselledCount || 0,
-          lastMonthGuardianMeetingsCount || 0
+          lastMonthGuardianMeetingsCount || 0,
+          lastMonthSentCounselingCount || 0,
+          lastMonthReceivedCounselingCount || 0,
+          lastMonthSentMessagesCount || 0,
+          lastMonthReceivedMessagesCount || 0
         ],
-        backgroundColor: [
-          'rgba(19, 78, 74, 0.9)',
-          'rgba(79, 70, 229, 0.9)',
-          'rgba(234, 88, 12, 0.9)'
-        ],
+        backgroundColor: ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', 'rgba(19, 78, 74, 0.9)', 'rgba(79, 70, 229, 0.9)'],
         borderRadius: 6
       }
     ]
@@ -78,29 +79,17 @@ const Dashboard = () => {
   //   ]
   // };
 
-  // Prepare message data for chart
-
-  const messageData = {
-    labels: ['Counseling Sent', 'Counseling Received', 'Messages Sent', 'Messages Received'],
-    datasets: [
-      {
-        label: 'Messages',
-        data: [
-          lastMonthSentCounselingCount || 0,
-          lastMonthReceivedCounselingCount || 0,
-          lastMonthSentMessagesCount || 0,
-          lastMonthReceivedMessagesCount || 0
-        ],
-        backgroundColor: [
-          'rgba(59, 130, 246, 0.9)',
-          'rgba(19, 78, 74, 0.9)',
-          'rgba(234, 88, 12, 0.9)',
-          'rgba(220, 38, 38, 0.9)'
-        ],
-        borderRadius: 6
-      }
-    ]
-  };
+  // In Dashboard component
+  const lineChartData = [
+    { name: '', sessions: 0 },
+    { name: 'Counseling Sessions', sessions: [lastMonthCounselledCount || 0] },
+    { name: 'Course Advising', sessions: [lastMonthCounselledCount || 0] },
+    { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount || 0] },
+    { name: 'Counseling Sent', sessions: [lastMonthSentCounselingCount || 0] },
+    { name: 'Counseling Received', sessions: [lastMonthReceivedCounselingCount || 0] },
+    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount || 0] },
+    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
+  ];
 
   useEffect(() => {
     setIsVisible(true);
@@ -177,15 +166,12 @@ const Dashboard = () => {
           />
         </div>
 
-        <div className="lg:max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
-            title="Counseling Activity"
+            title="Monthly Activity"
             data={counselingData}
           />
-          <ChartCard
-            title="Message Activity"
-            data={messageData}
-          />
+          <TinyLineChart data={lineChartData} />
         </div>
       </div>
     </div>
