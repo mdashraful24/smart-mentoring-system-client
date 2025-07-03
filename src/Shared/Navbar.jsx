@@ -81,7 +81,7 @@ const Navbar = () => {
   );
 
   return (
-    <div className="navbar fixed top-0 left-0 w-full bg-teal-700 px-4 py-3 text-white z-50">
+    <div className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 px-3 text-white z-50">
       <div className="flex justify-between items-center w-full">
         {/* Left Contents */}
         <div className="flex items-center gap-3">
@@ -124,7 +124,7 @@ const Navbar = () => {
                 <img
                   src={profileImage || user.image_url}
                   alt={`${user.first_name}'s profile`}
-                  className="w-10 h-10 rounded-full object-cover border-2 border-white"
+                  className="w-8 h-8 rounded-full object-cover border-2 border-white"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = "/default-avatar.png";
