@@ -141,7 +141,7 @@ const StudentLayout = () => {
                 >
                     Open Discussion
                     {totalUnreadMessagesCount > 0 && (
-                        <span className="absolute -top-0 left-[8.6rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                        <span className="absolute -top-0 left-[8.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
                             {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
                         </span>
                     )}
