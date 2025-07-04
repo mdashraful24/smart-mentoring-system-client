@@ -478,7 +478,7 @@ const OpenDiscussion = () => {
                                                         transition={{ delay: 0.05 }}
                                                         className={`lg:max-w-5xl mx-auto mb-4 px-1 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                                                     >
-                                                        {!isCurrentUser && (
+                                                        {/* {!isCurrentUser && (
                                                             <div>
                                                                 <img
                                                                     src={selectedUser.image_url || '/default-avatar.png'}
@@ -486,20 +486,20 @@ const OpenDiscussion = () => {
                                                                     className="w-6 h-6 rounded-full mr-2 object-cover"
                                                                 />
                                                             </div>
-                                                        )}
+                                                        )} */}
 
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
-                                                            className={`max-w-60 md:max-w-md px-4 py-2 rounded-lg relative shadow-sm ${isCurrentUser
-                                                                ? 'bg-[#DCF8C6] rounded-tr-none'
+                                                            className={`max-w-60 md:max-w-md px-4 py-2 rounded-xl relative shadow-sm ${isCurrentUser
+                                                                ? 'bg-[#DCF8C6] border border-gray-200 rounded-tr-none'
                                                                 : 'bg-white border border-gray-200 rounded-tl-none'
                                                                 }`}
                                                         >
-                                                            {!isCurrentUser && (
+                                                            {/* {!isCurrentUser && (
                                                                 <div className="flex items-center mb-1">
                                                                     <span className="font-medium text-sm text-blue-700">{message.sender_name}</span>
                                                                 </div>
-                                                            )}
+                                                            )} */}
 
                                                             {/* {isCurrentUser && (
                                                                 <div className="flex items-center justify-end mb-1">
@@ -513,7 +513,7 @@ const OpenDiscussion = () => {
                                                                     />
                                                                 </div>
                                                             )} */}
-                                                            <p className="text-sm whitespace-pre-wrap">{message.message_content}</p>
+                                                            <p className="text-[15px] whitespace-pre-wrap">{message.message_content}</p>
 
                                                             <div className="flex justify-end items-center mt-1">
                                                                 <p className={`text-[11px] ${isCurrentUser ? 'text-gray-600' : 'text-gray-500'}`}>
