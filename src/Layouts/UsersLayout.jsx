@@ -99,7 +99,7 @@ const StudentLayout = () => {
                             }> Advisor Access
                         </NavLink>
                     </li>
-                    <li>
+                    {/* <li>
                         <NavLink
                             to="/courseCounselling"
                             onClick={closeMenu}
@@ -107,6 +107,23 @@ const StudentLayout = () => {
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
                                 }`
                             }> Course Counselling
+                        </NavLink>
+                    </li> */}
+                    <li className="relative">
+                        <NavLink
+                            to="/courseCounselling"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                                }`
+                            }
+                        >
+                            Course Counselling
+                            {unreadMessageCount > 0 && (
+                                <span className="absolute -top-0 left-[9.8rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                    {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                                </span>
+                            )}
                         </NavLink>
                     </li>
                 </>

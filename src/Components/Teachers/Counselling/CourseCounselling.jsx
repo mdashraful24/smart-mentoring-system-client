@@ -592,7 +592,7 @@ const CourseCounselling = () => {
                         <FiClock className="mr-2" />
                         View Counselling History
                         {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
                                 {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                             </span>
                         )}
