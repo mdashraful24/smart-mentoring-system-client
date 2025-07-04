@@ -98,7 +98,7 @@ const CounsellingReports = () => {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
-                <p className="mt-3 text-gray-600">Loading profile...</p>
+                {/* <p className="mt-3 text-gray-600">Loading profile...</p> */}
             </div>
         );
     }
@@ -144,7 +144,7 @@ const CounsellingReports = () => {
                                     <td colSpan="8" className="text-center py-8">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                                            <span className="ml-3">Loading...</span>
+                                            {/* <span className="ml-3">Loading...</span> */}
                                         </div>
                                     </td>
                                 </tr>
