@@ -225,30 +225,30 @@ const CounselingHistory = () => {
                         }`}
                       onClick={(e) => toggleRowExpansion(history.id, e)}
                     >
-                      <td className="px-3 py-3 border">{history.student_user_id}</td>
-                      <td className="px-3 py-3 border">{history.student_name}</td>
-                      <td className="px-3 py-3 border">{history.student_email}</td>
-                      <td className="px-3 py-3 border">{history.student_phone}</td>
-                      <td className="px-3 py-3 border">{history.student_department}</td>
-                      <td className="px-3 py-3 border">{history.semester}</td>
-                      <td className="px-3 py-3 border">{history.reason}</td>
-                      <td className="px-3 py-3 border">{history.counselling_title}</td>
+                      <td className="px-3 py-2 border">{history.student_user_id}</td>
+                      <td className="px-3 py-2 border">{history.student_name}</td>
+                      <td className="px-3 py-2 border">{history.student_email}</td>
+                      <td className="px-3 py-2 border">{history.student_phone}</td>
+                      <td className="px-3 py-2 border">{history.student_department}</td>
+                      <td className="px-3 py-2 border">{history.semester}</td>
+                      <td className="px-3 py-2 border">{history.reason}</td>
+                      <td className="px-3 py-2 border">{history.counselling_title}</td>
                       {/* <td className="px-3 py-3 border">
                         {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
                       </td> */}
-                      <td className="px-3 py-3 border">
+                      <td className="px-3 py-2 border">
                         <div className="relative inline-block message-button">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-3 py-1.5 bg-teal-500 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
+                            className="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
                           >
                             Message
                           </button>
                           {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                            <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
                               {unreadCounts[`${history.student_email}_${history.id}`] > 9
                                 ? '9+'
                                 : unreadCounts[`${history.student_email}_${history.id}`]
@@ -258,7 +258,7 @@ const CounselingHistory = () => {
                         </div>
                       </td>
                     </tr>
-                    {expandedRow === history.id && (
+                    {/* {expandedRow === history.id && (
                       <tr className="bg-teal-50">
                         <td colSpan="10" className="px-3 py-3 border">
                           <motion.div
@@ -293,6 +293,103 @@ const CounselingHistory = () => {
                                 <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
                               </div>
                             </div>
+                          </motion.div>
+                        </td>
+                      </tr>
+                    )} */}
+
+                    {expandedRow === history.id && (
+                      <tr className="bg-teal-50">
+                        <td
+                          colSpan={10}
+                          className="px-3 py-3 border hidden md:table-cell lg:table-cell"
+                        >
+                          {/* Content for large screens */}
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
+                                <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
+
+                                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                    <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
+                                    <p><span className="font-semibold">Name:</span> {history.student_name}</p>
+                                    <p><span className="font-semibold">Email:</span> {history.student_email}</p>
+                                    <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Session Information:</h4>
+                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
+                                    <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                    <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
+                                  </div>
+                                </div>
+
+                                <div className="mt-5">
+                                  <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
+                                  <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
+                                </div>
+                              </div>
+                            </motion.div>
+                          </motion.div>
+                        </td>
+                        <td
+                          colSpan={4}
+                          className="px-3 py-3 border table-cell sm:hidden"
+                        >
+                          {/* Content for small screens */}
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            transition={{ duration: 0.2 }}
+                            className="overflow-hidden"
+                          >
+                            <motion.div
+                              initial={{ opacity: 0, height: 0 }}
+                              animate={{ opacity: 1, height: 'auto' }}
+                              transition={{ duration: 0.2 }}
+                              className="overflow-hidden"
+                            >
+                              <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
+                                <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
+
+                                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                    <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
+                                    <p><span className="font-semibold">Name:</span> {history.student_name}</p>
+                                    <p><span className="font-semibold">Email:</span> {history.student_email}</p>
+                                    <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                  </div>
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Session Information:</h4>
+                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
+                                    <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                    <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
+                                  </div>
+                                </div>
+
+                                <div className="mt-5">
+                                  <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
+                                  <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
+                                </div>
+                              </div>
+                            </motion.div>
                           </motion.div>
                         </td>
                       </tr>
