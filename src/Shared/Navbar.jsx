@@ -182,7 +182,7 @@ const Navbar = () => {
           </button>
         </div>
 
-        <ul className="mt-4 space-y-3 p-4">
+        <ul className="space-y-3 p-4">
           {links}
         </ul>
       </div>
