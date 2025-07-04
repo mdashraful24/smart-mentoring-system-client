@@ -160,7 +160,7 @@ const CourseCounselling = () => {
     }, [location.pathname]);
 
     const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
-    const [activeTab, setActiveTab] = useState("toMentor");
+    const [activeTab, setActiveTab] = useState("");
     const [selectedSemester, setSelectedSemester] = useState("");
     const [studentId, setStudentId] = useState("");
     const [studentName, setStudentName] = useState("");
@@ -309,7 +309,7 @@ const CourseCounselling = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 p-2 px-5 mb-5 gap-4">
+            <div className="bg-teal-50 px-5 py-2 mb-5 gap-4">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
                         <h2 className="text-lg md:text-2xl font-bold text-teal-800">
@@ -319,42 +319,39 @@ const CourseCounselling = () => {
                             onClick={() => setIsIntroModalOpen(true)}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.98 }}
-                            className="px-3 md:px-5 py-1.5 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-lg hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                            className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                         >
-                            <FiMessageSquare className="mr-2" />
+                            <FiMessageSquare className="hidden md:block mr-2" />
                             Instruction
                         </motion.button>
                     </div>
                 </div>
             </div>
 
-            <div className="container mx-auto px-5 lg:px-0">
+            <div className="container mx-auto px-4 lg:px-0">
                 {/* Two Counselling Button */}
-                <div className="flex justify-center mb-5">
-                    <div className="inline-flex rounded-lg shadow-sm overflow-hidden" role="group">
-                        <motion.button
-                            onClick={() => handleTabChange("toMentor")}
-                            whileTap={{ scale: 0.98 }}
-                            className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
-                                ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
-                                : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
-                                }`}
-                        >
-                            <FiUser className="hidden md:block mr-2" />
-                            Counselling Request to Mentor
-                        </motion.button>
-                        <motion.button
-                            onClick={() => handleTabChange("fromMentor")}
-                            whileTap={{ scale: 0.98 }}
-                            className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
-                                ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
-                                : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
-                                }`}
-                        >
-                            <FiUser className="hidden md:block mr-2" />
-                            Counselling Request from Mentor
-                        </motion.button>
-                    </div>
+                <div className="flex flex-col md:flex-row justify-center gap-5 mb-8">
+                    <motion.button
+                        onClick={() => {
+                            setActiveTab("toMentor");
+                            navigate('/courseCounselling/requestToMentor');
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`px-5 py-2 font-medium flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-500 hover:text-white shadow-md hover:shadow-lg`}
+                    >
+                        <FiUser className="hidden md:block mr-2" />
+                        Counselling Request to Mentor
+                    </motion.button>
+                    <motion.button
+                        onClick={() => {
+                            setActiveTab("fromMentor");
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        className={`px-5 py-2 font-medium flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-500 to-teal-700 hover:text-white shadow-md hover:shadow-lg`}
+                    >
+                        <FiUser className="hidden md:block mr-2" />
+                        Counselling Request from Mentor
+                    </motion.button>
                 </div>
 
                 {/* Error */}
@@ -377,7 +374,7 @@ const CourseCounselling = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-xl border border-white/30 mb-8"
+                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
                 >
                     {/* Form Title */}
                     <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
@@ -590,12 +587,12 @@ const CourseCounselling = () => {
                         }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="relative px-6 py-3 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-xl shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-100"
+                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-500"
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
                         {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                            <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
                                 {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                             </span>
                         )}
@@ -696,3 +693,32 @@ const CourseCounselling = () => {
 };
 
 export default CourseCounselling;
+
+
+// {/* Two Counselling Button */ }
+// <div className="flex justify-center mb-5">
+//     <div className="inline-flex rounded-lg shadow-sm overflow-hidden" role="group">
+//         <motion.button
+//             onClick={() => handleTabChange("toMentor")}
+//             whileTap={{ scale: 0.98 }}
+//             className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "toMentor"
+//                 ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-lg'
+//                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
+//                 }`}
+//         >
+//             <FiUser className="hidden md:block mr-2" />
+//             Counselling Request to Mentor
+//         </motion.button>
+//         <motion.button
+//             onClick={() => handleTabChange("fromMentor")}
+//             whileTap={{ scale: 0.98 }}
+//             className={`px-5 py-2 text-xs md:text-base font-medium transition-all duration-300 flex items-center ${activeTab === "fromMentor"
+//                 ? 'bg-gradient-to-r from-teal-500 to-teal-700 text-white shadow-lg'
+//                 : 'bg-white text-teal-800 hover:bg-gray-50 shadow-md'
+//                 }`}
+//         >
+//             <FiUser className="hidden md:block mr-2" />
+//             Counselling Request from Mentor
+//         </motion.button>
+//     </div>
+// </div>
