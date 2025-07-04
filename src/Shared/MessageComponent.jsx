@@ -416,7 +416,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             onFocus={handleInputFocus}
                             onBlur={handleInputBlur}
                             placeholder={!isInputFocused && !newMessage ? "Type a message" : ""}
-                            className="w-full border-0 rounded-full py-2 px-4 pr-12 bg-white focus:outline-none focus:ring-1 focus:ring-[#008069]"
+                            className="w-full border border-gray-300 rounded-full py-2 px-4 pr-12 bg-white focus:outline-none focus:ring-1 focus:ring-[#008069]"
                             disabled={isSending}
                         />
                     </div>
