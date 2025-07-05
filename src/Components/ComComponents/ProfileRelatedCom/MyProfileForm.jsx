@@ -82,12 +82,12 @@ const MyProfileForm = () => {
                 } finally {
                     setTimeout(() => {
                         setIsLoading(false);
-                    }, 5000);
+                    },);
                 }
             } else {
                 setTimeout(() => {
                     setIsLoading(false);
-                }, 5000);
+                },);
             }
         };
         checkExistingData();
