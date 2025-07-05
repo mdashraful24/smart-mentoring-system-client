@@ -34,52 +34,6 @@ const Navbar = () => {
     }
   };
 
-  const links = (
-    <>
-      {!user && (
-        <li>
-          <NavLink
-            to="/login"
-            onClick={closeMenu}
-            className={({ isActive }) =>
-              `block text-lg hover:text-teal-300 ${isActive || location.pathname === "/" ? "text-teal-300 font-bold" : "text-white"}`
-            }
-          >
-            Login
-          </NavLink>
-        </li>
-      )}
-
-      {user && (
-        <>
-          <li>
-            <NavLink
-              to="/dashboard"
-              onClick={closeMenu}
-              className={({ isActive }) =>
-                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-              }
-            >
-              Dashboard
-            </NavLink>
-          </li>
-
-          {/* Users Layout */}
-          <UsersLayout />
-
-          <li>
-            <button
-              onClick={handleLogout}
-              className="block text-lg hover:text-red-500 font-medium w-full text-left"
-            >
-              Logout
-            </button>
-          </li>
-        </>
-      )}
-    </>
-  );
-
   return (
     <div className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 px-3 text-white z-50">
       <div className="flex justify-between items-center w-full">
@@ -182,8 +136,12 @@ const Navbar = () => {
           </button>
         </div>
 
-        <ul className="space-y-3 p-4">
-          {links}
+        <ul className="space-y-4 p-4">
+          <UsersLayout
+            user={user}
+            handleLogout={handleLogout}
+            closeMenu={closeMenu}
+          />
         </ul>
       </div>
     </div>

@@ -1,154 +1,180 @@
 import { NavLink } from "react-router-dom";
-import { useContext } from "react";
-import { AuthContext } from "../Providers/AuthProviders";
 import useDataFetch from "../Hooks/useDataFetch";
 
-const StudentLayout = () => {
-    const { user } = useContext(AuthContext);
+const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
-
-    // Function to close the menu
-    const closeMenu = () => setIsOpen(false);
 
     return (
         <>
-            {/* Common links for all roles */}
-            <li>
-                <NavLink
-                    to="/"
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                        }`
-                    }>My Profile
-                </NavLink>
-            </li>
-            <li>
-                <NavLink
-                    to="/studentProfileEdit"
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                        }`
-                    }> Profile Edit
-                </NavLink>
-            </li>
-            <li>
-                <NavLink
-                    to="/studentForm"
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                        }`
-                    }> Profile Update
-                </NavLink>
-            </li>
+            {/* Login */}
+            {!user && (
+                <li>
+                    <NavLink
+                        to="/login"
+                        onClick={closeMenu}
+                        className={({ isActive }) =>
+                            `block text-lg hover:text-teal-300 ${isActive || location.pathname === "/" ? "text-teal-300 font-bold" : "text-white"}`
+                        }
+                    >
+                        Login
+                    </NavLink>
+                </li>
+            )}
 
-            {/* Show student layout items if user role is "student" */}
-            {user?.role === "student" && (
+            {/* Common links for all roles */}
+            {user && (
                 <>
-                    <li className="relative">
+                    <li>
                         <NavLink
-                            to="/counsellingReports"
+                            to="/dashboard"
                             onClick={closeMenu}
                             className={({ isActive }) =>
                                 `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                             }
                         >
-                            Counselling Reports
-                            {unreadMessageCount > 0 && (
-                                <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
-                                    {unreadMessageCount}
-                                </span>
-                            )}
-                        </NavLink>
-                    </li>
-                </>
-            )}
-
-            {/* Show teacher layout items if user role is "teacher" */}
-            {user?.role === "teacher" && (
-                <>
-                    <li>
-                        <NavLink
-                            to="/headAccess"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Head Access
+                            Dashboard
                         </NavLink>
                     </li>
                     <li>
                         <NavLink
-                            to="/associateHeadAccess"
+                            to="/"
                             onClick={closeMenu}
                             className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Associate Head Access
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/advisorAccess"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Advisor Access
-                        </NavLink>
-                    </li>
-                    {/* <li>
-                        <NavLink
-                            to="/courseCounselling"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
-                            }> Course Counselling
-                        </NavLink>
-                    </li> */}
-                    <li className="relative">
-                        <NavLink
-                            to="/courseCounselling"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                                }`
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                             }
                         >
-                            Course Counselling
-                            {unreadMessageCount > 0 && (
-                                <span className="absolute -top-0 left-[9.8rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
-                                    {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                            My Profile
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
+                            to="/studentProfileEdit"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            Profile Edit
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink
+                            to="/studentForm"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            Profile Update
+                        </NavLink>
+                    </li>
+
+                    {/* Show student layout items if user role is "student" */}
+                    {user?.role === "student" && (
+                        <li className="relative">
+                            <NavLink
+                                to="/counsellingReports"
+                                onClick={closeMenu}
+                                className={({ isActive }) =>
+                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                }
+                            >
+                                Counselling Reports
+                                {unreadMessageCount > 0 && (
+                                    <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                                        {unreadMessageCount}
+                                    </span>
+                                )}
+                            </NavLink>
+                        </li>
+                    )}
+
+                    {/* Show teacher layout items if user role is "teacher" */}
+                    {user?.role === "teacher" && (
+                        <>
+                            <li>
+                                <NavLink
+                                    to="/headAccess"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    Head Access
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink
+                                    to="/associateHeadAccess"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    Associate Head Access
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink
+                                    to="/advisorAccess"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    Advisor Access
+                                </NavLink>
+                            </li>
+                            <li className="relative">
+                                <NavLink
+                                    to="/courseCounselling"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    Course Counselling
+                                    {unreadMessageCount > 0 && (
+                                        <span className="absolute -top-0 left-[9.8rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                            {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                                        </span>
+                                    )}
+                                </NavLink>
+                            </li>
+                        </>
+                    )}
+
+                    {/* Common links for all roles */}
+                    <li className="relative">
+                        <NavLink
+                            to="/open-discussion"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            Open Discussion
+                            {totalUnreadMessagesCount > 0 && (
+                                <span className="absolute -top-0 left-[8.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                    {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
                                 </span>
                             )}
                         </NavLink>
                     </li>
+
+                    {/* Logout */}
+                    <li>
+                        <button
+                            onClick={handleLogout}
+                            className="block text-lg hover:text-red-500 font-medium w-full text-left"
+                        >
+                            Logout
+                        </button>
+                    </li>
                 </>
             )}
-
-            {/* Common links for all roles */}
-            <li className="relative">
-                <NavLink
-                    to="/open-discussion"
-                    onClick={closeMenu}
-                    className={({ isActive }) =>
-                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
-                        }`
-                    }
-                >
-                    Open Discussion
-                    {totalUnreadMessagesCount > 0 && (
-                        <span className="absolute -top-0 left-[8.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
-                            {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
-                        </span>
-                    )}
-                </NavLink>
-            </li>
         </>
     );
 };
 
-export default StudentLayout;
+export default UsersLayout;
