@@ -559,7 +559,7 @@ const CounsellingRequestToMentor = () => {
                 <div className="flex justify-start mt-8">
                     <motion.button
                         onClick={() => {
-                            navigate('/courseCounselling/counselingHistory');
+                            navigate('/courseCounselling/requestToMentor/historyToMentor');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
                         whileHover={{ scale: 1.02 }}
