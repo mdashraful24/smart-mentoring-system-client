@@ -89,7 +89,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-10">
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
-        <Marquee speed={80} gradient={false} pauseOnHover className="py-3 font-medium text-gray-700">
+        <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium text-gray-700">
           <span className="mx-8">Welcome to DIU Smart Management System</span>
           <span className="mx-8">•</span>
           <span className="mx-8">New counseling features now available</span>
