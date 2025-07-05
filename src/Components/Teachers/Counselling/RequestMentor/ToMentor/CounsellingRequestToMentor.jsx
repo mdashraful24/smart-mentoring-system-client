@@ -1,13 +1,13 @@
 import { Helmet } from "react-helmet-async";
 import { useState, useEffect } from "react";
-import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
-import useDataFetch from "../../../../Hooks/useDataFetch";
+import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import useDataFetch from "../../../../../Hooks/useDataFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { useNavigate, useLocation } from "react-router-dom";
-import DropdownButton from "../DropdownButton";
-import DropdownList from "../DropdownList";
+import DropdownButton from "../../DropdownButton";
+import DropdownList from "../../DropdownList";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -112,7 +112,7 @@ const showAlert = {
 const generateSeasonalSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
-    const START_YEAR = 2008;
+    const START_YEAR = 2024;
     const seasons = ['Spring', 'Summer', 'Fall'];
 
     // Determine current season
@@ -127,7 +127,7 @@ const generateSeasonalSemesters = () => {
 
     const semesters = [];
 
-    for (let year = currentYear + 1; year >= START_YEAR; year--) {
+    for (let year = currentYear + 0; year >= START_YEAR; year--) {
         let seasonsForYear = [...seasons].reverse(); // Fall first
 
         for (let season of seasonsForYear) {
@@ -259,23 +259,23 @@ const CounsellingRequestToMentor = () => {
         try {
             setSubmitting(true);
             const requestData = {
-                student_user_id: studentData?.user_id,
+                student_id: studentData?.user_id,
                 student_name: studentName,
                 student_email: studentData?.email,
                 student_phone: studentData?.phone_number,
                 student_department: studentData?.department,
-                semester: selectedSemester,
-                mentor_user_id: user?.user_id || user?.id,
+                student_semester: selectedSemester,
+                mentor_id: user?.user_id || user?.id,
                 mentor_name: studentData?.mentor_name || "Not assigned",
                 mentor_email: user?.email,
                 mentor_phone: user?.phone_number,
-                reason: selectedReason,
+                counselling_reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
                 request_date: new Date().toISOString()
             };
 
-            await axiosSecure.post("/counselling-requests", requestData);
+            await axiosSecure.post("/requests-to-mentor", requestData);
             showAlert.success("Success!", "Counselling request submitted successfully!");
 
             // Reset form
