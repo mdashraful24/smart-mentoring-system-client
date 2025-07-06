@@ -43,27 +43,27 @@ const Dashboard = () => {
   // Prepare counseling data for chart
   const counselingData = {
     labels: [
-      'Counseling Sessions',
-      'Course Advising',
-      'Guardian Meetings',
-      'Counseling Sent',
-      'Counseling Received',
-      'Messages Sent',
+      'Counseling Sessions',' ',
+      'Course Advising', ' ',
+      'Guardian Meetings', ' ',
+      'Counseling Sent', ' ',
+      'Counseling Received', ' ',
+      'Messages Sent', ' ',
       'Messages Received'
     ],
     datasets: [
       {
         label: 'Monthly Activities',
         data: [
-          lastMonthCounselledCount || 0,
-          lastMonthCounselledCount || 0,
-          lastMonthGuardianMeetingsCount || 0,
-          lastMonthSentCounselingCount || 0,
-          lastMonthReceivedCounselingCount || 0,
-          lastMonthSentMessagesCount || 0,
+          lastMonthCounselledCount || 0, ' ',
+          lastMonthCounselledCount || 0, ' ',
+          lastMonthGuardianMeetingsCount || 0, ' ',
+          lastMonthSentCounselingCount || 0, ' ',
+          lastMonthReceivedCounselingCount || 0, ' ',
+          lastMonthSentMessagesCount || 0, ' ',
           lastMonthReceivedMessagesCount || 0
         ],
-        backgroundColor: ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', 'rgba(19, 78, 74, 0.9)', 'rgba(79, 70, 229, 0.9)'],
+        backgroundColor: ['#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)',' '],
         borderRadius: 6
       }
     ]
@@ -72,7 +72,7 @@ const Dashboard = () => {
   // In Dashboard component
   const lineChartData = [
     { name: '', sessions: 0 },
-    { name: 'Counseling Sessions', sessions: [lastMonthCounselledCount || 0] },
+    { name: 'Counseling', sessions: [lastMonthCounselledCount || 0] },
     { name: 'Course Advising', sessions: [lastMonthCounselledCount || 0] },
     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount || 0] },
     { name: 'Counseling Sent', sessions: [lastMonthSentCounselingCount || 0] },
@@ -163,7 +163,7 @@ const Dashboard = () => {
           />
         </div>
 
-        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
             title="Monthly Activity"
             data={counselingData}
