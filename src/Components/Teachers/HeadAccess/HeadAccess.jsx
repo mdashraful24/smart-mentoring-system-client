@@ -419,7 +419,7 @@ const HeadAccess = () => {
                     <div className="flex flex-col lg:flex-row gap-6 px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
-                            <div className="hidden lg:block w-[45%] bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-sm font-medium mb-4">
+                            <div className="hidden lg:block w-[46%] bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
                                 Department: {userDepartment}
                             </div>
 
@@ -489,7 +489,7 @@ const HeadAccess = () => {
                             </div>
 
                             <div className="overflow-x-auto">
-                                <div className="max-h-[540px] overflow-y-auto">
+                                <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
                                         <thead className="bg-teal-600 text-white">
                                             <tr>
@@ -563,14 +563,14 @@ const HeadAccess = () => {
                                 <div className="flex items-center gap-2 bg-blue-50 p-2 rounded-lg border border-blue-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUsers className="text-blue-600" />
-                                        <h4 className="font-medium text-blue-800">Total Assigned:</h4>
+                                        <h4 className="font-medium text-blue-800">Total Assigned Teachers:</h4>
                                     </div>
                                     <p className="font-bold text-blue-900">{stats.assignedTeachersCount || "N/A"}</p>
                                 </div>
                                 <div className="flex items-center gap-2 bg-green-50 p-2 rounded-lg border border-green-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUserCheck className="text-green-600" />
-                                        <h4 className="font-medium text-green-800">Total Mentoring:</h4>
+                                        <h4 className="font-medium text-green-800">Total Mentoring Students:</h4>
                                     </div>
                                     <p className="font-bold text-green-900">{totalMentorsAssigned || "N/A"}</p>
                                 </div>
@@ -686,7 +686,7 @@ const HeadAccess = () => {
 
                             {/* Students Table */}
                             <div className="overflow-x-auto">
-                                <div className="max-h-[540px] overflow-y-auto">
+                                <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
                                         <thead className="bg-teal-600 text-white">
                                             <tr>
