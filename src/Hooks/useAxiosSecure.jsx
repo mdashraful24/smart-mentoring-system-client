@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-    baseURL: "https://smart-mentoring-system-server-seven.vercel.app",
+    baseURL: "http://localhost:3000",
     withCredentials: true // This is crucial for cookies
 });
 
@@ -10,7 +10,7 @@ const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
     (config) => {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("access-token");
         // Skip adding Authorization header for register/login requests
         if (token && !['/register', '/login'].some(path => config.url.includes(path))) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -26,7 +26,7 @@ axiosInstance.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401) {
-            localStorage.removeItem("token");
+            localStorage.removeItem("access-token");
             window.location.href = "/login";
         }
         return Promise.reject(error);

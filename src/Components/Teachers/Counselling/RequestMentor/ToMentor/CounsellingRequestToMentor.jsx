@@ -272,7 +272,8 @@ const CounsellingRequestToMentor = () => {
                 counselling_reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
-                request_date: new Date().toISOString()
+                request_date: new Date().toISOString(),
+                status: "pending"
             };
 
             await axiosSecure.post("/requests-to-mentor", requestData);
