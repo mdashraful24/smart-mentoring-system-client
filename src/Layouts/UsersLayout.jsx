@@ -4,6 +4,9 @@ import useDataFetch from "../Hooks/useDataFetch";
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
 
+    // Check if any of the required profile fields are missing
+    const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.semester;
+
     return (
         <>
             {/* Login */}
@@ -47,26 +50,27 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                         </NavLink>
                     </li>
                     <li>
-                        <NavLink
-                            to="/studentProfileEdit"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                            }
-                        >
-                            Profile Edit
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink
-                            to="/studentForm"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                            }
-                        >
-                            Profile Update
-                        </NavLink>
+                        {isProfileIncomplete ? (
+                            <NavLink
+                                to="/studentForm"
+                                onClick={closeMenu}
+                                className={({ isActive }) =>
+                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                }
+                            >
+                                Profile Update
+                            </NavLink>
+                        ) : (
+                            <NavLink
+                                to="/studentProfileEdit"
+                                onClick={closeMenu}
+                                className={({ isActive }) =>
+                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                }
+                            >
+                                Profile Edit
+                            </NavLink>
+                        )}
                     </li>
 
                     {/* Show student layout items if user role is "student" */}
