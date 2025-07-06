@@ -44,7 +44,6 @@ const MyProfileForm = () => {
             'student_level',
             'department',
             'semester',
-            'mentor_name',
             'id_card_issue_date',
             'id_card_expiry_date',
             'nid_image_url'
@@ -148,6 +147,7 @@ const MyProfileForm = () => {
             setValue("email", user.email || "");
             setValue("phoneNumber", user.phone_number || "");
             setValue("role", user.role || "");
+            setValue("mentorName", user.mentor_name || "");
             setValue("imageUrl", user.image_url || "");
         }
     }, [user, setValue]);
@@ -237,7 +237,7 @@ const MyProfileForm = () => {
     const generateSemesters = () => {
         const currentYear = new Date().getFullYear();
         const currentMonth = new Date().getMonth();
-        const START_YEAR = 2008;
+        const START_YEAR = 2025;
         const seasons = ['Spring', 'Summer', 'Fall'];
 
         // Determine current season
@@ -773,19 +773,16 @@ const MyProfileForm = () => {
 
                                         {/* Mentor Name Input */}
                                         <div>
-                                            <label className="block font-medium">Mentor Name <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Mentor Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
-                                                    {...register("mentor", { required: "Mentor name is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
-                                                    placeholder="Enter your mentor's name"
+                                                    {...register("mentorName")}
+                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
+                                                    readOnly
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
-                                            {errors.mentor && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.mentor.message}</p>
-                                            )}
                                         </div>
                                     </div>
 
@@ -967,7 +964,7 @@ const MyProfileForm = () => {
                                                     {...register("fathersNumber", {
                                                         required: "Father's number is required",
                                                         pattern: {
-                                                            value: /^01[3-9]\d{8}$/,
+                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
@@ -1030,7 +1027,7 @@ const MyProfileForm = () => {
                                                     {...register("mothersNumber", {
                                                         required: "Mother's number is required",
                                                         pattern: {
-                                                            value: /^01[3-9]\d{8}$/,
+                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
@@ -1095,7 +1092,7 @@ const MyProfileForm = () => {
                                                     {...register("localGuardianNumber", {
                                                         required: "Local guardian number is required",
                                                         pattern: {
-                                                            value: /^01[3-9]\d{8}$/,
+                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}

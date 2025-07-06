@@ -419,8 +419,10 @@ const HeadAccess = () => {
                     <div className="flex flex-col lg:flex-row gap-6 px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
-                            <div className="hidden lg:block w-[46%] bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
-                                Department: {userDepartment}
+                            <div className="flex flex-1">
+                                <div className="hidden md:block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
+                                    Department: {userDepartment}
+                                </div>
                             </div>
 
                             <div className="flex flex-col-reverse md:flex-row-reverse justify-center items-center gap-5 mb-3">
