@@ -1,6 +1,7 @@
 import { Helmet } from "react-helmet-async";
+import { AuthContext } from "../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { useMemo, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FaSearch, FaChalkboardTeacher, FaUserGraduate, FaUsers, FaUserCheck, FaTimes, FaCheck } from "react-icons/fa";
 import { MdDateRange } from "react-icons/md";
@@ -9,7 +10,8 @@ import { IoArrowRedoCircle } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from 'sweetalert2';
 
-const AssociateHeadAccess = () => {
+const HeadAccess = () => {
+    const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [teacherSearch, setTeacherSearch] = useState("");
@@ -20,6 +22,9 @@ const AssociateHeadAccess = () => {
     const [showSemesterModal, setShowSemesterModal] = useState(false);
     const [isAssigning, setIsAssigning] = useState(false);
 
+    // Get the logged-in user's department
+    const userDepartment = user?.department || null;
+
     // Fetch all users data
     const { data: users = [], isLoading, isError } = useQuery({
         queryKey: ['users'],
@@ -29,10 +34,13 @@ const AssociateHeadAccess = () => {
         }
     });
 
-    // Process teachers data - only show unassigned teachers
+    // Process teachers data - only show unassigned teachers from the same department
     const sortedTeachers = useMemo(() => {
         return users
             .filter(user => {
+                // Filter by department first
+                if (userDepartment && user.department !== userDepartment) return false;
+
                 if (user.role !== "teacher") return false;
 
                 // Check if any student has this teacher as mentor (by ID only)
@@ -45,12 +53,15 @@ const AssociateHeadAccess = () => {
                 return !hasMentee;
             })
             .sort((a, b) => a.user_id.localeCompare(b.user_id));
-    }, [users]);
+    }, [users, userDepartment]);
 
-    // Process students data - only show unmentored students
+    // Process students data - only show unmentored students from the same department
     const sortedStudents = useMemo(() => {
         return users
             .filter(user => {
+                // Filter by department first
+                if (userDepartment && user.department !== userDepartment) return false;
+
                 if (user.role !== "student") return false;
 
                 // Only include students who don't have a mentor
@@ -59,7 +70,7 @@ const AssociateHeadAccess = () => {
                     user.mentor_id === "";
             })
             .sort((a, b) => a.user_id.localeCompare(b.user_id));
-    }, [users]);
+    }, [users, userDepartment]);
 
     // Get available semesters
     const availableSemesters = useMemo(() => {
@@ -333,23 +344,28 @@ const AssociateHeadAccess = () => {
     const totalMentorsAssigned = useMemo(() => {
         return users.filter(user =>
             user.role === "student" &&
+            user.department === userDepartment &&
             user.mentor_id !== null &&
             user.mentor_id !== undefined
         ).length;
-    }, [users]);
+    }, [users, userDepartment]);
 
     // Count assigned and unassigned teachers by ID only
     const [assignedTeachersCount, unassignedTeachersCount] = useMemo(() => {
-        const allTeachers = users.filter(user => user.role === "teacher");
+        const allTeachers = users.filter(user =>
+            user.role === "teacher" &&
+            user.department === userDepartment
+        );
         const assigned = allTeachers.filter(teacher =>
             users.some(student =>
                 student.role === "student" &&
-                String(student.mentor_id) === teacher.user_id
+                student.department === userDepartment &&
+                String(student.mentor_id) === teacher.user_id // Convert mentor_id to string
             )
         ).length;
 
         return [assigned, allTeachers.length - assigned];
-    }, [users]);
+    }, [users, userDepartment]);
 
     // Update the stats object
     const stats = {
@@ -359,6 +375,19 @@ const AssociateHeadAccess = () => {
         assignedTeachersCount,
         unassignedTeachersCount
     };
+
+    if (!userDepartment) {
+        return (
+            <div className="min-h-screen bg-gray-50 p-4 md:p-6 flex items-center justify-center">
+                <div className="bg-white p-6 rounded-lg shadow-md text-center max-w-md">
+                    <h2 className="text-xl font-semibold text-red-600 mb-2">Department Not Assigned</h2>
+                    <p className="text-gray-600">
+                        Your account is not associated with any category. Please update your profile. If the problem remains unresolved, please get in touch with the administration.
+                    </p>
+                </div>
+            </div>
+        );
+    }
 
     if (isError) {
         return (
@@ -374,15 +403,15 @@ const AssociateHeadAccess = () => {
     return (
         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <Helmet>
-                <title>Head Access | Smart Mentoring System</title>
+                <title>Associate Head Access | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
+            <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
                 Associate Head Access
             </h2>
 
             {isLoading ? (
-                <div className="flex flex-col justify-center items-center min-h-screen">
+                <div className="flex flex-col justify-center items-center py-40">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                 </div>
             ) : (
@@ -390,7 +419,11 @@ const AssociateHeadAccess = () => {
                     <div className="flex flex-col lg:flex-row gap-6 px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
-                            <div className="flex flex-col-reverse md:flex-row-reverse justify-center items-center gap-5 mb-4">
+                            <div className="hidden lg:block w-[46%] bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
+                                Department: {userDepartment}
+                            </div>
+
+                            <div className="flex flex-col-reverse md:flex-row-reverse justify-center items-center gap-5 mb-3">
                                 <button
                                     onClick={assignMentors}
                                     disabled={
@@ -453,63 +486,65 @@ const AssociateHeadAccess = () => {
                             </div>
 
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-teal-600 text-white">
-                                        <tr>
-                                            <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={filteredTeachers.length > 0 && selectedTeachers.length === filteredTeachers.length}
-                                                    onChange={() => toggleAll('teacher')}
-                                                    className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                                                    disabled={totalAvailableTeachers === 0}
-                                                />
-                                            </th>
-                                            <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Teacher ID</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Role</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                        {filteredTeachers.length > 0 ? (
-                                            filteredTeachers.map((teacher, index) => (
-                                                <tr
-                                                    key={teacher.id}
-                                                    className={`hover:bg-teal-50 cursor-pointer ${selectedTeachers.includes(teacher.id) ? 'bg-teal-50' : ''}`}
-                                                    onClick={(e) => toggleSelection('teacher', teacher.id, e)}
-                                                >
-                                                    <td className="px-3 py-3 whitespace-nowrap" onClick={e => e.stopPropagation()}>
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={selectedTeachers.includes(teacher.id)}
-                                                            onChange={() => toggleSelection('teacher', teacher.id, { target: {} })}
-                                                            className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                                                        />
-                                                    </td>
-                                                    <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-teal-700">{teacher.user_id}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                        {teacher.first_name} {teacher.last_name}
-                                                    </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">
-                                                        <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 capitalize">
-                                                            {teacher.role}
-                                                        </span>
+                                <div className="max-h-[515px] overflow-y-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead className="bg-teal-600 text-white">
+                                            <tr>
+                                                <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={filteredTeachers.length > 0 && selectedTeachers.length === filteredTeachers.length}
+                                                        onChange={() => toggleAll('teacher')}
+                                                        className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                        disabled={totalAvailableTeachers === 0}
+                                                    />
+                                                </th>
+                                                <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Teacher ID</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Role</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-200">
+                                            {filteredTeachers.length > 0 ? (
+                                                filteredTeachers.map((teacher, index) => (
+                                                    <tr
+                                                        key={teacher.id}
+                                                        className={`hover:bg-teal-50 cursor-pointer ${selectedTeachers.includes(teacher.id) ? 'bg-teal-50' : ''}`}
+                                                        onClick={(e) => toggleSelection('teacher', teacher.id, e)}
+                                                    >
+                                                        <td className="px-3 py-3 whitespace-nowrap" onClick={e => e.stopPropagation()}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedTeachers.includes(teacher.id)}
+                                                                onChange={() => toggleSelection('teacher', teacher.id, { target: {} })}
+                                                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                            />
+                                                        </td>
+                                                        <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-teal-700">{teacher.user_id}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                            {teacher.first_name} {teacher.last_name}
+                                                        </td>
+                                                        <td className="px-6 py-3 whitespace-nowrap">
+                                                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 capitalize">
+                                                                {teacher.role}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            ) : (
+                                                <tr>
+                                                    <td colSpan="6" className="px-6 py-4 text-center">
+                                                        {totalAvailableTeachers === 0 ?
+                                                            "All teachers are currently assigned as mentors or not update profile" :
+                                                            "No teachers match your search criteria"}
                                                     </td>
                                                 </tr>
-                                            ))
-                                        ) : (
-                                            <tr>
-                                                <td colSpan="5" className="px-6 py-4 text-center">
-                                                    {totalAvailableTeachers === 0 ?
-                                                        "All teachers are currently assigned as mentors" :
-                                                        "No teachers match your search criteria"}
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
@@ -648,73 +683,75 @@ const AssociateHeadAccess = () => {
 
                             {/* Students Table */}
                             <div className="overflow-x-auto">
-                                <table className="min-w-full divide-y divide-gray-200">
-                                    <thead className="bg-teal-600 text-white">
-                                        <tr>
-                                            <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={filteredStudents.length > 0 && selectedStudents.length === filteredStudents.length}
-                                                    onChange={() => toggleAll('student')}
-                                                    className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                                                    disabled={totalAvailableStudents === 0}
-                                                />
-                                            </th>
-                                            <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Student ID</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Semester</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">CGPA</th>
-                                            <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
-                                                <div className="flex items-center gap-1">
-                                                    <MdDateRange /> Last Meeting
-                                                </div>
-                                            </th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="bg-white divide-y divide-gray-200">
-                                        {filteredStudents.length > 0 ? (
-                                            filteredStudents.map((student, index) => (
-                                                <tr
-                                                    key={student.id}
-                                                    className={`hover:bg-teal-50 cursor-pointer ${selectedStudents.includes(student.id) ? 'bg-teal-50' : ''}`}
-                                                    onClick={(e) => toggleSelection('student', student.id, e)}
-                                                >
-                                                    <td className="px-3 py-3 whitespace-nowrap" onClick={e => e.stopPropagation()}>
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={selectedStudents.includes(student.id)}
-                                                            onChange={() => toggleSelection('student', student.id, { target: {} })}
-                                                            className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
-                                                        />
-                                                    </td>
-                                                    <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-teal-700">{student.user_id}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                        {student.first_name} {student.last_name}
-                                                    </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                        {student.semester || "N/A"}
-                                                    </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                        {student.cgpa || "N/A"}
-                                                    </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                        {student.last_meeting_date || "Not recorded"}
+                                <div className="max-h-[515px] overflow-y-auto">
+                                    <table className="min-w-full divide-y divide-gray-200">
+                                        <thead className="bg-teal-600 text-white">
+                                            <tr>
+                                                <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={filteredStudents.length > 0 && selectedStudents.length === filteredStudents.length}
+                                                        onChange={() => toggleAll('student')}
+                                                        className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                        disabled={totalAvailableStudents === 0}
+                                                    />
+                                                </th>
+                                                <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Student ID</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Semester</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">CGPA</th>
+                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                    <div className="flex items-center gap-1">
+                                                        <MdDateRange /> Last Meeting
+                                                    </div>
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-white divide-y divide-gray-200">
+                                            {filteredStudents.length > 0 ? (
+                                                filteredStudents.map((student, index) => (
+                                                    <tr
+                                                        key={student.id}
+                                                        className={`hover:bg-teal-50 cursor-pointer ${selectedStudents.includes(student.id) ? 'bg-teal-50' : ''}`}
+                                                        onClick={(e) => toggleSelection('student', student.id, e)}
+                                                    >
+                                                        <td className="px-3 py-3 whitespace-nowrap" onClick={e => e.stopPropagation()}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={selectedStudents.includes(student.id)}
+                                                                onChange={() => toggleSelection('student', student.id, { target: {} })}
+                                                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                            />
+                                                        </td>
+                                                        <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm font-medium text-teal-700">{student.user_id}</td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                            {student.first_name} {student.last_name}
+                                                        </td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                            {student.semester || "N/A"}
+                                                        </td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                            {student.cgpa || "N/A"}
+                                                        </td>
+                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
+                                                            {student.last_meeting_date || "Not recorded"}
+                                                        </td>
+                                                    </tr>
+                                                ))
+                                            ) : (
+                                                <tr>
+                                                    <td colSpan="8" className="px-6 py-4 text-center">
+                                                        {totalAvailableStudents === 0 ?
+                                                            "All students are currently assigned to mentors" :
+                                                            "No students match your search criteria"}
                                                     </td>
                                                 </tr>
-                                            ))
-                                        ) : (
-                                            <tr>
-                                                <td colSpan="7" className="px-6 py-4 text-center">
-                                                    {totalAvailableStudents === 0 ?
-                                                        "All students are currently assigned to mentors" :
-                                                        "No students match your search criteria"}
-                                                </td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -724,4 +761,4 @@ const AssociateHeadAccess = () => {
     );
 };
 
-export default AssociateHeadAccess;
+export default HeadAccess;
