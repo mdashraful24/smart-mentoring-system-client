@@ -22,8 +22,8 @@ import MeetingWithStudent from "../Components/Teachers/AdvisorAccess/StudentsMon
 import AssociateHeadAccess from "../Components/Teachers/AssociateHeadAccess/AssociateHeadAccess";
 import MeetingWithCourseTeacher from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithCourseTeacher";
 import CounsellingRequestToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/CounsellingRequestToMentor";
-import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/CounsellingRequestFromMentor";
 import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/HistoryToMentor";
+import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/CounsellingRequestFromMentor";
 
 const router = createBrowserRouter([
   {
