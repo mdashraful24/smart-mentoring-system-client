@@ -155,7 +155,7 @@ const CounsellingRequestFromMentor = () => {
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                     </div>
                 ) : requests.length === 0 ? (
-                    <div className="p-8 text-center text-gray-500 bg-white rounded-lg shadow-sm">
+                    <div className="py-16 text-center">
                         <p className="text-lg mb-2">No counselling requests found.</p>
                         <p className="text-sm">When students send you requests, they'll appear here.</p>
                     </div>
