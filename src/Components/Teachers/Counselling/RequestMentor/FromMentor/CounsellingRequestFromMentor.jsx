@@ -1,664 +1,383 @@
-import { Helmet } from "react-helmet-async";
-import { useState, useEffect, useContext } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock } from "react-icons/fi";
-import Swal from "sweetalert2";
-import { useNavigate, useLocation } from "react-router-dom";
+import React, { useContext, useState, useRef } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
-import DropdownButton from "../../DropdownButton";
-import DropdownList from "../../DropdownList";
+import { Helmet } from "react-helmet-async";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { FaClock, FaCheck, FaTimes, FaEdit } from "react-icons/fa";
+import { motion, AnimatePresence } from "framer-motion";
+import { toast } from "react-hot-toast";
+import Swal from "sweetalert2";
+import { useNavigate } from "react-router-dom";
 
-// Custom SweetAlert2 configuration
-const showAlert = {
-    success: (title, text) => {
+// Utility functions for time conversion
+const convertToBangladeshTime = (utcDate) => {
+    const date = new Date(utcDate);
+    date.setHours(date.getHours() + 6);
+    return date;
+};
+
+const formatBangladeshDate = (dateString) => {
+    return convertToBangladeshTime(dateString).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
+};
+
+const formatBangladeshTime = (dateString) => {
+    return convertToBangladeshTime(dateString).toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+    });
+};
+
+const CounsellingRequestFromMentor = () => {
+    const axiosSecure = useAxiosSecure();
+    const { user } = useContext(AuthContext);
+    const [sortOption, setSortOption] = useState('recent');
+    const [expandedRow, setExpandedRow] = useState(null);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [editingRequest, setEditingRequest] = useState(null);
+    const navigate = useNavigate();
+    const tableRef = useRef(null);
+
+    // Fetch counselling requests
+    const { data: requests = [], isLoading, isError, refetch } = useQuery({
+        queryKey: ['counselling-requests', user?.email, sortOption],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/requests-to-mentor/${user?.email}?sort=${sortOption}`);
+            return res.data;
+        },
+        enabled: !!user?.email
+    });
+
+    // Mutation for updating request status
+    const { mutate: updateRequestStatus } = useMutation({
+        mutationFn: async ({ id, status }) => {
+            const res = await axiosSecure.patch(`/requests-to-mentor/${id}`, { status });
+            return res.data;
+        },
+        onSuccess: () => {
+            toast.success('Request status updated successfully');
+            refetch();
+        },
+        onError: (error) => {
+            toast.error('Failed to update request status');
+            console.error('Update error:', error);
+        }
+    });
+
+    // Status badge component
+    const StatusBadge = ({ status }) => {
+        switch (status) {
+            case 'pending':
+                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs"><FaClock /> Pending</span>;
+            case 'approved':
+                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs"><FaCheck /> Approved</span>;
+            case 'rejected':
+                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-red-100 text-red-800 text-xs"><FaTimes /> Rejected</span>;
+            default:
+                return <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs">{status}</span>;
+        }
+    };
+
+    const handleRowClick = (request, e) => {
+        // Prevent action when clicking on buttons
+        if (e.target.closest('button, a')) {
+            return;
+        }
+
+        // Toggle row expansion
+        setExpandedRow(expandedRow === request.id ? null : request.id);
+
+        // Automatically accept if request is pending
+        if (request.status === 'pending') {
+            updateRequestStatus({ id: request.id, status: 'approved' });
+        }
+    };
+
+    const handleEditClick = (request, e) => {
+        e.stopPropagation();
+        setEditingRequest({ ...request });
+        setIsEditModalOpen(true);
+    };
+
+    const confirmStatusUpdate = (status) => {
         Swal.fire({
-            title: title,
-            text: text,
-            icon: 'success',
-            background: '#f0fdfa',
-            color: '#134e4a',
-            iconColor: '#0d9488',
-            confirmButtonText: 'OK',
-            width: '32rem',
-            padding: '2rem',
-            backdrop: `
-                rgba(16,185,129,0.1)
-                url("/images/confetti-teal.svg")
-                center top
-                no-repeat
-            `,
+            title: `Are you sure you want to ${status} this request?`,
+            text: "This action cannot be undone!",
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0d9488',
+            cancelButtonColor: '#d33',
+            confirmButtonText: `Yes, ${status} it!`,
             customClass: {
-                container: 'z-[99999]',
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 title: 'text-2xl font-bold text-teal-800',
-                htmlContainer: 'text-gray-700',
+                htmlContainer: 'text-base text-gray-700',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
                     text-white font-medium py-2.5 px-6 rounded-lg
                     shadow-md hover:shadow-lg transition-all duration-300
                     focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
                 `,
-                closeButton: `
-                    hover:bg-teal-100/50 rounded-full p-1 transition-colors
+                cancelButton: `
+                    py-2.5 px-6 rounded-lg p-1 transition-colors
                 `
             },
-            buttonsStyling: false,
-            showClass: {
-                popup: 'animate__animated animate__fadeInDown animate__faster'
-            },
-            hideClass: {
-                popup: 'animate__animated animate__fadeOutUp animate__faster'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                updateRequestStatus({ id: editingRequest.id, status });
+                setIsEditModalOpen(false);
             }
         });
-    },
-    warning: (title, text) => {
-        Swal.fire({
-            title: title,
-            text: text,
-            icon: 'warning',
-            background: '#fffbeb',
-            color: '#78350f',
-            iconColor: '#d97706',
-            confirmButtonText: 'Got it!',
-            width: '32rem',
-            padding: '2rem',
-            customClass: {
-                confirmButton: `
-                bg-gradient-to-r from-amber-500 to-amber-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
-            },
-            backdrop: `
-                rgba(226, 55, 68, 0.1)
-                center top
-                no-repeat
-            `,
-            buttonsStyling: false
-        });
-    },
-    error: (title, text) => {
-        Swal.fire({
-            title: title,
-            text: text,
-            icon: 'error',
-            background: '#fef2f2',
-            color: '#7f1d1d',
-            iconColor: '#dc2626',
-            confirmButtonText: 'Try again',
-            width: '32rem',
-            padding: '2rem',
-            customClass: {
-                confirmButton: `
-                bg-gradient-to-r from-red-500 to-red-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
-            },
-            backdrop: `
-                rgba(226, 55, 68, 0.1)
-                center top
-                no-repeat
-            `,
-            buttonsStyling: false
-        });
-    }
-};
-
-// Generate Automatically Semester
-const generateSeasonalSemesters = () => {
-    const currentYear = new Date().getFullYear();
-    const currentMonth = new Date().getMonth();
-    const START_YEAR = 2024;
-    const seasons = ['Spring', 'Summer', 'Fall'];
-
-    // Determine current season
-    let currentSeason;
-    if (currentMonth >= 1 && currentMonth <= 4) {
-        currentSeason = 'Spring';
-    } else if (currentMonth >= 5 && currentMonth <= 8) {
-        currentSeason = 'Summer';
-    } else {
-        currentSeason = 'Fall';
-    }
-
-    const semesters = [];
-
-    for (let year = currentYear + 0; year >= START_YEAR; year--) {
-        let seasonsForYear = [...seasons].reverse(); // Fall first
-
-        for (let season of seasonsForYear) {
-            let isCurrent = year === currentYear && season === currentSeason;
-
-            // Only include up to current year + 1
-            if (year > currentYear + 1) continue;
-
-            semesters.push({
-                value: `${season} ${year}`,
-                label: `${season} ${year}`,
-                isCurrent
-            });
-        }
-    }
-
-    return semesters;
-};
-
-const CounsellingRequestFromMentor = () => {
-    const location = useLocation();
-    const axiosSecure = useAxiosSecure();
-    const { user } = useContext(AuthContext);
-    const navigate = useNavigate();
-
-    // Scroll to top on component mount and route change
-    useEffect(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, [location.pathname]);
-
-    const [isIntroModalOpen, setIsIntroModalOpen] = useState(false);
-    const [selectedSemester, setSelectedSemester] = useState("");
-    const [studentId, setStudentId] = useState("");
-    const [studentName, setStudentName] = useState("");
-    const [studentData, setStudentData] = useState(null);
-    const [showReasonDropdown, setShowReasonDropdown] = useState(false);
-    const [selectedReason, setSelectedReason] = useState("");
-    const [showSemesterDropdown, setShowSemesterDropdown] = useState(false);
-    const [students, setStudents] = useState([]);
-    const [error, setError] = useState(null);
-    const [isStudentIdFocused, setIsStudentIdFocused] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
-    const [counsellingTitle, setCounsellingTitle] = useState("");
-    const [counsellingDetails, setCounsellingDetails] = useState("");
-    const [isTitleFocused, setIsTitleFocused] = useState(false);
-    const [isDetailsFocused, setIsDetailsFocused] = useState(false);
-    const [searchingStudent, setSearchingStudent] = useState(false);
-
-    const reasons = [
-        "Result",
-        "Registration",
-        "Attendance",
-        "Class Monitoring",
-        "Academic Discussion",
-        "Personal Dialogue",
-        "Motivational Talk",
-        "Career Building",
-        "Payment Due",
-        "Extracurricular Activities"
-    ];
-
-    const semesters = generateSeasonalSemesters();
-
-    const fetchStudents = async (semester = "") => {
-        try {
-            const response = await axiosSecure.get("/users");
-            const studentUsers = response.data.filter(user =>
-                user.role === "student" &&
-                (!semester || user.semester === semester)
-            );
-            setStudents(studentUsers);
-        } catch (err) {
-            console.error("Error fetching students:", err);
-            setError("Failed to load student data");
-            showAlert.error("Error", "Failed to load student data");
-        }
     };
 
-    useEffect(() => {
-        fetchStudents(); // Initial fetch without semester filter
-    }, [axiosSecure]);
-
-    useEffect(() => {
-        if (studentId && students.length > 0) {
-            setSearchingStudent(true);
-            const foundStudent = students.find(student =>
-                student.role === "student" &&
-                student.user_id === studentId
-            );
-
-            const timer = setTimeout(() => {
-                if (foundStudent) {
-                    setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
-                    setStudentData(foundStudent);
-                    if (foundStudent.semester && !selectedSemester) {
-                        setSelectedSemester(foundStudent.semester);
-                    }
-                } else {
-                    setStudentName("Student not found");
-                    setStudentData(null);
-                }
-                setSearchingStudent(false);
-            }, 500);
-
-            return () => clearTimeout(timer);
-        } else {
-            setStudentName("");
-            setStudentData(null);
-            setSearchingStudent(false);
-        }
-    }, [studentId, students, selectedSemester]);
-
-    const handleSemesterSelect = (semester) => {
-        setSelectedSemester(semester);
-        setShowSemesterDropdown(false);
-        fetchStudents(semester); // Fetch students for the selected semester
-    };
-
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails) {
-            showAlert.warning("Incomplete Form", "Please fill all required fields");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-        }
-
-        try {
-            setSubmitting(true);
-            const requestData = {
-                student_id: studentData?.user_id,
-                student_name: studentName,
-                student_email: studentData?.email,
-                student_phone: studentData?.phone_number,
-                student_department: studentData?.department,
-                student_semester: selectedSemester,
-                mentor_id: studentData?.mentor_id,
-                mentor_name: studentData?.mentor_name,
-                mentor_email: studentData?.mentor_email,
-                mentor_phone: studentData?.phone_number || "Not assigned",
-                counselling_reason: selectedReason,
-                counselling_title: counsellingTitle,
-                counselling_details: counsellingDetails,
-                requester_id: user?.user_id || user?.id,
-                requester_name: `${user?.first_name} ${user?.last_name}`,
-                requester_email: user?.email,
-                requester_role: user?.role,
-                requester_phone: user?.phone_number,
-                request_date: new Date().toISOString(),
-                status: "pending"
-            };
-
-            await axiosSecure.post("/requests-from-mentor", requestData);
-            showAlert.success("Success!", "Counselling request submitted successfully!");
-
-            // Reset form
-            setStudentId("");
-            setSelectedReason("");
-            setSelectedSemester("");
-            setCounsellingTitle("");
-            setCounsellingDetails("");
-            setIsTitleFocused(false);
-            setIsDetailsFocused(false);
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        } catch (err) {
-            console.error("Error submitting request:", err);
-            showAlert.error("Error", "Failed to submit request. Please try again.");
-        } finally {
-            setSubmitting(false);
-        }
-    };
+    if (isError) {
+        return (
+            <div className="flex justify-center items-center min-h-screen">
+                <p className="text-red-500">Failed to load counseling requests. Please try again later.</p>
+            </div>
+        );
+    }
 
     return (
-        <div className='pt-16 pb-8 min-h-screen'>
+        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
             <Helmet>
                 <title>Counselling Request From Mentor | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 px-5 py-2 mb-5 gap-4">
-                <div className="container mx-auto">
-                    <div className="flex justify-between items-center ">
-                        <h2 className="text-lg md:text-2xl font-bold text-teal-800">
-                            Counselling Request From Mentor
-                        </h2>
-                        <motion.button
-                            onClick={() => setIsIntroModalOpen(true)}
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.98 }}
-                            className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
-                        >
-                            <FiMessageSquare className="hidden md:block mr-2" />
-                            Instruction
-                        </motion.button>
-                    </div>
+            {/* Top Title and Form Button */}
+            <div className="bg-teal-50 shadow-md px-5 py-2 mb-5 gap-4">
+                <div className="flex justify-between items-center ">
+                    <h2 className="text-lg md:text-2xl font-bold text-teal-800">
+                        Counselling Request From Mentor
+                    </h2>
+                    <button
+                        onClick={() => navigate('/courseCounselling/requestFromMentor/requestForm')}
+                        className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                    >
+                        From Mentor
+                    </button>
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 lg:px-0">
-                {/* Error */}
-                {error && (
-                    <motion.div
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm"
-                        role="alert"
-                    >
-                        <div className="flex items-center">
-                            <FiX className="h-5 w-5 mr-2" />
-                            <p className="font-medium">{error}</p>
-                        </div>
-                    </motion.div>
+            <div className="px-4">
+                {isLoading ? (
+                    <div className="text-center py-12">
+                        <span className="loading loading-spinner loading-lg text-teal-600"></span>
+                        <p className="mt-2 text-gray-600">Loading requests...</p>
+                    </div>
+                ) : requests.length === 0 ? (
+                    <div className="p-8 text-center text-gray-500 bg-white rounded-lg shadow-sm">
+                        <p className="text-lg mb-2">No counselling requests found.</p>
+                        <p className="text-sm">When students send you requests, they'll appear here.</p>
+                    </div>
+                ) : (
+                    <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+                        <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
+                            <thead className="bg-teal-600 text-white">
+                                <tr>
+                                    <th className="px-3 py-3 border">Student Id</th>
+                                    <th className="px-3 py-3 border">Student Name</th>
+                                    <th className="px-3 py-3 border">Email</th>
+                                    <th className="px-3 py-3 border">Department</th>
+                                    <th className="px-3 py-3 border">Reason</th>
+                                    <th className="px-3 py-3 border">Title</th>
+                                    <th className="px-3 py-3 border">Date</th>
+                                    <th className="px-3 py-3 text-center border">Status</th>
+                                    <th className="px-3 py-3 text-center border">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {requests.map((request) => (
+                                    <React.Fragment key={request.id}>
+                                        <tr
+                                            className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
+                                                ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                : 'bg-white hover:bg-teal-50'
+                                                }`}
+                                            onClick={(e) => handleRowClick(request, e)}
+                                        >
+                                            <td className="px-3 py-3 border">{request.student_id}</td>
+                                            <td className="px-3 py-3 border">{request.student_name}</td>
+                                            <td className="px-3 py-3 border">{request.student_email}</td>
+                                            <td className="px-3 py-3 border">{request.student_department}</td>
+                                            <td className="px-3 py-3 border">{request.counselling_reason}</td>
+                                            <td className="px-3 py-3 border">{request.counselling_title}</td>
+                                            <td className="px-3 py-3 border">
+                                                {formatBangladeshDate(request.request_date || request.updated_at)}, {formatBangladeshTime(request.request_date || request.updated_at)}
+                                            </td>
+                                            <td className="px-3 py-3 text-center border">
+                                                {request.status === 'pending' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                        Pending
+                                                    </span>
+                                                )}
+                                                {request.status === 'approved' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                        Accepted
+                                                    </span>
+                                                )}
+                                                {request.status === 'rejected' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                        Rejected
+                                                    </span>
+                                                )}
+                                            </td>
+                                            <td className="px-3 py-1 text-center border">
+                                                <button
+                                                    onClick={(e) => handleEditClick(request, e)}
+                                                    className="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-medium rounded-md transition-colors duration-200"
+                                                >
+                                                    <FaEdit />
+                                                </button>
+                                            </td>
+                                        </tr>
+
+                                        {expandedRow === request.id && (
+                                            <tr className="bg-teal-50">
+                                                <td
+                                                    colSpan={9}
+                                                    className="px-3 py-3 border"
+                                                >
+                                                    <motion.div
+                                                        initial={{ opacity: 0, height: 0 }}
+                                                        animate={{ opacity: 1, height: 'auto' }}
+                                                        transition={{ duration: 0.2 }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        <motion.div
+                                                            initial={{ opacity: 0, height: 0 }}
+                                                            animate={{ opacity: 1, height: 'auto' }}
+                                                            transition={{ duration: 0.2 }}
+                                                            className="overflow-hidden"
+                                                        >
+                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                                    <div className="space-y-1">
+                                                                        <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {request.student_department}</p>
+                                                                        <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
+                                                                    </div>
+                                                                    <div className="space-y-1">
+                                                                        <h4 className="font-bold text-teal-800">Requester Information:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
+                                                                        <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
+                                                                    </div>
+                                                                    <div className="space-y-1">
+                                                                        <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                                                        <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
+                                                                        <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
+                                                                        <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
+                                                                        <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
+                                                                        {request.updated_at && (
+                                                                            <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </motion.div>
+                                                    </motion.div>
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </React.Fragment>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
                 )}
-
-                {/* Counselling Form */}
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
-                >
-                    {/* Form Title */}
-                    <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
-                        <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
-                            <FiBook className="text-teal-600" />
-                        </span>
-                        Request Counselling Session
-                    </h3>
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
-                        <div>
-                            {/* Select Semester */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
-                                    Select Semester <span className="text-red-500">*</span>
-                                </label>
-                                <div onClick={() => setShowSemesterDropdown(true)}>
-                                    <DropdownButton
-                                        isOpen={showSemesterDropdown}
-                                        onClick={() => { }}
-                                        selectedValue={selectedSemester}
-                                        placeholder="Select Semester"
-                                        icon={<FiCalendar />}
-                                    />
-                                </div>
-
-                                <DropdownList
-                                    items={semesters.map(sem => sem.value)}
-                                    isVisible={showSemesterDropdown}
-                                    onSelect={handleSemesterSelect}
-                                    onClose={() => setShowSemesterDropdown(false)}
-                                    selectedValue={selectedSemester}
-                                    title="Select Semester"
-                                />
-                            </div>
-
-                            {/* Student ID */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Student ID <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        value={studentId}
-                                        onChange={(e) => setStudentId(e.target.value)}
-                                        onFocus={() => setIsStudentIdFocused(true)}
-                                        onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
-                                    />
-                                </div>
-                                {searchingStudent ? (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: "auto" }}
-                                        transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
-                                    >
-                                        <div className="flex justify-center items-center text-teal-700">
-                                            <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                            </svg>
-                                            <span>Searching for student...</span>
-                                        </div>
-                                    </motion.div>
-                                ) : studentName && (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: "auto" }}
-                                        transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
-                                    >
-                                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-5 text-sm">
-                                            <div>
-                                                <p className="text-xs pb-0.5">Student Name</p>
-                                                <p className="font-medium text-teal-800 truncate">{studentName}</p>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs pb-0.5">Mentor Id</p>
-                                                <p className="font-medium text-teal-800">
-                                                    {studentData?.mentor_id || "Not assigned"}
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs pb-0.5">Mentor Name</p>
-                                                <p className="font-medium text-teal-800">
-                                                    {studentData?.mentor_name || "Not assigned"}
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="text-xs pb-0.5">Mentor Email</p>
-                                                <p className="font-medium text-teal-800">
-                                                    {studentData?.mentor_email || "Not assigned"}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </div>
-
-                            {/* Counselling Reason */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
-                                    Select Counselling Request Reason <span className="text-red-500">*</span>
-                                </label>
-                                <div onClick={() => setShowReasonDropdown(true)}>
-                                    <DropdownButton
-                                        isOpen={showReasonDropdown}
-                                        onClick={() => { }}
-                                        selectedValue={selectedReason}
-                                        placeholder="Select Counselling Reason"
-                                        icon={<FiMessageSquare />}
-                                    />
-                                </div>
-                                <DropdownList
-                                    items={reasons}
-                                    isVisible={showReasonDropdown}
-                                    onSelect={(reason) => {
-                                        setSelectedReason(reason);
-                                    }}
-                                    onClose={() => setShowReasonDropdown(false)}
-                                    selectedValue={selectedReason}
-                                    title="Select Counselling Reason"
-                                />
-                            </div>
-                        </div>
-
-                        {/* Counselling Title */}
-                        <div>
-                            {/* Counselling Title */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Counselling Request Title <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiBook className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        value={counsellingTitle}
-                                        onChange={(e) => setCounsellingTitle(e.target.value)}
-                                        onFocus={() => setIsTitleFocused(true)}
-                                        onBlur={() => setIsTitleFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for Counselling Request" : ""}
-                                    />
-                                </div>
-                            </div>
-
-                            {/* Counselling Details */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Counselling Request Details <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute top-2 left-3">
-                                        <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
-                                    </div>
-                                    <textarea
-                                        rows={10}
-                                        value={counsellingDetails}
-                                        onChange={(e) => setCounsellingDetails(e.target.value)}
-                                        onFocus={() => setIsDetailsFocused(true)}
-                                        onBlur={() => setIsDetailsFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe counselling request in detail" : ""}
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Submit Button */}
-                    <motion.button
-                        onClick={handleSubmit}
-                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
-                            font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 
-                            flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
-                        disabled={
-                            !selectedSemester ||
-                            !studentId ||
-                            !selectedReason ||
-                            !counsellingTitle ||
-                            !counsellingDetails ||
-                            submitting ||
-                            (studentId && !studentData)
-                        }
-                    >
-                        {submitting ? (
-                            <>
-                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Processing...
-                            </>
-                        ) : (
-                            <>
-                                <FiSend className="mr-2" />
-                                Submit Request
-                            </>
-                        )}
-                    </motion.button>
-                </motion.div>
-
-                {/* Counselling History Button */}
-                <div className="flex justify-start mt-8">
-                    <motion.button
-                        onClick={() => {
-                            navigate('/courseCounselling/requestFromMentor/historyFromMentor');
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-500"
-                    >
-                        <FiClock className="mr-2" />
-                        View Counselling History
-                    </motion.button>
-                </div>
             </div>
 
-            {/* Instruction Modal */}
+            {/* Update Status Modal */}
             <AnimatePresence>
-                {isIntroModalOpen && (
+                {isEditModalOpen && editingRequest && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50"
-                        onClick={() => setIsIntroModalOpen(false)}
+                        transition={{ duration: 0.2 }}
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
                     >
                         <motion.div
-                            initial={{ scale: 0.9, y: 20 }}
-                            animate={{ scale: 1, y: 0 }}
-                            exit={{ scale: 1, y: 20 }}
-                            className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-2xl max-w-4xl w-full max-h-[70vh] md:max-h-[90vh] overflow-y-auto border border-white/30"
-                            onClick={(e) => e.stopPropagation()}
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ type: "spring", damping: 25, stiffness: 400 }}
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
                         >
-                            <div className="p-5">
-                                <div className="flex justify-between items-start mb-6">
-                                    <h3 className="text-xl md:text-2xl font-bold text-teal-800">About Course Counselling</h3>
+                            <div className="px-5 md:px-8 py-6">
+                                <div className="flex justify-between items-center border-b pb-4 mb-3">
+                                    <h3 className="text-xl md:text-2xl font-semibold">Request Status</h3>
                                     <button
-                                        onClick={() => setIsIntroModalOpen(false)}
-                                        className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100/50"
+                                        onClick={() => setIsEditModalOpen(false)}
+                                        className="p-0.5 hover:bg-gray-300 rounded-full transition"
                                     >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                     </button>
                                 </div>
 
-                                <div className="space-y-5 text-gray-700">
-                                    <div className="flex items-start">
-                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                            </svg>
-                                        </div>
-                                        <p>
-                                            Our <span className="font-semibold text-teal-700">Course Counselling</span> service connects students with experienced mentors for personalized academic guidance through scheduled one-on-one sessions.
-                                        </p>
+                                <div className="space-y-2">
+                                    <div>
+                                        <p className="font-medium">Student: <span className="font-normal">{editingRequest.student_name} ({editingRequest.student_id})</span></p>
                                     </div>
-                                    <div className="flex items-start">
-                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                            </svg>
-                                        </div>
-                                        <p>
-                                            <span className="font-semibold text-teal-700">Request to Mentor:</span> Initiate a counselling session by selecting your current semester, providing your student ID, and specifying the reason for counselling. Your assigned mentor will be notified automatically.
-                                        </p>
-                                    </div>
-                                    <div className="flex items-start">
-                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                            </svg>
-                                        </div>
-                                        <p>
-                                            <span className="font-semibold text-teal-700">Request from Mentor:</span> View and respond to invitations for group sessions or individual follow-ups initiated by your mentor. You'll receive notifications when new requests are available.
-                                        </p>
-                                    </div>
-                                    <div className="flex items-start">
-                                        <div className="bg-teal-100/50 p-2 rounded-xl mr-3 mt-1 backdrop-blur-sm">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-teal-600" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                                            </svg>
-                                        </div>
-                                        <p>
-                                            All counselling sessions are tracked in your academic profile, creating a comprehensive record for future reference and progress monitoring. You can review past sessions and mentor recommendations anytime.
-                                        </p>
-                                    </div>
-                                </div>
 
-                                <div className="pt-5 border-t border-gray-200/50">
-                                    <motion.button
-                                        onClick={() => setIsIntroModalOpen(false)}
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-lg hover:shadow-lg transition-all duration-300 w-full font-medium"
-                                    >
-                                        Got It!
-                                    </motion.button>
+                                    <div>
+                                        <p className="font-medium">Request Title: <span className="font-normal">{editingRequest.counselling_title}</span></p>
+                                    </div>
+
+                                    <div>
+                                        <p className="font-medium">Current Status:
+                                            <span className="pl-1.5">
+                                                {editingRequest.status === 'pending' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                        Pending
+                                                    </span>
+                                                )}
+                                                {editingRequest.status === 'approved' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                        Accepted
+                                                    </span>
+                                                )}
+                                                {editingRequest.status === 'rejected' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                        Rejected
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </p>
+                                    </div>
+
+                                    {editingRequest.status === 'pending' && (
+                                        <div className="pt-4">
+                                            <h4 className="font-medium mb-3">Update Status:</h4>
+                                            <div className="flex flex-col sm:flex-row gap-3">
+                                                <button
+                                                    onClick={() => confirmStatusUpdate('approved')}
+                                                    className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
+                                                >
+                                                    Approve
+                                                </button>
+                                                <button
+                                                    onClick={() => confirmStatusUpdate('rejected')}
+                                                    className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors"
+                                                >
+                                                    Reject
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </motion.div>
