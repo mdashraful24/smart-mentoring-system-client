@@ -1,13 +1,13 @@
 import { Helmet } from "react-helmet-async";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
-import useDataFetch from "../../../../../Hooks/useDataFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { useNavigate, useLocation } from "react-router-dom";
 import DropdownButton from "../../DropdownButton";
 import DropdownList from "../../DropdownList";
+import { AuthContext } from "../../../../../Providers/AuthProviders";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -150,8 +150,7 @@ const generateSeasonalSemesters = () => {
 const CounsellingRequestToMentor = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
-    const { user } = useDataFetch();
-    const { unreadMessageCount } = useDataFetch();
+    const { user } = useContext(AuthContext);
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
@@ -265,13 +264,18 @@ const CounsellingRequestToMentor = () => {
                 student_phone: studentData?.phone_number,
                 student_department: studentData?.department,
                 student_semester: selectedSemester,
-                mentor_id: user?.user_id || user?.id,
-                mentor_name: studentData?.mentor_name || "Not assigned",
-                mentor_email: user?.email,
-                mentor_phone: user?.phone_number,
+                mentor_id: studentData?.mentor_id,
+                mentor_name: studentData?.mentor_name,
+                mentor_email: studentData?.mentor_email,
+                mentor_phone: studentData?.phone_number || "Not assigned",
                 counselling_reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
+                requester_id: user?.user_id || user?.id,
+                requester_name: `${user?.first_name} ${user?.last_name}`,
+                requester_email: user?.email,
+                requester_role: user?.role,
+                requester_phone: user?.phone_number,
                 request_date: new Date().toISOString(),
                 status: "pending"
             };
@@ -569,11 +573,6 @@ const CounsellingRequestToMentor = () => {
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
-                        {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
-                            </span>
-                        )}
                     </motion.button>
                 </div>
             </div>
