@@ -89,7 +89,7 @@ const HistoryFromMentor = () => {
     const { mutate: updateRequest, isLoading: isUpdating } = useMutation({
         mutationFn: async (updatedData) => {
             setLocalIsUpdating(true);
-            const res = await axiosSecure.patch(`/requests-to-mentor/${updatedData.id}`, updatedData);
+            const res = await axiosSecure.patch(`/requests-from-mentor/${updatedData.id}`, updatedData);
             return res.data;
         },
         onSuccess: () => {
