@@ -3,7 +3,7 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { Helmet } from "react-helmet-async";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { FaClock, FaCheck, FaTimes, FaEdit } from "react-icons/fa";
+import { FaEdit } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
@@ -67,20 +67,6 @@ const CounsellingRequestFromMentor = () => {
             console.error('Update error:', error);
         }
     });
-
-    // Status badge component
-    const StatusBadge = ({ status }) => {
-        switch (status) {
-            case 'pending':
-                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-yellow-100 text-yellow-800 text-xs"><FaClock /> Pending</span>;
-            case 'approved':
-                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-green-100 text-green-800 text-xs"><FaCheck /> Approved</span>;
-            case 'rejected':
-                return <span className="flex items-center gap-1 px-2 py-1 rounded-full bg-red-100 text-red-800 text-xs"><FaTimes /> Rejected</span>;
-            default:
-                return <span className="px-2 py-1 rounded-full bg-gray-100 text-gray-800 text-xs">{status}</span>;
-        }
-    };
 
     const handleRowClick = (request, e) => {
         // Prevent action when clicking on buttons
@@ -165,9 +151,8 @@ const CounsellingRequestFromMentor = () => {
 
             <div className="px-4">
                 {isLoading ? (
-                    <div className="text-center py-12">
-                        <span className="loading loading-spinner loading-lg text-teal-600"></span>
-                        <p className="mt-2 text-gray-600">Loading requests...</p>
+                    <div className="flex flex-col justify-center items-center py-40">
+                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                     </div>
                 ) : requests.length === 0 ? (
                     <div className="p-8 text-center text-gray-500 bg-white rounded-lg shadow-sm">
@@ -389,3 +374,146 @@ const CounsellingRequestFromMentor = () => {
 };
 
 export default CounsellingRequestFromMentor;
+
+
+
+
+{/* <div className="px-4">
+    <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+        <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
+            <thead className="bg-teal-600 text-white">
+                <tr>
+                    <th className="px-3 py-3 border">Student Id</th>
+                    <th className="px-3 py-3 border">Student Name</th>
+                    <th className="px-3 py-3 border">Email</th>
+                    <th className="px-3 py-3 border">Department</th>
+                    <th className="px-3 py-3 border">Reason</th>
+                    <th className="px-3 py-3 border">Title</th>
+                    <th className="px-3 py-3 border">Date</th>
+                    <th className="px-3 py-3 text-center border">Status</th>
+                    <th className="px-3 py-3 text-center border">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {isLoading ? (
+                    <tr>
+                        <td colSpan={9} className="py-8 text-center">
+                            <div className="flex justify-center items-center">
+                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
+                            </div>
+                        </td>
+                    </tr>
+                ) : requests.length === 0 ? (
+                    <tr>
+                        <td colSpan={9} className="py-8 text-center text-gray-500">
+                            <p className="text-lg mb-2">No counselling requests found.</p>
+                            <p className="text-sm">When students send you requests, they'll appear here.</p>
+                        </td>
+                    </tr>
+                ) : (
+                    requests.map((request) => (
+                        <React.Fragment key={request.id}>
+                            <tr
+                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
+                                    ? 'bg-teal-50 border-l-4 border-teal-500'
+                                    : 'bg-white hover:bg-teal-50'
+                                    }`}
+                                onClick={(e) => handleRowClick(request, e)}
+                            >
+                                <td className="px-3 py-3 border">{request.student_id}</td>
+                                <td className="px-3 py-3 border">{request.student_name}</td>
+                                <td className="px-3 py-3 border">{request.student_email}</td>
+                                <td className="px-3 py-3 border">{request.student_department}</td>
+                                <td className="px-3 py-3 border">{request.counselling_reason}</td>
+                                <td className="px-3 py-3 border">{request.counselling_title}</td>
+                                <td className="px-3 py-3 border">
+                                    {formatBangladeshDate(request.request_date || request.updated_at)}, {formatBangladeshTime(request.request_date || request.updated_at)}
+                                </td>
+                                <td className="px-3 py-3 text-center border">
+                                    {request.status === 'pending' && (
+                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                            Pending
+                                        </span>
+                                    )}
+                                    {request.status === 'approved' && (
+                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            Accepted
+                                        </span>
+                                    )}
+                                    {request.status === 'rejected' && (
+                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                            Rejected
+                                        </span>
+                                    )}
+                                </td>
+                                <td className="px-3 py-1 text-center border">
+                                    <button
+                                        onClick={(e) => handleEditClick(request, e)}
+                                        className="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-medium rounded-md transition-colors duration-200"
+                                    >
+                                        <FaEdit />
+                                    </button>
+                                </td>
+                            </tr>
+
+                            {expandedRow === request.id && (
+                                <tr className="bg-teal-50">
+                                    <td
+                                        colSpan={9}
+                                        className="px-3 py-3 border"
+                                    >
+                                        <motion.div
+                                            initial={{ opacity: 0, height: 0 }}
+                                            animate={{ opacity: 1, height: 'auto' }}
+                                            transition={{ duration: 0.2 }}
+                                            className="overflow-hidden"
+                                        >
+                                            <motion.div
+                                                initial={{ opacity: 0, height: 0 }}
+                                                animate={{ opacity: 1, height: 'auto' }}
+                                                transition={{ duration: 0.2 }}
+                                                className="overflow-hidden"
+                                            >
+                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                        <div className="space-y-1">
+                                                            <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                                            <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                            <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                            <p><span className="font-semibold">Email:</span> {request.student_email}</p>
+                                                            <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
+                                                            <p><span className="font-semibold">Department:</span> {request.student_department}</p>
+                                                            <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
+                                                        </div>
+                                                        <div className="space-y-1">
+                                                            <h4 className="font-bold text-teal-800">Requester Information:</h4>
+                                                            <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
+                                                            <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
+                                                            <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
+                                                            <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
+                                                            <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
+                                                        </div>
+                                                        <div className="space-y-1">
+                                                            <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                                            <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
+                                                            <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
+                                                            <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
+                                                            <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
+                                                            {request.updated_at && (
+                                                                <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
+                                                            )}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </motion.div>
+                                        </motion.div>
+                                    </td>
+                                </tr>
+                            )}
+                        </React.Fragment>
+                    ))
+                )}
+            </tbody>
+        </table>
+    </div>
+</div> */}
