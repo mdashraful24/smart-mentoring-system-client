@@ -92,14 +92,14 @@ const router = createBrowserRouter([
         path: "courseCounselling/requestFromMentor",
         element: <PrivateRoute><CounsellingRequestFromMentor /></PrivateRoute>
       },
-      {
-        path: "courseCounselling/requestFromMentor/requestForm",
-        element: <PrivateRoute><RequestForm /></PrivateRoute>
-      },
-      {
-        path: "courseCounselling/requestFromMentor/requestForm/historyFromMentor",
-        element: <PrivateRoute><HistoryFromMentor /></PrivateRoute>
-      },
+      // {
+      //   path: "courseCounselling/requestFromMentor/requestForm",
+      //   element: <PrivateRoute><RequestForm /></PrivateRoute>
+      // },
+      // {
+      //   path: "courseCounselling/requestFromMentor/requestForm/historyFromMentor",
+      //   element: <PrivateRoute><HistoryFromMentor /></PrivateRoute>
+      // },
       {
         path: "headAccess",
         element: <PrivateRoute><HeadAccess /></PrivateRoute>

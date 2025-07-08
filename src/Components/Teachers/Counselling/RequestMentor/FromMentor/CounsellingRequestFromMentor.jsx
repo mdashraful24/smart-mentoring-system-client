@@ -3,11 +3,9 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { Helmet } from "react-helmet-async";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { FaEdit } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
-import { useNavigate } from "react-router-dom";
+import { FiMessageSquare, FiSend } from "react-icons/fi";
 
 // Utility functions for time conversion
 const convertToBangladeshTime = (utcDate) => {
@@ -38,8 +36,10 @@ const CounsellingRequestFromMentor = () => {
     const [sortOption, setSortOption] = useState('recent');
     const [expandedRow, setExpandedRow] = useState(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [editingRequest, setEditingRequest] = useState(null);
-    const navigate = useNavigate();
+    const [responseRequest, setResponseRequest] = useState(null);
+    const [originalRequest, setOriginalRequest] = useState(null);
+    const [responseDetails, setResponseDetails] = useState("");
+    const [submitting, setSubmitting] = useState(false);
     const tableRef = useRef(null);
 
     // Fetch counselling requests
@@ -52,52 +52,173 @@ const CounsellingRequestFromMentor = () => {
         enabled: !!user?.email
     });
 
+    // Fetch response data when a row is expanded
+    const { data: responsesData = [] } = useQuery({
+        queryKey: ['counselling-responses', expandedRow],
+        queryFn: async () => {
+            if (!expandedRow) return {};
+            const res = await axiosSecure.get(`/requests-from-mentor/${expandedRow}`);
+            return res.data.reduce((acc, response) => {
+                acc[response.original_request_id] = response;
+                return acc;
+            }, {});
+        },
+        enabled: !!expandedRow
+    });
+
     // Mutation for updating request status
-    const { mutate: updateRequestStatus } = useMutation({
+    const { mutateAsync: updateRequestStatus } = useMutation({
         mutationFn: async ({ id, status }) => {
             const res = await axiosSecure.patch(`/requests-to-mentor/${id}`, { status });
             return res.data;
         },
         onSuccess: () => {
-            toast.success('Request status updated successfully');
             refetch();
         },
         onError: (error) => {
-            toast.error('Failed to update request status');
             console.error('Update error:', error);
+            Swal.fire({
+                title: 'Update Error',
+                text: `Failed to update request status: ${error.message}`,
+                icon: 'error',
+                background: '#fef2f2',
+                color: '#7f1d1d',
+                iconColor: '#dc2626',
+                confirmButtonText: 'Try again',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                },
+                backdrop: `
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
+        }
+    });
+
+    // Mutation for creating response
+    const { mutateAsync: createResponse } = useMutation({
+        mutationFn: async (responseData) => {
+            const res = await axiosSecure.post('/requests-from-mentor', responseData);
+            return res.data;
+        },
+        onError: (error) => {
+            console.error('Create response error:', error);
+            Swal.fire({
+                title: 'Submission Error',
+                text: `Failed to submit response: ${error.message}`,
+                icon: 'error',
+                background: '#fef2f2',
+                color: '#7f1d1d',
+                iconColor: '#dc2626',
+                confirmButtonText: 'Try again',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                },
+                backdrop: `
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
         }
     });
 
     const handleRowClick = (request, e) => {
-        // Prevent action when clicking on buttons
         if (e.target.closest('button, a')) {
             return;
         }
-
-        // Toggle row expansion
         setExpandedRow(expandedRow === request.id ? null : request.id);
-
-        // Automatically accept if request is pending
-        if (request.status === 'pending') {
-            updateRequestStatus({ id: request.id, status: 'approved' });
-        }
     };
 
     const handleEditClick = (request, e) => {
         e.stopPropagation();
-        setEditingRequest({ ...request });
+        if (request.status === 'approved') return;
+
+        setResponseRequest({ ...request });
+        setOriginalRequest({ ...request });
+        setResponseDetails("");
         setIsEditModalOpen(true);
     };
 
-    const confirmStatusUpdate = (status) => {
-        Swal.fire({
-            title: `Are you sure you want to ${status} this request?`,
-            text: "This action cannot be undone!",
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setResponseRequest(prev => ({
+            ...prev,
+            [name]: value
+        }));
+    };
+
+    const hasChanges = () => {
+        if (!originalRequest || !responseRequest) return false;
+        return (
+            originalRequest.counselling_details !== responseRequest.counselling_details
+        );
+    };
+
+    const handleEditSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!hasChanges() && !responseDetails.trim()) {
+            Swal.fire({
+                title: 'No Changes Made',
+                text: 'You have not made any changes to the request or added a response.',
+                icon: 'info',
+                iconColor: '#d97706',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    title: 'text-2xl font-bold text-teal-800',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                        bg-gradient-to-r from-amber-500 to-amber-700
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                },
+                backdrop: `
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
+            return;
+        }
+
+        const confirmResult = await Swal.fire({
+            title: 'Confirm Update',
+            text: 'Are you sure you want to update this counseling request?',
             icon: 'question',
+            iconColor: '#0d9488',
             showCancelButton: true,
             confirmButtonColor: '#0d9488',
             cancelButtonColor: '#d33',
-            confirmButtonText: `Yes, ${status} it!`,
+            confirmButtonText: 'Yes, update it!',
+            backdrop: `
+                rgba(16,185,129,0.1)
+                url("/images/confetti-teal.svg")
+                center top
+                no-repeat
+            `,
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 title: 'text-2xl font-bold text-teal-800',
@@ -112,12 +233,111 @@ const CounsellingRequestFromMentor = () => {
                     py-2.5 px-6 rounded-lg p-1 transition-colors
                 `
             },
-        }).then((result) => {
-            if (result.isConfirmed) {
-                updateRequestStatus({ id: editingRequest.id, status });
-                setIsEditModalOpen(false);
-            }
         });
+
+        if (!confirmResult.isConfirmed) {
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            // If response details are provided, create a response
+            if (responseDetails.trim()) {
+                await updateRequestStatus({ id: responseRequest.id, status: 'approved' });
+
+                const responseData = {
+                    original_request_id: responseRequest.id,
+                    student_id: responseRequest.student_id,
+                    student_name: responseRequest.student_name,
+                    student_email: responseRequest.student_email,
+                    student_phone: responseRequest.student_phone,
+                    student_department: responseRequest.student_department,
+                    student_semester: responseRequest.student_semester,
+                    mentor_name: responseRequest.mentor_name,
+                    mentor_id: responseRequest.mentor_id,
+                    mentor_email: responseRequest.mentor_email,
+                    mentor_phone: responseRequest.mentor_phone,
+                    counselling_reason: responseRequest.counselling_reason,
+                    counselling_title: `Re: ${responseRequest.counselling_title}`,
+                    counselling_details: responseDetails,
+                    requester_id: user?.user_id || user?.id,
+                    requester_name: `${user?.first_name} ${user?.last_name}`,
+                    requester_email: user?.email,
+                    requester_phone: user?.phone_number,
+                    requester_role: user?.role,
+                    status: 'approved'
+                };
+
+                await createResponse(responseData);
+            }
+
+            // If request details were changed, update the request
+            if (hasChanges()) {
+                await updateRequest(responseRequest);
+            }
+
+            Swal.fire({
+                icon: 'success',
+                iconColor: '#0d9488',
+                title: responseDetails.trim() ? 'Response Sent Successfully' : 'Request Updated Successfully',
+                text: responseDetails.trim()
+                    ? 'Your response has been sent to the student'
+                    : 'The counseling request has been updated',
+                confirmButtonColor: '#0d9488',
+                backdrop: `
+                    rgba(16,185,129,0.1)
+                    url("/images/confetti-teal.svg")
+                    center top
+                    no-repeat
+                `,
+                customClass: {
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    title: 'text-2xl font-bold text-teal-800',
+                    htmlContainer: 'text-gray-700',
+                    confirmButton: `
+                        bg-gradient-to-r from-teal-600 to-teal-500
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                        focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                    `,
+                },
+            });
+
+            // Reset form and close modal
+            setIsEditModalOpen(false);
+            setResponseRequest(null);
+            setResponseDetails("");
+            setSubmitting(false);
+            await refetch();
+
+        } catch (error) {
+            setSubmitting(false);
+            Swal.fire({
+                title: 'Submission Error',
+                text: `An error occurred while processing your request: ${error.message}`,
+                icon: 'error',
+                background: '#fef2f2',
+                color: '#7f1d1d',
+                iconColor: '#dc2626',
+                confirmButtonText: 'Try again',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600
+                        text-white font-medium py-2.5 px-6 rounded-lg
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                },
+                backdrop: `
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
+        }
     };
 
     if (isError) {
@@ -134,49 +354,44 @@ const CounsellingRequestFromMentor = () => {
                 <title>Counselling Request From Mentor | Smart Mentoring System</title>
             </Helmet>
 
-            {/* Top Title and Form Button */}
-            <div className="bg-teal-50 shadow-md px-5 py-2 mb-5">
-                <div className="flex justify-between items-center ">
-                    <h2 className="text-lg md:text-2xl font-bold text-teal-800">
-                        Counselling Request From Mentor
-                    </h2>
-                    <button
-                        onClick={() => navigate('/courseCounselling/requestFromMentor/requestForm')}
-                        className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
-                    >
-                        Request Form
-                    </button>
-                </div>
-            </div>
+            <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
+                Counselling Request From Mentor
+            </h2>
 
             <div className="px-4">
-                {isLoading ? (
-                    <div className="flex flex-col justify-center items-center py-40">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
-                    </div>
-                ) : requests.length === 0 ? (
-                    <div className="py-16 text-center">
-                        <p className="text-lg mb-2">No counselling requests found.</p>
-                        <p className="text-sm">When students send you requests, they'll appear here.</p>
-                    </div>
-                ) : (
-                    <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-                        <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-                            <thead className="bg-teal-600 text-white">
+                <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+                    <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
+                        <thead className="bg-teal-600 text-white">
+                            <tr>
+                                <th className="px-3 py-3 border">Student Id</th>
+                                <th className="px-3 py-3 border">Student Name</th>
+                                <th className="px-3 py-3 border">Email</th>
+                                <th className="px-3 py-3 border">Department</th>
+                                <th className="px-3 py-3 border">Reason</th>
+                                <th className="px-3 py-3 border">Title</th>
+                                <th className="px-3 py-3 border">Date</th>
+                                <th className="px-3 py-3 text-center border">Status</th>
+                                <th className="px-3 py-3 text-center border">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {isLoading ? (
                                 <tr>
-                                    <th className="px-3 py-3 border">Student Id</th>
-                                    <th className="px-3 py-3 border">Student Name</th>
-                                    <th className="px-3 py-3 border">Email</th>
-                                    <th className="px-3 py-3 border">Department</th>
-                                    <th className="px-3 py-3 border">Reason</th>
-                                    <th className="px-3 py-3 border">Title</th>
-                                    <th className="px-3 py-3 border">Date</th>
-                                    <th className="px-3 py-3 text-center border">Status</th>
-                                    <th className="px-3 py-3 text-center border">Action</th>
+                                    <td colSpan={9} className="py-8 text-center">
+                                        <div className="flex justify-center items-center">
+                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                {requests.map((request) => (
+                            ) : requests.length === 0 ? (
+                                <tr>
+                                    <td colSpan={9} className="py-8 text-center text-gray-500">
+                                        <p className="text-lg mb-2">No counselling requests found.</p>
+                                        <p className="text-sm">When students send you requests, they'll appear here.</p>
+                                    </td>
+                                </tr>
+                            ) : (
+                                requests.map((request) => (
                                     <React.Fragment key={request.id}>
                                         <tr
                                             className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
@@ -214,78 +429,92 @@ const CounsellingRequestFromMentor = () => {
                                             <td className="px-3 py-1 text-center border">
                                                 <button
                                                     onClick={(e) => handleEditClick(request, e)}
-                                                    className="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-medium rounded-md transition-colors duration-200"
+                                                    className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${request.status === 'approved'
+                                                        ? 'bg-gray-400 cursor-not-allowed'
+                                                        : 'bg-teal-600 hover:bg-teal-500'
+                                                        }`}
+                                                    disabled={request.status === 'approved'}
                                                 >
-                                                    <FaEdit />
+                                                    <FiSend />
                                                 </button>
                                             </td>
                                         </tr>
 
                                         {expandedRow === request.id && (
                                             <tr className="bg-teal-50">
-                                                <td
-                                                    colSpan={9}
-                                                    className="px-3 py-3 border"
-                                                >
+                                                <td colSpan={9} className="px-3 py-3 border">
                                                     <motion.div
                                                         initial={{ opacity: 0, height: 0 }}
                                                         animate={{ opacity: 1, height: 'auto' }}
                                                         transition={{ duration: 0.2 }}
                                                         className="overflow-hidden"
                                                     >
-                                                        <motion.div
-                                                            initial={{ opacity: 0, height: 0 }}
-                                                            animate={{ opacity: 1, height: 'auto' }}
-                                                            transition={{ duration: 0.2 }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Student Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
-                                                                        <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
-                                                                        <p><span className="font-semibold">Department:</span> {request.student_department}</p>
-                                                                        <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Requester Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
-                                                                        <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
-                                                                        <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
-                                                                        <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
-                                                                        <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
-                                                                        <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
-                                                                        {request.updated_at && (
-                                                                            <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
-                                                                        )}
-                                                                    </div>
+                                                        <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                                                <div className="space-y-1">
+                                                                    <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                                                    <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                    <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                    <p><span className="font-semibold">Email:</span> {request.student_email}</p>
+                                                                    <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
+                                                                    <p><span className="font-semibold">Department:</span> {request.student_department}</p>
+                                                                    <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
+                                                                </div>
+                                                                <div className="space-y-1">
+                                                                    <h4 className="font-bold text-teal-800">Requester Information:</h4>
+                                                                    <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
+                                                                    <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
+                                                                    <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
+                                                                    <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
+                                                                    <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
+                                                                </div>
+                                                                <div className="space-y-1">
+                                                                    <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                                                    <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
+                                                                    <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
+                                                                    <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
+                                                                    <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
+                                                                    {request.updated_at && (
+                                                                        <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
+                                                                    )}
                                                                 </div>
                                                             </div>
-                                                        </motion.div>
+
+                                                            {/* Display mentor's response if available */}
+                                                            {responsesData[request.id] && (
+                                                                <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
+                                                                    <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                    <div className="flex items-start space-x-3">
+                                                                        <div className="flex-shrink-0">
+                                                                            <FiMessageSquare className="h-5 w-5 text-teal-600" />
+                                                                        </div>
+                                                                        <div className="flex-1 min-w-0">
+                                                                            <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                                                                {responsesData[request.id].counselling_details}
+                                                                            </p>
+                                                                            <p className="text-xs text-gray-500 mt-2">
+                                                                                Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)}
+                                                                            </p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </motion.div>
                                                 </td>
                                             </tr>
                                         )}
                                     </React.Fragment>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                )}
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            {/* Update Status Modal */}
+            {/* Combined Edit and Response Modal */}
             <AnimatePresence>
-                {isEditModalOpen && editingRequest && (
+                {isEditModalOpen && (
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -298,11 +527,13 @@ const CounsellingRequestFromMentor = () => {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", damping: 25, stiffness: 400 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto"
                         >
                             <div className="px-5 md:px-8 py-6">
-                                <div className="flex justify-between items-center border-b pb-4 mb-3">
-                                    <h3 className="text-xl md:text-2xl font-semibold">Request Status</h3>
+                                <div className="flex justify-between items-center mb-5">
+                                    <h3 className="text-lg md:text-xl text-teal-900 font-semibold">
+                                        {responseRequest?.status === 'pending' ? 'Respond to Counseling Request' : 'Edit Counseling Request'}
+                                    </h3>
                                     <button
                                         onClick={() => setIsEditModalOpen(false)}
                                         className="p-0.5 hover:bg-gray-300 rounded-full transition"
@@ -313,57 +544,67 @@ const CounsellingRequestFromMentor = () => {
                                     </button>
                                 </div>
 
-                                <div className="space-y-2">
-                                    <div>
-                                        <p className="font-medium">Student: <span className="font-normal">{editingRequest.student_name} ({editingRequest.student_id})</span></p>
-                                    </div>
-
-                                    <div>
-                                        <p className="font-medium">Request Title: <span className="font-normal">{editingRequest.counselling_title}</span></p>
-                                    </div>
-
-                                    <div>
-                                        <p className="font-medium">Current Status:
-                                            <span className="pl-1.5">
-                                                {editingRequest.status === 'pending' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                                        Pending
-                                                    </span>
-                                                )}
-                                                {editingRequest.status === 'approved' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                        Accepted
-                                                    </span>
-                                                )}
-                                                {editingRequest.status === 'rejected' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                                        Rejected
-                                                    </span>
-                                                )}
-                                            </span>
-                                        </p>
-                                    </div>
-
-                                    {editingRequest.status === 'pending' && (
-                                        <div className="pt-4">
-                                            <h4 className="font-medium mb-3">Update Status:</h4>
-                                            <div className="flex flex-col sm:flex-row gap-3">
-                                                <button
-                                                    onClick={() => confirmStatusUpdate('approved')}
-                                                    className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors"
-                                                >
-                                                    Approve
-                                                </button>
-                                                <button
-                                                    onClick={() => confirmStatusUpdate('rejected')}
-                                                    className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors"
-                                                >
-                                                    Reject
-                                                </button>
+                                {responseRequest && (
+                                    <form onSubmit={handleEditSubmit}>
+                                        {responseRequest.status === 'pending' && (
+                                            <div>
+                                                <label className="block font-medium mb-1">
+                                                    Your Response <span className="text-red-500">*</span>
+                                                </label>
+                                                <div className="relative">
+                                                    <div className="absolute top-2 left-3">
+                                                        <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                                    </div>
+                                                    <textarea
+                                                        rows={6}
+                                                        value={responseDetails}
+                                                        onChange={(e) => setResponseDetails(e.target.value)}
+                                                        className="w-full pl-14 pr-3 py-2 border-2 border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-300 focus:outline-none bg-white text-gray-700 resize-none"
+                                                        placeholder="Enter your response to the student"
+                                                    />
+                                                </div>
                                             </div>
+                                        )}
+
+                                        <div className="flex justify-between items-center space-x-4 mt-5">
+                                            <motion.button
+                                                type="button"
+                                                onClick={() => setIsEditModalOpen(false)}
+                                                whileHover={{ scale: 1.03 }}
+                                                whileTap={{ scale: 0.97 }}
+                                                className="px-5 py-2 border border-gray-500 rounded-lg font-medium hover:bg-gray-50 transition"
+                                            >
+                                                Cancel
+                                            </motion.button>
+
+                                            <motion.button
+                                                type="submit"
+                                                whileHover={{ scale: 1.03 }}
+                                                whileTap={{ scale: 0.97 }}
+                                                disabled={submitting}
+                                                className={`px-5 py-2 text-white font-medium rounded-lg transition ${submitting
+                                                    ? 'bg-teal-700 cursor-not-allowed'
+                                                    : 'bg-teal-700 hover:bg-teal-600'
+                                                    }`}
+                                            >
+                                                {submitting ? (
+                                                    <>
+                                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                                        </svg>
+                                                        Processing...
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <FiSend className="inline mr-2" />
+                                                        Accept & Send Response
+                                                    </>
+                                                )}
+                                            </motion.button>
                                         </div>
-                                    )}
-                                </div>
+                                    </form>
+                                )}
                             </div>
                         </motion.div>
                     </motion.div>
@@ -374,146 +615,3 @@ const CounsellingRequestFromMentor = () => {
 };
 
 export default CounsellingRequestFromMentor;
-
-
-
-
-{/* <div className="px-4">
-    <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-        <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-            <thead className="bg-teal-600 text-white">
-                <tr>
-                    <th className="px-3 py-3 border">Student Id</th>
-                    <th className="px-3 py-3 border">Student Name</th>
-                    <th className="px-3 py-3 border">Email</th>
-                    <th className="px-3 py-3 border">Department</th>
-                    <th className="px-3 py-3 border">Reason</th>
-                    <th className="px-3 py-3 border">Title</th>
-                    <th className="px-3 py-3 border">Date</th>
-                    <th className="px-3 py-3 text-center border">Status</th>
-                    <th className="px-3 py-3 text-center border">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                {isLoading ? (
-                    <tr>
-                        <td colSpan={9} className="py-8 text-center">
-                            <div className="flex justify-center items-center">
-                                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                            </div>
-                        </td>
-                    </tr>
-                ) : requests.length === 0 ? (
-                    <tr>
-                        <td colSpan={9} className="py-8 text-center text-gray-500">
-                            <p className="text-lg mb-2">No counselling requests found.</p>
-                            <p className="text-sm">When students send you requests, they'll appear here.</p>
-                        </td>
-                    </tr>
-                ) : (
-                    requests.map((request) => (
-                        <React.Fragment key={request.id}>
-                            <tr
-                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
-                                    ? 'bg-teal-50 border-l-4 border-teal-500'
-                                    : 'bg-white hover:bg-teal-50'
-                                    }`}
-                                onClick={(e) => handleRowClick(request, e)}
-                            >
-                                <td className="px-3 py-3 border">{request.student_id}</td>
-                                <td className="px-3 py-3 border">{request.student_name}</td>
-                                <td className="px-3 py-3 border">{request.student_email}</td>
-                                <td className="px-3 py-3 border">{request.student_department}</td>
-                                <td className="px-3 py-3 border">{request.counselling_reason}</td>
-                                <td className="px-3 py-3 border">{request.counselling_title}</td>
-                                <td className="px-3 py-3 border">
-                                    {formatBangladeshDate(request.request_date || request.updated_at)}, {formatBangladeshTime(request.request_date || request.updated_at)}
-                                </td>
-                                <td className="px-3 py-3 text-center border">
-                                    {request.status === 'pending' && (
-                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                            Pending
-                                        </span>
-                                    )}
-                                    {request.status === 'approved' && (
-                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                            Accepted
-                                        </span>
-                                    )}
-                                    {request.status === 'rejected' && (
-                                        <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                            Rejected
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="px-3 py-1 text-center border">
-                                    <button
-                                        onClick={(e) => handleEditClick(request, e)}
-                                        className="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-medium rounded-md transition-colors duration-200"
-                                    >
-                                        <FaEdit />
-                                    </button>
-                                </td>
-                            </tr>
-
-                            {expandedRow === request.id && (
-                                <tr className="bg-teal-50">
-                                    <td
-                                        colSpan={9}
-                                        className="px-3 py-3 border"
-                                    >
-                                        <motion.div
-                                            initial={{ opacity: 0, height: 0 }}
-                                            animate={{ opacity: 1, height: 'auto' }}
-                                            transition={{ duration: 0.2 }}
-                                            className="overflow-hidden"
-                                        >
-                                            <motion.div
-                                                initial={{ opacity: 0, height: 0 }}
-                                                animate={{ opacity: 1, height: 'auto' }}
-                                                transition={{ duration: 0.2 }}
-                                                className="overflow-hidden"
-                                            >
-                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                                        <div className="space-y-1">
-                                                            <h4 className="font-bold text-teal-800">Student Information:</h4>
-                                                            <p><span className="font-semibold">ID:</span> {request.student_id}</p>
-                                                            <p><span className="font-semibold">Name:</span> {request.student_name}</p>
-                                                            <p><span className="font-semibold">Email:</span> {request.student_email}</p>
-                                                            <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
-                                                            <p><span className="font-semibold">Department:</span> {request.student_department}</p>
-                                                            <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            <h4 className="font-bold text-teal-800">Requester Information:</h4>
-                                                            <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
-                                                            <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
-                                                            <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
-                                                            <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
-                                                            <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
-                                                            <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
-                                                            <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
-                                                            <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
-                                                            <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
-                                                            {request.updated_at && (
-                                                                <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
-                                                            )}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </motion.div>
-                                        </motion.div>
-                                    </td>
-                                </tr>
-                            )}
-                        </React.Fragment>
-                    ))
-                )}
-            </tbody>
-        </table>
-    </div>
-</div> */}
