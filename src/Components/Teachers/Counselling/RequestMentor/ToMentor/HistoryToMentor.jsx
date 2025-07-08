@@ -7,6 +7,7 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
 import { FaEdit } from "react-icons/fa";
+import { FiMessageSquare } from "react-icons/fi";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -83,6 +84,20 @@ const HistoryToMentor = () => {
             return res.data;
         },
         enabled: !!user?.email
+    });
+
+    // Fetch response data when a row is expanded
+    const { data: responsesData = [] } = useQuery({
+        queryKey: ['counselling-responses', expandedRow],
+        queryFn: async () => {
+            if (!expandedRow) return {};
+            const res = await axiosSecure.get(`/requests-from-mentor/${expandedRow}`);
+            return res.data.reduce((acc, response) => {
+                acc[response.original_request_id] = response;
+                return acc;
+            }, {});
+        },
+        enabled: !!expandedRow
     });
 
     // Update mutation with local state handling
@@ -303,6 +318,7 @@ const HistoryToMentor = () => {
                                 <th className="px-3 py-3 border">Semester</th>
                                 <th className="px-3 py-3 border">Reason</th>
                                 <th className="px-3 py-3 border">Session</th>
+                                <th className="px-3 py-3 border">Status</th>
                                 <th className="px-3 py-3 text-center border">Action</th>
                             </tr>
                         </thead>
@@ -334,13 +350,29 @@ const HistoryToMentor = () => {
                                             <td className="px-3 py-3 border">{history.student_semester}</td>
                                             <td className="px-3 py-3 border">{history.counselling_reason}</td>
                                             <td className="px-3 py-3 border">{history.counselling_title}</td>
+                                            <td className="px-3 py-3 text-center border">
+                                                {history.status === 'pending' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                        Pending
+                                                    </span>
+                                                )}
+                                                {history.status === 'approved' && (
+                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                        Completed
+                                                    </span>
+                                                )}
+                                            </td>
                                             <td className="px-3 py-1 text-center border">
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         handleEditClick(history);
                                                     }}
-                                                    className="px-3 py-2 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
+                                                    className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${history.status === 'approved'
+                                                        ? 'bg-gray-400 cursor-not-allowed'
+                                                        : 'bg-teal-600 hover:bg-teal-500'
+                                                        }`}
+                                                    disabled={history.status === 'approved'}
                                                 >
                                                     <FaEdit />
                                                 </button>
@@ -394,6 +426,26 @@ const HistoryToMentor = () => {
                                                                         )}
                                                                     </div>
                                                                 </div>
+
+                                                                {/* Display mentor's response if available */}
+                                                                {responsesData[history.id] && (
+                                                                    <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
+                                                                        <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                        <div className="flex items-start space-x-3">
+                                                                            <div className="flex-shrink-0">
+                                                                                <FiMessageSquare className="h-5 w-5 text-teal-600" />
+                                                                            </div>
+                                                                            <div className="flex-1 min-w-0">
+                                                                                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                                                                    {responsesData[history.id].counselling_details}
+                                                                                </p>
+                                                                                <p className="text-xs text-gray-500 mt-2">
+                                                                                    Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         </motion.div>
                                                     </motion.div>
@@ -443,6 +495,26 @@ const HistoryToMentor = () => {
                                                                         )}
                                                                     </div>
                                                                 </div>
+
+                                                                {/* Display mentor's response if available */}
+                                                                {responsesData[history.id] && (
+                                                                    <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
+                                                                        <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                        <div className="flex items-start space-x-3">
+                                                                            <div className="flex-shrink-0">
+                                                                                <FiMessageSquare className="h-5 w-5 text-teal-600" />
+                                                                            </div>
+                                                                            <div className="flex-1 min-w-0">
+                                                                                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                                                                    {responsesData[history.id].counselling_details}
+                                                                                </p>
+                                                                                <p className="text-xs text-gray-500 mt-2">
+                                                                                    Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
                                                             </div>
                                                         </motion.div>
                                                     </motion.div>
