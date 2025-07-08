@@ -24,8 +24,6 @@ import MeetingWithCourseTeacher from "../Components/Teachers/AdvisorAccess/Stude
 import CounsellingRequestToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/CounsellingRequestToMentor";
 import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/HistoryToMentor";
 import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/CounsellingRequestFromMentor";
-import HistoryFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/HistoryFromMentor";
-import RequestForm from "../Components/Teachers/Counselling/RequestMentor/FromMentor/RequestForm";
 
 const router = createBrowserRouter([
   {
@@ -92,14 +90,6 @@ const router = createBrowserRouter([
         path: "courseCounselling/requestFromMentor",
         element: <PrivateRoute><CounsellingRequestFromMentor /></PrivateRoute>
       },
-      // {
-      //   path: "courseCounselling/requestFromMentor/requestForm",
-      //   element: <PrivateRoute><RequestForm /></PrivateRoute>
-      // },
-      // {
-      //   path: "courseCounselling/requestFromMentor/requestForm/historyFromMentor",
-      //   element: <PrivateRoute><HistoryFromMentor /></PrivateRoute>
-      // },
       {
         path: "headAccess",
         element: <PrivateRoute><HeadAccess /></PrivateRoute>
