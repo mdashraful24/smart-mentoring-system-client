@@ -135,7 +135,7 @@ const CounsellingRequestFromMentor = () => {
             </Helmet>
 
             {/* Top Title and Form Button */}
-            <div className="bg-teal-50 shadow-md px-5 py-2 mb-5 gap-4">
+            <div className="bg-teal-50 shadow-md px-5 py-2 mb-5">
                 <div className="flex justify-between items-center ">
                     <h2 className="text-lg md:text-2xl font-bold text-teal-800">
                         Counselling Request From Mentor
@@ -144,7 +144,7 @@ const CounsellingRequestFromMentor = () => {
                         onClick={() => navigate('/courseCounselling/requestFromMentor/requestForm')}
                         className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                     >
-                        From Mentor
+                        Request Form
                     </button>
                 </div>
             </div>

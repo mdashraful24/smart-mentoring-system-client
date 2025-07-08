@@ -303,7 +303,7 @@ const CourseCounselling = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 px-5 py-2 mb-5 gap-4">
+            <div className="bg-teal-50 px-5 py-2 mb-5 shadow-md">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
                         <h2 className="text-lg md:text-2xl font-bold text-teal-800">
