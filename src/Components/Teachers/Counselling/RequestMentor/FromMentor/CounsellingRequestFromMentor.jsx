@@ -407,7 +407,7 @@ const CounsellingRequestFromMentor = () => {
                                             <td className="px-3 py-3 border">{request.counselling_reason}</td>
                                             <td className="px-3 py-3 border">{request.counselling_title}</td>
                                             <td className="px-3 py-3 border">
-                                                {formatBangladeshDate(request.request_date || request.updated_at)}, {formatBangladeshTime(request.request_date || request.updated_at)}
+                                                {formatBangladeshDate(request.request_date || request.updated_at)}
                                             </td>
                                             <td className="px-3 py-3 text-center border">
                                                 {request.status === 'pending' && (
@@ -417,12 +417,7 @@ const CounsellingRequestFromMentor = () => {
                                                 )}
                                                 {request.status === 'approved' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                                        Accepted
-                                                    </span>
-                                                )}
-                                                {request.status === 'rejected' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                                        Rejected
+                                                        Accepted & Responded
                                                     </span>
                                                 )}
                                             </td>
