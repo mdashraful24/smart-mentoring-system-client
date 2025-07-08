@@ -44,18 +44,18 @@ const CounselingHistory = () => {
   const tableRef = useRef(null);
 
   // Close expanded row when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
-        setExpandedRow(null);
-      }
-    };
+  // useEffect(() => {
+  //   const handleClickOutside = (event) => {
+  //     if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
+  //       setExpandedRow(null);
+  //     }
+  //   };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [expandedRow]);
+  //   document.addEventListener('mousedown', handleClickOutside);
+  //   return () => {
+  //     document.removeEventListener('mousedown', handleClickOutside);
+  //   };
+  // }, [expandedRow]);
 
   // Debounce Effect
   useEffect(() => {
@@ -318,29 +318,30 @@ const CounselingHistory = () => {
                               className="overflow-hidden"
                             >
                               <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
-                                <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
-
-                                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div className="space-y-1">
                                     <h4 className="font-bold text-teal-800">Student Information:</h4>
                                     <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
                                     <p><span className="font-semibold">Name:</span> {history.student_name}</p>
                                     <p><span className="font-semibold">Email:</span> {history.student_email}</p>
                                     <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <h4 className="font-bold text-teal-800">Session Information:</h4>
                                     <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
-                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
-                                    <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
                                   </div>
-                                </div>
-
-                                <div className="mt-5">
-                                  <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
-                                  <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
+                                  {/* <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                    <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
+                                    <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                    <p><span className="font-semibold">Email:</span> {history.mentor_email}</p>
+                                    <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
+                                  </div> */}
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                    <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
+                                    <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
+                                    <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p>
+                                  </div>
                                 </div>
                               </div>
                             </motion.div>
@@ -364,29 +365,30 @@ const CounselingHistory = () => {
                               className="overflow-hidden"
                             >
                               <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
-                                <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
-
-                                <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div className="space-y-1">
                                     <h4 className="font-bold text-teal-800">Student Information:</h4>
                                     <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
                                     <p><span className="font-semibold">Name:</span> {history.student_name}</p>
                                     <p><span className="font-semibold">Email:</span> {history.student_email}</p>
                                     <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <h4 className="font-bold text-teal-800">Session Information:</h4>
                                     <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
-                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
-                                    <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
                                   </div>
-                                </div>
-
-                                <div className="mt-5">
-                                  <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
-                                  <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
+                                  {/* <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                    <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
+                                    <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                    <p><span className="font-semibold">Email:</span> {history.mentor_email}</p>
+                                    <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
+                                  </div> */}
+                                  <div className="space-y-1">
+                                    <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                    <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
+                                    <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
+                                    <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p>
+                                  </div>
                                 </div>
                               </div>
                             </motion.div>
