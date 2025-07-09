@@ -475,10 +475,10 @@ const CounsellingRequestFromMentor = () => {
                                                                 </div>
                                                             </div>
 
-                                                            {/* Display mentor's response if available */}
+                                                            {/* Display Counselling response if available */}
                                                             {responsesData[request.id] && (
                                                                 <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
-                                                                    <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                    <h4 className="font-bold text-teal-800 mb-3">Counselling Response:</h4>
                                                                     <div className="flex items-start space-x-3">
                                                                         <div className="flex-shrink-0">
                                                                             <FiMessageSquare className="h-5 w-5 text-teal-600" />
