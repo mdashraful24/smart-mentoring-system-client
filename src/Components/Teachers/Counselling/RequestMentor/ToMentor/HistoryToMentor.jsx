@@ -592,14 +592,14 @@ const HistoryToMentor = () => {
                                     <form onSubmit={handleSubmit}>
                                         <div className="grid grid-cols-1 gap-6">
                                             <div className="relative">
-                                                <label className="block font-medium mb-1">Reason</label>
+                                                <label className="block font-medium mb-2">Reason</label>
 
                                                 <div className="relative">
                                                     <select
                                                         name="counselling_reason"
                                                         value={editingRequest.counselling_reason}
                                                         onChange={handleInputChange}
-                                                        className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white appearance-none pr-10"
+                                                        className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white appearance-none pr-10"
                                                     >
                                                         <option value="Academic Performance">Academic Performance</option>
                                                         <option value="Attendance">Attendance</option>
@@ -614,24 +614,24 @@ const HistoryToMentor = () => {
                                             </div>
 
                                             <div>
-                                                <label className="block font-medium mb-1">Title</label>
+                                                <label className="block font-medium mb-2">Title</label>
                                                 <input
                                                     type="text"
                                                     name="counselling_title"
                                                     value={editingRequest.counselling_title}
                                                     onChange={handleInputChange}
-                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none focus:shadow-lg bg-white"
+                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white"
                                                 />
                                             </div>
 
                                             <div>
-                                                <label className="block font-medium mb-1">Details</label>
+                                                <label className="block font-medium mb-2">Details</label>
                                                 <textarea
                                                     name="counselling_details"
                                                     value={editingRequest.counselling_details}
                                                     onChange={handleInputChange}
                                                     rows="4"
-                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none focus:shadow-lg bg-white resize-none"
+                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white resize-none"
                                                 />
                                             </div>
                                         </div>

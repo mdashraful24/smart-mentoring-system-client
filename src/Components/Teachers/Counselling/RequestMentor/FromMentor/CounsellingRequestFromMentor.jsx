@@ -5,7 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
-import { FiMessageSquare, FiSend } from "react-icons/fi";
+import { FiMessageSquare, FiSend, FiX } from "react-icons/fi";
 
 // Utility functions for time conversion
 const convertToBangladeshTime = (utcDate) => {
@@ -522,7 +522,7 @@ const CounsellingRequestFromMentor = () => {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", damping: 25, stiffness: 400 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
                         >
                             <div className="px-5 md:px-8 py-6">
                                 <div className="flex justify-between items-center mb-5">
@@ -533,9 +533,7 @@ const CounsellingRequestFromMentor = () => {
                                         onClick={() => setIsEditModalOpen(false)}
                                         className="p-0.5 hover:bg-gray-300 rounded-full transition"
                                     >
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
+                                        <FiX className="h-5 w-5" />
                                     </button>
                                 </div>
 
@@ -543,7 +541,7 @@ const CounsellingRequestFromMentor = () => {
                                     <form onSubmit={handleEditSubmit}>
                                         {responseRequest.status === 'pending' && (
                                             <div>
-                                                <label className="block font-medium mb-1">
+                                                <label className="block font-medium mb-2">
                                                     Your Response <span className="text-red-500">*</span>
                                                 </label>
                                                 <div className="relative">
@@ -551,10 +549,10 @@ const CounsellingRequestFromMentor = () => {
                                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                                     </div>
                                                     <textarea
-                                                        rows={6}
+                                                        rows={5}
                                                         value={responseDetails}
                                                         onChange={(e) => setResponseDetails(e.target.value)}
-                                                        className="w-full pl-14 pr-3 py-2 border-2 border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-300 focus:outline-none bg-white text-gray-700 resize-none"
+                                                        className="w-full pl-14 pr-3 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white text-gray-700 resize-none"
                                                         placeholder="Enter your response to the student"
                                                     />
                                                 </div>
