@@ -7,7 +7,7 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
 import { FaEdit } from "react-icons/fa";
-import { FiMessageSquare } from "react-icons/fi";
+import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -264,7 +264,7 @@ const HistoryToMentor = () => {
 
             <div className="px-4">
                 {/* Search Box */}
-                <div className="flex justify-end items-center mb-3">
+                {/* <div className="flex justify-end items-center mb-3">
                     <div className="relative w-full max-w-sm group">
                         <label
                             htmlFor="premium-search"
@@ -285,7 +285,7 @@ const HistoryToMentor = () => {
                                 onChange={handleSearchChange}
                                 onFocus={() => setIsFocused(true)}
                                 onBlur={() => setIsFocused(false)}
-                                className="flex-grow px-5 py-2.5 focus:outline-none transition-all duration-200"
+                                className="flex-grow px-5 py-2 focus:outline-none transition-all duration-200"
                             />
                             <button
                                 onClick={handleSearchSubmit}
@@ -302,6 +302,31 @@ const HistoryToMentor = () => {
                                 </svg>
                             </button>
                         </div>
+                    </div>
+                </div> */}
+                <div className="flex justify-end mb-3">
+                    <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
+                        <input
+                            type="text"
+                            value={searchText}
+                            onChange={handleSearchChange}
+                            placeholder="Search name, ID or semesters..."
+                            className="flex-grow px-4 py-2 focus:outline-none placeholder:text-gray-500"
+                        />
+                        <button
+                            onClick={handleSearchSubmit}
+                            className="px-4 bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
+                        >
+                            <svg
+                                className="w-5 h-5"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                viewBox="0 0 24 24"
+                            >
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
@@ -550,39 +575,42 @@ const HistoryToMentor = () => {
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
                         >
                             <div className="px-5 md:px-8 py-6">
-                                <div className="flex justify-between items-center border-b pb-4 mb-3">
-                                    <h3 className="text-xl md:text-2xl text-teal-900 font-semibold">Edit Counseling Request</h3>
+                                <div className="flex justify-between items-center mb-5">
+                                    <h3 className="text-lg md:text-xl text-teal-900 font-semibold">Edit Counseling Request</h3>
                                     <button
                                         onClick={() => setIsEditModalOpen(false)}
                                         className="p-0.5 hover:bg-gray-300 rounded-full transition"
                                     >
-                                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
+                                        <FiX className="h-5 w-5" />
                                     </button>
                                 </div>
 
                                 {editingRequest && (
                                     <form onSubmit={handleSubmit}>
                                         <div className="grid grid-cols-1 gap-6">
-                                            <div>
+                                            <div className="relative">
                                                 <label className="block font-medium mb-1">Reason</label>
-                                                <select
-                                                    name="counselling_reason"
-                                                    value={editingRequest.counselling_reason}
-                                                    onChange={handleInputChange}
-                                                    className="w-full px-4 py-2 border-2 border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-400 focus:outline-none bg-white text-gray-700"
-                                                >
-                                                    <option value="Academic Performance">Academic Performance</option>
-                                                    <option value="Attendance">Attendance</option>
-                                                    <option value="Extracurricular Activities">Extracurricular Activities</option>
-                                                    <option value="Personal Issues">Personal Issues</option>
-                                                    <option value="Career Guidance">Career Guidance</option>
-                                                    <option value="Other">Other</option>
-                                                </select>
+
+                                                <div className="relative">
+                                                    <select
+                                                        name="counselling_reason"
+                                                        value={editingRequest.counselling_reason}
+                                                        onChange={handleInputChange}
+                                                        className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none bg-white appearance-none pr-10"
+                                                    >
+                                                        <option value="Academic Performance">Academic Performance</option>
+                                                        <option value="Attendance">Attendance</option>
+                                                        <option value="Extracurricular Activities">Extracurricular Activities</option>
+                                                        <option value="Personal Issues">Personal Issues</option>
+                                                        <option value="Career Guidance">Career Guidance</option>
+                                                        <option value="Other">Other</option>
+                                                    </select>
+                                                    
+                                                    <FiChevronDown className="absolute top-1/2 right-3 w-5 h-5 transform -translate-y-1/2 pointer-events-none" />
+                                                </div>
                                             </div>
 
                                             <div>
@@ -592,7 +620,7 @@ const HistoryToMentor = () => {
                                                     name="counselling_title"
                                                     value={editingRequest.counselling_title}
                                                     onChange={handleInputChange}
-                                                    className="w-full px-4 py-2 border-2 border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-300 focus:outline-none bg-white text-gray-700"
+                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none focus:shadow-lg bg-white"
                                                 />
                                             </div>
 
@@ -603,7 +631,7 @@ const HistoryToMentor = () => {
                                                     value={editingRequest.counselling_details}
                                                     onChange={handleInputChange}
                                                     rows="4"
-                                                    className="w-full px-4 py-2 border-2 border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-300 focus:outline-none bg-white text-gray-700 resize-none"
+                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-2 focus:ring-teal-500 focus:outline-none focus:shadow-lg bg-white resize-none"
                                                 />
                                             </div>
                                         </div>
