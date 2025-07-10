@@ -147,7 +147,7 @@ const CounselingHistory = () => {
 
       <div className="px-4">
         {/* Search Box */}
-        <div className="flex justify-end items-center mb-3">
+        {/* <div className="flex justify-end items-center mb-3">
           <div className="relative w-full max-w-sm group">
             <label
               htmlFor="premium-search"
@@ -185,6 +185,31 @@ const CounselingHistory = () => {
                 </svg>
               </button>
             </div>
+          </div>
+        </div> */}
+        <div className="flex justify-end mb-3">
+          <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
+            <input
+              type="text"
+              value={searchText}
+              onChange={handleSearchChange}
+              placeholder="Search name, ID or semesters..."
+              className="flex-grow px-4 py-2 focus:outline-none placeholder:text-gray-500"
+            />
+            <button
+              onClick={handleSearchSubmit}
+              className="px-4 bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
+            >
+              <svg
+                className="w-5 h-5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
           </div>
         </div>
 
