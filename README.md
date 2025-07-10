@@ -1,5 +1,5 @@
 <div align="center">
-  <img height="500" src="https://drive.google.com/file/d/1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe/view?usp=sharing"  />
+  <img height="500" src="https://drive.google.com/file/d/1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe/view"  />
 </div>
 
 ###
