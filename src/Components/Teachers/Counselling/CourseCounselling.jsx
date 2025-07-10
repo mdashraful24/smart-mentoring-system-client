@@ -112,7 +112,7 @@ const showAlert = {
 const generateSeasonalSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
-    const START_YEAR = 2008;
+    const START_YEAR = 2025;
     const seasons = ['Spring', 'Summer', 'Fall'];
 
     // Determine current season
@@ -127,7 +127,7 @@ const generateSeasonalSemesters = () => {
 
     const semesters = [];
 
-    for (let year = currentYear + 1; year >= START_YEAR; year--) {
+    for (let year = currentYear + 0; year >= START_YEAR; year--) {
         let seasonsForYear = [...seasons].reverse(); // Fall first
 
         for (let season of seasonsForYear) {
