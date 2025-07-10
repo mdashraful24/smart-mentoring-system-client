@@ -1,12 +1,95 @@
-# React + Vite
+# Smart Mentoring System
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern web application designed to streamline mentoring and communication between students and mentors. Built with React, Vite and powerful libraries like React Query, ChartJS, and SweetAlert2.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- 🔒 Secure authentication
+- 💬 Real-time messaging and communication
+- 📊 Dynamic analytics with charts (Recharts & ChartJS)
+- 📧 Email notifications with EmailJS
+- 📁 Persistent storage using LocalForage
+- 🔍 Smart filtering & sorting using Match Sorter and Lodash
+- 🧠 Form handling with React Hook Form
+- ☁️ Toast and SweetAlert notifications
+- 📈 Interactive dashboards for mentors and students
 
-## Expanding the ESLint configuration
+## 🛠️ Tech Stack
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **Frontend**: React 18, Vite
+- **State Management**: React Query
+- **Form Management**: React Hook Form
+- **Charts**: Recharts, react-chartjs-2
+- **Notifications**: react-toastify, SweetAlert2, react-hot-toast
+- **Routing**: React Router DOM v7
+- **Styling**: Tailwind CSS, DaisyUI, SCSS
+- **Auth/Storage**: JWT, LocalStorage, Cookies
+- **Other Utilities**: EmailJS, Axios, Lodash, Match Sorter
+
+## 📦 Project Structure
+
+```bash
+smart-mentoring-system/
+├── public/
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   ├── routes/
+│   ├── hooks/
+│   ├── services/
+│   ├── utils/
+│   └── main.jsx
+├── .eslintrc.cjs
+├── tailwind.config.js
+├── vite.config.js
+├── package.json
+└── README.md
+````
+
+## 🔧 Installation & Setup
+
+1. **Clone the repository:**
+
+   ```bash
+   git clone https://github.com/your-username/smart-mentoring-system.git
+   cd smart-mentoring-system
+   ```
+
+2. **Install dependencies:**
+
+   ```bash
+   npm install
+   ```
+
+3. **Run the development server:**
+
+   ```bash
+   npm run dev
+   ```
+
+4. **Build for production:**
+
+   ```bash
+   npm run build
+   ```
+
+5. **Preview the production build:**
+
+   ```bash
+   npm run preview
+   ```
+
+## ✅ Linting
+
+Run ESLint to check for lint errors:
+
+```bash
+npm run lint
+```
+
+## 📫 Contact
+
+For suggestions or feedback, feel free to reach out:
+
+* 📧 Email: [smartmentoringsystem@gmail.com](smartmentoringsystem@gmail.com)
