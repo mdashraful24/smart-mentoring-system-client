@@ -322,7 +322,7 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 lg:px-0">
+            <div className="container mx-auto px-4">
                 {/* Two Counselling Button */}
                 <div className="flex flex-col md:flex-row justify-center gap-5 mb-8">
                     <motion.button
