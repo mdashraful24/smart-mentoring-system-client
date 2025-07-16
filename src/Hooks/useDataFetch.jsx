@@ -124,6 +124,41 @@ const useDataFetch = () => {
         enabled: !!user?.email && !!user?.user_id,
     });
 
+    // Add this query to your useDataFetch hook
+    const { data: lastMonthRequestsCount, isLoading: requestsLoading, error: requestsError, isError: requestsIsError } = useQuery({
+        queryKey: ['lastMonthRequests', user?.email, user?.user_id],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/requests-to-mentor/${user?.email}`);
+            const allRequests = res.data;
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            const filtered = allRequests.filter((request) => {
+                const createdAt = new Date(request.request_date || request.updated_at);
+                const isRequesterMatch =
+                    request.requester_id === user?.user_id ||
+                    request.requester_email === user?.email;
+                const isLastMonth =
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth;
+                const isPendingOrApproved =
+                    request.status === 'pending' ||
+                    request.status === 'approved';
+
+                return isRequesterMatch && isLastMonth && isPendingOrApproved;
+            });
+
+            return filtered.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
+
+    // NOT SHOW STATS
     // Last month's sent messages count (Open discussion)
     const { data: lastMonthSentMessagesCount, isLoading: sentMessagesLoading } = useQuery({
         queryKey: ['lastMonthSentMessages', user?.email],
@@ -234,19 +269,62 @@ const useDataFetch = () => {
         enabled: !!user?.email,
     });
 
+    // Add this query to your useDataFetch hook
+    const { data: lastMonthMentorResponsesCount, isLoading: mentorResponsesLoading, error: mentorResponsesError, isError: mentorResponsesIsError } = useQuery({
+        queryKey: ['lastMonthMentorResponses', user?.email, user?.user_id],
+        queryFn: async () => {
+            // First get all requests where this user is the requester
+            const requestsRes = await axiosSecure.get(`/requests-to-mentor/${user?.email}`);
+            const userRequests = requestsRes.data.filter(request =>
+                request.requester_id === user?.user_id ||
+                request.requester_email === user?.email
+            );
+
+            // Then get all responses to these requests
+            const responsesPromises = userRequests.map(request =>
+                axiosSecure.get(`/requests-from-mentor/${request.id}`)
+            );
+            const responsesResults = await Promise.all(responsesPromises);
+            const allResponses = responsesResults.flatMap(res => res.data);
+
+            // Calculate date range for last month
+            const today = new Date();
+            const firstDayOfThisMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+            const lastMonth = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+            const lastDayOfLastMonth = new Date(firstDayOfThisMonth - 1);
+
+            // Filter responses
+            const filtered = allResponses.filter((response) => {
+                const createdAt = new Date(response.created_at || response.updated_at);
+                const isLastMonth =
+                    createdAt >= lastMonth &&
+                    createdAt <= lastDayOfLastMonth;
+                const isApproved = response.status === 'approved';
+                const isRequesterMatch =
+                    response.requester_id === user?.user_id ||
+                    response.requester_email === user?.email;
+
+                return isRequesterMatch && isLastMonth && isApproved;
+            });
+
+            return filtered.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
     return {
         user,
         student: studentData,
         isLoading: studentLoading || unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
-            sentCounselingLoading || receivedCounselingLoading,
+            sentCounselingLoading || receivedCounselingLoading || requestsLoading || mentorResponsesLoading,
         error: studentError || unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
-            guardianMeetingsError,
+            guardianMeetingsError || requestsError || mentorResponsesError,
         isError: studentIsError || unreadIsError || unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
-            guardianMeetingsIsError,
+            guardianMeetingsIsError || requestsIsError || mentorResponsesIsError,
         profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
@@ -254,6 +332,10 @@ const useDataFetch = () => {
         totalStudentsCount: totalStudentsCount || 0,
         lastMonthCounselledCount: lastMonthCounselledCount || 0,
         lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
+        lastMonthRequestsCount: lastMonthRequestsCount || 0,
+        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
+        
+        // NOT SHOW STATS
         lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
         lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
         lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,

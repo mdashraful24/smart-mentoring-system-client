@@ -21,7 +21,9 @@ const Dashboard = () => {
     lastMonthSentMessagesCount,
     lastMonthReceivedMessagesCount,
     lastMonthSentCounselingCount,
-    lastMonthReceivedCounselingCount
+    lastMonthReceivedCounselingCount,
+    lastMonthRequestsCount,
+    lastMonthMentorResponsesCount,
   } = useDataFetch();
 
   const isTeacher = user?.role === 'teacher';
@@ -37,7 +39,9 @@ const Dashboard = () => {
     lastMonthMessagesSent: lastMonthSentMessagesCount,
     lastMonthMessagesReceived: lastMonthReceivedMessagesCount,
     lastMonthSentCounselingSms: lastMonthSentCounselingCount,
-    lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount
+    lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount,
+    lastMonthRequestsToMentor: lastMonthRequestsCount,
+    lastMonthRequestsFromMentor: lastMonthMentorResponsesCount,
   };
 
   // Prepare counseling data for chart
@@ -49,7 +53,9 @@ const Dashboard = () => {
       'Counseling Sent', ' ',
       'Counseling Received', ' ',
       'Messages Sent', ' ',
-      'Messages Received'
+      'Messages Received', ' ',
+      'Request To Mentor', ' ',
+      'Request From Mentor',
     ],
     datasets: [
       {
@@ -61,7 +67,9 @@ const Dashboard = () => {
           lastMonthSentCounselingCount || 0, ' ',
           lastMonthReceivedCounselingCount || 0, ' ',
           lastMonthSentMessagesCount || 0, ' ',
-          lastMonthReceivedMessagesCount || 0
+          lastMonthReceivedMessagesCount || 0, ' ',
+          lastMonthRequestsCount || 0, ' ',
+          lastMonthMentorResponsesCount || 0,
         ],
         backgroundColor: ['#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)',' '],
         borderRadius: 6
@@ -79,6 +87,8 @@ const Dashboard = () => {
     { name: 'Counseling Received', sessions: [lastMonthReceivedCounselingCount || 0] },
     { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount || 0] },
     { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
+    { name: 'Request To Mentor', sessions: [lastMonthRequestsCount || 0] },
+    { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount || 0] },
   ];
 
   useEffect(() => {
@@ -138,26 +148,14 @@ const Dashboard = () => {
             isVisible={isVisible}
           />
           <StatCard
-            title="Counselling Sent (30d)"
-            value={stats.lastMonthSentCounselingSms}
+            title="Request To Mentor (30d)"
+            value={stats.lastMonthRequestsToMentor}
             icon={<FaComments className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
           />
           <StatCard
-            title="Counselling Received (30d)"
-            value={stats.lastMonthReceivedCounselingSms}
-            icon={<FaComments className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Messages Sent (30d)"
-            value={stats.lastMonthMessagesSent}
-            icon={<FaComments className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Messages Received (30d)"
-            value={stats.lastMonthMessagesReceived}
+            title="Request From Mentor (30d)"
+            value={stats.lastMonthRequestsFromMentor}
             icon={<FaComments className="w-5 h-5 text-teal-300" />}
             isVisible={isVisible}
           />
