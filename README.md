@@ -8,6 +8,8 @@
 
 A modern web application designed to streamline mentoring and communication between students and mentors. Built with React, Vite and powerful libraries like React Query, ChartJS, and SweetAlert2.
 
+🚀 **Live Demo:** [SMS](https://smart-mentoring-system.netlify.app)
+
 ## 🚀 Features
 
 - 🔒 Secure authentication
