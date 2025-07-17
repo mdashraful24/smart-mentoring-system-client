@@ -11,6 +11,7 @@ import Swal from 'sweetalert2';
 import { AuthContext } from "../../../Providers/AuthProviders";
 
 const HeadAccess = () => {
+    window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();

@@ -11,6 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Swal from 'sweetalert2';
 
 const HeadAccess = () => {
+    window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();

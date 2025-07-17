@@ -7,6 +7,7 @@ import useAxiosPublic from '../../../Hooks/useAxiosPublic';
 import { AuthContext } from '../../../Providers/AuthProviders';
 
 const AdvisorAccess = () => {
+    window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosPublic();
     const [activeTab, setActiveTab] = useState('mentoring');
