@@ -1,10 +1,10 @@
+# Smart Mentoring System
+
 <div align="center">
   <img height="500" src="https://drive.google.com/uc?export=view&id=1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe" />
 </div>
 
 ###
-
-# Smart Mentoring System
 
 A modern web application designed to streamline mentoring and communication between students and mentors. Built with React, Vite and powerful libraries like React Query, ChartJS, and SweetAlert2.
 
