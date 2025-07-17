@@ -10,6 +10,7 @@ import TinyLineChart from "./Others/TinyLineChart";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
+  window.scrollTo(0, 0);
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
