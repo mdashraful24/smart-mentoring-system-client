@@ -449,9 +449,9 @@ const HeadAccess = () => {
                                         </>
                                     )}
                                 </button>
-                                <button className="w-full md:w-auto btn btn-md bg-teal-800 text-white hover:bg-teal-700 flex items-center transition-colors">
+                                {/* <button className="w-full md:w-auto btn btn-md bg-teal-800 text-white hover:bg-teal-700 flex items-center transition-colors">
                                     Head Target and KPI <IoArrowRedoCircle className="text-xl" />
-                                </button>
+                                </button> */}
                             </div>
 
                             <div className="flex justify-center gap-4 mb-4">
