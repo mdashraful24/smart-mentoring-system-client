@@ -386,8 +386,7 @@ const CounsellingRequestFromMentor = () => {
                             ) : requests.length === 0 ? (
                                 <tr>
                                     <td colSpan={9} className="py-8 text-center text-gray-500">
-                                        <p className="text-lg mb-2">No counselling requests found.</p>
-                                        <p className="text-sm">When students send you requests, they'll appear here.</p>
+                                        <p>No counselling requests found.</p>
                                     </td>
                                 </tr>
                             ) : (
