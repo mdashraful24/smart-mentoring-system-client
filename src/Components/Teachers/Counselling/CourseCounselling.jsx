@@ -150,8 +150,7 @@ const generateSeasonalSemesters = () => {
 const CourseCounselling = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
-    const { user } = useDataFetch();
-    const { unreadMessageCount } = useDataFetch();
+    const { user, unreadMessageCount } = useDataFetch();
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
