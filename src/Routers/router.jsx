@@ -24,6 +24,7 @@ import MeetingWithCourseTeacher from "../Components/Teachers/AdvisorAccess/Stude
 import CounsellingRequestToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/CounsellingRequestToMentor";
 import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/HistoryToMentor";
 import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/CounsellingRequestFromMentor";
+import StudentRoute from "./StudentRoute";
 
 const router = createBrowserRouter([
   {
@@ -47,16 +48,6 @@ const router = createBrowserRouter([
         element: <Register />
       },
       {
-        path: "dashboard",
-        element: <PrivateRoute><Dashboard /></PrivateRoute>
-      },
-      {
-        path: "open-discussion",
-        element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
-      },
-
-      // Student routes
-      {
         path: "studentForm",
         element: <PrivateRoute><MyProfileForm /></PrivateRoute>
       },
@@ -65,11 +56,21 @@ const router = createBrowserRouter([
         element: <PrivateRoute><MyProfileEdit /></PrivateRoute>
       },
       {
+        path: "open-discussion",
+        element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
+      },
+
+      // Student routes
+      {
         path: "counsellingReports",
-        element: <PrivateRoute><CounsellingReports /></PrivateRoute>
+        element: <PrivateRoute><StudentRoute><CounsellingReports /></StudentRoute></PrivateRoute>
       },
 
       // Others Officials
+      {
+        path: "dashboard",
+        element: <PrivateRoute><Dashboard /></PrivateRoute>
+      },
       {
         path: "courseCounselling",
         element: <PrivateRoute><CourseCounselling /></PrivateRoute>
