@@ -2,6 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import useDataFetch from "../Hooks/useDataFetch";
 import useStudent from "../Hooks/useStudent";
 import Swal from "sweetalert2";
+import Loading from "../Shared/Loading/Loading";
 
 const StudentRoute = ({ children }) => {
     const { user, isLoading } = useDataFetch();
@@ -9,7 +10,7 @@ const StudentRoute = ({ children }) => {
     const location = useLocation();
 
     if (isLoading || isStudentLoading) {
-        return <div>Loading...</div>;
+        return <Loading />;
     }
 
     if (user && isStudent) {
