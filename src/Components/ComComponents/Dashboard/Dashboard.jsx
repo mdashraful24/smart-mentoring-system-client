@@ -48,7 +48,7 @@ const Dashboard = () => {
   // Prepare counseling data for chart
   const counselingData = {
     labels: [
-      'Counseling Sessions',' ',
+      'Counseling Sessions', ' ',
       'Course Advising', ' ',
       'Guardian Meetings', ' ',
       'Counseling Sent', ' ',
@@ -72,7 +72,7 @@ const Dashboard = () => {
           lastMonthRequestsCount || 0, ' ',
           lastMonthMentorResponsesCount || 0,
         ],
-        backgroundColor: ['#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)',' '],
+        backgroundColor: ['#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)', ' '],
         borderRadius: 6
       }
     ]
@@ -110,7 +110,7 @@ const Dashboard = () => {
       </div>
 
       <div className="px-5 py-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-5 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8">
           {/* Conditionally render teacher-only stats */}
           {isTeacher && (
             <>
@@ -162,6 +162,7 @@ const Dashboard = () => {
           />
         </div>
 
+        {/* Chart */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
             title="Monthly Activity"
