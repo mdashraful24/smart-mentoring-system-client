@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
-import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate, FaCalendarAlt, FaBook, FaQuestionCircle, FaBolt, FaArrowRight } from "react-icons/fa";
 import Marquee from "react-fast-marquee";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
+import { HiArrowLongRight } from "react-icons/hi2";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   window.scrollTo(0, 0);
   const [isVisible, setIsVisible] = useState(false);
   const {
@@ -78,7 +81,7 @@ const Dashboard = () => {
     ]
   };
 
-  // In Dashboard component
+  // Line chart data
   const lineChartData = [
     { name: '', sessions: 0 },
     { name: 'Counseling', sessions: [lastMonthCounselledCount || 0] },
@@ -92,13 +95,39 @@ const Dashboard = () => {
     { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount || 0] },
   ];
 
+  // Quick access links with navigation
+  const quickLinks = [
+    {
+      title: "Course Counselling History",
+      icon: <FaCalendarAlt className="w-4 h-4" />,
+      path: "/courseCounselling/counselingHistory",
+      color: "bg-blue-100 border-blue-100 text-blue-600"
+    },
+    {
+      title: "Request To Mentor",
+      icon: <FaBook className="w-4 h-4" />,
+      path: "/courseCounselling/requestToMentor",
+      color: "bg-purple-100 border-purple-100 text-purple-600"
+    },
+    {
+      title: "Request From Mentor",
+      icon: <FaHandshake className="w-4 h-4" />,
+      path: "/courseCounselling/requestFromMentor",
+      color: "bg-teal-100 border-teal-100 text-teal-600"
+    }
+  ];
+
+  const handleQuickLinkClick = (path) => {
+    navigate(path);
+  };
+
   useEffect(() => {
     setIsVisible(true);
     return () => setIsVisible(false);
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-10">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-5">
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
         <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium text-gray-700">
           <span className="mx-8">Welcome to DIU Smart Management System</span>
@@ -109,27 +138,21 @@ const Dashboard = () => {
         </Marquee>
       </div>
 
-      <div className="px-5 py-6">
+      <div className="px-4 py-6">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8">
-          {/* Conditionally render teacher-only stats */}
-          {isTeacher && (
-            <>
-              <StatCard
-                title="Total Students"
-                value={stats.totalStudents}
-                icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-                isVisible={isVisible}
-              />
-              <StatCard
-                title="Under Mentorship"
-                value={stats.studentsUnderMentor}
-                icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
-                isVisible={isVisible}
-              />
-            </>
-          )}
-
           {/* Common stats for all roles */}
+          <StatCard
+            title="Total Students"
+            value={stats.totalStudents}
+            icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+            isVisible={isVisible}
+          />
+          <StatCard
+            title="Under Mentorship"
+            value={stats.studentsUnderMentor}
+            icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
+            isVisible={isVisible}
+          />
           <StatCard
             title="Counselled (30d)"
             value={stats.lastMonthCounselledStudents}
@@ -162,13 +185,40 @@ const Dashboard = () => {
           />
         </div>
 
-        {/* Chart */}
+        {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
             title="Monthly Activity"
             data={counselingData}
           />
           <TinyLineChart data={lineChartData} />
+        </div>
+
+        {/* Quick Access Section */}
+        <div className="mt-8">
+          <div className="flex flex-col lg:items-end">
+            <div className="w-full md:w-96 bg-white rounded-lg shadow-md p-5 border border-gray-100">
+              <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                <span className="mr-2">Quick Actions</span>
+                {/* <FaBolt className="text-yellow-500 w-4 h-4" /> */}
+              </h2>
+              <div className="space-y-3">
+                {quickLinks.map((link, index) => (
+                  <div
+                    key={index}
+                    onClick={() => handleQuickLinkClick(link.path)}
+                    className={`group flex items-center px-3 py-2 rounded-md cursor-pointer transition-all duration-200 ${link.color} hover:shadow-xs border-l-4 ${link.color.replace('bg-', 'border-')}`}
+                  >
+                    <div className={`p-2 rounded-full ${link.color.replace('100', '50')} mr-3`}>
+                      {link.icon}
+                    </div>
+                    <span className="font-medium text-gray-700 flex-grow">{link.title}</span>
+                    <HiArrowLongRight className="text-3xl transition-transform duration-300 transform group-hover:translate-x-1" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
