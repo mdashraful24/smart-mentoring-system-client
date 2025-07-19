@@ -314,7 +314,24 @@ const useDataFetch = () => {
 
     return {
         user,
-        student: studentData,
+        // student: studentData,
+        // profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
+        unreadMessageCount: unreadCount || 0,
+        totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
+        underMentorshipCount: underMentorshipData || 0,
+        totalStudentsCount: totalStudentsCount || 0,
+        lastMonthCounselledCount: lastMonthCounselledCount || 0,
+        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
+        lastMonthRequestsCount: lastMonthRequestsCount || 0,
+        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
+
+        // NOT SHOW STATS
+        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
+        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
+        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
+        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 0,
+
+        // Handle Loading, error
         isLoading: studentLoading || unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
@@ -325,21 +342,6 @@ const useDataFetch = () => {
         isError: studentIsError || unreadIsError || unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError,
-        profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
-        unreadMessageCount: unreadCount || 0,
-        totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
-        underMentorshipCount: underMentorshipData || 0,
-        totalStudentsCount: totalStudentsCount || 0,
-        lastMonthCounselledCount: lastMonthCounselledCount || 0,
-        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
-        lastMonthRequestsCount: lastMonthRequestsCount || 0,
-        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
-        
-        // NOT SHOW STATS
-        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
-        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
-        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
-        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 0,
     };
 };
 

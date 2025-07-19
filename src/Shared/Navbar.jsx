@@ -76,8 +76,9 @@ const Navbar = () => {
                 </div>
               ) : (
                 <img
-                  src={profileImage || user.image_url}
-                  alt={`${user.first_name}'s profile`}
+                  // src={profileImage || user.image_url}
+                  src={user?.image_url || "/default-avatar.png"}
+                  alt={`${user?.first_name}'s profile`}
                   className="w-8 h-8 rounded-full object-cover border-2 border-white"
                   onError={(e) => {
                     e.target.onerror = null;
@@ -86,7 +87,7 @@ const Navbar = () => {
                 />
               )}
               <span className="md:text-lg">
-                {user.first_name} {user.last_name}
+                {user?.first_name} {user?.last_name}
               </span>
             </div>
           ) : (
