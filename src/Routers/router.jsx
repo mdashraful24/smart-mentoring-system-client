@@ -25,6 +25,7 @@ import CounsellingRequestToMentor from "../Components/Teachers/Counselling/Reque
 import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/HistoryToMentor";
 import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/CounsellingRequestFromMentor";
 import StudentRoute from "./StudentRoute";
+import TeacherRoute from "./TeacherRoute";
 
 const router = createBrowserRouter([
   {
@@ -69,55 +70,55 @@ const router = createBrowserRouter([
       // Others Officials
       {
         path: "dashboard",
-        element: <PrivateRoute><Dashboard /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><Dashboard /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling",
-        element: <PrivateRoute><CourseCounselling /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><CourseCounselling /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling/counselingHistory",
-        element: <PrivateRoute><CounselingHistory /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><CounselingHistory /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling/requestToMentor",
-        element: <PrivateRoute><CounsellingRequestToMentor /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><CounsellingRequestToMentor /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling/requestToMentor/historyToMentor",
-        element: <PrivateRoute><HistoryToMentor /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><HistoryToMentor /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling/requestFromMentor",
-        element: <PrivateRoute><CounsellingRequestFromMentor /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><CounsellingRequestFromMentor /></TeacherRoute></PrivateRoute>
       },
       {
         path: "headAccess",
-        element: <PrivateRoute><HeadAccess /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><HeadAccess /></TeacherRoute></PrivateRoute>
       },
       {
         path: "associateHeadAccess",
-        element: <PrivateRoute><AssociateHeadAccess /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><AssociateHeadAccess /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess",
-        element: <PrivateRoute><AdvisorAccess /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><AdvisorAccess /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/:studentId",
-        element: <PrivateRoute><StudentMonitoring /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><StudentMonitoring /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/meeting-guardian/:studentId",
-        element: <PrivateRoute><MeetingWithGuardian /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><MeetingWithGuardian /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/meeting-student/:studentId",
-        element: <PrivateRoute><MeetingWithStudent /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><MeetingWithStudent /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/meeting-course-teacher/:studentId",
-        element: <PrivateRoute><MeetingWithCourseTeacher /></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><MeetingWithCourseTeacher /></TeacherRoute></PrivateRoute>
       },
       {
         path: "demo",

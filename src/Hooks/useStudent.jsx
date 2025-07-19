@@ -11,7 +11,6 @@ const useStudent = () => {
         enabled: !isLoading,
         queryFn: async () => {
             const res = await axiosSecure.get(`/users/roles/${user.email}`);
-            console.log(res.data);
             return res.data?.student;
         }
     })
