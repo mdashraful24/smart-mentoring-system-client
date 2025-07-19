@@ -3,8 +3,8 @@ import { AuthContext } from "../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
-import MessageComponent from "../../../Shared/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
+import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {

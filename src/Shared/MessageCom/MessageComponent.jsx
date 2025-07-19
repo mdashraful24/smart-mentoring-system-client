@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useContext } from "react";
-import { AuthContext } from "../Providers/AuthProviders";
-import useAxiosSecure from "../Hooks/useAxiosSecure";
+import { AuthContext } from "../../Providers/AuthProviders";
+import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
 
