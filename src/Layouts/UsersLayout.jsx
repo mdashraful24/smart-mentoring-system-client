@@ -24,20 +24,26 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                 </li>
             )}
 
-            {/* Common links for all roles */}
+            {/* After Login */}
             {user && (
                 <>
-                    <li>
-                        <NavLink
-                            to="/dashboard"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                            }
-                        >
-                            Dashboard
-                        </NavLink>
-                    </li>
+                    {/* Show teacher layout items if user role is "teacher" */}
+                    {user?.role === "teacher" && (
+                        <>
+                            <li>
+                                <NavLink
+                                    to="/dashboard"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    Dashboard
+                                </NavLink>
+                            </li>
+                        </>
+                    )}
+
                     <li>
                         <NavLink
                             to="/"
