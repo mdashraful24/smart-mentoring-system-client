@@ -17,7 +17,6 @@ const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
-    student,
     totalStudentsCount,
     underMentorshipCount,
     lastMonthCounselledCount,
