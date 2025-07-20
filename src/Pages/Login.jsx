@@ -1,8 +1,8 @@
 import { useContext, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
 import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope, FaLock } from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
+import toast from "react-hot-toast";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const Login = () => {
@@ -44,7 +44,7 @@ const Login = () => {
         setEmployeeId("");
         setEmail("");
         setPassword("");
-        toast.success("Login successful!");
+        toast.success("Successfully Login!");
         navigate("/");
       } else {
         setError(result.error || "Login failed");

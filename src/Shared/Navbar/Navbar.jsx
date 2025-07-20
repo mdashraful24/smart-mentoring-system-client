@@ -1,10 +1,10 @@
 import { useState, useContext } from "react";
 import { X } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
-import { AuthContext } from "../Providers/AuthProviders";
-import { toast } from "react-toastify";
-import UsersLayout from "../Layouts/UsersLayout";
-import useDataFetch from "../Hooks/useDataFetch";
+import { AuthContext } from "../../Providers/AuthProviders";
+import UsersLayout from "../../Layouts/UsersLayout";
+import useDataFetch from "../../Hooks/useDataFetch";
+import toast from "react-hot-toast";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
