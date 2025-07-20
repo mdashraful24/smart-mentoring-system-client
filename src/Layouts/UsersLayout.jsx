@@ -58,7 +58,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     <li>
                         {isProfileIncomplete ? (
                             <NavLink
-                                to="/studentForm"
+                                to="/userInfoForm"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
                                     `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
@@ -68,7 +68,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             </NavLink>
                         ) : (
                             <NavLink
-                                to="/studentProfileEdit"
+                                to="/userProfileEdit"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
                                     `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`

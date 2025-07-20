@@ -49,11 +49,11 @@ const router = createBrowserRouter([
         element: <Register />
       },
       {
-        path: "studentForm",
+        path: "userInfoForm",
         element: <PrivateRoute><MyProfileForm /></PrivateRoute>
       },
       {
-        path: "studentProfileEdit",
+        path: "userProfileEdit",
         element: <PrivateRoute><MyProfileEdit /></PrivateRoute>
       },
       {

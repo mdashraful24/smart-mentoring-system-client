@@ -194,7 +194,7 @@ const MyProfile = () => {
                     <p>
                         Please{' '}
                         <NavLink
-                            to="/studentForm"
+                            to="/userInfoForm"
                             className="text-blue-500 font-medium hover:underline"
                         >
                             update your profile
