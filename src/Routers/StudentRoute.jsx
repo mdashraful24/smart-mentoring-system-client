@@ -1,15 +1,15 @@
 import { Navigate, useLocation } from "react-router-dom";
-import useDataFetch from "../Hooks/useDataFetch";
+import useAuth from "../Hooks/useAuth";
 import useStudent from "../Hooks/useStudent";
-import Swal from "sweetalert2";
 import Loading from "../Shared/Loading/Loading";
+import Swal from "sweetalert2";
 
 const StudentRoute = ({ children }) => {
-    const { user, isLoading } = useDataFetch();
+    const { user, loading } = useAuth();
     const [isStudent, isStudentLoading] = useStudent();
     const location = useLocation();
 
-    if (isLoading || isStudentLoading) {
+    if (loading || isStudentLoading) {
         return <Loading />;
     }
 

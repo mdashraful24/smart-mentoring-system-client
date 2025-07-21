@@ -1,14 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import useDataFetch from "./useDataFetch";
+import useAuth from "./useAuth";
 import useAxiosSecure from "./useAxiosSecure";
 
 const useStudent = () => {
-    const { user, isLoading } = useDataFetch();
+    const { user, loading } = useAuth();
     const axiosSecure = useAxiosSecure();
 
     const { data: isStudent, isPending: isStudentLoading } = useQuery({
         queryKey: [user?.email, 'isStudent'],
-        enabled: !isLoading,
+        enabled: !loading,
         queryFn: async () => {
             const res = await axiosSecure.get(`/users/roles/${user.email}`);
             return res.data?.student;
