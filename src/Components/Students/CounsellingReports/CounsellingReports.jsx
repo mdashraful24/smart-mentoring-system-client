@@ -117,7 +117,7 @@ const CounsellingReports = () => {
                 <title>Counseling Report | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
                 Counseling Reports
             </h2>
 
