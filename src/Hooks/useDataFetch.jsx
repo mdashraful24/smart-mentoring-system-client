@@ -69,30 +69,6 @@ const useDataFetch = () => {
         enabled: !!user?.email,
     });
 
-    // Sum up all unread counts from all conversations (existing code - DO NOT REMOVE!)
-    const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
-        queryKey: ['unreadMessages', user?.email],
-        queryFn: async () => {
-            const res = await axiosSecure.get(`/conversations/${user?.email}`);
-            const totalUnread = res.data.reduce((sum, conversation) => sum + Number(conversation.unread_count), 0);
-            return totalUnread;
-        },
-        enabled: !!user?.email,
-    });
-
-    // Fetch unread messages for the logged-in user only
-    const { data: unreadMessages, isLoading: unreadMessagesLoading, error: unreadMessagesError, isError: unreadMessagesIsError } = useQuery({
-        queryKey: ['userUnreadMessages', user?.email],
-        queryFn: async () => {
-            const res = await axiosSecure.get(`/conversations-sms/unread/${user?.email}`);
-            return res.data;
-        },
-        enabled: !!user?.email,
-    });
-
-    // Calculate total unread message count for the logged-in user
-    const totalUnreadMessagesCount = unreadMessages ? unreadMessages.length : 0;
-
     // Last month's guardian meetings count
     const { data: lastMonthGuardianMeetingsCount, isLoading: guardianMeetingsLoading, error: guardianMeetingsError, isError: guardianMeetingsIsError } = useQuery({
         queryKey: ['lastMonthGuardianMeetings', user?.email],
@@ -202,6 +178,30 @@ const useDataFetch = () => {
 
 
     // NOT SHOW STATS
+    // Sum up all unread counts from all conversations (existing code - DO NOT REMOVE!)
+    const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
+        queryKey: ['unreadMessages', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/conversations/${user?.email}`);
+            const totalUnread = res.data.reduce((sum, conversation) => sum + Number(conversation.unread_count), 0);
+            return totalUnread;
+        },
+        enabled: !!user?.email,
+    });
+
+    // Fetch unread messages for the logged-in user only
+    const { data: unreadMessages, isLoading: unreadMessagesLoading, error: unreadMessagesError, isError: unreadMessagesIsError } = useQuery({
+        queryKey: ['userUnreadMessages', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/conversations-sms/unread/${user?.email}`);
+            return res.data;
+        },
+        enabled: !!user?.email,
+    });
+
+    // Calculate total unread message count for the logged-in user
+    const totalUnreadMessagesCount = unreadMessages ? unreadMessages.length : 0;
+
     // Last month's sent messages count (Open discussion)
     const { data: lastMonthSentMessagesCount, isLoading: sentMessagesLoading } = useQuery({
         queryKey: ['lastMonthSentMessages', user?.email],
@@ -316,16 +316,16 @@ const useDataFetch = () => {
         user,
         // student: studentData,
         // profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
-        unreadMessageCount: unreadCount || 0,
-        totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
-        underMentorshipCount: underMentorshipData || 0,
         totalStudentsCount: totalStudentsCount || 0,
+        underMentorshipCount: underMentorshipData || 0,
         lastMonthCounselledCount: lastMonthCounselledCount || 0,
         lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
         lastMonthRequestsCount: lastMonthRequestsCount || 0,
         lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
-
+        
         // NOT SHOW STATS
+        unreadMessageCount: unreadCount || 0,
+        totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
         lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
         lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
         lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
