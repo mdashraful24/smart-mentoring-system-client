@@ -71,14 +71,76 @@ const MeetingWithCourseTeacher = () => {
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, [watch]);
 
-    // Fetch teacher data to get email
-    const { data: teacherData } = useQuery({
-        queryKey: ['teacherData', teacherId],
-        queryFn: async () => {
-            const response = await axiosSecure.get(`/users/by-user-id/${teacherId}`);
-            return response.data;
-        }
-    });
+    // Demo teacher data
+    const teacherData = {
+        email: "professor.smith@university.edu",
+        first_name: "John",
+        last_name: "Smith",
+        user_id: teacherId
+    };
+
+    // Demo meetings data
+    const { data: meetings = [], isLoading, isError } = {
+        data: [
+            {
+                id: 1,
+                title: "Midterm Exam Discussion",
+                semester: "Fall 2023",
+                reason: "Grade Discussion",
+                remarks: "Need clarification on midterm grading criteria and how to improve for the final exam.",
+                file_name: "midterm_grades.pdf",
+                file_size: 245678,
+                teacher_id: teacherId,
+                created_at: "2023-10-15T09:30:00Z"
+            },
+            {
+                id: 2,
+                title: "Research Project Proposal",
+                semester: "Fall 2023",
+                reason: "Research Collaboration",
+                remarks: "Discuss potential research topics for the semester project and get approval for the chosen topic.",
+                file_name: "project_proposal.docx",
+                file_size: 187654,
+                teacher_id: teacherId,
+                created_at: "2023-09-20T14:15:00Z"
+            },
+            {
+                id: 3,
+                title: "Course Material Query",
+                semester: "Summer 2023",
+                reason: "Course Material",
+                remarks: "Confused about chapter 5 materials, need additional resources to understand the concepts better.",
+                file_name: null,
+                file_size: null,
+                teacher_id: teacherId,
+                created_at: "2023-07-05T11:45:00Z"
+            },
+            {
+                id: 4,
+                title: "Final Project Guidance",
+                semester: "Spring 2023",
+                reason: "Academic Advice",
+                remarks: "Need guidance on the final project structure and expected deliverables. Also want to discuss potential extensions due to overlapping deadlines.",
+                file_name: "project_guidelines.pdf",
+                file_size: 321456,
+                teacher_id: teacherId,
+                created_at: "2023-04-12T16:20:00Z"
+            },
+            {
+                id: 5,
+                title: "Course Selection Advice",
+                semester: "Spring 2024",
+                reason: "Academic Advice",
+                remarks: "Need recommendations for complementary courses to take next semester based on my academic progress and career goals.",
+                file_name: "course_options.docx",
+                file_size: 98765,
+                teacher_id: teacherId,
+                created_at: "2023-11-30T10:00:00Z"
+            }
+        ],
+        isLoading: false,
+        isError: false
+    };
 
     const currentYear = new Date().getFullYear();
     const semesterOptions = [
@@ -102,26 +164,14 @@ const MeetingWithCourseTeacher = () => {
     // Handle file download
     const handleDownloadFile = async (meetingId, fileName) => {
         try {
-            const response = await axiosSecure.get(
-                `/teacher-meetings/${meetingId}/file`,
-                {
-                    responseType: 'blob'
-                }
-            );
-
-            const blob = new Blob([response.data], {
-                type: response.headers['content-type']
+            // Simulate file download for demo purposes
+            Swal.fire({
+                title: 'File Download',
+                text: `Simulating download of ${fileName}`,
+                icon: 'info',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0d9488',
             });
-
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName || 'meeting_attachment';
-            document.body.appendChild(a);
-            a.click();
-
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
         } catch (error) {
             console.error('Error downloading file:', error);
             Swal.fire({
@@ -133,16 +183,6 @@ const MeetingWithCourseTeacher = () => {
             });
         }
     };
-
-    // Fetch meetings data
-    const { data: meetings = [], isLoading, isError } = useQuery({
-        queryKey: ['teacherMeetings', teacherId],
-        queryFn: async () => {
-            const response = await axiosSecure.get(`/teacher-meetings/${teacherId}`);
-            return response.data;
-        },
-        refetchOnWindowFocus: false,
-    });
 
     // Filter meetings based on search term
     const filteredMeetings = meetings.filter(meeting => {
@@ -208,34 +248,17 @@ const MeetingWithCourseTeacher = () => {
     const onSubmit = async (data) => {
         setIsSubmitting(true);
         try {
-            const formData = new FormData();
-            formData.append('title', data.title);
-            formData.append('semester', data.semester);
-            formData.append('reason', data.reason);
-            formData.append('remarks', data.remarks);
-            formData.append('teacherId', teacherId);
-            formData.append('teacherEmail', teacherData?.email);
-            formData.append('teacherName', `${teacherData?.first_name} ${teacherData?.last_name}`);
-
-            if (selectedFile) {
-                formData.append('file', selectedFile);
-            }
-
-            const response = await axiosSecure.post('/teacher-meetings', formData, {
-                headers: {
-                    'Content-Type': 'multipart/form-data'
-                }
-            });
+            // Simulate API call for demo purposes
+            await new Promise(resolve => setTimeout(resolve, 1500));
 
             Swal.fire({
                 title: 'Success!',
-                text: 'Meeting scheduled successfully!',
+                text: 'Meeting scheduled successfully! (Demo)',
                 icon: 'success',
                 confirmButtonText: 'OK',
                 confirmButtonColor: '#0d9488',
             });
 
-            queryClient.invalidateQueries(['teacherMeetings', teacherId]);
             reset();
             setSelectedFile(null);
             if (fileInputRef.current) {
@@ -252,7 +275,7 @@ const MeetingWithCourseTeacher = () => {
             console.error("Error scheduling meeting:", error);
             Swal.fire({
                 title: 'Error!',
-                text: error.response?.data?.error || "Failed to schedule meeting",
+                text: "Failed to schedule meeting (Demo)",
                 icon: 'error',
                 confirmButtonText: 'OK',
                 confirmButtonColor: '#dc2626',
@@ -388,33 +411,12 @@ const MeetingWithCourseTeacher = () => {
                                         ? "border-teal-500"
                                         : "border-gray-500"
                                     } flex items-center justify-between cursor-pointer bg-transparent`}
-                                // onClick={() => toggleDropdown('semester')}
                             >
                                 <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
-                                    {formValues.semester || "Select semester"}
+                                    {teacherData ? `${teacherData.first_name} ${teacherData.last_name}` : "Select teacher"}
                                 </span>
                                 <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
-                            <input
-                                type="hidden"
-                                {...register("semester", { required: "Semester is required" })}
-                            />
-                            {errors.semester && (
-                                <p className="mt-1 text-sm text-red-600">{errors.semester.message}</p>
-                            )}
-                            {dropdownOpen.semester && (
-                                <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1 max-h-40 overflow-auto">
-                                    {semesterOptions.map((option) => (
-                                        <div
-                                            key={option}
-                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${formValues.semester === option ? "bg-teal-50 text-teal-600" : "text-gray-700"}`}
-                                            onClick={() => handleSelect('semester', option)}
-                                        >
-                                            {option}
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
                         </div>
 
                         {/* Reason Dropdown */}
@@ -543,7 +545,7 @@ const MeetingWithCourseTeacher = () => {
                         </div>
 
                         {/* Form Actions */}
-                        <div className="flex justify-between gap-4 pt-5">
+                        <div className="flex justify-between gap-4 pt-2">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -559,14 +561,14 @@ const MeetingWithCourseTeacher = () => {
                                         remarks: false
                                     });
                                 }}
-                                className="px-6 py-2.5 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-100"
+                                className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-5 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
+                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -588,22 +590,22 @@ const MeetingWithCourseTeacher = () => {
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
+                            <div className="h-7 w-1 bg-teal-500 rounded-full"></div>
                             <h3 className="text-xl font-bold">
                                 Meeting List with Teacher
                             </h3>
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-4/12">
+                        <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <FaSearch className="text-gray-400" />
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search meetings for the semester or a reason..."
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                    placeholder="Search by semester or reason..."
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
