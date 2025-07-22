@@ -363,15 +363,15 @@ const CounsellingRequestFromMentor = () => {
                     <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
                         <thead className="bg-teal-600 text-white">
                             <tr>
-                                <th className="px-3 py-3 border">Student Id</th>
-                                <th className="px-3 py-3 border">Student Name</th>
-                                <th className="px-3 py-3 border">Email</th>
-                                <th className="px-3 py-3 border">Department</th>
-                                <th className="px-3 py-3 border">Reason</th>
-                                <th className="px-3 py-3 border">Title</th>
-                                <th className="px-3 py-3 border">Date</th>
-                                <th className="px-3 py-3 text-center border">Status</th>
-                                <th className="px-3 py-3 text-center border">Action</th>
+                                <th className="px-3 py-3 border-b">Student Id</th>
+                                <th className="px-3 py-3 border-b">Student Name</th>
+                                <th className="px-3 py-3 border-b">Email</th>
+                                <th className="px-3 py-3 border-b">Department</th>
+                                <th className="px-3 py-3 border-b">Semester</th>
+                                <th className="px-3 py-3 border-b">Reason</th>
+                                <th className="px-3 py-3 border-b">Request Date</th>
+                                <th className="px-3 py-3 border-b">Status</th>
+                                <th className="px-3 py-3 text-center border-b">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -399,16 +399,24 @@ const CounsellingRequestFromMentor = () => {
                                                 }`}
                                             onClick={(e) => handleRowClick(request, e)}
                                         >
-                                            <td className="px-3 py-3 border">{request.student_id}</td>
-                                            <td className="px-3 py-3 border">{request.student_name}</td>
-                                            <td className="px-3 py-3 border">{request.student_email}</td>
-                                            <td className="px-3 py-3 border">{request.student_department}</td>
-                                            <td className="px-3 py-3 border">{request.counselling_reason}</td>
-                                            <td className="px-3 py-3 border">{request.counselling_title}</td>
-                                            <td className="px-3 py-3 border">
+                                            <td className="px-3 py-3 border-b font-medium">{request.student_id}</td>
+                                            <td className="px-3 py-3 border-b font-medium">{request.student_name}</td>
+                                            <td className="px-3 py-3 border-b">
+                                                <a href={`mailto:${request.student_email}`} className="text-blue-700 hover:underline">
+                                                    {request.student_email}
+                                                </a>
+                                            </td>
+                                            <td className="px-3 py-3 border-b">{request.student_department}</td>
+                                            <td className="px-3 py-3 border-b">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                                                    {request.student_semester}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-3 border-b">{request.counselling_reason}</td>
+                                            <td className="px-3 py-3 border-b">
                                                 {formatBangladeshDate(request.request_date || request.updated_at)}
                                             </td>
-                                            <td className="px-3 py-3 text-center border">
+                                            <td className="px-3 py-3 border-b">
                                                 {request.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                                         Pending
@@ -420,7 +428,7 @@ const CounsellingRequestFromMentor = () => {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-3 py-1 text-center border">
+                                            <td className="px-3 py-1 text-center border-b">
                                                 <button
                                                     onClick={(e) => handleEditClick(request, e)}
                                                     className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${request.status === 'approved'
@@ -449,7 +457,9 @@ const CounsellingRequestFromMentor = () => {
                                                                     <h4 className="font-bold text-teal-800">Student Information:</h4>
                                                                     <p><span className="font-semibold">ID:</span> {request.student_id}</p>
                                                                     <p><span className="font-semibold">Name:</span> {request.student_name}</p>
-                                                                    <p><span className="font-semibold">Email:</span> {request.student_email}</p>
+                                                                    <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.student_email}`} className="text-blue-700 hover:underline">
+                                                                        {request.student_email}
+                                                                    </a></p>
                                                                     <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
                                                                     <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
@@ -458,7 +468,9 @@ const CounsellingRequestFromMentor = () => {
                                                                     <h4 className="font-bold text-teal-800">Requester Information:</h4>
                                                                     <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
                                                                     <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
-                                                                    <p><span className="font-semibold">Email:</span> {request.requester_email}</p>
+                                                                    <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.requester_email}`} className="text-blue-700 hover:underline">
+                                                                        {request.requester_email}
+                                                                    </a></p>
                                                                     <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
                                                                     <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
                                                                 </div>
@@ -467,7 +479,7 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
                                                                     <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
                                                                     <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
-                                                                    <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
+                                                                    <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
                                                                     {request.updated_at && (
                                                                         <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
                                                                     )}
@@ -478,15 +490,15 @@ const CounsellingRequestFromMentor = () => {
                                                             {responsesData[request.id] && (
                                                                 <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
                                                                     <h4 className="font-bold text-teal-800 mb-3">Counselling Response:</h4>
-                                                                    <div className="flex items-start space-x-3">
+                                                                    <div className="flex items-start space-x-2">
                                                                         <div className="flex-shrink-0">
                                                                             <FiMessageSquare className="h-5 w-5 text-teal-600" />
                                                                         </div>
                                                                         <div className="flex-1 min-w-0">
-                                                                            <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                                                            <p className="whitespace-pre-wrap">
                                                                                 {responsesData[request.id].counselling_details}
                                                                             </p>
-                                                                            <p className="text-xs text-gray-500 mt-2">
+                                                                            <p className="text-xs mt-2">
                                                                                 Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)}
                                                                             </p>
                                                                         </div>
