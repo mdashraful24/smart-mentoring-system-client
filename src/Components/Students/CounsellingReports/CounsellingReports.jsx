@@ -131,10 +131,9 @@ const CounsellingReports = () => {
                                 <th className="px-3 py-3 border">Mentor Email</th>
                                 <th className="px-3 py-3 border">Mentor Phone</th>
                                 <th className="px-3 py-3 border">Department</th>
-                                <th className="px-3 py-3 border">Semester</th>
                                 <th className="px-3 py-3 border">Reason</th>
                                 <th className="px-3 py-3 border">Session</th>
-                                <th className="px-3 py-3 border">Date & Time</th>
+                                <th className="px-3 py-3 border">Request Date</th>
                                 <th className="px-4 py-3 border">Message</th>
                             </tr>
                         </thead>
@@ -144,8 +143,7 @@ const CounsellingReports = () => {
                                     <td colSpan="8" className="text-center py-8">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                                            {/* <span className="ml-3">Loading...</span> */}
-                                        </div>
+                                            </div>
                                     </td>
                                 </tr>
                             ) : histories.length > 0 ? (
@@ -158,16 +156,20 @@ const CounsellingReports = () => {
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
-                                            <td className="px-3 py-2 border">{history.mentor_name}</td>
-                                            <td className="px-3 py-2 border">{history.mentor_email}</td>
+                                            <td className="px-3 py-2 border font-medium">{history.mentor_name}</td>
+                                            <td className="px-3 py-2 border"><a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
+                                                {history.mentor_email}
+                                            </a></td>
                                             <td className="px-3 py-2 border">{history.mentor_phone}</td>
                                             <td className="px-3 py-2 border">{history.student_department}</td>
-                                            <td className="px-3 py-2 border">{history.semester}</td>
                                             <td className="px-3 py-2 border">{history.reason}</td>
                                             <td className="px-3 py-2 border">{history.counselling_title}</td>
                                             <td className="px-3 py-2 border">
-                                                {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
+                                                {formatBangladeshDate(history.created_at)}
                                             </td>
+                                            {/* <td className="px-3 py-2 border">
+                                                {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
+                                            </td> */}
                                             <td className="px-3 py-2 border">
                                                 <div className="relative inline-block message-button">
                                                     <button
@@ -175,7 +177,7 @@ const CounsellingReports = () => {
                                                             e.stopPropagation();
                                                             openMessageModal(history.mentor_email, history.id);
                                                         }}
-                                                        className="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
+                                                        className="px-2 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
                                                     >
                                                         Message
                                                     </button>
@@ -201,21 +203,14 @@ const CounsellingReports = () => {
                                                             className="overflow-hidden py-3"
                                                         >
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Student Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.student_email}</p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
-                                                                        <p><span className="font-semibold">Semester:</span> {history.semester}</p>
-                                                                    </div>
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.mentor_email}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_email}
+                                                                        </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
