@@ -216,17 +216,21 @@ const CounselingHistory = () => {
                       </a></td>
                       <td className="px-3 py-2 border">{history.student_phone}</td>
                       <td className="px-3 py-2 border">{history.student_department}</td>
-                      <td className="px-3 py-2 border">{history.semester}</td>
+                      <td className="px-3 py-2 border">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                          {history.semester}
+                        </span>
+                      </td>
                       <td className="px-3 py-2 border">{history.reason}</td>
                       <td className="px-3 py-2 border">{history.counselling_title}</td>
-                      <td className="px-3 py-2 border">
+                      <td className="px-2 py-2 border">
                         <div className="relative inline-block message-button">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-3 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
+                            className="px-2 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
                           >
                             Message
                           </button>
