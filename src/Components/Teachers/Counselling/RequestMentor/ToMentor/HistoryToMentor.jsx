@@ -431,19 +431,23 @@ const HistoryToMentor = () => {
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                                                     <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                                                        <h4 className="font-bold text-teal-800">Student's Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.student_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.student_email}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.student_email}
+                                                                        </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
                                                                         <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                                                        <h4 className="font-bold text-teal-800">Mentor's Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.mentor_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.mentor_email}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_email}
+                                                                        </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
@@ -462,15 +466,15 @@ const HistoryToMentor = () => {
                                                                 {responsesData[history.id] && (
                                                                     <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
                                                                         <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
-                                                                        <div className="flex items-start space-x-3">
+                                                                        <div className="flex items-start space-x-2">
                                                                             <div className="flex-shrink-0">
                                                                                 <FiMessageSquare className="h-5 w-5 text-teal-600" />
                                                                             </div>
                                                                             <div className="flex-1 min-w-0">
-                                                                                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                                                                                <p className="whitespace-pre-wrap">
                                                                                     {responsesData[history.id].counselling_details}
                                                                                 </p>
-                                                                                <p className="text-xs text-gray-500 mt-2">
+                                                                                <p className="text-xs text-gray-700 mt-2">
                                                                                     Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
                                                                                 </p>
                                                                             </div>
@@ -539,7 +543,7 @@ const HistoryToMentor = () => {
                                                                                 <p className="text-sm text-gray-700 whitespace-pre-wrap">
                                                                                     {responsesData[history.id].counselling_details}
                                                                                 </p>
-                                                                                <p className="text-xs text-gray-500 mt-2">
+                                                                                <p className="text-xs mt-2">
                                                                                     Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
                                                                                 </p>
                                                                             </div>

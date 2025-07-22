@@ -454,7 +454,7 @@ const CounsellingRequestFromMentor = () => {
                                                         <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
                                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                                                                 <div className="space-y-1">
-                                                                    <h4 className="font-bold text-teal-800">Student Information:</h4>
+                                                                    <h4 className="font-bold text-teal-800">Student's Information:</h4>
                                                                     <p><span className="font-semibold">ID:</span> {request.student_id}</p>
                                                                     <p><span className="font-semibold">Name:</span> {request.student_name}</p>
                                                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.student_email}`} className="text-blue-700 hover:underline">
