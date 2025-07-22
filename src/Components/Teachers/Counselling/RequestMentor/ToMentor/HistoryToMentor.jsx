@@ -335,16 +335,15 @@ const HistoryToMentor = () => {
                     <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
                         <thead className="bg-teal-600 text-white">
                             <tr>
-                                <th className="px-3 py-3 border">Student Id</th>
-                                <th className="px-3 py-3 border">Student Name</th>
-                                <th className="px-3 py-3 border">Email</th>
-                                <th className="px-3 py-3 border">Phone</th>
-                                <th className="px-3 py-3 border">Department</th>
-                                <th className="px-3 py-3 border">Semester</th>
-                                <th className="px-3 py-3 border">Reason</th>
-                                <th className="px-3 py-3 border">Session</th>
-                                <th className="px-3 py-3 border">Status</th>
-                                <th className="px-3 py-3 text-center border">Action</th>
+                                <th className="px-3 py-3 border-b">Student Id</th>
+                                <th className="px-3 py-3 border-b">Student Name</th>
+                                <th className="px-3 py-3 border-b">Email</th>
+                                <th className="px-3 py-3 border-b">Phone</th>
+                                <th className="px-3 py-3 border-b">Department</th>
+                                <th className="px-3 py-3 border-b">Semester</th>
+                                <th className="px-3 py-3 border-b">Reason</th>
+                                <th className="px-3 py-3 border-b">Status</th>
+                                <th className="px-3 py-3 text-center border-b">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -367,27 +366,34 @@ const HistoryToMentor = () => {
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
-                                            <td className="px-3 py-3 border">{history.student_id}</td>
-                                            <td className="px-3 py-3 border">{history.student_name}</td>
-                                            <td className="px-3 py-3 border">{history.student_email}</td>
-                                            <td className="px-3 py-3 border">{history.student_phone}</td>
-                                            <td className="px-3 py-3 border">{history.student_department}</td>
-                                            <td className="px-3 py-3 border">{history.student_semester}</td>
-                                            <td className="px-3 py-3 border">{history.counselling_reason}</td>
-                                            <td className="px-3 py-3 border">{history.counselling_title}</td>
-                                            <td className="px-3 py-3 text-center border">
+                                            <td className="px-3 py-3 border-b font-medium">{history.student_id}</td>
+                                            <td className="px-3 py-3 border-b font-medium">{history.student_name}</td>
+                                            <td className="px-3 py-3 border-b">
+                                                <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
+                                                    {history.student_email}
+                                                </a>
+                                            </td>
+                                            <td className="px-3 py-3 border-b">{history.student_phone}</td>
+                                            <td className="px-3 py-3 border-b">{history.student_department}</td>
+                                            <td className="px-3 py-3 border-b">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                                                    {history.student_semester}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-3 border-b">{history.counselling_reason}</td>
+                                            <td className="px-3 py-3 border-b">
                                                 {history.status === 'pending' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                                    <span className="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">
                                                         Pending
                                                     </span>
                                                 )}
                                                 {history.status === 'approved' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    <span className="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
                                                         Completed
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-3 py-1 text-center border">
+                                            <td className="px-3 py-1 text-center border-b">
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
