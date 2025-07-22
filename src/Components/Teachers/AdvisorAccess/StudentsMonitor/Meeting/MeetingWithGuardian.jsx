@@ -288,7 +288,7 @@ const MeetingWithGuardian = () => {
             </Helmet>
 
             {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-3 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
                 Meeting With Guardian
             </h2>
 
@@ -545,14 +545,14 @@ const MeetingWithGuardian = () => {
                             <button
                                 type="button"
                                 onClick={() => reset()}
-                                className="px-6 py-2.5 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-100"
+                                className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-5 py-2.5 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
+                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -574,7 +574,7 @@ const MeetingWithGuardian = () => {
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-indigo-500 rounded-full"></div>
+                            <div className="h-7 w-1 bg-teal-500 rounded-full"></div>
                             <h3 className="text-xl font-bold">
                                 Meeting List with Guardian
                             </h3>
@@ -589,7 +589,7 @@ const MeetingWithGuardian = () => {
                                 <input
                                     type="text"
                                     placeholder="Search by semester or reason..."
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500"
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
