@@ -96,7 +96,7 @@ const Navbar = () => {
                 to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
                 }
               >
                 Login
@@ -105,7 +105,7 @@ const Navbar = () => {
                 to="/register"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block text-lg hover:text-gray-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
                 }
               >
                 Register
