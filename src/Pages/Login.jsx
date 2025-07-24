@@ -81,21 +81,21 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center bg-gray-100 px-4 pt-24 md:pt-24 pb-10">
-      <div className="bg-white p-5 md:p-8 rounded-md shadow-md w-96">
+    <div className="flex justify-center items-center bg-gray-100 px-4 pt-20 pb-4">
+      <div className="bg-white p-5 md:p-7 rounded-md shadow-md w-96">
         <div className="flex justify-center">
-          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-6" />
+          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
         </div>
-        <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
+        <h2 className="text-center text-xl font-bold text-teal-800 mb-2">
           {showForgotPassword ? "Password Recovery" : "Login Panel"}
         </h2>
-        <div className="border border-teal-800 mb-10"></div>
+        <div className="border border-teal-800 w-7/12 mx-auto"></div>
 
-        {error && <div className="text-red-500 mb-4 text-center">{error}</div>}
+        {error && <div className="text-red-500 text-center mt-5">{error}</div>}
 
         {showForgotPassword ? (
           <div className="space-y-8">
-            <div className="relative group">
+            <div className="relative group mt-5">
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${recoveryEmail ?
@@ -106,7 +106,7 @@ const Login = () => {
                 Enter your registered email
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-300 pt-2">
+                <div className="flex items-center border-b-2 border-gray-400 pt-2">
                   <input
                     type="email"
                     className="w-full py-2 focus:outline-none bg-transparent"
@@ -115,7 +115,7 @@ const Login = () => {
                     onFocus={() => handleFocus('recoveryEmail')}
                     onBlur={handleBlur}
                   />
-                  <FaEnvelope className="ml-2 text-gray-500 group-focus-within:text-teal-600" />
+                  <FaEnvelope className="ml-2 group-focus-within:text-teal-600" />
                 </div>
                 <div
                   className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'recoveryEmail' ? 'w-full' : 'w-0'
@@ -126,14 +126,14 @@ const Login = () => {
 
             <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0">
               <button
-                className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-2 px-4 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
+                className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-2 px-3 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
                 onClick={handlePasswordRecovery}
               >
                 <FaLock /> Send Reset Link
               </button>
 
               <button
-                className="text-teal-600 hover:text-teal-700 font-bold py-2 px-4 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                className="text-teal-600 hover:text-teal-700 font-bold py-2 px-3 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
                 onClick={() => {
                   setShowForgotPassword(false);
                   setError("");
@@ -144,7 +144,7 @@ const Login = () => {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="mt-5">
             {/* Employee ID */}
             <div className="relative group">
               <label
@@ -157,7 +157,7 @@ const Login = () => {
                 Employee or Student ID
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-300 pt-2">
+                <div className="flex items-center border-b-2 border-gray-400 pt-2">
                   <input
                     type="text"
                     className="w-full py-2 focus:outline-none bg-transparent"
@@ -166,7 +166,7 @@ const Login = () => {
                     onFocus={() => handleFocus('employeeId')}
                     onBlur={handleBlur}
                   />
-                  <FaUser className="ml-2 text-gray-500 group-focus-within:text-teal-600" />
+                  <FaUser className="ml-2 group-focus-within:text-teal-600" />
                 </div>
                 <div
                   className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'employeeId' ? 'w-full' : 'w-0'
@@ -187,7 +187,7 @@ const Login = () => {
                 Email
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-300 pt-2">
+                <div className="flex items-center border-b-2 border-gray-400 pt-2">
                   <input
                     type="email"
                     className="w-full py-2 focus:outline-none bg-transparent"
@@ -196,7 +196,7 @@ const Login = () => {
                     onFocus={() => handleFocus('email')}
                     onBlur={handleBlur}
                   />
-                  <FaEnvelope className="ml-2 text-gray-500 group-focus-within:text-teal-600" />
+                  <FaEnvelope className="ml-2 group-focus-within:text-teal-600" />
                 </div>
                 <div
                   className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'email' ? 'w-full' : 'w-0'
@@ -217,7 +217,7 @@ const Login = () => {
                 Password
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-300 pt-2">
+                <div className="flex items-center border-b-2 border-gray-400 pt-2">
                   <input
                     type={showPassword ? "text" : "password"}
                     className="w-full py-2 focus:outline-none bg-transparent"
@@ -229,9 +229,9 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="ml-2 text-gray-500 focus:outline-none"
+                    className="ml-2 focus:outline-none"
                   >
-                    {showPassword ? <FaEyeSlash className="text-gray-500 group-focus-within:text-teal-600" /> : <FaEye className="text-gray-500 group-focus-within:text-teal-600" />}
+                    {showPassword ? <FaEyeSlash className="group-focus-within:text-teal-600" /> : <FaEye className="group-focus-within:text-teal-600" />}
                   </button>
                 </div>
                 <div
@@ -244,7 +244,7 @@ const Login = () => {
             <div className="mb-6 text-right">
               <button
                 type="button"
-                className="text-xs text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300"
+                className="text-xs font-serif text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300 mt-2"
                 onClick={() => setShowForgotPassword(true)}
               >
                 Forgot Password?
@@ -252,7 +252,7 @@ const Login = () => {
             </div>
 
             <button
-              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
+              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
                 } text-white`}
               type="submit"
               disabled={loading}
@@ -266,11 +266,11 @@ const Login = () => {
         )}
 
         {!showForgotPassword && (
-          <div className="mt-6 text-center">
+          <div className="text-center font-serif mt-3">
             <span className="text-gray-600">Don't have an account? </span>
             <Link
               to="/register"
-              className="text-red-600 font-serif hover:underline transition-colors duration-300"
+              className="text-red-600 hover:underline transition-colors duration-300"
             >
               Register Here
             </Link>
