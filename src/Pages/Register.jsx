@@ -90,21 +90,21 @@ const Register = () => {
       { key: 'uppercase', message: 'At least one uppercase' },
       { key: 'number', message: 'At least two numbers' },
       { key: 'specialChar', message: 'At least one special character' },
-      { key: 'minLength', message: 'At least more 5 characters' }
+      { key: 'minLength', message: 'At least more 7 characters' }
     ],
     [
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
       { key: 'number', message: 'At least two numbers' },
       { key: 'specialChar', message: 'At least one special character' },
-      { key: 'minLength', message: 'At least more 5 characters' }
+      { key: 'minLength', message: 'At least more 7 characters' }
     ],
     [
       { key: 'number', message: 'At least two numbers' },
       { key: 'specialChar', message: 'At least one special character' },
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'minLength', message: 'At least more 5 characters' }
+      { key: 'minLength', message: 'At least more 7 characters' }
     ]
   ];
 
@@ -142,8 +142,8 @@ const Register = () => {
     setPasswordError("");
 
     const newRequirements = {
-      length: value.length >= 5,
-      minLength: value.length >= 10,
+      length: value.length >= 7,
+      minLength: value.length >= 12,
       uppercase: /[A-Z]/.test(value),
       lowercase: /[a-z]/.test(value),
       number: (value.match(/[0-9]/g) || []).length >= 2,
@@ -188,6 +188,7 @@ const Register = () => {
     return data.data.url;
   };
 
+  // Password relate functions
   const renderCurrentRequirement = () => {
     if (!isPasswordFocused && !passwordRequirements.hasValue) return null;
 
@@ -199,7 +200,7 @@ const Register = () => {
 
     if (allMet) {
       return (
-        <div className="mt-2 text-sm text-green-600 flex items-center">
+        <div className="mt-2 text-sm font-serif text-green-600 flex items-center">
           <FaCheck className="mr-1" />
           Password meets all requirements
         </div>
@@ -223,7 +224,7 @@ const Register = () => {
     }
 
     return (
-      <div className="mt-2 text-sm text-gray-600 flex items-center">
+      <div className="mt-2 text-sm text-gray-700 flex items-center">
         {currentRequirement?.message || ''}
       </div>
     );
@@ -272,8 +273,8 @@ const Register = () => {
       } else if (!/^\d+$/.test(phone)) {
         setPhoneError("Phone Number must contain only digits.");
         isValid = false;
-      } else if (phone.length < 7 || phone.length > 15) {
-        setPhoneError("Phone Number must be between 7-15 digits.");
+      } else if (phone.length < 10 || phone.length > 15) {
+        setPhoneError("Phone Number must be between 10-15 digits.");
         isValid = false;
       }
       if (!password) {
@@ -288,10 +289,10 @@ const Register = () => {
         setConfirmPasswordError("Passwords do not match.");
         isValid = false;
       }
-      if (password.length < 10) {
+      if (password.length < 12) {
         setPasswordError("Password must be at least 10 characters long.");
         isValid = false;
-      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{10,}$/.test(password)) {
+      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{12,}$/.test(password)) {
         setPasswordError(
           "Password must contain: 1 uppercase, 1 lowercase, 2 numbers, 1 special character"
         );
@@ -352,7 +353,7 @@ const Register = () => {
       const basicFieldsValid = firstName && id && email && role && phone && password && confirmPassword;
 
       const passwordValid =
-        password.length >= 10 &&
+        password.length >= 12 &&
         /[A-Z]/.test(password) &&
         /[a-z]/.test(password) &&
         (password.match(/[0-9]/g) || []).length >= 2 &&
@@ -360,7 +361,7 @@ const Register = () => {
 
       const passwordMatch = password === confirmPassword;
 
-      const phoneValid = phone && /^\d+$/.test(phone) && phone.length >= 7 && phone.length <= 15;
+      const phoneValid = phone && /^\d+$/.test(phone) && phone.length >= 10 && phone.length <= 15;
 
       setIsFormValid(basicFieldsValid && passwordValid && passwordMatch && phoneValid);
     };
@@ -369,25 +370,25 @@ const Register = () => {
   }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-20 pb-16">
-      <div className="w-full max-w-4xl p-5 md:p-8 border border-gray-200 shadow-md rounded-lg bg-white">
+    <div className="flex flex-col justify-center items-center bg-gray-100 px-4 pt-20 pb-4">
+      <div className="w-full max-w-2xl p-5 md:p-7 border border-gray-200 shadow-md rounded-lg bg-white">
         <div className="flex justify-center">
-          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-6" />
+          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
         </div>
-        <h2 className="text-center text-xl font-bold text-teal-800 mb-3">
+        <h2 className="text-center text-xl font-bold text-teal-800 mb-2">
           Create a New Account
         </h2>
-        <div className="border border-teal-800 w-40 mx-auto mb-10"></div>
+        <div className="border border-teal-800 w-5/12 mx-auto mb-5"></div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name Section */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* First Name */}
             <div className="form-control">
-              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="firstName" className="block text-sm font-medium">
                 First Name <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="firstName"
                   name="firstName"
@@ -411,10 +412,10 @@ const Register = () => {
 
             {/* Last Name - Now Optional */}
             <div className="form-control">
-              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="lastName" className="block text-sm font-medium">
                 Last Name (Optional)
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="lastName"
                   name="lastName"
@@ -441,10 +442,10 @@ const Register = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* Employee/Student ID */}
             <div className="form-control">
-              <label htmlFor="id" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="id" className="block text-sm font-medium">
                 Employee/Student ID <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="id"
                   name="id"
@@ -468,10 +469,10 @@ const Register = () => {
 
             {/* Email */}
             <div className="form-control">
-              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="block text-sm font-medium">
                 Email <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="email"
                   name="email"
@@ -498,10 +499,10 @@ const Register = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Phone Number */}
             <div className="form-control">
-              <label htmlFor="phone" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="phone" className="block text-sm font-medium">
                 Phone Number <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <div className="relative flex-grow">
                   <div
                     className="flex items-center cursor-pointer pr-2"
@@ -511,11 +512,11 @@ const Register = () => {
                     <IoIosArrowDown className="ml-1" />
                   </div>
                   {isCountryCodeOpen && (
-                    <div className="absolute z-10 mt-1 w-48 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+                    <div className="absolute z-10 mt-1 w-48 bg-white border border-gray-300 rounded-md shadow-lg max-h-40 overflow-auto">
                       {countryCodes.map((country) => (
                         <div
                           key={country.code}
-                          className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center"
+                          className="px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer flex items-center"
                           onClick={() => {
                             setCountryCode(country.code);
                             setIsCountryCodeOpen(false);
@@ -551,14 +552,14 @@ const Register = () => {
 
             {/* Select Role */}
             <div className="form-control">
-              <label htmlFor="role" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="role" className="block text-sm font-medium">
                 Role <span className="text-red-600">*</span>
               </label>
               <div className="relative">
                 <div
                   id="role"
                   onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                  className="flex items-center border-b border-teal-800 py-2 cursor-pointer"
+                  className="flex items-center border-b-2 border-teal-800 py-2 cursor-pointer"
                 >
                   <span className="flex-grow capitalize">{role || "Select Role"}</span>
                   <IoIosArrowDown className="text-xl" />
@@ -589,7 +590,7 @@ const Register = () => {
             {/* Profile Picture */}
             {/* Medium and large devices */}
             <div className="form-control hidden md:block">
-              <label htmlFor="profileImage" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="profileImage" className="block text-sm font-medium">
                 Profile Picture <span className="text-red-600">*</span>
               </label>
               <input
@@ -597,7 +598,7 @@ const Register = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
-                className="block text-sm file:mr-3 file:py-2 md:file:py-2.5 file:px-4 file:rounded-md file:border-0 file:bg-teal-100 focus:file:bg-teal-300 mt-1 transition-colors duration-200"
+                className="block text-xs font-medium line-clamp-1 w-52 file:py-2 file:rounded-md file:border-0 file:bg-teal-100 focus:file:bg-teal-300 hover:file:border hover:file:border-teal-200 mt-2 transition-colors duration-200"
               />
               {imageError && (
                 <p className="text-red-500 text-sm mt-1">{imageError}</p>
@@ -606,14 +607,14 @@ const Register = () => {
 
             {/* Small device */}
             <div className="form-control block md:hidden">
-              <label htmlFor="profileImageMobile" className="block text-sm font-medium text-gray-700 pb-2">
+              <label htmlFor="profileImageMobile" className="block text-sm font-medium pb-2">
                 Profile Picture <span className="text-red-600">*</span>
               </label>
               <div className="flex-1">
-                <label htmlFor="profileImageMobile" className="flex flex-col items-center px-4 py-2 md:py-1 lg:py-0 border-2 border-dashed border-teal-500 rounded-lg cursor-pointer hover:bg-teal-50 transition-colors">
+                <label htmlFor="profileImageMobile" className="flex flex-col items-center px-4 py-2 md:py-1 lg:py-0 border-2 border-dashed border-teal-600 rounded-lg cursor-pointer hover:bg-teal-50 transition-colors">
                   <div className="flex flex-col items-center justify-center">
                     <p className="text-sm text-center">
-                      <span className="font-semibold text-teal-800">Click to upload</span>
+                      <span className="font-medium text-teal-800">Click to upload</span>
                     </p>
                     <p className="text-xs mt-1">
                       {imageFile ? imageFile.name : 'PNG, JPG, GIF up to 5MB'}
@@ -629,7 +630,7 @@ const Register = () => {
                 </label>
               </div>
               {imageError && (
-                <p className="text-red-500 text-sm mt-1">{imageError}</p>
+                <p className="text-sm text-red-500 mt-1">{imageError}</p>
               )}
             </div>
           </div>
@@ -638,10 +639,10 @@ const Register = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
             {/* Password */}
             <div className="form-control">
-              <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="password" className="block text-sm font-medium">
                 Password <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="password"
                   name="password"
@@ -670,16 +671,16 @@ const Register = () => {
               </div>
               {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
               {passwordError && (
-                <p className="text-red-500 text-sm mt-1">{passwordError}</p>
+                <p className="text-sm text-red-500 mt-1">{passwordError}</p>
               )}
             </div>
 
             {/* Confirm Password */}
             <div className="form-control">
-              <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
+              <label htmlFor="confirmPassword" className="block text-sm font-medium">
                 Confirm Password <span className="text-red-600">*</span>
               </label>
-              <div className="flex items-center border-b border-teal-800 mb-1">
+              <div className="flex items-center border-b-2 border-teal-800 mb-1">
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
@@ -736,9 +737,9 @@ const Register = () => {
         </form>
 
         {/* Login Link */}
-        <p className="text-center mt-4">
+        <p className="text-center font-serif mt-4">
           Already have an account?{" "}
-          <Link to="/" className="text-red-600 font-serif hover:underline">
+          <Link to="/" className="text-red-600 hover:underline">
             Login
           </Link>
         </p>
