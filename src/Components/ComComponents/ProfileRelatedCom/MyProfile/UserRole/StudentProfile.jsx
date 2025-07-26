@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { useContext, useState } from 'react';
-import { AuthContext } from '../../../Providers/AuthProviders';
-import useAxiosSecure from '../../../Hooks/useAxiosSecure';
+import { useState } from 'react';
+import useAuth from '../../../../../Hooks/useAuth';
+import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import {
     FaEnvelope, FaPhone, FaIdCard, FaBook, FaVenusMars,
     FaBirthdayCake, FaGlobe, FaUser, FaUserTie, FaFileAlt, FaCalendarAlt, FaUniversity,
@@ -10,7 +10,6 @@ import {
 } from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from "framer-motion";
-import { IoMdClose } from 'react-icons/io';
 import { MdBloodtype, MdDriveFileRenameOutline, MdQuickreply, MdVerified } from "react-icons/md";
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
@@ -57,7 +56,7 @@ const SectionHeader = ({ title, icon }) => (
 
 // Info Item Component
 const InfoItem = ({ label, value, icon, last = false }) => (
-    <div className={`flex items-start p-4 ${!last ? 'border-b border-blue-100' : ''}`}>
+    <div className={`flex items-start px-4 py-3.5 ${!last ? 'border-b border-blue-100' : ''}`}>
         <div className="bg-blue-100 p-2 rounded-full mr-4 flex-shrink-0">
             <span className="text-blue-600">{icon}</span>
         </div>
@@ -68,8 +67,9 @@ const InfoItem = ({ label, value, icon, last = false }) => (
     </div>
 );
 
-const MyProfile = () => {
-    const { user } = useContext(AuthContext);
+const StudentProfile = () => {
+    window.scrollTo(0, 0);
+    const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);
 
@@ -144,7 +144,7 @@ const MyProfile = () => {
 
             {/* Profile Header */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-2 shadow-md">
-                Profile of {`${(profileData.first_name)} ${(profileData.last_name)}`}
+                Student Profile {/* Profile of {`${(profileData.first_name)} ${(profileData.last_name)}`} */}
             </h2>
 
             <div className="max-w-7xl mx-auto px-4">
@@ -173,10 +173,10 @@ const MyProfile = () => {
                                 <h2 className="text-2xl font-bold text-center">
                                     {profileData.first_name} {profileData.last_name}
                                 </h2>
-                                <p className="text-teal-600 font-medium mt-1">
+                                <p className="text-teal-700 font-medium mt-1">
                                     {profileData.student_level || 'Student'}
                                 </p>
-                                <p className="text-sm mt-1">
+                                <p className="text-sm text-center mt-1">
                                     {profileData.department || 'Department'}
                                 </p>
 
@@ -201,7 +201,7 @@ const MyProfile = () => {
                                             )}
                                         </span>
                                     </div> */}
-                                    <div className="flex justify-between items-center py-3 border-t border-blue-100">
+                                    <div className="flex justify-between items-center pt-3 border-t border-blue-100">
                                         <span className="text-sm font-medium text-blue-800">Status</span>
                                         <span className="flex items-center">
                                             {hasValidID ? (
@@ -419,8 +419,8 @@ const MyProfile = () => {
                                 <SectionHeader title="Family Information" icon={<FaUserTie />} />
                                 <div className="grid grid-cols-1 md:grid-cols-3">
                                     <div>
-                                        <div className="px-4 py-3">
-                                            <h4 className="text-md font-semibold text-blue-800 mb-2">Father's Details</h4>
+                                        <div className="px-4 pt-3">
+                                            <h4 className="text-md font-bold text-blue-800 mb-2">Father's Details</h4>
                                         </div>
                                         <InfoItem
                                             label="Name"
@@ -439,8 +439,8 @@ const MyProfile = () => {
                                         />
                                     </div>
                                     <div>
-                                        <div className="px-4 py-3">
-                                            <h4 className="text-md font-semibold text-blue-800 mb-2">Mother's Details</h4>
+                                        <div className="px-4 pt-3">
+                                            <h4 className="text-md font-bold text-blue-800 mb-2">Mother's Details</h4>
                                         </div>
                                         <InfoItem
                                             label="Name"
@@ -460,8 +460,8 @@ const MyProfile = () => {
                                         />
                                     </div>
                                     <div>
-                                        <div className="px-4 py-3">
-                                            <h4 className="text-md font-semibold text-blue-800 mb-2">Local Guardian Details</h4>
+                                        <div className="px-4 pt-3">
+                                            <h4 className="text-md font-bold text-blue-800 mb-2">Local Guardian Details</h4>
                                         </div>
                                         <InfoItem
                                             label="Name"
@@ -563,34 +563,20 @@ const MyProfile = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
+                        className="fixed inset-0 bg-black bg-opacity-90 flex flex-col items-center justify-center z-50 p-4"
                         onClick={() => setShowImageModal(false)}
                     >
-                        <motion.div
-                            initial={{ scale: 0.95, opacity: 0 }}
-                            animate={{ scale: 1, opacity: 1 }}
-                            exit={{ scale: 0.95, opacity: 0 }}
-                            className="relative bg-gradient-to-br from-blue-50 to-teal-50 rounded-xl max-w-md w-full overflow-hidden shadow-2xl"
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <button
-                                onClick={() => setShowImageModal(false)}
-                                className="absolute top-0 right-0 bg-gray-100 hover:bg-red-100 p-1.5 rounded-full transition-colors z-10"
-                            >
-                                <IoMdClose size={20} />
-                            </button>
-                            <div className="p-5">
-                                <img
-                                    className="w-full h-auto max-h-[40vh] object-contain rounded"
-                                    src={profileData.image_url || '/default-avatar.png'}
-                                    alt={`${profileData.first_name} ${profileData.last_name}`}
-                                />
-                            </div>
-                            <div className="bg-gradient-to-r from-teal-900 to-teal-700 text-white px-6 py-2">
-                                <h3 className="font-bold">{profileData.first_name} {profileData.last_name}</h3>
-                                <p>{profileData.user_id}</p>
-                            </div>
-                        </motion.div>
+                        <div className="mb-2">
+                            <img
+                                className="w-full h-auto max-h-[40vh] object-contain rounded"
+                                src={profileData.image_url || '/default-avatar.png'}
+                                alt={`${profileData.first_name} ${profileData.last_name}`}
+                            />
+                        </div>
+                        {/* <div className="text-white text-center">
+                            <h3 className="font-bold">{profileData.first_name} {profileData.last_name}</h3>
+                            <p>{profileData.user_id}</p>
+                        </div> */}
                     </motion.div>
                 )}
             </AnimatePresence>
@@ -598,4 +584,4 @@ const MyProfile = () => {
     );
 };
 
-export default MyProfile;
+export default StudentProfile;

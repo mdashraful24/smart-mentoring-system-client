@@ -8,7 +8,7 @@ import DemoForm from "../WorkNeeds/DemoForm";
 import ErrorPage from "../Shared/ErrorPage/ErrorPage";
 import Dashboard from "../Components/ComComponents/Dashboard/Dashboard";
 import OpenDiscussion from "../Components/ComComponents/OpenDiscussion/OpenDiscussion";
-import MyProfile from "../Components/ComComponents/ProfileRelatedCom/MyProfile";
+import MyProfile from "../Components/ComComponents/ProfileRelatedCom/MyProfile/MyProfile";
 import MyProfileEdit from "../Components/ComComponents/ProfileRelatedCom/MyProfileEdit";
 import MyProfileForm from "../Components/ComComponents/ProfileRelatedCom/MyProfileForm";
 import CounsellingReports from "../Components/Students/CounsellingReports/CounsellingReports";
