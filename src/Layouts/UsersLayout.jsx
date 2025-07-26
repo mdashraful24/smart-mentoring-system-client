@@ -4,6 +4,9 @@ import useDataFetch from "../Hooks/useDataFetch";
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
 
+    const isTeacher = user?.role === 'teacher';
+    const isStudent = user?.role === 'student';
+
     // Check if any of the required profile fields are missing
     const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.semester;
 
@@ -44,17 +47,19 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                         </>
                     )}
 
-                    <li>
-                        <NavLink
-                            to="/"
-                            onClick={closeMenu}
-                            className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                            }
-                        >
-                            My Profile
-                        </NavLink>
-                    </li>
+                    {(isTeacher || isStudent) && (
+                        <li>
+                            <NavLink
+                                to="/"
+                                onClick={closeMenu}
+                                className={({ isActive }) =>
+                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                }
+                            >
+                                {isStudent ? 'Student Profile' : isTeacher ? 'Teacher Profile' : ''}
+                            </NavLink>
+                        </li>
+                    )}
                     <li>
                         {isProfileIncomplete ? (
                             <NavLink
