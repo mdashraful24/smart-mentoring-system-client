@@ -30,7 +30,7 @@ const Login = () => {
     event.preventDefault();
 
     if (!employeeId || !email || !password) {
-      setError("Please fill in all fields.");
+      toast.error("Please fill in all fields.");
       return;
     }
 
@@ -47,11 +47,14 @@ const Login = () => {
         toast.success("Successfully Login!");
         navigate("/");
       } else {
+        toast.error(result.error || "Login failed");
         setError(result.error || "Login failed");
       }
     } catch (error) {
       console.error("Login error:", error);
-      setError("Login failed. Please try again.");
+      const errorMsg = error.response?.data?.error || "Login failed. Please try again.";
+      toast.error(errorMsg);
+      setError(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -81,7 +84,7 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center bg-gray-100 px-4 pt-20 pb-4">
+    <div className="flex justify-center items-center bg-gray-100 px-3 pt-20 pb-4">
       <div className="bg-white p-5 md:p-7 rounded-md shadow-md w-96">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
@@ -89,9 +92,15 @@ const Login = () => {
         <h2 className="text-center text-xl font-bold text-teal-800 mb-2">
           {showForgotPassword ? "Password Recovery" : "Login Panel"}
         </h2>
-        <div className="border border-teal-800 w-7/12 mx-auto"></div>
+        <div className="border border-teal-600"></div>
 
-        {error && <div className="text-red-500 text-center mt-5">{error}</div>}
+        {/* Error Message */}
+        {/* {error && <div className="text-red-500 text-center mt-5">{error}</div>} */}
+        {error && (
+          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-2 mt-5 rounded">
+            <p>{error}</p>
+          </div>
+        )}
 
         {showForgotPassword ? (
           <div className="space-y-8">
@@ -244,7 +253,7 @@ const Login = () => {
             <div className="mb-6 text-right">
               <button
                 type="button"
-                className="text-xs font-serif text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300 mt-2"
+                className="text-sm font-serif text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300 mt-2"
                 onClick={() => setShowForgotPassword(true)}
               >
                 Forgot Password?
