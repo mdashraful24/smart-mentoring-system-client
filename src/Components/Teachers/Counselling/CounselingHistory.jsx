@@ -145,7 +145,7 @@ const CounselingHistory = () => {
         Counseling History
       </h2>
 
-      <div className="px-4">
+      <div className="px-3 lg:px-4">
         {/* Search Box */}
         <div className="flex justify-end mb-3">
           <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">

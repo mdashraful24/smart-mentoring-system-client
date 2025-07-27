@@ -121,7 +121,7 @@ const CounsellingReports = () => {
                 Counseling Reports
             </h2>
 
-            <div className="px-4">
+            <div className="px-3">
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
                     <table className="w-full text-sm text-left text-gray-700 border border-gray-200">

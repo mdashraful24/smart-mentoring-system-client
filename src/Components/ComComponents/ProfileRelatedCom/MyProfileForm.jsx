@@ -423,7 +423,7 @@ const MyProfileForm = () => {
                 Student Information Form
             </h2>
 
-            <div className="px-5 bg-gray-100 mt-10">
+            <div className="px-3 bg-gray-100 mt-10">
                 <div className="bg-white max-w-7xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}

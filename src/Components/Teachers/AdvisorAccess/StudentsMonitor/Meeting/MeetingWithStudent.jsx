@@ -288,7 +288,7 @@ const MeetingWithStudent = () => {
                 Meeting With Student
             </h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 px-4">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 px-3 lg:px-4">
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-6">

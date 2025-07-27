@@ -302,7 +302,7 @@ const OpenDiscussion = () => {
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
                             className="fixed lg:relative z-20 w-80 lg:w-1/5 bg-white border-r border-gray-200 h-full shadow-lg pb-16 lg:pb-0"
                         >
-                            <div className="px-5 py-3 h-full flex flex-col">
+                            <div className="px-3 lg:px-5 py-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="text-xl font-bold text-gray-800">Open Discussion</h2>
                                     <button

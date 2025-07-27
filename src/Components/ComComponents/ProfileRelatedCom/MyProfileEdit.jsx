@@ -467,7 +467,7 @@ const MyProfileEdit = () => {
     }
 
     return (
-        <div className='pt-20 pb-10 px-5 bg-gray-50 min-h-screen'>
+        <div className='pt-20 pb-10 px-3 bg-gray-50 min-h-screen'>
             <Helmet>
                 <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
             </Helmet>

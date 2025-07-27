@@ -308,7 +308,7 @@ const CounsellingRequestToMentor = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 px-5 py-2 mb-5 shadow-md">
+            <div className="bg-teal-50 px-3 lg:px-4 py-2 mb-5 shadow-md">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
                         <h2 className="text-lg md:text-2xl font-bold text-teal-800">
@@ -327,7 +327,7 @@ const CounsellingRequestToMentor = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-4">
+            <div className="container mx-auto px-3 lg:px-4">
                 {/* Error */}
                 {error && (
                     <motion.div

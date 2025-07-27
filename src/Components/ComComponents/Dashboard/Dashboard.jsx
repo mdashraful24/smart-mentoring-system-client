@@ -137,7 +137,7 @@ const Dashboard = () => {
         </Marquee>
       </div>
 
-      <div className="px-4 py-6">
+      <div className="px-3 lg:px-4 py-6">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8">
           {/* Common stats for all roles */}
           <StatCard
