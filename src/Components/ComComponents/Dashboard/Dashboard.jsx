@@ -126,8 +126,8 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-5">
-      <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-8">
+      <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
         <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium text-gray-700">
           <span className="mx-8">Welcome to DIU Smart Management System</span>
           <span className="mx-8">•</span>
@@ -137,7 +137,7 @@ const Dashboard = () => {
         </Marquee>
       </div>
 
-      <div className="px-3 lg:px-4 py-6">
+      <div className="px-3 lg:px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8">
           {/* Common stats for all roles */}
           <StatCard
