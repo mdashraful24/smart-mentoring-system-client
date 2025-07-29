@@ -61,7 +61,7 @@ const Navbar = () => {
           </button>
 
           <a className="text-xl font-semibold">
-            <span className="hidden md:inline">Smart Mentoring System</span>
+            <span className="hidden md:inline">Smart Monitoring System</span>
             <span className="md:hidden">SMS</span>
           </a>
         </div>
