@@ -5,7 +5,6 @@ import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 import toast from "react-hot-toast";
-// import { toast } from "react-toastify";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -370,7 +369,7 @@ const Register = () => {
   }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-100 px-3 pt-20 pb-4">
+    <div className="flex flex-col justify-center items-center bg-gray-100 px-3 pt-[4.8rem] lg:pt-20 pb-4">
       <div className="w-full max-w-3xl p-5 md:p-7 border border-gray-200 shadow-md rounded-lg bg-white">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
@@ -378,7 +377,7 @@ const Register = () => {
         <h2 className="text-center text-xl font-bold text-teal-800 mb-2">
           Create a New Account
         </h2>
-        <div className="border border-teal-800 w-5/12 mx-auto mb-5"></div>
+        <div className="border border-teal-600 w-full md:w-5/12 mx-auto mb-5"></div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {/* Name Section */}

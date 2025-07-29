@@ -84,8 +84,8 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center bg-gray-100 px-3 pt-20 pb-4">
-      <div className="bg-white p-5 md:p-7 rounded-md shadow-md w-96">
+    <div className="flex justify-center items-center bg-gray-100 px-3 pt-[4.8rem] lg:pt-20 pb-4">
+      <div className="bg-white p-5 md:p-7 rounded-lg shadow-md w-full md:w-96">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
         </div>
@@ -104,7 +104,7 @@ const Login = () => {
 
         {showForgotPassword ? (
           <div className="space-y-8">
-            <div className="relative group mt-5">
+            <div className="relative group mt-7">
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${recoveryEmail ?
@@ -115,10 +115,10 @@ const Login = () => {
                 Enter your registered email
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-400 pt-2">
+                <div className="flex items-center border-b-2 border-gray-500 pt-2">
                   <input
                     type="email"
-                    className="w-full py-2 focus:outline-none bg-transparent"
+                    className="w-full py-1.5 focus:outline-none bg-transparent"
                     value={recoveryEmail}
                     onChange={(e) => setRecoveryEmail(e.target.value)}
                     onFocus={() => handleFocus('recoveryEmail')}
@@ -153,7 +153,7 @@ const Login = () => {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="mt-5">
+          <form onSubmit={handleSubmit} className="mt-7">
             {/* Employee ID */}
             <div className="relative group">
               <label
@@ -166,10 +166,10 @@ const Login = () => {
                 Employee or Student ID
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-400 pt-2">
+                <div className="flex items-center border-b-2 border-gray-500 pt-2">
                   <input
                     type="text"
-                    className="w-full py-2 focus:outline-none bg-transparent"
+                    className="w-full py-1.5 focus:outline-none bg-transparent"
                     value={employeeId}
                     onChange={(e) => setEmployeeId(e.target.value)}
                     onFocus={() => handleFocus('employeeId')}
@@ -196,10 +196,10 @@ const Login = () => {
                 Email
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-400 pt-2">
+                <div className="flex items-center border-b-2 border-gray-500 pt-2">
                   <input
                     type="email"
-                    className="w-full py-2 focus:outline-none bg-transparent"
+                    className="w-full py-1.5 focus:outline-none bg-transparent"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     onFocus={() => handleFocus('email')}
@@ -226,10 +226,10 @@ const Login = () => {
                 Password
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-400 pt-2">
+                <div className="flex items-center border-b-2 border-gray-500 pt-2">
                   <input
                     type={showPassword ? "text" : "password"}
-                    className="w-full py-2 focus:outline-none bg-transparent"
+                    className="w-full py-1.5 focus:outline-none bg-transparent"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onFocus={() => handleFocus('password')}
@@ -275,7 +275,7 @@ const Login = () => {
         )}
 
         {!showForgotPassword && (
-          <div className="text-center font-serif mt-3">
+          <div className="text-sm md:text-base text-center font-serif mt-3">
             <span className="text-gray-600">Don't have an account? </span>
             <Link
               to="/register"
