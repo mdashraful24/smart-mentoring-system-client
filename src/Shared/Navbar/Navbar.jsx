@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
 import useDataFetch from "../../Hooks/useDataFetch";
+import { motion } from "framer-motion";
 import toast from "react-hot-toast";
 
 const Navbar = () => {
@@ -72,7 +73,12 @@ const Navbar = () => {
             <div className="flex flex-row-reverse items-center gap-2">
               {isLoading ? (
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600"></div>
+                  {/* <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"></div> */}
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                    className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"
+                  />
                 </div>
               ) : (
                 <img
