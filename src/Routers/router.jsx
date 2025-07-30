@@ -26,6 +26,8 @@ import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/To
 import CounsellingRequestFromMentor from "../Components/Teachers/Counselling/RequestMentor/FromMentor/CounsellingRequestFromMentor";
 import StudentRoute from "./StudentRoute";
 import TeacherRoute from "./TeacherRoute";
+import LoginRouter from "./LoginRouter";
+import RegisterRoute from "./RegisterRoute";
 
 const router = createBrowserRouter([
   {
@@ -42,11 +44,11 @@ const router = createBrowserRouter([
       },
       {
         path: "login",
-        element: <Login />
+        element: <LoginRouter><Login /></LoginRouter>
       },
       {
         path: "register",
-        element: <Register />
+        element: <RegisterRoute><Register /></RegisterRoute>
       },
       {
         path: "userInfoForm",
