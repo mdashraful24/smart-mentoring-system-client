@@ -148,6 +148,7 @@ const generateSeasonalSemesters = () => {
 };
 
 const CourseCounselling = () => {
+    window.scrollTo(0, 0);
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user, unreadMessageCount } = useDataFetch();

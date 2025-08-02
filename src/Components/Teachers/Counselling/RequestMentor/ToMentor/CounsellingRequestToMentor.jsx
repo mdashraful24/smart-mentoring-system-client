@@ -148,6 +148,7 @@ const generateSeasonalSemesters = () => {
 };
 
 const CounsellingRequestToMentor = () => {
+    window.scrollTo(0, 0);
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user } = useContext(AuthContext);

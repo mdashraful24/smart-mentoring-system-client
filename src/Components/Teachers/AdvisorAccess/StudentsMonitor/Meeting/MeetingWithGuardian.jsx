@@ -10,6 +10,7 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 
 const MeetingWithGuardian = () => {
+    window.scrollTo(0, 0);
     const { studentId } = useParams();
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();

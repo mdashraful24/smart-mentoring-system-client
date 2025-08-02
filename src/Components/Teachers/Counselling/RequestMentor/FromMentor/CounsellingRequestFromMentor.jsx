@@ -31,6 +31,7 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const CounsellingRequestFromMentor = () => {
+    window.scrollTo(0, 0);
     const axiosSecure = useAxiosSecure();
     const { user } = useContext(AuthContext);
     const [sortOption, setSortOption] = useState('recent');

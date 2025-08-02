@@ -20,6 +20,7 @@ const countryCodes = [
 ];
 
 const Register = () => {
+  window.scrollTo(0, 0);
   const { register } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);

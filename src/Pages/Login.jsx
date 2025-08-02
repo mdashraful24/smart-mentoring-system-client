@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const Login = () => {
+  window.scrollTo(0, 0);
   const { login } = useContext(AuthContext);
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);

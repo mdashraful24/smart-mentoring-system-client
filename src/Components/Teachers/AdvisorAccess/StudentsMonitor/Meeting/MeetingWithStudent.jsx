@@ -9,6 +9,7 @@ import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 
 const MeetingWithStudent = () => {
+    window.scrollTo(0, 0);
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
