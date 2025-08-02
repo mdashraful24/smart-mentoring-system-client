@@ -15,7 +15,6 @@ const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_ke
 
 // Start Component
 const MyProfileEdit = () => {
-    window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
