@@ -1,5 +1,5 @@
 import { useState, useContext } from "react";
-import { X } from "react-feather";
+import { X, Menu } from "react-feather";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
@@ -36,32 +36,23 @@ const Navbar = () => {
   };
 
   return (
-    <div className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
-      <div className="flex justify-between items-center w-full">
+    <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 px-3 text-white z-50">
+      <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsOpen(true)}
-            className="text-white focus:outline-none"
-            aria-label="Open menu"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-6 w-6"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
+          {/* Only show menu button when user is logged in */}
+          {user && (
+            <button
+              onClick={() => setIsOpen(true)}
+              className="text-white hover:text-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300 rounded p-0.5"
+              aria-label="Open menu"
+              aria-expanded={isOpen}
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h8m-8 6h16"
-              />
-            </svg>
-          </button>
+              <Menu className="h-6 w-6" />
+            </button>
+          )}
 
-          <a className="text-xl font-semibold">
+          <a href="/" className="text-xl font-semibold hover:text-teal-300 transition-colors">
             <span className="hidden md:inline">Smart Monitoring System</span>
             <span className="md:hidden">SMS</span>
           </a>
@@ -73,16 +64,14 @@ const Navbar = () => {
             <div className="flex flex-row-reverse items-center gap-2">
               {isLoading ? (
                 <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
-                  {/* <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"></div> */}
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                    className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"
+                    className="rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"
                   />
                 </div>
               ) : (
                 <img
-                  // src={profileImage || user.image_url}
                   src={user?.image_url || "/default-avatar.png"}
                   alt={`${user?.first_name}'s profile`}
                   className="w-8 h-8 rounded-full object-cover border-2 border-white"
@@ -121,37 +110,46 @@ const Navbar = () => {
         </div>
       </div>
 
+      {/* Mobile Menu Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50"
+          className="fixed inset-0 bg-black bg-opacity-50 z-40"
           onClick={closeMenu}
           aria-hidden="true"
-        ></div>
+        />
       )}
 
-      <div
-        className={`fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg transform ${isOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 ease-in-out`}
-      >
-        <div className="p-4 flex justify-between items-center border-b border-teal-300">
-          <a className="text-lg font-semibold">Smart Mentoring System</a>
-          <button
-            onClick={closeMenu}
-            className="text-white hover:text-teal-300 focus:outline-none"
-            aria-label="Close menu"
-          >
-            <X size={24} />
-          </button>
-        </div>
+      {/* Mobile Menu - Only shown when user is logged in */}
+      {user && (
+        <motion.div
+          initial={{ x: '-100%' }}
+          animate={{ x: isOpen ? 0 : '-100%' }}
+          transition={{ type: 'tween', ease: 'easeInOut' }}
+          className="fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50"
+          aria-modal="true"
+          role="dialog"
+        >
+          <div className="p-4 flex justify-between items-center border-b border-teal-300">
+            <a href="/" className="text-lg font-semibold hover:text-teal-300">Smart Mentoring System</a>
+            <button
+              onClick={closeMenu}
+              className="text-white hover:text-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300 rounded p-0.5"
+              aria-label="Close menu"
+            >
+              <X size={24} />
+            </button>
+          </div>
 
-        <ul className="space-y-4 p-4">
-          <UsersLayout
-            user={user}
-            handleLogout={handleLogout}
-            closeMenu={closeMenu}
-          />
-        </ul>
-      </div>
-    </div>
+          <ul className="space-y-4 p-4">
+            <UsersLayout
+              user={user}
+              handleLogout={handleLogout}
+              closeMenu={closeMenu}
+            />
+          </ul>
+        </motion.div>
+      )}
+    </nav>
   );
 };
 
