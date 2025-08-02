@@ -148,7 +148,6 @@ const generateSeasonalSemesters = () => {
 };
 
 const CourseCounselling = () => {
-    window.scrollTo(0, 0);
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user, unreadMessageCount } = useDataFetch();
@@ -303,7 +302,7 @@ const CourseCounselling = () => {
             </Helmet>
 
             {/* Top Title and Instruction Button */}
-            <div className="bg-teal-50 px-3 lg:px-4 py-2 mb-5 shadow-md">
+            <div className="bg-teal-50 px-3 py-2 mb-5 shadow-md">
                 <div className="container mx-auto">
                     <div className="flex justify-between items-center ">
                         <h2 className="text-lg md:text-2xl font-bold text-teal-800">
@@ -322,7 +321,7 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-3 lg:px-4">
+            <div className="container mx-auto px-3 lg:px-0">
                 {/* Two Counselling Button */}
                 <div className="flex flex-col md:flex-row justify-center gap-5 mb-8">
                     <motion.button
@@ -597,7 +596,7 @@ const CourseCounselling = () => {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+                        className="fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-3 z-50"
                         onClick={() => setIsIntroModalOpen(false)}
                     >
                         <motion.div
