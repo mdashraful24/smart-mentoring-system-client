@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import useDataFetch from "../Hooks/useDataFetch";
+import { FaSignInAlt, FaSignOutAlt, FaUser, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaLock, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
@@ -19,10 +20,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                         to="/login"
                         onClick={closeMenu}
                         className={({ isActive }) =>
-                            `block text-lg hover:text-teal-300 ${isActive || location.pathname === "/" ? "text-teal-300 font-bold" : "text-white"}`
+                            `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive || location.pathname === "/" ? "text-teal-300 font-bold" : "text-white"}`
                         }
                     >
-                        Login
+                        <FaSignInAlt /> Login
                     </NavLink>
                 </li>
             )}
@@ -38,10 +39,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     to="/dashboard"
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
-                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                     }
                                 >
-                                    Dashboard
+                                    <FaTachometerAlt /> Dashboard
                                 </NavLink>
                             </li>
                         </>
@@ -53,10 +54,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                 to="/"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
-                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                 }
                             >
-                                {isStudent ? 'Student Profile' : isTeacher ? 'Teacher Profile' : ''}
+                                {isStudent ? <><FaUserGraduate /> Student Profile</> : isTeacher ? <><FaChalkboardTeacher /> Teacher Profile</> : ''}
                             </NavLink>
                         </li>
                     )}
@@ -66,20 +67,20 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                 to="/userInfoForm"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
-                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                 }
                             >
-                                Profile Update
+                                <FaUserEdit /> Profile Update
                             </NavLink>
                         ) : (
                             <NavLink
                                 to="/userProfileEdit"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
-                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                 }
                             >
-                                Profile Edit
+                                <FaUserEdit /> Profile Edit
                             </NavLink>
                         )}
                     </li>
@@ -91,12 +92,12 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                 to="/counsellingReports"
                                 onClick={closeMenu}
                                 className={({ isActive }) =>
-                                    `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                 }
                             >
-                                Counselling Reports
+                                <FaFileAlt /> Counselling Reports
                                 {unreadMessageCount > 0 && (
-                                    <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                                    <span className="absolute -top-0 left-[12.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                                         {unreadMessageCount}
                                     </span>
                                 )}
@@ -112,10 +113,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     to="/headAccess"
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
-                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                     }
                                 >
-                                    Head Access
+                                    <FaUserShield /> Head Access
                                 </NavLink>
                             </li>
                             <li>
@@ -123,10 +124,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     to="/associateHeadAccess"
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
-                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                     }
                                 >
-                                    Associate Head Access
+                                    <FaUserTie /> Associate Head Access
                                 </NavLink>
                             </li>
                             <li>
@@ -134,10 +135,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     to="/advisorAccess"
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
-                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                     }
                                 >
-                                    Advisor Access
+                                    <FaUsers /> Advisor Access
                                 </NavLink>
                             </li>
                             <li className="relative">
@@ -145,12 +146,12 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     to="/courseCounselling"
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
-                                        `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                                     }
                                 >
-                                    Course Counselling
+                                    <FaHeadset /> Course Counselling
                                     {unreadMessageCount > 0 && (
-                                        <span className="absolute -top-0 left-[9.8rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                        <span className="absolute -top-0 left-[12rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
                                             {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                                         </span>
                                     )}
@@ -165,12 +166,12 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             to="/open-discussion"
                             onClick={closeMenu}
                             className={({ isActive }) =>
-                                `block text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
                             }
                         >
-                            Open Discussion
+                            <FaComments /> Open Discussion
                             {totalUnreadMessagesCount > 0 && (
-                                <span className="absolute -top-0 left-[8.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
                                     {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
                                 </span>
                             )}
@@ -181,9 +182,9 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     <li>
                         <button
                             onClick={handleLogout}
-                            className="block text-lg hover:text-red-500 font-medium w-full text-left"
+                            className="flex items-center gap-2 text-lg hover:text-red-500 font-medium w-full text-left"
                         >
-                            Logout
+                            <FaSignOutAlt /> Logout
                         </button>
                     </li>
                 </>
