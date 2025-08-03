@@ -417,12 +417,12 @@ const HeadAccess = () => {
                 </div>
             ) : (
                 <div className="flex flex-col">
-                        <div className="flex flex-col lg:flex-row gap-6 px-3 lg:px-4">
+                    <div className="flex flex-col lg:flex-row gap-6 px-3 lg:px-4">
                         {/* Teachers Table */}
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
                             <div className="flex flex-1">
                                 <div className="hidden md:block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
-                                    Department: {userDepartment}
+                                    <span className="text-blue-900 font-semibold">Department:</span> {userDepartment}
                                 </div>
                             </div>
 
@@ -452,15 +452,15 @@ const HeadAccess = () => {
                                 </button>
                             </div>
 
-                            <div className="flex justify-center gap-4 mb-4">
+                            <div className="flex justify-center gap-4 capitalize my-3">
                                 {selectedTeachers.length > 0 && (
                                     <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
-                                        {selectedTeachers.length} teachers selected
+                                        <span className="font-bold">{selectedTeachers.length}</span> teacher selected
                                     </span>
                                 )}
                                 {selectedStudents.length > 0 && (
                                     <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm">
-                                        {selectedStudents.length} students selected
+                                        <span className="font-bold">{selectedStudents.length}</span> students selected
                                     </span>
                                 )}
                             </div>
