@@ -13,57 +13,46 @@ const AdvisorAccess = () => {
     const [activeTab, setActiveTab] = useState('mentoring');
     const navigate = useNavigate();
 
-    // Immediately show loading state while fetching data
-    const [isLoading, setIsLoading] = useState(true);
-    const [isError, setIsError] = useState(false);
-    const [students, setStudents] = useState([]);
-
-    // Fetch data in parallel
-    useQuery({
-        queryKey: ['mentor-students', user?.user_id],
+    // First query: Fetch mentor's assigned students
+    const { 
+        data: mentorStudents = [], 
+        isLoading: isLoadingStudents, 
+        isError: isErrorStudents 
+    } = useQuery({
+        queryKey: ['mentor-students', user?.email],
         queryFn: async () => {
-            try {
-                setIsLoading(true);
-                setIsError(false);
-
-                // Fetch both endpoints in parallel
-                const [usersRes, demoRes] = await Promise.all([
-                    // 1. Get mentor's assigned students from /users
-                    axiosSecure.get('/users'),
-                    // 2. Get academic data from /demo-result
-                    axiosSecure.get('/demo-result')
-                ]);
-
-                // Process the data
-                const mentorStudents = usersRes.data.filter(
-                    student => student.role === 'student' &&
-                        student.mentor_id === parseInt(user?.user_id)
-                );
-
-                // 3. Combine the data
-                const combinedData = mentorStudents.map(student => {
-                    const academicData = demoRes.data.find(d => d.id === student.user_id) || {};
-                    return {
-                        ...student,
-                        // This will override any matching fields from student
-                        ...academicData
-                    };
-                    // Sort by student ID
-                }).sort((a, b) => a.user_id.localeCompare(b.user_id));
-
-                setStudents(combinedData);
-                return combinedData;
-            } catch (error) {
-                console.error("Error fetching data:", error);
-                setIsError(true);
-                return [];
-            } finally {
-                setIsLoading(false);
-            }
+            const res = await axiosSecure.get(`/students-by-mentor/${user?.email}?email=${user?.email}`);
+            return res.data || [];
         },
-        enabled: !!user?.user_id,
+        enabled: !!user?.email,
         refetchOnWindowFocus: false
     });
+
+    // Second query: Fetch academic data
+    const { 
+        data: academicData = [], 
+        isLoading: isLoadingAcademic, 
+        isError: isErrorAcademic 
+    } = useQuery({
+        queryKey: ['academic-data'],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/demo-result');
+            return res.data || [];
+        },
+        refetchOnWindowFocus: false
+    });
+
+    // Combine the data when both queries are successful
+    const students = mentorStudents.map(student => {
+        const studentAcademicData = academicData.find(d => d.id === student.user_id) || {};
+        return {
+            ...student,
+            ...studentAcademicData
+        };
+    }).sort((a, b) => a.user_id.localeCompare(b.user_id));
+
+    const isLoading = isLoadingStudents || isLoadingAcademic;
+    const isError = isErrorStudents || isErrorAcademic;
 
     const handleRowClick = (studentId) => {
         navigate(`/advisorAccess/student-monitoring/${studentId}`);
@@ -84,7 +73,6 @@ const AdvisorAccess = () => {
                 {isLoading ? (
                     <div className="flex flex-col items-center justify-center py-40">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
-                        {/* <p className="mt-3">Loading student data...</p> */}
                     </div>
                 ) : isError ? (
                     <div className="flex justify-center items-center py-20">
@@ -104,7 +92,7 @@ const AdvisorAccess = () => {
                                 <FaCalendarAlt className="mr-2 text-xl" />
                                 <span>Monitoring Table</span>
                             </button>
-                            
+
                             <button
                                 onClick={() => setActiveTab('registered')}
                                 className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
