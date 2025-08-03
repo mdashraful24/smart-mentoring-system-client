@@ -17,6 +17,47 @@ const useDataFetch = () => {
     //     enabled: !!user?.email,
     // });
 
+    // // Total user count
+    // const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
+    //     queryKey: ['totalStudents'],
+    //     queryFn: async () => {
+    //         const res = await axiosSecure.get('/users');
+    //         const filtered = res.data.filter(user => user.role === 'student');
+    //         return filtered.length;
+    //     },
+    // });
+
+    // Total students count
+    // const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
+    //     queryKey: ['totalStudents'],  // cache by full University
+    //     queryFn: async () => {
+    //         const res = await axiosSecure.get('/total-student-count');
+    //         return res.data.count;
+    //     },
+    // });
+    // const { data: totalStudentsCount, studentsLoading, studentsError, studentsIsError } = useQuery({
+    //     queryKey: ['totalStudents', user?.department],  // cache by department
+    //     enabled: !!user?.department,  // only run if department exists
+    //     queryFn: async () => {
+    //         const res = await axiosSecure.get('/student-count', {
+    //             params: { department: user.department }
+    //         });
+    //         return res.data.count;
+    //     },
+    // });
+    const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
+        queryKey: ['totalStudents', user?.department],  // cache by department
+        queryFn: async () => {
+            const res = await axiosSecure.get('/users');
+            const filtered = res.data.filter(
+                userData => userData.role === 'student' &&
+                    userData.department === user?.department
+            );
+            return filtered.length;
+        },
+        enabled: !!user?.department
+    });
+
     // Under mentorship count
     const { data: underMentorshipData, isLoading: mentorshipLoading, error: mentorshipError, isError: mentorshipIsError } = useQuery({
         queryKey: ['underMentorship', user?.email],
@@ -28,16 +69,6 @@ const useDataFetch = () => {
             return filtered.length;
         },
         enabled: !!user?.email && !!user?.id,
-    });
-
-    // Total user count
-    const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
-        queryKey: ['totalStudents'],
-        queryFn: async () => {
-            const res = await axiosSecure.get('/users');
-            const filtered = res.data.filter(user => user.role === 'student');
-            return filtered.length;
-        },
     });
 
     // Total Counselling
@@ -322,7 +353,7 @@ const useDataFetch = () => {
         lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
         lastMonthRequestsCount: lastMonthRequestsCount || 0,
         lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
-        
+
         // NOT SHOW STATS
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
