@@ -46,7 +46,7 @@ const GradientCard = ({ children, className = '' }) => (
 
 // Section Header Component
 const SectionHeader = ({ title, icon }) => (
-    <div className="px-6 py-2 bg-gradient-to-r from-teal-800 to-teal-600">
+    <div className="px-6 py-1 bg-gradient-to-r from-teal-800 to-teal-600">
         <div className="flex items-center">
             <span className="text-white mr-3">{icon}</span>
             <h3 className="text-lg font-semibold text-white">{title}</h3>
@@ -143,7 +143,7 @@ const TeachersProfile = () => {
             </Helmet>
 
             {/* Profile Header */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-2 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-1 shadow-md">
                Teacher Profile {/* Profile of {`${(profileData.first_name)} ${(profileData.last_name)}`} */}
             </h2>
 

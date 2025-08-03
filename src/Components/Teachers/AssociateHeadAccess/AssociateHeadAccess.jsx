@@ -407,7 +407,7 @@ const HeadAccess = () => {
                 <title>Associate Head Access | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-lg md:text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
+            <h2 className="text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
                 Associate Head Access
             </h2>
 

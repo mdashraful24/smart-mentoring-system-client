@@ -142,7 +142,7 @@ const CounselingHistory = () => {
         <title>Counseling History | Smart Mentoring System</title>
       </Helmet>
 
-      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-2 shadow-md">
+      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-1 shadow-md">
         Counseling History
       </h2>
 

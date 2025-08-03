@@ -143,7 +143,7 @@ const StudentProfile = () => {
             </Helmet>
 
             {/* Profile Header */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-2 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-1 shadow-md">
                 Student Profile {/* Profile of {`${(profileData.first_name)} ${(profileData.last_name)}`} */}
             </h2>
 

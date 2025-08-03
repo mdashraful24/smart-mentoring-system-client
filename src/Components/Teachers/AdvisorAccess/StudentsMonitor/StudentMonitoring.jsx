@@ -108,7 +108,7 @@ const StudentMonitoring = () => {
             </Helmet>
 
             {/* Title */}
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-2 shadow-md">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
                 Student Monitoring
             </h2>
 
@@ -132,7 +132,7 @@ const StudentMonitoring = () => {
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                            className={`flex items-center justify-center p-2 shadow-md transition-all duration-300 
             md:col-span-1 lg:col-span-1
             ${activeTab === 'registered'
                                     ? 'bg-indigo-100 font-semibold'
@@ -145,7 +145,7 @@ const StudentMonitoring = () => {
                         {/* Second button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                            className={`flex items-center justify-center p-2 shadow-md transition-all duration-300 
                             md:col-span-1 lg:col-span-1
                             ${activeTab === 'proctorOffice'
                                     ? 'bg-purple-100 font-semibold'
@@ -158,7 +158,7 @@ const StudentMonitoring = () => {
                         {/* Third button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                            className={`flex items-center justify-center p-2 shadow-md transition-all duration-300 
             md:col-span-2 lg:col-span-1
             ${activeTab === 'courseTeacher'
                                     ? 'bg-teal-100 font-semibold'

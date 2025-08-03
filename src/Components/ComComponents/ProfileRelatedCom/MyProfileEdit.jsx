@@ -474,7 +474,7 @@ const MyProfileEdit = () => {
 
             <div className="max-w-7xl mx-auto">
                 <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-md overflow-hidden">
-                    <div className="bg-gradient-to-r from-teal-700 to-teal-900 px-4 py-2 text-white">
+                    <div className="bg-gradient-to-r from-teal-700 to-teal-900 px-3 py-2 text-white">
                         <h1 className="text-xl md:text-2xl font-bold flex items-center">
                             <FiUser className="mr-2" />
                             {/* Edit Student Profile */}
