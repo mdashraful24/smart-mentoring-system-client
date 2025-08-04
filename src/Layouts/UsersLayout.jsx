@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import useDataFetch from "../Hooks/useDataFetch";
 import { FaSignInAlt, FaSignOutAlt, FaUser, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaLock, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
+import { MdAnnouncement } from "react-icons/md";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
@@ -155,6 +156,17 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                             {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                                         </span>
                                     )}
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink
+                                    to="/announcement"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    <MdAnnouncement /> Announcement
                                 </NavLink>
                             </li>
                         </>

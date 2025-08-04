@@ -28,6 +28,7 @@ import StudentRoute from "./StudentRoute";
 import TeacherRoute from "./TeacherRoute";
 import LoginRouter from "./LoginRouter";
 import RegisterRoute from "./RegisterRoute";
+import AnnounceForm from "../Components/ComComponents/Dashboard/Others/Announcement/AnnounceForm";
 
 const router = createBrowserRouter([
   {
@@ -121,6 +122,10 @@ const router = createBrowserRouter([
       {
         path: "advisorAccess/student-monitoring/meeting-course-teacher/:studentId",
         element: <PrivateRoute><TeacherRoute><MeetingWithCourseTeacher /></TeacherRoute></PrivateRoute>
+      },
+      {
+        path: "announcement",
+        element: <PrivateRoute><TeacherRoute><AnnounceForm /></TeacherRoute></PrivateRoute>
       },
       {
         path: "demo",

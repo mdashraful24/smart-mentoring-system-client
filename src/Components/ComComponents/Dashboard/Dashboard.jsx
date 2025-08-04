@@ -8,6 +8,7 @@ import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
 import { HiArrowLongRight } from "react-icons/hi2";
+import NewsMarquee from "./Others/Announcement/NewsMarquee";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -128,13 +129,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-8">
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
-        <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium text-gray-700">
-          <span className="mx-8">Welcome to DIU Smart Management System</span>
-          <span className="mx-8">•</span>
-          <span className="mx-8">New counseling features now available</span>
-          <span className="mx-8">•</span>
-          <span className="mx-8">Upcoming workshop: Effective Student Mentoring (July 15)</span>
-        </Marquee>
+        <NewsMarquee />
       </div>
 
       <div className="px-3 lg:px-4">
