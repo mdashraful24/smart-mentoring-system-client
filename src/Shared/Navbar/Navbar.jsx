@@ -44,7 +44,7 @@ const Navbar = () => {
           {user && (
             <button
               onClick={() => setIsOpen(true)}
-              className="text-white hover:text-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300 rounded p-0.5"
+              className="text-white focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5"
               aria-label="Open menu"
               aria-expanded={isOpen}
             >
@@ -130,10 +130,11 @@ const Navbar = () => {
           role="dialog"
         >
           <div className="p-4 flex justify-between items-center border-b border-teal-300">
-            <a href="/" className="text-lg font-semibold hover:text-teal-300">Smart Mentoring System</a>
+            {/* <a href="/" className="text-lg font-semibold hover:text-teal-300">Smart Mentoring System</a> */}
+            <p className="text-lg font-semibold">Smart Mentoring System</p>
             <button
               onClick={closeMenu}
-              className="text-white hover:text-teal-300 focus:outline-none focus:ring-2 focus:ring-teal-300 rounded p-0.5"
+              className="text-white focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-1"
               aria-label="Close menu"
             >
               <X size={24} />
