@@ -476,11 +476,11 @@ const HeadAccess = () => {
                                     <span>{unassignedTeachersCount}</span>
                                 </div>
                                 <div className="relative w-full md:w-auto">
-                                    <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                                    <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
                                     <input
                                         type="text"
                                         placeholder="Search by ID or name..."
-                                        className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full md:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                        className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full md:w-64 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500"
                                         value={teacherSearch}
                                         onChange={(e) => setTeacherSearch(e.target.value)}
                                         disabled={totalAvailableTeachers === 0}
@@ -491,21 +491,21 @@ const HeadAccess = () => {
                             <div className="overflow-x-auto">
                                 <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-teal-600 text-white">
+                                        <thead className="bg-teal-800 text-sm text-white text-left font-medium uppercase tracking-wider">
                                             <tr>
-                                                <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                <th className="px-3 py-3">
                                                     <input
                                                         type="checkbox"
                                                         checked={filteredTeachers.length > 0 && selectedTeachers.length === filteredTeachers.length}
                                                         onChange={() => toggleAll('teacher')}
-                                                        className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                        className="h-4 w-4 flex items-center text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                                                         disabled={totalAvailableTeachers === 0}
                                                     />
                                                 </th>
-                                                <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Teacher ID</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Role</th>
+                                                <th className="px-2 py-3">SL</th>
+                                                <th className="px-6 py-3">Teacher ID</th>
+                                                <th className="px-6 py-3">Name</th>
+                                                <th className="px-6 py-3">Role</th>
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
@@ -521,7 +521,7 @@ const HeadAccess = () => {
                                                                 type="checkbox"
                                                                 checked={selectedTeachers.includes(teacher.id)}
                                                                 onChange={() => toggleSelection('teacher', teacher.id, { target: {} })}
-                                                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                                className="h-4 w-4 flex items-center text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                                                             />
                                                         </td>
                                                         <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
@@ -560,26 +560,26 @@ const HeadAccess = () => {
 
                             {/* Stats Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
-                                <div className="flex items-center gap-2 bg-blue-50 p-2 rounded-lg border border-blue-100">
+                                <div className="flex items-center gap-2 bg-blue-100 p-2 rounded-lg border border-blue-100">
                                     <div className="flex items-center gap-1.5">
-                                        <FaUsers className="text-blue-600" />
-                                        <h4 className="font-medium text-blue-800">Total Assigned Teachers:</h4>
+                                        <FaUsers />
+                                        <h4 className="font-medium">Total Assigned Teachers:</h4>
                                     </div>
-                                    <p className="font-bold text-blue-900">{stats.assignedTeachersCount || "N/A"}</p>
+                                    <p className="font-bold">{stats.assignedTeachersCount || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-green-50 p-2 rounded-lg border border-green-100">
+                                <div className="flex items-center gap-2 bg-green-100 p-2 rounded-lg border border-green-100">
                                     <div className="flex items-center gap-1.5">
-                                        <FaUserCheck className="text-green-600" />
-                                        <h4 className="font-medium text-green-800">Total Mentoring Students:</h4>
+                                        <FaUserCheck />
+                                        <h4 className="font-medium">Total Mentoring Students:</h4>
                                     </div>
-                                    <p className="font-bold text-green-900">{totalMentorsAssigned || "N/A"}</p>
+                                    <p className="font-bold">{totalMentorsAssigned || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-purple-50 p-2 rounded-lg border border-purple-100">
+                                <div className="flex items-center gap-2 bg-purple-100 p-2 rounded-lg border border-purple-100">
                                     <div className="flex items-center gap-1.5">
-                                        <GiGraduateCap className="text-purple-600" />
-                                        <h4 className="font-medium text-purple-800">Total Pass Out/Completed:</h4>
+                                        <GiGraduateCap />
+                                        <h4 className="font-medium">Total Pass Out/Completed:</h4>
                                     </div>
-                                    <p className="font-bold text-purple-900">{stats.completed || "N/A"}</p>
+                                    <p className="font-bold">{stats.completed || "N/A"}</p>
                                 </div>
                             </div>
 
@@ -593,7 +593,7 @@ const HeadAccess = () => {
                                     {/* Semester Selector Button */}
                                     <button
                                         onClick={() => setShowSemesterModal(true)}
-                                        className="w-full md:w-48 p-2 border border-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                        className="w-full md:w-40 p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
                                         disabled={totalAvailableStudents === 0}
                                     >
                                         <span className="truncate font-medium">{selectedSemester}</span>
@@ -604,11 +604,11 @@ const HeadAccess = () => {
 
                                     {/* Search Input */}
                                     <div className="relative w-full md:w-80">
-                                        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                                        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
                                         <input
                                             type="text"
                                             placeholder="Search by ID, name or semester..."
-                                            className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                            className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500"
                                             value={studentSearch}
                                             onChange={(e) => setStudentSearch(e.target.value)}
                                             disabled={totalAvailableStudents === 0}
@@ -635,11 +635,11 @@ const HeadAccess = () => {
                                             animate={{ y: 0 }}
                                             exit={{ y: 20 }}
                                         >
-                                            <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center z-10 rounded-t-lg">
+                                            <div className="sticky top-0 p-3 border-b flex justify-between items-center z-10">
                                                 <h3 className="font-medium text-gray-800">Select Semester</h3>
                                                 <button
                                                     onClick={() => setShowSemesterModal(false)}
-                                                    className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100"
+                                                    className="text-gray-700 p-1 rounded-full hover:bg-gray-200"
                                                 >
                                                     <FaTimes className="h-5 w-5" />
                                                 </button>
@@ -674,8 +674,8 @@ const HeadAccess = () => {
                                                 </div>
                                             </div>
 
-                                            <div className="sticky bottom-0 bg-gradient-to-t from-white to-white/80 p-2 border-t text-center rounded-b-lg">
-                                                <p className="text-xs text-gray-500">
+                                            <div className="sticky bottom-0 p-2 border-t text-center">
+                                                <p className="text-xs text-gray-600">
                                                     {availableSemesters.length} {availableSemesters.length === 1 ? "option" : "options"} available
                                                 </p>
                                             </div>
@@ -688,27 +688,28 @@ const HeadAccess = () => {
                             <div className="overflow-x-auto">
                                 <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-teal-600 text-white">
+                                        <thead className="bg-teal-800 text-sm text-white text-left font-medium uppercase tracking-wider">
                                             <tr>
-                                                <th className="px-3 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                <th className="px-3 py-3">
                                                     <input
                                                         type="checkbox"
                                                         checked={filteredStudents.length > 0 && selectedStudents.length === filteredStudents.length}
                                                         onChange={() => toggleAll('student')}
-                                                        className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                        className="h-4 w-4 flex items-center text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                                                         disabled={totalAvailableStudents === 0}
                                                     />
                                                 </th>
-                                                <th className="px-2 py-3 text-left text-xs font-medium uppercase tracking-wider">SL</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Student ID</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Name</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">Semester</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">CGPA</th>
-                                                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider">
+                                                <th className="px-2 py-3">SL</th>
+                                                <th className="px-6 py-3">Student ID</th>
+                                                <th className="px-6 py-3">Name</th>
+                                                <th className="px-6 py-3">Semester</th>
+                                                <th className="px-6 py-3">CGPA</th>
+                                                <th className="px-6 py-3">Last Meeting</th>
+                                                {/* <th className="px-6 py-3">
                                                     <div className="flex items-center gap-1">
                                                         <MdDateRange /> Last Meeting
                                                     </div>
-                                                </th>
+                                                </th> */}
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
@@ -724,7 +725,7 @@ const HeadAccess = () => {
                                                                 type="checkbox"
                                                                 checked={selectedStudents.includes(student.id)}
                                                                 onChange={() => toggleSelection('student', student.id, { target: {} })}
-                                                                className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                                                                className="h-4 w-4 flex items-center text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                                                             />
                                                         </td>
                                                         <td className="px-2 py-3 whitespace-nowrap text-sm">{index + 1}</td>
