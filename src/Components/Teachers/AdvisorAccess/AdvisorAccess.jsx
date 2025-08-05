@@ -157,7 +157,7 @@ const AdvisorAccess = () => {
                             <div className="flex justify-center items-center gap-2 bg-teal-50 p-2.5 rounded-lg shadow border-l-4 border-teal-800 md:col-span-2 lg:col-span-1">
                                 <h3 className="hidden md:block font-medium">Total Pass Out/Completed:</h3>
                                 <h3 className="block md:hidden font-medium">Total Pass Out:</h3>
-                                <p className="font-bold">0</p>
+                                <p className="font-bold">N/A</p>
                             </div>
                         </div>
 
