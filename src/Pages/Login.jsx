@@ -97,14 +97,14 @@ const Login = () => {
         {/* Error Message */}
         {/* {error && <div className="text-red-500 text-center mt-5">{error}</div>} */}
         {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-2 mt-5 rounded">
+          <div className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-2 mt-5 rounded">
             <p>{error}</p>
           </div>
         )}
 
         {showForgotPassword ? (
-          <div className="space-y-8">
-            <div className="relative group mt-7">
+          <div className="space-y-6">
+            <div className="relative group mt-5">
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${recoveryEmail ?
@@ -133,22 +133,22 @@ const Login = () => {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row justify-between gap-5 md:gap-0">
+            <div className="flex flex-row justify-between gap-5 text-sm md:text-base">
               <button
-                className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-2 px-3 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
-                onClick={handlePasswordRecovery}
-              >
-                <FaLock /> Send Reset Link
-              </button>
-
-              <button
-                className="text-teal-600 hover:text-teal-700 font-bold py-2 px-3 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                className="text-teal-600 hover:text-teal-700 font-bold py-1.5 px-3 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
                 onClick={() => {
                   setShowForgotPassword(false);
                   setError("");
                 }}
               >
                 Back to Login
+              </button>
+
+              <button
+                className="bg-teal-600 hover:bg-teal-700 font-bold text-white py-1.5 px-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
+                onClick={handlePasswordRecovery}
+              >
+                Send Request
               </button>
             </div>
           </div>
@@ -261,13 +261,13 @@ const Login = () => {
             </div>
 
             <button
-              className={`w-full font-bold py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
+              className={`w-full font-bold py-1.5 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
                 } text-white`}
               type="submit"
               disabled={loading}
             >
               {loading ? "Logging in..." : "Login"}{" "}
-              <span className="text-lg">
+              <span>
                 <FaLocationArrow />
               </span>
             </button>
@@ -275,8 +275,8 @@ const Login = () => {
         )}
 
         {!showForgotPassword && (
-          <div className="text-sm md:text-base text-center font-serif mt-3">
-            <span className="text-gray-600">Don't have an account? </span>
+          <div className="text-sm md:text-base text-center font-serif mt-4">
+            <span>Don't have an account? </span>
             <Link
               to="/register"
               className="text-red-600 hover:underline transition-colors duration-300"

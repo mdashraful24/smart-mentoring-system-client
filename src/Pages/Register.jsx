@@ -597,7 +597,7 @@ const Register = () => {
                 type="file"
                 accept="image/*"
                 onChange={handleImageUpload}
-                className="block text-xs font-medium line-clamp-1 w-52 file:py-2 file:rounded-md file:border-0 file:bg-teal-100 focus:file:bg-teal-300 hover:file:border hover:file:border-teal-200 mt-2 transition-colors duration-200"
+                className="block text-xs font-medium line-clamp-1 w-52 file:py-2 file:rounded-md file:border-0 file:bg-teal-100 focus:file:bg-teal-300 hover:file:border hover:file:border-teal-200 pt-2.5 transition-colors duration-200"
               />
               {imageError && (
                 <p className="text-red-500 text-sm mt-1">{imageError}</p>
@@ -714,7 +714,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={!isFormValid || loading}
-              className={`w-full font-bold py-2 rounded-md transition-colors flex justify-center items-center gap-2
+              className={`w-full font-bold py-2 rounded transition-colors flex justify-center items-center gap-2
       ${isFormValid ?
                   "text-white bg-teal-700 hover:bg-teal-800 hover:shadow-lg cursor-pointer" :
                   "text-gray-100 bg-gray-300 cursor-not-allowed"
