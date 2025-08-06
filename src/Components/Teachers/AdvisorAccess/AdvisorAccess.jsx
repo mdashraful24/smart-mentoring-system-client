@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../../Hooks/useAxiosPublic';
 import { AuthContext } from '../../../Providers/AuthProviders';
+import StuNextMeetings from './StuNextMeetings/StuNextMeetings';
 
 const AdvisorAccess = () => {
     window.scrollTo(0, 0);
@@ -254,11 +255,9 @@ const AdvisorAccess = () => {
                             </div>
                         )}
 
+                        {/* Student Next Meetings */}
                         {activeTab === 'nextMeeting' && (
-                            <div className="bg-white p-4 rounded-lg shadow">
-                                <h2 className="text-lg font-semibold text-gray-700 mb-4">Student Next Meetings</h2>
-                                <p className="text-gray-600">Content for student next meetings will appear here.</p>
-                            </div>
+                            <StuNextMeetings />
                         )}
                     </>
                 )}
