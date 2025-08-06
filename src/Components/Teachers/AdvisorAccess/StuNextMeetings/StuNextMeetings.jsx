@@ -13,6 +13,7 @@ const StuNextMeetings = () => {
     const [selectedMeeting, setSelectedMeeting] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
     const [expandedRow, setExpandedRow] = useState(null);
+    const [meetingTitleInput, setMeetingTitleInput] = useState("");
 
     const {
         register,
@@ -30,14 +31,22 @@ const StuNextMeetings = () => {
         remarks: false
     });
 
-    // Fetch meetings data
-    const { data: meetings = [], isLoading: isLoadingMeetings } = useQuery({
-        queryKey: ['student-meetings'],
+    // Fetch meeting info based on title input using React Query
+    const { data: meetingInfo, isLoading: isLoadingMeetingInfo } = useQuery({
+        queryKey: ['meeting-info', meetingTitleInput],
         queryFn: async () => {
-            const res = await axiosSecure.get('/student-meetings');
-            return res.data;
+            if (meetingTitleInput && meetingTitleInput.length >= 0) {
+                const res = await axiosSecure.get(`/student-next-meetings/${meetingTitleInput}`);
+                return res.data?.[0] || null;
+            }
+            return null;
         }
     });
+
+    // Update selected meeting when meetingInfo changes
+    React.useEffect(() => {
+        setSelectedMeeting(meetingInfo);
+    }, [meetingInfo]);
 
     // Fetch next meetings data
     const { data: nextMeetings = [], isLoading: isLoadingNextMeetings, refetch: refetchNextMeetings } = useQuery({
@@ -47,19 +56,6 @@ const StuNextMeetings = () => {
             return res.data;
         }
     });
-
-    const meetingTitle = watch("last_meet_title");
-
-    // Handle meeting title change
-    const handleMeetingTitleChange = (e) => {
-        const title = e.target.value;
-        if (title) {
-            const foundMeeting = meetings.find(meeting => meeting.title === title);
-            setSelectedMeeting(foundMeeting);
-        } else {
-            setSelectedMeeting(null);
-        }
-    };
 
     // Filter next meetings based on search term
     const filteredNextMeetings = nextMeetings.filter(meeting => {
@@ -75,7 +71,7 @@ const StuNextMeetings = () => {
         if (!selectedMeeting) {
             Swal.fire({
                 title: 'Error!',
-                text: 'Please select a valid meeting',
+                text: 'Please enter a valid meeting title',
                 icon: 'error',
                 confirmButtonText: 'OK',
                 confirmButtonColor: '#dc2626',
@@ -99,6 +95,7 @@ const StuNextMeetings = () => {
             await refetchNextMeetings();
             reset();
             setSelectedMeeting(null);
+            setMeetingTitleInput("");
 
             Swal.fire({
                 title: 'Success!',
@@ -129,13 +126,13 @@ const StuNextMeetings = () => {
                 {/* Form Section */}
                 <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex items-center gap-3 mb-5">
-                        <div className="h-7 w-1 bg-teal-500 rounded-full"></div>
+                        <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
                         <h3 className="text-xl font-bold">
-                            Schedule Next Meeting
+                            Next Meeting Details
                         </h3>
                     </div>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Meeting Title */}
                         <div className="relative">
                             <label className="block text-sm font-semibold mb-1">
@@ -151,42 +148,51 @@ const StuNextMeetings = () => {
                                         ? "border-teal-500"
                                         : "border-gray-500"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
-                                onChange={handleMeetingTitleChange}
-                                list="meetingTitles"
-                                placeholder="Select a meeting"
+                                placeholder="Type meeting title"
+                                value={meetingTitleInput}
+                                onChange={(e) => {
+                                    setMeetingTitleInput(e.target.value);
+                                    setValue("last_meet_title", e.target.value);
+                                }}
                             />
-                            <datalist id="meetingTitles">
-                                {meetings.map((meeting) => (
-                                    <option key={meeting.id} value={meeting.title} />
-                                ))}
-                            </datalist>
                             {errors.last_meet_title && (
                                 <p className="mt-1 text-sm text-red-600">{errors.last_meet_title.message}</p>
                             )}
                         </div>
 
-                        {/* Display meeting details when a title is selected */}
-                        {selectedMeeting && (
-                            <div className="mt-4 p-4 bg-teal-50 rounded-lg border border-teal-100">
-                                <h3 className="font-bold text-teal-800 mb-3 flex items-center gap-2">
-                                    <FaUserGraduate /> Meeting Details
-                                </h3>
-                                <div className="space-y-2">
-                                    <div className="flex justify-between">
-                                        <span>Student ID:</span>
-                                        <span className="font-medium">{selectedMeeting.student_id}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Semester:</span>
-                                        <span className="font-medium">{selectedMeeting.semester}</span>
-                                    </div>
-                                    <div className="flex justify-between">
-                                        <span>Reason:</span>
-                                        <span className="font-medium">{selectedMeeting.reason}</span>
+                        {/* Display meeting details or loading state */}
+                        <div className="mt-4 text-sm">
+                            {isLoadingMeetingInfo ? (
+                                <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-r-4 border-teal-700 flex items-center justify-center">
+                                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-700"></div>
+                                    <span className="ml-2">Searching for meeting...</span>
+                                </div>
+                            ) : meetingInfo ? (
+                                <div className="p-4 bg-teal-50 rounded-lg border border-teal-100">
+                                    <h3 className="font-bold text-teal-800 mb-3 flex items-center gap-2">
+                                        <FaUserGraduate /> Meeting Details
+                                    </h3>
+                                    <div className="space-y-2">
+                                        <div className='grid grid-cols-2 gap-3'>
+                                            <dt>Student ID:</dt>
+                                            <dd className="font-semibold">{meetingInfo.student_id}</dd>
+                                        </div>
+                                        <div className='grid grid-cols-2 gap-3'>
+                                            <dt>Semester:</dt>
+                                            <dd className="font-semibold">{meetingInfo.student_semester || 'N/A'}</dd>
+                                        </div>
+                                        <div className='grid grid-cols-2 gap-3'>
+                                            <dt>Reason:</dt>
+                                            <dd className="font-semibold">{meetingInfo.last_meet_reason || 'N/A'}</dd>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        )}
+                            ) : meetingTitleInput && meetingTitleInput.length >= 3 ? (
+                                <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 mt-5 rounded">
+                                    <p >No meeting found with this title</p>
+                                </div>
+                            ) : null}
+                        </div>
 
                         {/* Next Meeting Date */}
                         <div className="relative">
@@ -219,6 +225,7 @@ const StuNextMeetings = () => {
                                 onClick={() => {
                                     reset();
                                     setSelectedMeeting(null);
+                                    setMeetingTitleInput("");
                                 }}
                                 className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
@@ -241,7 +248,7 @@ const StuNextMeetings = () => {
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
                             <h3 className="text-xl font-bold">
-                                Scheduled Next Meetings
+                                Next Meetings List
                             </h3>
                         </div>
 
@@ -301,14 +308,14 @@ const StuNextMeetings = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-800 text-white">
+                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">SL</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Last Meeting</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Student ID</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Next Meeting</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Semester</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Mentor</th>
+                                        <th className="px-6 py-3">SL</th>
+                                        <th className="px-6 py-3">Student ID</th>
+                                        <th className="px-6 py-3">Semester</th>
+                                        <th className="px-6 py-3">Mentor</th>
+                                        <th className="px-6 py-3">Last Meeting Title</th>
+                                        <th className="px-6 py-3">Next Meeting</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
@@ -316,22 +323,23 @@ const StuNextMeetings = () => {
                                         <React.Fragment key={meeting.id}>
                                             <tr
                                                 className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
-                                                    ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                    ? 'bg-teal-50'
                                                     : 'bg-white hover:bg-teal-50'
                                                     }`}
                                                 onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                             >
-                                                <td className="px-6 py-3 whitespace-nowrap">{index + 1}</td>
-                                                <td className="px-6 py-3">
-                                                    <span className="line-clamp-1">{meeting.last_meet_title}</span>
-                                                </td>
-                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.student_id}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap">
-                                                    {new Date(meeting.next_meeting_date).toLocaleDateString()}
-                                                </td>
+                                                <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                    }`}>{index + 1}</td>
+                                                <td className="px-6 py-3 text-teal-800 font-semibold whitespace-nowrap">{meeting.student_id}</td>
                                                 <td className="px-6 py-3 whitespace-nowrap">{meeting.student_semester}</td>
                                                 <td className="px-6 py-3">
                                                     <span className="line-clamp-1">{meeting.mentor_name}</span>
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    <span className="line-clamp-1">{meeting.last_meet_title}</span>
+                                                </td>
+                                                <td className="px-6 py-3 whitespace-nowrap">
+                                                    {new Date(meeting.next_meeting_date).toLocaleDateString()}
                                                 </td>
                                             </tr>
 
@@ -351,11 +359,11 @@ const StuNextMeetings = () => {
                                                                     <div className="space-y-1.5">
                                                                         <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
-                                                                        <p><span className="font-semibold">Last Meeting:</span> {meeting.last_meet_title}</p>
-                                                                        <p><span className="font-semibold">Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
+                                                                        <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
+                                                                        <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
+                                                                        <p><span className="font-semibold">Next Meeting Date:</span> {new Date(meeting.next_meeting_date).toLocaleDateString()}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <p><span className="font-semibold">Next Meeting:</span> {new Date(meeting.next_meeting_date).toLocaleDateString()}</p>
                                                                         <p><span className="font-semibold">Mentor:</span> {meeting.mentor_name}</p>
                                                                         <p><span className="font-semibold">Mentor Email:</span> {meeting.mentor_email}</p>
                                                                         <p><span className="font-semibold">Scheduled On:</span> {new Date(meeting.created_at).toLocaleDateString()}</p>
