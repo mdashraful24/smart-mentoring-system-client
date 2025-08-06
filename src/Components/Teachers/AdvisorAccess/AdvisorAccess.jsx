@@ -86,7 +86,7 @@ const AdvisorAccess = () => {
 
             <div className='px-3 lg:px-4'>
                 {isLoading ? (
-                    <div className="flex flex-col items-center justify-center py-40">
+                    <div className="flex flex-col items-center justify-center h-screen py-40">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
                     </div>
                 ) : isError ? (
@@ -188,19 +188,19 @@ const AdvisorAccess = () => {
                                     <div className="overflow-x-auto">
                                         <div className="max-h-[500px] overflow-y-auto">
                                             <table className="min-w-full divide-y divide-gray-200">
-                                                <thead className="bg-teal-600 text-sm text-white text-left font-bold tracking-wider uppercase">
+                                                <thead className="bg-teal-800 text-sm text-white text-left font-bold tracking-wider uppercase">
                                                     <tr>
                                                         <th className="px-6 py-3">SL</th>
                                                         <th className="px-6 py-3">Student ID</th>
                                                         <th className="px-6 py-3">Name</th>
                                                         <th className="px-6 py-3">Email</th>
-                                                        <th className="px-6 py-3">Semester</th>
                                                         <th className="px-6 py-3">Mobile</th>
+                                                        <th className="px-6 py-3">Semester</th>
                                                         <th className="px-6 py-3">CGPA</th>
-                                                        <th className="px-6 py-3">Credits</th>
-                                                        <th className="px-6 py-3">Due</th>
-                                                        <th className="px-6 py-3">Proctor</th>
                                                         <th className="px-6 py-3">Course Token</th>
+                                                        <th className="px-6 py-3">Credits</th>
+                                                        <th className="px-6 py-3">Proctor</th>
+                                                        <th className="px-6 py-3">Due</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="bg-white divide-y divide-gray-200 text-sm whitespace-nowrap">
@@ -213,14 +213,23 @@ const AdvisorAccess = () => {
                                                             <td className="px-6 py-3">{index + 1}</td>
                                                             <td className="px-6 py-3 text-teal-800 font-semibold">{student.user_id}</td>
                                                             <td className="px-6 py-3">{student.first_name} {student.last_name}</td>
-                                                            <td className="px-6 py-3">{student.email}</td>
+                                                            <td className="px-6 py-3">
+                                                                <a href={`mailto:${student.email}`} className="text-blue-700 font-medium hover:underline">
+                                                                    {student.email}
+                                                                </a>
+                                                            </td>
+                                                            <td className="px-6 py-3">
+                                                                <a href={`tel:${student.phone_number}`}
+                                                                    className="text-blue-600 font-medium hover:underline">
+                                                                    {student.phone_number}
+                                                                </a>
+                                                            </td>
                                                             <td className="px-6 py-3">{student.semester}</td>
-                                                            <td className="px-6 py-3">{student.phone_number}</td>
                                                             <td className="px-6 py-3">{student.cgpa || 'N/A'}</td>
-                                                            <td className="px-6 py-3">{student.credits || 'N/A'}</td>
-                                                            <td className="px-6 py-3">{student.due || 'N/A'}</td>
-                                                            <td className="px-6 py-3">{student.proctor || 'N/A'}</td>
                                                             <td className="px-6 py-3">{student.coursetoken || 'N/A'}</td>
+                                                            <td className="px-6 py-3">{student.credits || 'N/A'}</td>
+                                                            <td className="px-6 py-3">{student.proctor || 'N/A'}</td>
+                                                            <td className="px-6 py-3">{student.due || 'N/A'}</td>
                                                         </tr>
                                                     ))}
                                                 </tbody>
