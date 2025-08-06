@@ -629,12 +629,13 @@ const MeetingWithStudent = () => {
                                             <tr
                                                 key={meeting.id}
                                                 className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
-                                                    ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                    ? 'bg-teal-50'
                                                     : 'bg-white hover:bg-teal-50'
                                                     }`}
                                                 onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                             >
-                                                <td className="px-6 py-3 whitespace-nowrap">{index + 1}</td>
+                                                <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                    }`}>{index + 1}</td>
                                                 <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
                                                 <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
                                                 <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
