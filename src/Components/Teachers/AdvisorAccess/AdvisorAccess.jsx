@@ -99,10 +99,10 @@ const AdvisorAccess = () => {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
                             <button
                                 onClick={() => setActiveTab('mentoring')}
-                                className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 
                                     ${activeTab === 'mentoring'
-                                        ? 'bg-teal-100 font-semibold shadow'
-                                        : 'bg-white font-semibold hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                        ? 'bg-teal-100 border border-teal-300 shadow-lg'
+                                        : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
                                 <span>Monitoring Students</span>
@@ -110,10 +110,10 @@ const AdvisorAccess = () => {
 
                             <button
                                 onClick={() => setActiveTab('courseTeacher')}
-                                className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
-                                        ? 'bg-teal-100 font-semibold shadow'
-                                        : 'bg-white font-semibold hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                        ? 'bg-teal-100 border border-teal-300 shadow-lg'
+                                        : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
                             >
                                 <FaUserShield className="mr-2 text-xl" />
                                 <span>Requests From Course Teacher</span>
@@ -121,10 +121,10 @@ const AdvisorAccess = () => {
 
                             <button
                                 onClick={() => setActiveTab('proctorOffice')}
-                                className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 
                                     ${activeTab === 'proctorOffice'
-                                        ? 'bg-teal-100 font-semibold shadow'
-                                        : 'bg-white font-semibold hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                        ? 'bg-teal-100 border border-teal-300 shadow-lg'
+                                        : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
                             >
                                 <FaChalkboardTeacher className="mr-2 text-xl" />
                                 <span>Requests From Proctor Office</span>
@@ -132,10 +132,10 @@ const AdvisorAccess = () => {
 
                             <button
                                 onClick={() => setActiveTab('nextMeeting')}
-                                className={`flex items-center justify-center p-2.5 shadow-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 
                                     ${activeTab === 'nextMeeting'
-                                        ? 'bg-teal-100 font-semibold shadow'
-                                        : 'bg-white font-semibold hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                        ? 'bg-teal-100 border border-teal-300 shadow-lg'
+                                        : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
                                 <span>Student Next Meetings</span>
