@@ -53,7 +53,7 @@ const AnnouncementDetails = () => {
                 };
             default:
                 return {
-                    bg: 'bg-teal-50 border-teal-200',
+                    bg: 'bg-teal-50 border-teal-300',
                     text: 'text-teal-800',
                     icon: <FiArrowDown className="mr-1" />
                 };
@@ -124,6 +124,8 @@ const AnnouncementDetails = () => {
                             <span>{announcement.announcer_name}</span>
                             <span className="mx-1">·</span>
                             <span>{announcement.announcer_role}</span>
+                            <span className="mx-1">·</span>
+                            <span>{announcement.announcer_department}</span>
                         </div>
                         <div className="flex flex-col md:flex-row md:items-center gap-3 mt-3">
                             {announcement.priority && (
