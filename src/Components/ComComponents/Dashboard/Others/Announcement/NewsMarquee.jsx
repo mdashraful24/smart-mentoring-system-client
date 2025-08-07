@@ -69,7 +69,7 @@ const NewsMarquee = () => {
                             className={`mx-5 cursor-pointer hover:underline 
                                 ${announcement.priority === 'urgent' ? 'text-red-600' :
                                     announcement.priority === 'high' ? 'text-blue-600' :
-                                        'text-teal-700'
+                                        'text-green-600'
                                 }`}
                         >
                             {announcement.announcement_title}

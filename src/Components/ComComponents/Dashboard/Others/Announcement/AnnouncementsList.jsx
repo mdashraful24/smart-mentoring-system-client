@@ -2,8 +2,8 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useQuery } from "@tanstack/react-query";
-import { FaSearch, FaTimes, FaChevronDown } from "react-icons/fa";
-import React, { useState } from "react";
+import { FaSearch, FaTimes, FaChevronDown, FaSort, FaSortUp, FaSortDown } from "react-icons/fa";
+import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
@@ -17,21 +17,93 @@ const AnnouncementsList = () => {
     const [priorityFilter, setPriorityFilter] = useState("");
     const [expandedRow, setExpandedRow] = useState(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const [sortConfig, setSortConfig] = useState({
+        key: 'created_at',
+        key: 'updated_at',
+        direction: 'desc'
+    });
     const navigate = useNavigate();
 
-    // Fetch announcements using React Query with search and priority filters
-    const { data: announcements = [], isLoading, isError, refetch } = useQuery({
-        queryKey: ['announcer-announcements', user?.email, searchTerm, priorityFilter],
+    // Fetch all announcements without any filters
+    const { data: allAnnouncements = [], isLoading, isError, refetch } = useQuery({
+        queryKey: ['announcer-announcements', user?.email],
         queryFn: async () => {
-            const params = {};
-            if (searchTerm) params.search = searchTerm;
-            if (priorityFilter) params.search = priorityFilter;
-
-            const res = await axiosSecure.get(`/announcer-announcements/${user?.email}`, { params });
+            const res = await axiosSecure.get(`/announcer-announcements/${user?.email}`);
             return res.data;
         },
         enabled: !!user?.email,
     });
+
+    // Handle sorting
+    const requestSort = (key) => {
+        let direction = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    // Apply sorting, filtering, and search
+    const announcements = useMemo(() => {
+        let filteredAnnouncements = [...allAnnouncements];
+
+        // Apply priority filter
+        if (priorityFilter) {
+            filteredAnnouncements = filteredAnnouncements.filter(
+                announcement => announcement.priority === priorityFilter
+            );
+        }
+
+        // Apply search term
+        if (searchTerm) {
+            const term = searchTerm.toLowerCase();
+            filteredAnnouncements = filteredAnnouncements.filter(announcement =>
+                announcement.announcement_title.toLowerCase().includes(term) ||
+                announcement.announcement_text.toLowerCase().includes(term) ||
+                announcement.priority.toLowerCase().includes(term)
+            )
+        }
+
+        // Apply sorting
+        if (sortConfig.key) {
+            filteredAnnouncements.sort((a, b) => {
+                // Special case for priority sorting
+                if (sortConfig.key === 'priority') {
+                    const priorityOrder = { 'urgent': 1, 'high': 2, 'normal': 3 };
+                    const aPriority = priorityOrder[a.priority] || 4;
+                    const bPriority = priorityOrder[b.priority] || 4;
+
+                    if (aPriority < bPriority) {
+                        return sortConfig.direction === 'asc' ? -1 : 1;
+                    }
+                    if (aPriority > bPriority) {
+                        return sortConfig.direction === 'asc' ? 1 : -1;
+                    }
+                    return 0;
+                }
+
+                // Special case for date fields
+                if (sortConfig.key === 'created_at' || sortConfig.key === 'updated_at') {
+                    const dateA = new Date(a[sortConfig.key]);
+                    const dateB = new Date(b[sortConfig.key]);
+                    return sortConfig.direction === 'asc'
+                        ? dateA - dateB
+                        : dateB - dateA;
+                }
+
+                // Default sorting for other fields
+                if (a[sortConfig.key] < b[sortConfig.key]) {
+                    return sortConfig.direction === 'asc' ? -1 : 1;
+                }
+                if (a[sortConfig.key] > b[sortConfig.key]) {
+                    return sortConfig.direction === 'asc' ? 1 : -1;
+                }
+                return 0;
+            });
+        }
+
+        return filteredAnnouncements;
+    }, [allAnnouncements, priorityFilter, searchTerm, sortConfig]);
 
     const handleDelete = async (id) => {
         // Show confirmation dialog
@@ -120,15 +192,17 @@ const AnnouncementsList = () => {
         setPriorityFilter("");
     };
 
-    return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
-            <Helmet>
-                <title>Announcement Edit | Smart Mentoring System</title>
-            </Helmet>
+    // Sort indicator component
+    const SortIndicator = ({ sortKey }) => {
+        if (sortConfig.key !== sortKey) return <FaSort className="text-gray-300" />;
+        return sortConfig.direction === 'asc' ? <FaSortUp /> : <FaSortDown />;
+    };
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                Announcement Edit
-            </h2>
+    return (
+        <div className='pt-20 pb-8 bg-gray-50 min-h-screen'>
+            <Helmet>
+                <title>List of Announcement | Smart Mentoring System</title>
+            </Helmet>
 
             <div className="px-3 lg:px-4">
                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4">
@@ -167,8 +241,6 @@ const AnnouncementsList = () => {
                                                 All Priorities
                                                 {!priorityFilter && (
                                                     <FiCheck className="h-4 w-4 text-teal-600" />
-                                                    // <span className="bg-teal-100/80 p-1 rounded-full">
-                                                    // </span>
                                                 )}
                                             </div>
                                             {priorityOptions.map((option) => (
@@ -183,8 +255,6 @@ const AnnouncementsList = () => {
                                                     {option} Priority
                                                     {priorityFilter === option && (
                                                         <FiCheck className="h-4 w-4 text-teal-600" />
-                                                        // <span className="bg-teal-100/80 p-1 rounded-full">
-                                                        // </span>
                                                     )}
                                                 </div>
                                             ))}
@@ -285,7 +355,7 @@ const AnnouncementsList = () => {
                                                 <td className="px-6 py-2 whitespace-nowrap">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
                                                         ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-800' :
-                                                            announcement.priority === 'high' ? 'bg-yellow-100 text-yellow-800' :
+                                                            announcement.priority === 'high' ? 'bg-blue-100 text-blue-800' :
                                                                 'bg-green-100 text-green-800'}`}>
                                                         {announcement.priority}
                                                     </span>
@@ -341,7 +411,7 @@ const AnnouncementsList = () => {
                                                                         <p><span className="font-semibold">Priority:</span>
                                                                             <span className={`ml-2 px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
                                                                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-800' :
-                                                                                    announcement.priority === 'high' ? 'bg-yellow-100 text-yellow-800' :
+                                                                                    announcement.priority === 'high' ? 'bg-blue-100 text-blue-800' :
                                                                                         'bg-green-100 text-green-800'}`}>
                                                                                 {announcement.priority}
                                                                             </span>

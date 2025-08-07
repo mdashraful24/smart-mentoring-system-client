@@ -53,8 +53,8 @@ const AnnouncementDetails = () => {
                 };
             default:
                 return {
-                    bg: 'bg-teal-50 border-teal-300',
-                    text: 'text-teal-800',
+                    bg: 'bg-green-50 border-green-300',
+                    text: 'text-green-800',
                     icon: <FiArrowDown className="mr-1" />
                 };
         }
@@ -133,7 +133,7 @@ const AnnouncementDetails = () => {
                                     <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-semibold rounded-full capitalize 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
-                                                'bg-teal-100 text-teal-700'
+                                                'bg-green-100 text-green-700'
                                         }`}>
                                         {priorityBadge.icon}
                                         {announcement.priority} Priority
@@ -152,7 +152,7 @@ const AnnouncementDetails = () => {
                     <div className="p-5">
                         <div className="prose max-w-none">
                             <h4>Announcement Details:</h4>
-                            <div className="whitespace-pre-line leading-relaxed">
+                            <div className="whitespace-pre-line leading-relaxed text-gray-800">
                                 {announcement.announcement_text}
                             </div>
                         </div>
