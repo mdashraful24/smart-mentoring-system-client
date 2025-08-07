@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAuth from '../../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
@@ -6,6 +7,7 @@ import Marquee from 'react-fast-marquee';
 const NewsMarquee = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
 
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['announcements'],
@@ -28,6 +30,10 @@ const NewsMarquee = () => {
             : data.filter(ann => ann.announcer_role !== 'teacher')
         ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
         : [];
+
+    const handleAnnouncementClick = (announcementId) => {
+        navigate(`/dashboard/announcements/${announcementId}`);
+    };
 
     if (isLoading) {
         return (
@@ -58,14 +64,18 @@ const NewsMarquee = () => {
             <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-semibold">
                 {announcements.map((announcement, index) => (
                     <span key={announcement.id || index}>
-                        <span className={`mx-8 ${announcement.priority === 'urgent' ? 'text-teal-700' :
-                                announcement.priority === 'high' ? 'text-blue-600' :
-                                    ''
-                            }`}>
+                        <span
+                            onClick={() => handleAnnouncementClick(announcement.id)}
+                            className={`mx-5 cursor-pointer hover:underline 
+                                ${announcement.priority === 'urgent' ? 'text-red-600' :
+                                    announcement.priority === 'high' ? 'text-blue-600' :
+                                        'text-teal-700'
+                                }`}
+                        >
                             {announcement.announcement_title}
                         </span>
                         {index < announcements.length - 1 && (
-                            <span className="mx-8">•</span>
+                            <span>•</span>
                         )}
                     </span>
                 ))}
