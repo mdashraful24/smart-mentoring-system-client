@@ -12,6 +12,7 @@ const AnnounceForm = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isPriorityOpen, setIsPriorityOpen] = useState(false);
 
     const { register, handleSubmit, reset, watch, formState: { errors } } = useForm({
         defaultValues: {
@@ -124,13 +125,9 @@ const AnnounceForm = () => {
                                 <div className="relative">
                                     <select
                                         {...register("priority", { required: "Priority level is required" })}
+                                        onClick={() => setIsPriorityOpen(!isPriorityOpen)}
                                         className={`w-full px-3 py-2.5 border border-teal-600 rounded-md appearance-none focus:outline-none focus:ring-1 focus:ring-teal-700 ${priority ? 'bg-gray-50' : ''
                                             }`}
-                                    // className={`w-full px-3 py-2.5 border rounded-md appearance-none focus:outline-none focus:ring-1 ${priority === 'urgent' ? 'border-red-500 bg-red-50 focus:ring-red-500' :
-                                    //         priority === 'high' ? 'border-orange-500 bg-orange-50 focus:ring-orange-500' :
-                                    //             priority === 'normal' ? 'border-teal-600 bg-teal-50 focus:ring-teal-500' :
-                                    //                 'border-teal-600 focus:ring-teal-500'
-                                    //     }`}
                                     >
                                         <option value="" disabled>
                                             Select Priority Level
@@ -139,8 +136,8 @@ const AnnounceForm = () => {
                                         <option value="high">High Priority</option>
                                         <option value="urgent">Urgent Priority</option>
                                     </select>
-                                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3">
-                                        <IoIosArrowDown className="w-5 h-5" />
+                                    <div className="absolute pointer-events-none top-3.5 right-0 flex items-center pr-3">
+                                        <IoIosArrowDown className={` w-5 h-5 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
                                     </div>
                                     {errors.priority && (
                                         <p className="mt-1 text-sm text-red-600 flex items-center">
