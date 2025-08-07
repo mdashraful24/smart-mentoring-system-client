@@ -112,7 +112,7 @@ const AnnouncementDetails = () => {
                 Announcement Details
             </h2>
 
-            <div className="max-w-4xl mx-auto px-3">
+            <div className="max-w-5xl mx-auto px-3">
                 <div className="bg-white rounded-xl shadow-md overflow-hidden">
                     {/* Header Section */}
                     <div className={`p-5 border-b ${priorityBadge.bg}`}>
@@ -120,7 +120,7 @@ const AnnouncementDetails = () => {
                             {announcement.announcement_title}
                         </h1>
                         <div className="text-sm flex flex-wrap items-center capitalize">
-                            <span className="font-medium mr-2">Posted by:</span>
+                            <span className="font-semibold mr-2">Posted by:</span>
                             <span>{announcement.announcer_name}</span>
                             <span className="mx-1">·</span>
                             <span>{announcement.announcer_role}</span>
@@ -152,7 +152,7 @@ const AnnouncementDetails = () => {
                     <div className="p-5">
                         <div className="prose max-w-none">
                             <h4>Announcement Details:</h4>
-                            <div className="whitespace-pre-line text-gray-700 leading-relaxed">
+                            <div className="whitespace-pre-line leading-relaxed">
                                 {announcement.announcement_text}
                             </div>
                         </div>
