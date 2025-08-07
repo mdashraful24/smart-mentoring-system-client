@@ -31,6 +31,7 @@ import RegisterRoute from "./RegisterRoute";
 import AnnounceForm from "../Components/ComComponents/Dashboard/Others/Announcement/AnnounceForm";
 import AnnouncementDetails from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementDetails";
 import AnnouncementsList from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementsList";
+import AnnouncementEdit from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementEdit";
 
 const router = createBrowserRouter([
   {
@@ -88,6 +89,10 @@ const router = createBrowserRouter([
       {
         path: "announcements-list",
         element: <PrivateRoute><TeacherRoute><AnnouncementsList /></TeacherRoute></PrivateRoute>
+      },
+      {
+        path: "announcements-list/announcements/:id",
+        element: <PrivateRoute><TeacherRoute><AnnouncementEdit /></TeacherRoute></PrivateRoute>
       },
       {
         path: "courseCounselling",

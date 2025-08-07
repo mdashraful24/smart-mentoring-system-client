@@ -2,12 +2,13 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useQuery } from "@tanstack/react-query";
-import { FaEdit, FaTrash, FaSearch, FaTimes, FaChevronDown } from "react-icons/fa";
+import { FaSearch, FaTimes, FaChevronDown } from "react-icons/fa";
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import { FiCheck } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
 
 const AnnouncementsList = () => {
     const { user } = useAuth();
@@ -16,6 +17,7 @@ const AnnouncementsList = () => {
     const [priorityFilter, setPriorityFilter] = useState("");
     const [expandedRow, setExpandedRow] = useState(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
+    const navigate = useNavigate();
 
     // Fetch announcements using React Query with search and priority filters
     const { data: announcements = [], isLoading, isError, refetch } = useQuery({
@@ -298,7 +300,7 @@ const AnnouncementsList = () => {
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
-                                                            // Handle edit functionality here
+                                                            navigate(`/announcements-list/announcements/${announcement.id}`);
                                                         }}
                                                         className="text-blue-600 hover:text-blue-700 font-semibold bg-blue-100 px-2 py-1 rounded-sm"
                                                         title="Edit"
