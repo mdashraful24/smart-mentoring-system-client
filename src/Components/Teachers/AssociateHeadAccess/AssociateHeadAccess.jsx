@@ -4,7 +4,6 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { useContext, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FaSearch, FaChalkboardTeacher, FaUserGraduate, FaUsers, FaUserCheck, FaTimes, FaCheck } from "react-icons/fa";
-import { MdDateRange } from "react-icons/md";
 import { GiGraduateCap } from "react-icons/gi";
 import { IoArrowRedoCircle } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
@@ -168,7 +167,7 @@ const HeadAccess = () => {
                     rgba(226, 55, 68, 0.1)
                     center top
                     no-repeat
-                    `,
+                `,
                 buttonsStyling: false
             });
         }
@@ -188,16 +187,18 @@ const HeadAccess = () => {
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                        bg-gradient-to-r from-amber-500 to-amber-600
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                    `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                            bg-gradient-to-r from-amber-500 to-amber-600
+                            text-white font-medium py-2.5 px-6 rounded-lg
+                            shadow-md hover:shadow-lg transition-all duration-300
+                        `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
-                    rgba(226, 55, 68, 0.1)
-                    center top
-                    no-repeat
+                        rgba(226, 55, 68, 0.1)
+                        center top
+                        no-repeat
                     `,
                 buttonsStyling: false
             });
@@ -234,24 +235,25 @@ const HeadAccess = () => {
                 cancelButtonColor: '#d33',
                 confirmButtonText: 'Yes, assign them!',
                 backdrop: `
-                    rgba(16,185,129,0.1)
-                    url("/images/confetti-teal.svg")
-                    center top
-                    no-repeat
+                        rgba(16,185,129,0.1)
+                        url("/images/confetti-teal.svg")
+                        center top
+                        no-repeat
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-800',
-                    htmlContainer: 'text-base text-gray-700',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
+                    htmlContainer: 'text-sm md:text-base text-gray-700',
                     confirmButton: `
-                        bg-gradient-to-r from-teal-600 to-teal-500
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                        focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
-                    `,
+                            bg-gradient-to-r from-teal-600 to-teal-500
+                            text-white font-medium py-2 px-3 md:px-5 rounded-lg
+                            shadow-md hover:shadow-lg transition-all duration-300
+                            focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                        `,
                     cancelButton: `
-                        py-2.5 px-6 rounded-lg p-1 transition-colors
-                    `
+                            py-2 px-3 md:px-5 rounded-lg p-1 transition-colors
+                        `
                 },
             });
 
@@ -259,6 +261,36 @@ const HeadAccess = () => {
                 setIsAssigning(false);
                 return;
             }
+
+            // Show loading modal after confirmation
+            const loadingSwal = Swal.fire({
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Assigning<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                html: 'Please wait until the selected mentors and students are assigned.',
+                icon: 'info',
+                iconColor: '#0d9488',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    htmlContainer: 'text-base text-gray-700',
+                },
+                didOpen: () => {
+                    const dotSpan = document.querySelector('.dot-animate');
+                    if (!dotSpan) return;
+                    let dots = 1;
+                    setInterval(() => {
+                        dots = (dots % 3) + 1;
+                        dotSpan.textContent = '.'.repeat(dots);
+                    }, 400);
+                }
+            });
 
             // Update each selected student with the mentor's ID
             const updatePromises = selectedStudents.map(studentId => {
@@ -273,28 +305,33 @@ const HeadAccess = () => {
 
             await Promise.all(updatePromises);
 
+            // Close loading modal
+            await loadingSwal.close();
+
             Swal.fire({
                 icon: 'success',
                 iconColor: '#0d9488',
                 title: 'Assigned Successfully',
                 text: `Students assigned to teacher ${mentorName}`,
-                confirmButtonColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 1500,
                 backdrop: `
-                    rgba(16,185,129,0.1)
-                    url("/images/confetti-teal.svg")
-                    center top
-                    no-repeat
+                        rgba(16,185,129,0.1)
+                        url("/images/confetti-teal.svg")
+                        center top
+                        no-repeat
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-800',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-gray-700',
                     confirmButton: `
-                        bg-gradient-to-r from-teal-600 to-teal-500
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                        focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
-                    `,
+                            bg-gradient-to-r from-teal-600 to-teal-500
+                            text-white font-medium py-2.5 px-6 rounded-lg
+                            shadow-md hover:shadow-lg transition-all duration-300
+                            focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                        `,
                 },
             });
 
@@ -313,16 +350,18 @@ const HeadAccess = () => {
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                        bg-gradient-to-r from-red-500 to-red-600
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                    `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                            bg-gradient-to-r from-red-500 to-red-600
+                            text-white font-medium py-2.5 px-6 rounded-lg
+                            shadow-md hover:shadow-lg transition-all duration-300
+                        `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
-                    rgba(226, 55, 68, 0.1)
-                    center top
-                    no-repeat
+                        rgba(226, 55, 68, 0.1)
+                        center top
+                        no-repeat
                     `,
                 buttonsStyling: false
             });
@@ -411,7 +450,7 @@ const HeadAccess = () => {
             </h2>
 
             {isLoading ? (
-                <div className="flex flex-col justify-center items-center py-40">
+                <div className="flex flex-col justify-center items-center py-64 lg:py-8">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                 </div>
             ) : (
@@ -437,6 +476,21 @@ const HeadAccess = () => {
                                         : 'bg-gray-400 cursor-not-allowed'
                                         } text-white flex items-center transition-colors`}
                                 >
+                                    Assign Selected Mentors
+                                    <IoArrowRedoCircle className="text-xl ml-1" />
+                                </button>
+                                
+                                {/* <button
+                                    onClick={assignMentors}
+                                    disabled={
+                                        selectedTeachers.length === 0 ||
+                                        selectedStudents.length === 0
+                                    }
+                                    className={`w-full md:w-auto btn btn-md ${selectedTeachers.length > 0 && selectedStudents.length > 0
+                                        ? 'bg-blue-800 hover:bg-blue-700'
+                                        : 'bg-gray-400 cursor-not-allowed'
+                                        } text-white flex items-center transition-colors`}
+                                >
                                     {isAssigning ? (
                                         <>
                                             Assigning...
@@ -448,7 +502,7 @@ const HeadAccess = () => {
                                             <IoArrowRedoCircle className="text-xl ml-1" />
                                         </>
                                     )}
-                                </button>
+                                </button> */}
                             </div>
 
                             <div className="flex justify-center gap-4 capitalize my-3">

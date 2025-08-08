@@ -3,7 +3,6 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { useContext, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FaSearch, FaChalkboardTeacher, FaUserGraduate, FaUsers, FaUserCheck, FaTimes, FaCheck } from "react-icons/fa";
-import { MdDateRange } from "react-icons/md";
 import { GiGraduateCap } from "react-icons/gi";
 import { IoArrowRedoCircle } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
@@ -162,7 +161,9 @@ const HeadAccess = () => {
                         text-white font-medium py-2.5 px-6 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -192,7 +193,9 @@ const HeadAccess = () => {
                         text-white font-medium py-2.5 px-6 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -241,7 +244,8 @@ const HeadAccess = () => {
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-800',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                         bg-gradient-to-r from-teal-600 to-teal-500
@@ -260,6 +264,36 @@ const HeadAccess = () => {
                 return;
             }
 
+            // Show loading modal after confirmation
+            const loadingSwal = Swal.fire({
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Assigning<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                html: 'Please wait until the selected mentors and students are assigned.',
+                icon: 'info',
+                iconColor: '#0d9488',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    htmlContainer: 'text-base text-gray-700',
+                },
+                didOpen: () => {
+                    const dotSpan = document.querySelector('.dot-animate');
+                    if (!dotSpan) return;
+                    let dots = 1;
+                    setInterval(() => {
+                        dots = (dots % 3) + 1;
+                        dotSpan.textContent = '.'.repeat(dots);
+                    }, 400);
+                }
+            });
+
             // Update each selected student with the mentor's ID
             const updatePromises = selectedStudents.map(studentId => {
                 const student = users.find(s => s.id === studentId);
@@ -273,12 +307,16 @@ const HeadAccess = () => {
 
             await Promise.all(updatePromises);
 
+            // Close loading modal
+            await loadingSwal.close();
+
             Swal.fire({
                 icon: 'success',
                 iconColor: '#0d9488',
                 title: 'Assigned Successfully',
                 text: `Students assigned to teacher ${mentorName}`,
-                confirmButtonColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 1500,
                 backdrop: `
                     rgba(16,185,129,0.1)
                     url("/images/confetti-teal.svg")
@@ -287,7 +325,8 @@ const HeadAccess = () => {
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-800',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-gray-700',
                     confirmButton: `
                         bg-gradient-to-r from-teal-600 to-teal-500
@@ -317,7 +356,9 @@ const HeadAccess = () => {
                         text-white font-medium py-2.5 px-6 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -411,7 +452,7 @@ const HeadAccess = () => {
             </h2>
 
             {isLoading ? (
-                <div className="flex flex-col justify-center items-center py-40">
+                <div className="flex flex-col justify-center items-center py-64 lg:py-80">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                 </div>
             ) : (
@@ -421,7 +462,7 @@ const HeadAccess = () => {
                         <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
                             <div className="flex flex-1">
                                 <div className="hidden md:block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
-                                    <span className="text-blue-900 font-semibold">Department:</span> {userDepartment}
+                                    <span className="font-semibold">Department:</span> {userDepartment}
                                 </div>
                             </div>
 
@@ -437,17 +478,8 @@ const HeadAccess = () => {
                                         : 'bg-gray-400 cursor-not-allowed'
                                         } text-white flex items-center transition-colors`}
                                 >
-                                    {isAssigning ? (
-                                        <>
-                                            Assigning...
-                                            <div className="h-5 w-5 animate-spin rounded-full border-t-2 border-b-2 border-white mr-2" />
-                                        </>
-                                    ) : (
-                                        <>
-                                            Assign Selected Mentors
-                                            <IoArrowRedoCircle className="text-xl ml-1" />
-                                        </>
-                                    )}
+                                    Assign Selected Mentors
+                                    <IoArrowRedoCircle className="text-xl ml-1" />
                                 </button>
                                 {/* <button className="w-full md:w-auto btn btn-md bg-teal-800 text-white hover:bg-teal-700 flex items-center transition-colors">
                                     Head Target and KPI <IoArrowRedoCircle className="text-xl" />
@@ -532,7 +564,7 @@ const HeadAccess = () => {
                                                             {teacher.first_name} {teacher.last_name}
                                                         </td>
                                                         <td className="px-6 py-3 whitespace-nowrap">
-                                                            <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 capitalize">
+                                                            <span className="px-2 py-1 text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 capitalize">
                                                                 {teacher.role}
                                                             </span>
                                                         </td>
