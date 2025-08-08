@@ -2,11 +2,10 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useForm } from "react-hook-form";
-import { toast } from "react-hot-toast";
 import { FaPaperPlane } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
 import { useState } from "react";
-import { CgSpinner } from "react-icons/cg";
+import Swal from "sweetalert2";
 
 const AnnounceForm = () => {
     const { user } = useAuth();
@@ -29,35 +28,123 @@ const AnnounceForm = () => {
         }
     });
 
-    // Watch changes in editable fields
+    // Watch changes in required fields
     const announcementTitle = watch("announcement_title");
     const announcementText = watch("announcement_text");
     const priority = watch("priority");
+
+    // Check if all required fields are filled
+    const isFormValid = announcementTitle && announcementText && priority;
 
     // Check if any field has a value
     const hasInput = announcementTitle || announcementText || priority;
 
     const onSubmit = async (data) => {
-        setIsSubmitting(true);
+        Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Publishing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we update your announcement',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-75 md:scale-100',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+
         try {
             const res = await axiosSecure.post('/announcements', data);
-            console.log('Full response:', res);
 
-            // More flexible success check
             if (res.data?.insertedId || res.data?.id || res.data?._id) {
-                toast.success('Announcement posted successfully!');
+                Swal.fire({
+                    title: "Success!",
+                    text: "Announcement posted successfully!",
+                    icon: "success",
+                    iconColor: '#0d9488',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-teal-800',
+                        htmlContainer: 'text-base text-gray-700',
+                    },
+                });
                 reset();
             } else {
-                console.warn('Unexpected response format:', res.data);
-                toast.error('Announcement posted but with unexpected response');
+                Swal.fire({
+                    title: 'Error!',
+                    text: res.data || 'Announcement posted but with unexpected response',
+                    icon: 'error',
+                    iconColor: '#d33',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK',
+                    backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(248,113,113,0.1)
+                        no-repeat
+                        center top
+                    `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-red-800',
+                        htmlContainer: 'text-base text-gray-700',
+                        confirmButton: `
+                            bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                            shadow-md hover:shadow-lg transition-all duration-300
+                        `,
+                    }
+                })
             }
         } catch (error) {
-            console.error('Error details:', {
-                message: error.message,
-                response: error.response?.data,
-                stack: error.stack
-            });
-            toast.error(error.response?.data?.message || 'Failed to post announcement');
+            Swal.fire({
+                title: 'Error!',
+                text: error.response?.data?.message || 'Failed to post announcement',
+                icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK',
+                backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(248,113,113,0.1)
+                    no-repeat
+                    center top
+                `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-800',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                        shadow-md hover:shadow-lg transition-all duration-300
+                    `,
+                }
+            })
         } finally {
             setIsSubmitting(false);
         }
@@ -65,8 +152,25 @@ const AnnounceForm = () => {
 
     const onCancel = () => {
         reset();
-        toast('Announcement discarded', {
-            icon: '🗑️',
+        Swal.fire({
+            title: "Success!",
+            text: "Announcement discarded",
+            icon: "success",
+            iconColor: '#0d9488',
+            showConfirmButton: false,
+            timer: 1000,
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-75 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-800',
+                htmlContainer: 'text-base text-gray-700',
+            }
         });
     };
 
@@ -160,7 +264,7 @@ const AnnounceForm = () => {
                                 <input
                                     type="text"
                                     {...register("announcement_title", { required: "Title is required" })}
-                                    className={`w-full px-3 py-2.5 border rounded-md focus:outline-none focus:ring-1 ${announcementTitle
+                                    className={`w-full px-3 py-2.5 border rounded-md placeholder:text-gray-500 focus:outline-none focus:ring-1 ${announcementTitle
                                         ? 'border-teal-600 bg-gray-50 focus:ring-teal-700'
                                         : 'border-teal-600 focus:ring-teal-700'
                                         }`}
@@ -185,7 +289,7 @@ const AnnounceForm = () => {
                                 <textarea
                                     {...register("announcement_text", { required: "Announcement text is required" })}
                                     rows="6"
-                                    className={`w-full px-3 py-2.5 border rounded-md focus:outline-none focus:ring-1 ${announcementText
+                                    className={`w-full px-3 py-2.5 border rounded-md placeholder:text-gray-500 focus:outline-none focus:ring-1 ${announcementText
                                         ? 'border-teal-600 bg-gray-50 focus:ring-teal-700'
                                         : 'border-teal-600 focus:ring-teal-700'
                                         }`}
@@ -214,20 +318,14 @@ const AnnounceForm = () => {
                             )}
                             <button
                                 type="submit"
-                                disabled={isSubmitting}
-                                className={`px-4 py-2 font-medium text-white bg-teal-700 border border-transparent rounded-md shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 ${isSubmitting ? 'opacity-90 cursor-not-allowed' : ''}`}
+                                disabled={!isFormValid || isSubmitting}
+                                className={`px-4 py-2 font-medium text-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${!isFormValid
+                                    ? 'bg-gray-400 cursor-not-allowed'
+                                    : 'bg-teal-700 hover:bg-teal-800'
+                                    }`}
                             >
-                                {isSubmitting ? (
-                                    <span className="flex items-center justify-center">
-                                        <CgSpinner className="mr-2 text-xl inline animate-spin" />
-                                        Publishing...
-                                    </span>
-                                ) : (
-                                    <>
-                                        <FaPaperPlane className="mr-2 inline" />
-                                        Publish Announcement
-                                    </>
-                                )}
+                                <FaPaperPlane className="mr-2 inline" />
+                                Publish Announcement
                             </button>
                         </div>
                     </form>
