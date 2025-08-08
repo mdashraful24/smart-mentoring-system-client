@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useQuery } from "@tanstack/react-query";
-import { FaSearch, FaTimes, FaChevronDown, FaSort, FaSortUp, FaSortDown } from "react-icons/fa";
+import { FaSearch, FaTimes, FaChevronDown } from "react-icons/fa";
 import React, { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import Swal from "sweetalert2";
@@ -192,11 +192,11 @@ const AnnouncementsList = () => {
         setPriorityFilter("");
     };
 
-    // Sort indicator component
-    const SortIndicator = ({ sortKey }) => {
-        if (sortConfig.key !== sortKey) return <FaSort className="text-gray-300" />;
-        return sortConfig.direction === 'asc' ? <FaSortUp /> : <FaSortDown />;
-    };
+    // // Sort indicator component
+    // const SortIndicator = ({ sortKey }) => {
+    //     if (sortConfig.key !== sortKey) return <FaSort className="text-gray-300" />;
+    //     return sortConfig.direction === 'asc' ? <FaSortUp /> : <FaSortDown />;
+    // };
 
     return (
         <div className='pt-20 pb-8 bg-gray-50 min-h-screen'>
@@ -351,7 +351,7 @@ const AnnouncementsList = () => {
                                             >
                                                 <td className={`px-6 py-2 whitespace-nowrap ${expandedRow === announcement.id ? 'border-l-4 border-teal-500' : ''
                                                     }`}>{index + 1}</td>
-                                                <td className="px-6 py-2 whitespace-nowrap">{announcement.announcement_title}</td>
+                                                <td className="px-6 py-2 font-medium whitespace-nowrap">{announcement.announcement_title}</td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
                                                         ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-800' :
@@ -361,10 +361,10 @@ const AnnouncementsList = () => {
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
-                                                    {format(new Date(announcement.created_at), "dd/MM/yyyy")}
+                                                    {format(new Date(announcement.created_at), "MMMM d, yyyy")}
                                                 </td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
-                                                    {format(new Date(announcement.updated_at), "dd/MM/yyyy")}
+                                                    {format(new Date(announcement.updated_at), "MMMM d, yyyy")}
                                                 </td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
                                                     <button
@@ -422,7 +422,7 @@ const AnnouncementsList = () => {
                                                                     <div>
                                                                         <div className="prose prose-sm max-w-none lg:-mt-7">
                                                                             <h4 className="text-teal-900">Full Content:</h4>
-                                                                            <div className="whitespace-pre-line leading-relaxed">
+                                                                            <div className="whitespace-pre-line leading-relaxed text-gray-900">
                                                                                 {announcement.announcement_text}
                                                                             </div>
                                                                         </div>

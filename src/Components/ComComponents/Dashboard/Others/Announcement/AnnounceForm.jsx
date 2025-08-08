@@ -184,7 +184,7 @@ const AnnounceForm = () => {
                             <div className="relative">
                                 <textarea
                                     {...register("announcement_text", { required: "Announcement text is required" })}
-                                    rows="3"
+                                    rows="6"
                                     className={`w-full px-3 py-2.5 border rounded-md focus:outline-none focus:ring-1 ${announcementText
                                         ? 'border-teal-600 bg-gray-50 focus:ring-teal-700'
                                         : 'border-teal-600 focus:ring-teal-700'

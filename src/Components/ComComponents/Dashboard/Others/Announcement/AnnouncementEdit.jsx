@@ -217,26 +217,26 @@ const AnnouncementEdit = () => {
                     <div className="grid grid-cols-1 gap-y-5">
                         {/* Details */}
                         <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
-                            <h3 className="font-bold text-lg text-teal-800 mb-1">Announcement Details</h3>
+                            <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
                                 <div>
-                                    <p className="font-medium">Created By</p>
+                                    <p className="font-semibold">Created By</p>
                                     <p>{announcement.announcer_name}</p>
                                 </div>
                                 <div>
-                                    <p className="font-medium">Department</p>
+                                    <p className="font-semibold">Department</p>
                                     <p>{announcement.announcer_department}</p>
                                 </div>
                                 <div>
-                                    <p className="font-medium">Created At</p>
+                                    <p className="font-semibold">Created At</p>
                                     <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                 </div>
                                 <div>
-                                    <p className="font-medium">Last Updated</p>
+                                    <p className="font-semibold">Last Updated</p>
                                     <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
                                 </div>
                                 <div>
-                                    <p className="font-medium">Current Priority</p>
+                                    <p className="font-semibold">Current Priority</p>
                                     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
                                         ? 'bg-red-100 text-red-800'
                                         : announcement.priority === 'high'
@@ -253,7 +253,7 @@ const AnnouncementEdit = () => {
                         <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
                             <h3 className="font-bold text-teal-800">Preview</h3>
                             <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
-                            <div className="whitespace-pre-line mt-2">
+                            <div className="whitespace-pre-line text-gray-800 mt-2">
                                 {watch('announcement_text') || "Your announcement content will appear here"}
                             </div>
                             <div className="mt-4 capitalize">

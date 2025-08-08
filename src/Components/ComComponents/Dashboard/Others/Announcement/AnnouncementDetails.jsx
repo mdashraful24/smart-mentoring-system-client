@@ -103,19 +103,19 @@ const AnnouncementDetails = () => {
     const recentTime = getMostRecentTime();
 
     return (
-        <div className="min-h-screen bg-gray-50 pt-16 pb-8">
+        <div className="min-h-screen pt-16 pb-8">
             <Helmet>
                 <title>Announcement Details | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className={`text-xl md:text-2xl font-bold mb-6 text-center ${priorityBadge.bg} p-1 shadow-md`}>
-                Announcement Details
+            <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-8 text-center ${priorityBadge.bg} p-1 shadow-md`}>
+                Details of this Announcement
             </h2>
 
-            <div className="max-w-5xl mx-auto px-3">
-                <div className="bg-white rounded-xl shadow-md overflow-hidden">
+            <div className="max-w-6xl mx-auto px-3">
+                <div className="bg-white rounded-xl shadow-lg overflow-hidden">
                     {/* Header Section */}
-                    <div className={`p-5 border-b ${priorityBadge.bg}`}>
+                    <div className={`p-5 md:p-7 border-b ${priorityBadge.bg}`}>
                         <h1 className="text-xl md:text-2xl font-bold mb-2 leading-tight">
                             {announcement.announcement_title}
                         </h1>
@@ -149,7 +149,7 @@ const AnnouncementDetails = () => {
                     </div>
 
                     {/* Content Section */}
-                    <div className="p-5">
+                    <div className="p-5 md:p-7">
                         <div className="prose max-w-none">
                             <h4>Announcement Details:</h4>
                             <div className="whitespace-pre-line leading-relaxed text-gray-800">
