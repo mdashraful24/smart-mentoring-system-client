@@ -113,7 +113,7 @@ const StudentMonitoring = () => {
             </h2>
 
             <div className='px-3 lg:px-4'>
-                <div className="mb-4">
+                <div className="mb-7">
                     {/* Header with breadcrumb and actions */}
                     <nav className='hidden md:block mb-4'>
                         <div className="flex items-center text-sm font-medium">
@@ -130,7 +130,7 @@ const StudentMonitoring = () => {
                     </nav>
 
                     {/* Buttons */}
-                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-7">
+                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
@@ -205,7 +205,7 @@ const StudentMonitoring = () => {
 
                     <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                         <div className='flex flex-col sm:flex-row md:items-center gap-0.5 md:gap-5'>
-                            <div className="flex items-center gap-5">
+                            <div className="flex justify-center items-center gap-5">
                                 <div className="flex-shrink-0 h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
                                     {combinedData.image_url ? (
                                         <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
@@ -230,7 +230,7 @@ const StudentMonitoring = () => {
                                         ? `${combinedData.first_name} ${combinedData.last_name}`
                                         : displayData(combinedData.name)}
                                 </h1>
-                                <div className="flex flex-wrap gap-2 mt-1 text-sm font-medium">
+                                <div className="flex flex-wrap justify-center gap-2 mt-1 text-sm font-medium">
                                     <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full bg-blue-100">
                                         ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>

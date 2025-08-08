@@ -8,7 +8,7 @@ import { AuthContext } from '../../../Providers/AuthProviders';
 import StuNextMeetings from './StuNextMeetings/StuNextMeetings';
 
 const AdvisorAccess = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosPublic();
     const [activeTab, setActiveTab] = useState('mentoring');
@@ -87,8 +87,8 @@ const AdvisorAccess = () => {
 
             <div className='px-3 lg:px-4'>
                 {isLoading ? (
-                    <div className="flex flex-col items-center justify-center h-screen py-40">
-                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+                    <div className="flex flex-col items-center justify-center py-64 lg:py-80">
+                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                     </div>
                 ) : isError ? (
                     <div className="flex justify-center items-center py-20">

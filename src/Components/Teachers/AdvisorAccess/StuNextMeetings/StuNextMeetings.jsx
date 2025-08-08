@@ -73,45 +73,135 @@ const StuNextMeetings = () => {
                 title: 'Error!',
                 text: 'Please enter a valid meeting title',
                 icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#dc2626',
+                backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(248,113,113,0.1)
+                no-repeat
+                center top
+            `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                    bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                    shadow-md hover:shadow-lg transition-all duration-300
+                `,
+                }
             });
             return;
         }
 
         const meetingData = {
-            last_meet_title: selectedMeeting.title,
+            last_meet_title: selectedMeeting.last_meet_title,
             student_id: selectedMeeting.student_id,
-            student_semester: selectedMeeting.semester,
-            last_meet_reason: selectedMeeting.reason,
+            student_semester: selectedMeeting.student_semester,
+            last_meet_reason: selectedMeeting.last_meet_reason,
             next_meeting_date: data.next_meeting_date,
             mentor_id: user?.user_id,
             mentor_name: `${user?.first_name} ${user?.last_name}`,
             mentor_email: user?.email
         };
 
+        // Store the interval ID to clear it later
+        let loadingInterval;
+
         try {
+            const loadingSwal = Swal.fire({
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Scheduling Meeting<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                html: 'Please wait while we schedule the meeting details.',
+                icon: 'info',
+                iconColor: '#0d9488',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    htmlContainer: 'text-base text-gray-700',
+                },
+                didOpen: () => {
+                    const dotSpan = document.querySelector('.dot-animate');
+                    if (!dotSpan) return;
+                    let dots = 1;
+                    loadingInterval = setInterval(() => {
+                        dots = (dots % 3) + 1;
+                        dotSpan.textContent = '.'.repeat(dots);
+                    }, 400);
+                }
+            });
+
+            // Make the API call
             await axiosSecure.post('/student-next-meetings', meetingData);
             await refetchNextMeetings();
+
+            await loadingSwal.close();
+
+            // Clear the interval
+            if (loadingInterval) clearInterval(loadingInterval);
+
+            // Show success message
+            await Swal.fire({
+                title: "Success!",
+                text: "Next meeting scheduled successfully!",
+                icon: "success",
+                iconColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 1500,
+                backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-800',
+                    htmlContainer: 'text-base text-gray-700',
+                }
+            });
+
             reset();
             setSelectedMeeting(null);
             setMeetingTitleInput("");
-
-            Swal.fire({
-                title: 'Success!',
-                text: 'Next meeting scheduled successfully!',
-                icon: 'success',
-                confirmButtonText: 'OK',
-                confirmButtonColor: '#0d9488',
-            });
         } catch (error) {
+            // Clear the interval if it exists
+            if (loadingInterval) clearInterval(loadingInterval);
+
             console.error("Error submitting meeting:", error);
             Swal.fire({
                 title: 'Error!',
                 text: error.response?.data?.error || "Failed to schedule next meeting",
                 icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#dc2626',
+                backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(248,113,113,0.1)
+                no-repeat
+                center top
+            `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                    bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                    shadow-md hover:shadow-lg transition-all duration-300
+                `,
+                }
             });
         }
     };
@@ -121,192 +211,192 @@ const StuNextMeetings = () => {
     };
 
     return (
-        <div>
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-                {/* Form Section */}
-                <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                    <div className="flex items-center gap-3 mb-5">
-                        <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
-                        <h3 className="text-xl font-bold">
-                            Next Meeting Details
-                        </h3>
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            {/* Form Section */}
+            <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start">
+                <div className="flex items-center gap-3 mb-5">
+                    <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
+                    <h3 className="text-xl font-bold">
+                        Next Meeting Details
+                    </h3>
+                </div>
+
+                <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                    {/* Meeting Title */}
+                    <div className="relative">
+                        <label className="block text-sm font-semibold mb-1">
+                            Last Meeting Title <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                            {...register("last_meet_title", { required: "Meeting title is required" })}
+                            id="last_meet_title"
+                            type="text"
+                            className={`w-full py-1 border-0 border-b-2 placeholder:text-gray-500 ${errors.last_meet_title
+                                ? "border-red-500"
+                                : focusedFields.title
+                                    ? "border-teal-500"
+                                    : "border-gray-500"
+                                } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
+                            placeholder="Type meeting title"
+                            value={meetingTitleInput}
+                            onChange={(e) => {
+                                setMeetingTitleInput(e.target.value);
+                                setValue("last_meet_title", e.target.value);
+                            }}
+                        />
+                        {errors.last_meet_title && (
+                            <p className="mt-1 text-sm text-red-600">{errors.last_meet_title.message}</p>
+                        )}
                     </div>
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-                        {/* Meeting Title */}
+                    {/* Display meeting details or loading state */}
+                    <div className="mt-4 text-sm">
+                        {isLoadingMeetingInfo ? (
+                            <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-r-4 border-teal-700 flex items-center justify-center">
+                                <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-700"></div>
+                                <span className="ml-2">Searching for meeting...</span>
+                            </div>
+                        ) : meetingInfo ? (
+                            <div className="p-4 bg-teal-50 rounded-lg border border-teal-100">
+                                <h3 className="font-bold text-teal-800 mb-3 flex items-center gap-2">
+                                    <FaUserGraduate /> Meeting Details
+                                </h3>
+                                <div className="space-y-2">
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt>Student ID:</dt>
+                                        <dd className="font-semibold">{meetingInfo.student_id}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt>Semester:</dt>
+                                        <dd className="font-semibold">{meetingInfo.student_semester || 'N/A'}</dd>
+                                    </div>
+                                    <div className='grid grid-cols-2 gap-3'>
+                                        <dt>Reason:</dt>
+                                        <dd className="font-semibold">{meetingInfo.last_meet_reason || 'N/A'}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : meetingTitleInput && meetingTitleInput.length >= 3 ? (
+                            <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 mt-5 rounded">
+                                <p >No meeting found with this title</p>
+                            </div>
+                        ) : null}
+                    </div>
+
+                    {/* Next Meeting Date */}
+                    <div className="relative">
+                        <label className="block text-sm font-semibold mb-1">
+                            Next Meeting Date <span className="text-red-500">*</span>
+                        </label>
                         <div className="relative">
-                            <label className="block text-sm font-semibold mb-1">
-                                Last Meeting Title <span className="text-red-500">*</span>
-                            </label>
                             <input
-                                {...register("last_meet_title", { required: "Meeting title is required" })}
-                                id="last_meet_title"
-                                type="text"
-                                className={`w-full py-1 border-0 border-b-2 placeholder:text-gray-500 ${errors.last_meet_title
+                                {...register("next_meeting_date", { required: "Meeting date is required" })}
+                                id="next_meeting_date"
+                                type="date"
+                                className={`w-full pl-7 py-1 border-0 border-b-2 ${errors.next_meeting_date
                                     ? "border-red-500"
                                     : focusedFields.title
                                         ? "border-teal-500"
                                         : "border-gray-500"
                                     } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
-                                placeholder="Type meeting title"
-                                value={meetingTitleInput}
-                                onChange={(e) => {
-                                    setMeetingTitleInput(e.target.value);
-                                    setValue("last_meet_title", e.target.value);
-                                }}
                             />
-                            {errors.last_meet_title && (
-                                <p className="mt-1 text-sm text-red-600">{errors.last_meet_title.message}</p>
-                            )}
+                            <FaCalendarAlt className="absolute left-0 top-2.5 text-gray-500" />
                         </div>
-
-                        {/* Display meeting details or loading state */}
-                        <div className="mt-4 text-sm">
-                            {isLoadingMeetingInfo ? (
-                                <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-r-4 border-teal-700 flex items-center justify-center">
-                                    <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-700"></div>
-                                    <span className="ml-2">Searching for meeting...</span>
-                                </div>
-                            ) : meetingInfo ? (
-                                <div className="p-4 bg-teal-50 rounded-lg border border-teal-100">
-                                    <h3 className="font-bold text-teal-800 mb-3 flex items-center gap-2">
-                                        <FaUserGraduate /> Meeting Details
-                                    </h3>
-                                    <div className="space-y-2">
-                                        <div className='grid grid-cols-2 gap-3'>
-                                            <dt>Student ID:</dt>
-                                            <dd className="font-semibold">{meetingInfo.student_id}</dd>
-                                        </div>
-                                        <div className='grid grid-cols-2 gap-3'>
-                                            <dt>Semester:</dt>
-                                            <dd className="font-semibold">{meetingInfo.student_semester || 'N/A'}</dd>
-                                        </div>
-                                        <div className='grid grid-cols-2 gap-3'>
-                                            <dt>Reason:</dt>
-                                            <dd className="font-semibold">{meetingInfo.last_meet_reason || 'N/A'}</dd>
-                                        </div>
-                                    </div>
-                                </div>
-                            ) : meetingTitleInput && meetingTitleInput.length >= 3 ? (
-                                <div className="bg-red-50 border-l-4 border-red-500 text-red-700 p-3 mt-5 rounded">
-                                    <p >No meeting found with this title</p>
-                                </div>
-                            ) : null}
-                        </div>
-
-                        {/* Next Meeting Date */}
-                        <div className="relative">
-                            <label className="block text-sm font-semibold mb-1">
-                                Next Meeting Date <span className="text-red-500">*</span>
-                            </label>
-                            <div className="relative">
-                                <input
-                                    {...register("next_meeting_date", { required: "Meeting date is required" })}
-                                    id="next_meeting_date"
-                                    type="date"
-                                    className={`w-full pl-7 py-1 border-0 border-b-2 ${errors.next_meeting_date
-                                        ? "border-red-500"
-                                        : focusedFields.title
-                                            ? "border-teal-500"
-                                            : "border-gray-500"
-                                        } focus:outline-none focus:ring-0 focus:border-teal-500 bg-transparent`}
-                                />
-                                <FaCalendarAlt className="absolute left-0 top-2.5 text-gray-500" />
-                            </div>
-                            {errors.next_meeting_date && (
-                                <p className="mt-1 text-sm text-red-600">{errors.next_meeting_date.message}</p>
-                            )}
-                        </div>
-
-                        {/* Form Actions */}
-                        <div className="flex justify-between gap-4 pt-5">
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    reset();
-                                    setSelectedMeeting(null);
-                                    setMeetingTitleInput("");
-                                }}
-                                className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={!selectedMeeting}
-                                className={`px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white ${selectedMeeting ? 'bg-teal-600 hover:bg-teal-700' : 'bg-gray-400 cursor-not-allowed'} focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100`}
-                            >
-                                Schedule Meeting
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
-                {/* Table Section */}
-                <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
-                            <h3 className="text-xl font-bold">
-                                Next Meetings List
-                            </h3>
-                        </div>
-
-                        {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
-                            <div className="relative w-full">
-                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <FaSearch className="text-gray-500" />
-                                </div>
-                                <input
-                                    type="text"
-                                    placeholder="Search by ID or meetings Title"
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                />
-                                {searchTerm && (
-                                    <button
-                                        onClick={() => setSearchTerm("")}
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                                    >
-                                        <FaTimes className="text-gray-400 hover:text-gray-600" />
-                                    </button>
-                                )}
-                            </div>
-                        </div>
+                        {errors.next_meeting_date && (
+                            <p className="mt-1 text-sm text-red-600">{errors.next_meeting_date.message}</p>
+                        )}
                     </div>
 
-                    {isLoadingNextMeetings ? (
-                        <div className="flex justify-center items-center h-96">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
-                        </div>
-                    ) : filteredNextMeetings.length === 0 ? (
-                        <div className="text-center py-12">
-                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                            </svg>
-                            <h4 className="mt-2 text-lg font-medium text-gray-900">
-                                {searchTerm
-                                    ? "No meetings match your search"
-                                    : "No next meetings scheduled"}
-                            </h4>
-                            <p className="mt-1">
-                                {searchTerm
-                                    ? "Try adjusting your search"
-                                    : "Schedule a new meeting to get started"}
-                            </p>
+                    {/* Form Actions */}
+                    <div className="flex justify-between gap-4 pt-5">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                reset();
+                                setSelectedMeeting(null);
+                                setMeetingTitleInput("");
+                            }}
+                            className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={!selectedMeeting}
+                            className={`px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white ${selectedMeeting ? 'bg-teal-600 hover:bg-teal-700' : 'bg-gray-400 cursor-not-allowed'} focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100`}
+                        >
+                            Schedule Meeting
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {/* Table Section */}
+            <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
+                        <h3 className="text-xl font-bold">
+                            Next Meetings List
+                        </h3>
+                    </div>
+
+                    {/* Search Box */}
+                    <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className="relative w-full">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <FaSearch className="text-gray-500" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Search by ID or meetings Title"
+                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
-                                    className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
                                 >
-                                    Clear Search
+                                    <FaTimes className="text-gray-400 hover:text-gray-600" />
                                 </button>
                             )}
                         </div>
-                    ) : (
-                        <div className="overflow-y-auto">
+                    </div>
+                </div>
+
+                {isLoadingNextMeetings ? (
+                    <div className="flex justify-center items-center py-40">
+                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                    </div>
+                ) : filteredNextMeetings.length === 0 ? (
+                    <div className="text-center py-12">
+                        <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                        <h4 className="mt-2 text-lg font-medium text-gray-900">
+                            {searchTerm
+                                ? "No meetings match your search"
+                                : "No next meetings scheduled"}
+                        </h4>
+                        <p className="mt-1">
+                            {searchTerm
+                                ? "Try adjusting your search"
+                                : "Schedule a new meeting to get started"}
+                        </p>
+                        {searchTerm && (
+                            <button
+                                onClick={() => setSearchTerm("")}
+                                className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                            >
+                                Clear Search
+                            </button>
+                        )}
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <div className="max-h-[540px] overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
                                 <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
@@ -314,7 +404,7 @@ const StuNextMeetings = () => {
                                         <th className="px-6 py-3">Student ID</th>
                                         <th className="px-6 py-3">Semester</th>
                                         <th className="px-6 py-3">Mentor</th>
-                                        <th className="px-6 py-3">Last Meeting Title</th>
+                                        <th className="px-6 py-3">Last Meeting</th>
                                         <th className="px-6 py-3">Next Meeting</th>
                                     </tr>
                                 </thead>
@@ -333,10 +423,10 @@ const StuNextMeetings = () => {
                                                 <td className="px-6 py-3 text-teal-800 font-semibold whitespace-nowrap">{meeting.student_id}</td>
                                                 <td className="px-6 py-3 whitespace-nowrap">{meeting.student_semester}</td>
                                                 <td className="px-6 py-3">
-                                                    <span className="line-clamp-1">{meeting.mentor_name}</span>
+                                                    <span className="w-40 line-clamp-1">{meeting.mentor_name}</span>
                                                 </td>
                                                 <td className="px-6 py-3">
-                                                    <span className="line-clamp-1">{meeting.last_meet_title}</span>
+                                                    <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
                                                 </td>
                                                 <td className="px-6 py-3 whitespace-nowrap">
                                                     {new Date(meeting.next_meeting_date).toLocaleDateString()}
@@ -379,8 +469,8 @@ const StuNextMeetings = () => {
                                 </tbody>
                             </table>
                         </div>
-                    )}
-                </div>
+                    </div>
+                )}
             </div>
         </div>
     );
