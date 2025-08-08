@@ -39,21 +39,53 @@ const AnnouncementEdit = () => {
             queryClient.invalidateQueries(['announcement', id]);
             queryClient.invalidateQueries(['announcer-announcements']);
             Swal.fire({
-                title: 'Success!',
-                text: 'Announcement updated successfully',
-                icon: 'success',
-                confirmButtonColor: '#0d9488',
+                title: "Success!",
+                text: "Announcement updated successfully.",
+                icon: "success",
+                iconColor: '#0d9488',
+                showConfirmButton: false,
                 timer: 2000,
-                timerProgressBar: true,
+                backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(16,185,129,0.1)
+                            no-repeat
+                            center top
+                        `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-800',
+                    htmlContainer: 'text-base text-gray-700',
+                },
+                // timerProgressBar: true,
                 didClose: () => navigate('/announcements-list')
             });
         },
-        onError: error => Swal.fire({
-            title: 'Error!',
-            text: error.response?.data?.message || 'Failed to update announcement',
-            icon: 'error',
-            confirmButtonColor: '#0d9488'
-        })
+        onError: error =>
+            Swal.fire({
+                title: 'Error!',
+                text: error?.response?.data?.message || 'Failed to update announcement',
+                icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK',
+                backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(248,113,113,0.1)
+                            no-repeat
+                            center top
+                        `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-800',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                                    bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                    shadow-md hover:shadow-lg transition-all duration-300
+                                `,
+                }
+            })
     });
 
     const onSubmit = async (data) => {
@@ -64,24 +96,58 @@ const AnnouncementEdit = () => {
             data.priority !== announcement.priority;
 
         if (!hasChanges) {
-            // Show warning modal if no changes
             Swal.fire({
                 title: 'No Changes Detected',
-                text: 'You haven\'t made any changes to this announcement.',
+                text: "You haven\'t made any changes to this announcement",
                 icon: 'warning',
-                confirmButtonColor: '#0d9488',
-                confirmButtonText: 'OK'
+                iconColor: '#d97706',
+                confirmButtonText: 'OK',
+                backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(251,191,36,0.1)
+                            no-repeat
+                            center top
+                        `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-amber-800',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                                    bg-amber-600 text-white font-medium py-2 px-4 rounded-md
+                                    shadow-md hover:shadow-lg transition-all duration-300
+                                `,
+                }
             });
             return;
         }
 
-        // Show loading modal if there are changes
         Swal.fire({
-            title: 'Updating...',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
             html: 'Please wait while we update your announcement',
+            icon: 'info',
+            iconColor: '#0d9488',
             allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-75 md:scale-100',
+                htmlContainer: 'text-base text-gray-700',
+            },
             didOpen: () => {
-                Swal.showLoading();
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
             }
         });
 

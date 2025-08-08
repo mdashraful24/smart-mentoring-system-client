@@ -18,13 +18,11 @@ const AnnouncementsList = () => {
     const [expandedRow, setExpandedRow] = useState(null);
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [sortConfig, setSortConfig] = useState({
-        key: 'created_at',
-        key: 'updated_at',
+        key: 'recent_date',
         direction: 'desc'
     });
     const navigate = useNavigate();
 
-    // Fetch all announcements without any filters
     const { data: allAnnouncements = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['announcer-announcements', user?.email],
         queryFn: async () => {
@@ -34,7 +32,7 @@ const AnnouncementsList = () => {
         enabled: !!user?.email,
     });
 
-    // Handle sorting
+    // table 'th' sorting
     const requestSort = (key) => {
         let direction = 'asc';
         if (sortConfig.key === key && sortConfig.direction === 'asc') {
@@ -43,31 +41,26 @@ const AnnouncementsList = () => {
         setSortConfig({ key, direction });
     };
 
-    // Apply sorting, filtering, and search
     const announcements = useMemo(() => {
         let filteredAnnouncements = [...allAnnouncements];
 
-        // Apply priority filter
         if (priorityFilter) {
             filteredAnnouncements = filteredAnnouncements.filter(
                 announcement => announcement.priority === priorityFilter
             );
         }
 
-        // Apply search term
         if (searchTerm) {
             const term = searchTerm.toLowerCase();
             filteredAnnouncements = filteredAnnouncements.filter(announcement =>
                 announcement.announcement_title.toLowerCase().includes(term) ||
                 announcement.announcement_text.toLowerCase().includes(term) ||
                 announcement.priority.toLowerCase().includes(term)
-            )
+            );
         }
 
-        // Apply sorting
         if (sortConfig.key) {
             filteredAnnouncements.sort((a, b) => {
-                // Special case for priority sorting
                 if (sortConfig.key === 'priority') {
                     const priorityOrder = { 'urgent': 1, 'high': 2, 'normal': 3 };
                     const aPriority = priorityOrder[a.priority] || 4;
@@ -82,7 +75,20 @@ const AnnouncementsList = () => {
                     return 0;
                 }
 
-                // Special case for date fields
+                if (sortConfig.key === 'recent_date') {
+                    const aCreated = new Date(a.created_at);
+                    const aUpdated = new Date(a.updated_at);
+                    const aRecent = aCreated > aUpdated ? aCreated : aUpdated;
+
+                    const bCreated = new Date(b.created_at);
+                    const bUpdated = new Date(b.updated_at);
+                    const bRecent = bCreated > bUpdated ? bCreated : bUpdated;
+
+                    return sortConfig.direction === 'asc'
+                        ? aRecent - bRecent
+                        : bRecent - aRecent;
+                }
+
                 if (sortConfig.key === 'created_at' || sortConfig.key === 'updated_at') {
                     const dateA = new Date(a[sortConfig.key]);
                     const dateB = new Date(b[sortConfig.key]);
@@ -91,7 +97,6 @@ const AnnouncementsList = () => {
                         : dateB - dateA;
                 }
 
-                // Default sorting for other fields
                 if (a[sortConfig.key] < b[sortConfig.key]) {
                     return sortConfig.direction === 'asc' ? -1 : 1;
                 }
@@ -106,7 +111,6 @@ const AnnouncementsList = () => {
     }, [allAnnouncements, priorityFilter, searchTerm, sortConfig]);
 
     const handleDelete = async (id) => {
-        // Show confirmation dialog
         const confirmResult = await Swal.fire({
             title: 'Are you sure?',
             text: "You won't be able to revert this!",
@@ -117,86 +121,122 @@ const AnnouncementsList = () => {
             cancelButtonColor: '#d33',
             confirmButtonText: 'Yes, delete it!',
             backdrop: `
-                        url("/images/confetti-teal.svg")
-                        rgba(16,185,129,0.1)
-                        no-repeat
-                        center top
-                        `,
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                title: 'text-2xl font-bold text-teal-800',
+                icon: 'scale-75 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-800',
                 htmlContainer: 'text-base',
                 confirmButton: `
-                                bg-gradient-to-r from-teal-600 to-teal-500
-                                text-white font-medium py-2 px-4 rounded-md
-                                shadow-md hover:shadow-lg transition-all duration-300
-                            `,
+                    bg-gradient-to-r from-teal-600 to-teal-500
+                    text-white font-medium py-2 px-4 rounded-md
+                    shadow-md hover:shadow-lg transition-all duration-300
+                `,
                 cancelButton: `
-                                py-2 px-4 rounded-md transition-colors
-                            `
+                    py-2 px-4 rounded-md transition-colors
+                `
             },
         });
 
         if (confirmResult.isConfirmed) {
-            // Show loading modal
             Swal.fire({
-                title: 'Deleting...',
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Deleting<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
                 html: 'Please wait while we delete your announcement',
+                icon: 'info',
+                iconColor: '#0d9488',
                 allowOutsideClick: false,
+                showConfirmButton: false,
+                backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(16,185,129,0.1)
+                            no-repeat
+                            center top
+                        `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    htmlContainer: 'text-base text-gray-700',
+                },
                 didOpen: () => {
-                    Swal.showLoading();
+                    const dotSpan = document.querySelector('.dot-animate');
+                    if (!dotSpan) return;
+                    let dots = 1;
+                    setInterval(() => {
+                        dots = (dots % 3) + 1;
+                        dotSpan.textContent = '.'.repeat(dots);
+                    }, 400);
                 }
             });
 
             try {
-                // Make DELETE request
                 await axiosSecure.delete(`/announcements/${id}`);
-
-                // Close loading modal
                 Swal.close();
+                await Swal.fire({
+                    title: "Deleted!",
+                    text: "Your announcement has been deleted.",
+                    icon: "success",
+                    iconColor: '#0d9488',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    backdrop: `
+                                url("/images/confetti-teal.svg")
+                                rgba(16,185,129,0.1)
+                                no-repeat
+                                center top
+                            `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-teal-800',
+                        htmlContainer: 'text-base text-gray-700',
+                    }
+                });
 
-                // Show success message
-                await Swal.fire(
-                    'Deleted!',
-                    'Your announcement has been deleted.',
-                    'success'
-                );
-
-                // Refresh data
                 refetch();
             } catch (error) {
-                // Close loading modal
-                Swal.close();
-
-                // Show error message
-                await Swal.fire(
-                    'Error!',
-                    error.response?.data?.message || 'Failed to delete announcement',
-                    'error'
-                );
+                // Swal.close();
+                await Swal.fire({
+                    title: 'Error!',
+                    text: error?.response?.data?.message || 'Failed to delete announcement',
+                    icon: 'error',
+                    iconColor: '#d33',
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'OK',
+                    backdrop: `
+                                url("/images/confetti-teal.svg")
+                                rgba(248,113,113,0.1)
+                                no-repeat
+                                center top
+                            `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-red-800',
+                        htmlContainer: 'text-base text-gray-700',
+                        confirmButton: `
+                                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                        shadow-md hover:shadow-lg transition-all duration-300
+                                    `,
+                    }
+                });
             }
         }
     };
 
-    // Toggle row expansion
     const toggleRowExpansion = (id) => {
         setExpandedRow(expandedRow === id ? null : id);
     };
 
-    // Priority options for filter dropdown
     const priorityOptions = ["urgent", "high", "normal"];
 
-    // Clear all filters
     const clearFilters = () => {
         setSearchTerm("");
         setPriorityFilter("");
     };
-
-    // // Sort indicator component
-    // const SortIndicator = ({ sortKey }) => {
-    //     if (sortConfig.key !== sortKey) return <FaSort className="text-gray-300" />;
-    //     return sortConfig.direction === 'asc' ? <FaSortUp /> : <FaSortDown />;
-    // };
 
     return (
         <div className='pt-20 pb-8 bg-gray-50 min-h-screen'>
@@ -215,7 +255,6 @@ const AnnouncementsList = () => {
                         </div>
 
                         <div className="flex flex-col md:flex-row justify-end items-center gap-5 w-full lg:w-5/12">
-                            {/* Priority Filter Dropdown */}
                             <div className="w-full md:w-4/12 lg:w-48">
                                 <div className="relative font-medium">
                                     <button
@@ -263,7 +302,6 @@ const AnnouncementsList = () => {
                                 </div>
                             </div>
 
-                            {/* Search Box */}
                             <div className="w-full md:w-8/12 lg:w-6/12">
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -326,7 +364,7 @@ const AnnouncementsList = () => {
                             )}
                         </div>
                     ) : (
-                        <div className="max-h-[800px] overflow-y-auto">
+                        <div className="max-h-[500px] md:max-h-[560px] lg:max-h-[700px] overflow-y-auto">
                             <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-teal-800 text-sm text-left text-white font-medium uppercase tracking-wider">
                                     <tr>
