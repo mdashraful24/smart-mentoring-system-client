@@ -52,9 +52,16 @@ const Navbar = () => {
             </button>
           )}
 
-          <a href="/" className="text-xl font-semibold hover:text-teal-300 transition-colors">
-            <span className="hidden md:inline">Smart Monitoring System</span>
-          </a>
+          {!user ? (
+            <span className="text-xl font-semibold">Smart Monitoring System</span>
+          ) : (
+            <a
+              href="/"
+              className="text-xl font-semibold hover:text-teal-300 transition-colors"
+            >
+              <span className="hidden md:inline">Smart Monitoring System</span>
+            </a>
+          )}
           <p className="md:hidden text-xl font-semibold">SMS</p>
         </div>
 
