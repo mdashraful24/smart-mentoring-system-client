@@ -214,17 +214,8 @@ const AdvisorAccess = () => {
                                                             <td className="px-6 py-3">{index + 1}</td>
                                                             <td className="px-6 py-3 text-teal-800 font-semibold">{student.user_id}</td>
                                                             <td className="px-6 py-3">{student.first_name} {student.last_name}</td>
-                                                            <td className="px-6 py-3">
-                                                                <a href={`mailto:${student.email}`} className="text-blue-700 font-medium hover:underline">
-                                                                    {student.email}
-                                                                </a>
-                                                            </td>
-                                                            <td className="px-6 py-3">
-                                                                <a href={`tel:${student.phone_number}`}
-                                                                    className="text-blue-600 font-medium hover:underline">
-                                                                    {student.phone_number}
-                                                                </a>
-                                                            </td>
+                                                            <td className="px-6 py-3">{student.email}</td>
+                                                            <td className="px-6 py-3">{student.phone_number}</td>
                                                             <td className="px-6 py-3">{student.semester}</td>
                                                             <td className="px-6 py-3">{student.cgpa || 'N/A'}</td>
                                                             <td className="px-6 py-3">{student.coursetoken || 'N/A'}</td>
