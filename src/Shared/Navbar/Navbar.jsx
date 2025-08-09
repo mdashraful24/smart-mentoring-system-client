@@ -53,7 +53,7 @@ const Navbar = () => {
           )}
 
           {!user ? (
-            <span className="text-xl font-semibold">Smart Monitoring System</span>
+            <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
           ) : (
             <a
               href="/"
@@ -62,7 +62,7 @@ const Navbar = () => {
               <span className="hidden md:inline">Smart Monitoring System</span>
             </a>
           )}
-          <p className="md:hidden text-xl font-semibold">SMS</p>
+          <p className="block md:hidden text-xl font-semibold">SMS</p>
         </div>
 
         {/* Right Contents */}
@@ -88,8 +88,8 @@ const Navbar = () => {
                   }}
                 />
               )}
-              <span className="md:text-lg">
-                {user?.first_name} {user?.last_name}
+              <span className="flex gap-1 md:text-lg">
+                {user?.first_name} <span className="hidden md:block">{user?.last_name}</span>
               </span>
             </div>
           ) : (
