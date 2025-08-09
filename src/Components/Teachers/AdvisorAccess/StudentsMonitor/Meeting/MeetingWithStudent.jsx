@@ -5,12 +5,14 @@ import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import useAuth from "../../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 
 const MeetingWithStudent = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
+    const { user } = useAuth();
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
@@ -218,6 +220,14 @@ const MeetingWithStudent = () => {
             formData.append('studentId', studentId);
             formData.append('studentEmail', studentData?.email);
             formData.append('studentName', `${studentData?.first_name} ${studentData?.last_name}`);
+
+            // Add mentor information
+            formData.append('mentorId', user?.user_id);
+            formData.append('mentorName', `${user?.first_name} ${user?.last_name}`);
+            formData.append('mentorEmail', user?.email);
+            formData.append('mentorPhone', user?.phone_number);
+            formData.append('mentorDepartment', user?.department);
+            formData.append('mentorDesignation', user?.designation);
 
             if (selectedFile) {
                 formData.append('file', selectedFile);
