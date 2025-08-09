@@ -23,12 +23,25 @@ const NewsMarquee = () => {
         retry: 2
     });
 
-    // Filter announcements based on user role
+    // Filter announcements based on user role and sort by most recent timestamp (created_at or updated_at)
     const announcements = Array.isArray(data)
         ? (user?.role === 'teacher'
             ? data.filter(ann => ann.announcer_role === 'teacher')
             : data.filter(ann => ann.announcer_role !== 'teacher')
-        ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        ).sort((a, b) => {
+            // Get the most recent timestamp for each announcement
+            const aRecent = new Date(Math.max(
+                new Date(a.created_at).getTime(),
+                new Date(a.updated_at || 0).getTime()
+            ));
+            const bRecent = new Date(Math.max(
+                new Date(b.created_at).getTime(),
+                new Date(b.updated_at || 0).getTime()
+            ));
+
+            // Sort in descending order (newest first)
+            return bRecent - aRecent;
+        })
         : [];
 
     const handleAnnouncementClick = (announcementId) => {
@@ -79,6 +92,7 @@ const NewsMarquee = () => {
                         )}
                     </span>
                 ))}
+                <span>•</span>
             </Marquee>
         </div>
     );
