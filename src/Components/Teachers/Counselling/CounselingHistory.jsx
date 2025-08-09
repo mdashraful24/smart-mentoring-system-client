@@ -325,7 +325,7 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
                                     {/* <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
-                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.request_date), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
                               </div>
@@ -369,7 +369,7 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
                                     {/* <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
-                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.request_date), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
                               </div>
