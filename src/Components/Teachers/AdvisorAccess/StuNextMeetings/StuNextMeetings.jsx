@@ -34,14 +34,19 @@ const StuNextMeetings = () => {
 
     // Fetch meeting info based on title input using React Query
     const { data: meetingInfo, isLoading: isLoadingMeetingInfo } = useQuery({
-        queryKey: ['meeting-info', meetingTitleInput],
+        queryKey: ['meeting-info', meetingTitleInput, user?.email],
         queryFn: async () => {
-            if (meetingTitleInput && meetingTitleInput.length >= 0) {
-                const res = await axiosSecure.get(`/student-next-meetings/${meetingTitleInput}`);
+            if (meetingTitleInput && meetingTitleInput.length >= 3 && user?.email) {
+                const res = await axiosSecure.get(`/student-next-meetings/previous/${meetingTitleInput}`, {
+                    params: {
+                        mentor_email: user.email
+                    }
+                });
                 return res.data?.[0] || null;
             }
             return null;
-        }
+        },
+        enabled: !!user?.email
     });
 
     // Update selected meeting when meetingInfo changes
@@ -49,13 +54,15 @@ const StuNextMeetings = () => {
         setSelectedMeeting(meetingInfo);
     }, [meetingInfo]);
 
-    // Fetch next meetings data
+    // Fetch next meetings data for the logged-in mentor
     const { data: nextMeetings = [], isLoading: isLoadingNextMeetings, refetch: refetchNextMeetings } = useQuery({
-        queryKey: ['student-next-meetings'],
+        queryKey: ['student-next-meetings', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get('/student-next-meetings');
+            if (!user?.email) return [];
+            const res = await axiosSecure.get(`/student-next-meetings/list/${user.email}`);
             return res.data;
-        }
+        },
+        enabled: !!user?.email
     });
 
     // Filter next meetings based on search term
@@ -98,10 +105,12 @@ const StuNextMeetings = () => {
         }
 
         const meetingData = {
-            last_meet_title: selectedMeeting.last_meet_title,
+            last_meet_title: selectedMeeting.title,
             student_id: selectedMeeting.student_id,
-            student_semester: selectedMeeting.student_semester,
-            last_meet_reason: selectedMeeting.last_meet_reason,
+            student_name: selectedMeeting.student_name,
+            student_email: selectedMeeting.student_email,
+            student_semester: selectedMeeting.semester,
+            last_meet_reason: selectedMeeting.reason,
             next_meeting_date: data.next_meeting_date,
             mentor_id: user?.user_id,
             mentor_name: `${user?.first_name} ${user?.last_name}`,
@@ -142,7 +151,7 @@ const StuNextMeetings = () => {
             });
 
             // Make the API call
-            await axiosSecure.post('/student-next-meetings', meetingData);
+            await axiosSecure.post('/student-next-meetings/schedule', meetingData);
             await refetchNextMeetings();
 
             await loadingSwal.close();
@@ -265,15 +274,15 @@ const StuNextMeetings = () => {
                                 <div className="space-y-2">
                                     <div className='grid grid-cols-2 gap-3'>
                                         <dt>Student ID:</dt>
-                                        <dd className="font-semibold">{meetingInfo.student_id}</dd>
+                                        <dd className="font-medium">{meetingInfo.student_id}</dd>
                                     </div>
                                     <div className='grid grid-cols-2 gap-3'>
                                         <dt>Semester:</dt>
-                                        <dd className="font-semibold">{meetingInfo.student_semester || 'N/A'}</dd>
+                                        <dd className="font-medium">{meetingInfo.semester || 'N/A'}</dd>
                                     </div>
                                     <div className='grid grid-cols-2 gap-3'>
                                         <dt>Reason:</dt>
-                                        <dd className="font-semibold">{meetingInfo.last_meet_reason || 'N/A'}</dd>
+                                        <dd className="font-medium">{meetingInfo.reason || 'N/A'}</dd>
                                     </div>
                                 </div>
                             </div>
@@ -419,17 +428,17 @@ const StuNextMeetings = () => {
                                                     }`}
                                                 onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                             >
-                                                <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                <td className={`px-6 py-2.5 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
                                                     }`}>{index + 1}</td>
-                                                <td className="px-6 py-3 text-teal-800 font-semibold whitespace-nowrap">{meeting.student_id}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.student_semester}</td>
-                                                <td className="px-6 py-3">
+                                                <td className="px-6 py-2.5 text-teal-800 font-semibold whitespace-nowrap">{meeting.student_id}</td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap">{meeting.student_semester}</td>
+                                                <td className="px-6 py-2.5">
                                                     <span className="w-40 line-clamp-1">{meeting.mentor_name}</span>
                                                 </td>
-                                                <td className="px-6 py-3">
+                                                <td className="px-6 py-2.5">
                                                     <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
                                                 </td>
-                                                <td className="px-6 py-3 whitespace-nowrap">
+                                                <td className="px-6 py-2.5 whitespace-nowrap">
                                                     {/* {new Date(meeting.next_meeting_date).toLocaleDateString()} */}
                                                     {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
                                                 </td>
@@ -446,20 +455,20 @@ const StuNextMeetings = () => {
                                                             className="overflow-hidden"
                                                         >
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <div className="space-y-1.5">
+                                                                        <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
                                                                         <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
+                                                                        <p><span className="font-semibold">Student Name:</span> {meeting.student_name}</p>
+                                                                        <p><span className="font-semibold">Student Email:</span> {meeting.student_email}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
-                                                                        <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
-                                                                        <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
-                                                                        <p><span className="font-semibold">Next Meeting Date:</span> {new Date(meeting.next_meeting_date).toLocaleDateString()}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <p><span className="font-semibold">Mentor:</span> {meeting.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Mentor Email:</span> {meeting.mentor_email}</p>
-                                                                        {/* <p><span className="font-semibold">Scheduled On:</span> {new Date(meeting.created_at).toLocaleDateString()}</p> */}
-                                                                        <p><span className="font-semibold">Scheduled On:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy')}</p>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                        <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
+                                                                        <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
+                                                                        <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
+                                                                        {/* <p><span className="font-semibold">Scheduled On:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy')}</p> */}
                                                                     </div>
                                                                 </div>
                                                             </div>
