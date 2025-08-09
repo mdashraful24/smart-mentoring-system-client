@@ -129,11 +129,28 @@ const MeetingWithStudent = () => {
         } catch (error) {
             console.error('Error downloading file:', error);
             Swal.fire({
-                title: 'Download Failed',
+                title: 'Download Failed!',
                 text: 'Could not download the file. Please try again later.',
                 icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#dc2626',
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(248,113,113,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                                bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                shadow-md hover:shadow-lg transition-all duration-300
+                            `,
+                }
             });
         }
     };
@@ -179,10 +196,26 @@ const MeetingWithStudent = () => {
             if (file.size > 5 * 1024 * 1024) {
                 Swal.fire({
                     title: 'File too large',
-                    text: 'Please select a file smaller than 5MB',
-                    icon: 'error',
+                    text: "Please select a file smaller than 5MB",
+                    icon: 'warning',
+                    iconColor: '#d97706',
                     confirmButtonText: 'OK',
-                    confirmButtonColor: '#dc2626',
+                    backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(251,191,36,0.1)
+                            no-repeat
+                            center top
+                        `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-amber-600',
+                        htmlContainer: 'text-base text-gray-700',
+                        confirmButton: `
+                                    bg-amber-600 text-white font-medium py-2 px-4 rounded-md
+                                    shadow-md hover:shadow-lg transition-all duration-300
+                                `,
+                    }
                 });
                 return;
             }
@@ -211,6 +244,36 @@ const MeetingWithStudent = () => {
     // Form submission handler
     const onSubmit = async (data) => {
         setIsSubmitting(true);
+
+        Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Scheduling<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we scheduled meeting',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-75 md:scale-100',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+
         try {
             const formData = new FormData();
             formData.append('title', data.title);
@@ -240,11 +303,24 @@ const MeetingWithStudent = () => {
             });
 
             Swal.fire({
-                title: 'Success!',
-                text: 'Meeting scheduled successfully!',
-                icon: 'success',
-                confirmButtonText: 'OK',
-                confirmButtonColor: '#0d9488',
+                title: "Success!",
+                text: "Meeting scheduled successfully and mail sent to student!",
+                icon: "success",
+                iconColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 1500,
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-600',
+                    htmlContainer: 'text-base text-gray-700',
+                }
             });
 
             queryClient.invalidateQueries(['studentMeetings', studentId]);
@@ -266,8 +342,25 @@ const MeetingWithStudent = () => {
                 title: 'Error!',
                 text: error.response?.data?.error || "Failed to schedule meeting",
                 icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#dc2626',
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(248,113,113,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                                bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                shadow-md hover:shadow-lg transition-all duration-300
+                            `,
+                }
             });
         } finally {
             setIsSubmitting(false);

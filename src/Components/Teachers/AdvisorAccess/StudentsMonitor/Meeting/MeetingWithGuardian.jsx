@@ -180,6 +180,36 @@ const MeetingWithGuardian = () => {
     // Form submission handler
     const onSubmit = async (data) => {
         setIsSubmitting(true);
+
+        Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Scheduling<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we scheduled meeting',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-75 md:scale-100',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+
         try {
             // Get guardian info based on type
             const guardian = data.guardianType !== 'Other' ?
@@ -215,29 +245,72 @@ const MeetingWithGuardian = () => {
                     });
 
                     Swal.fire({
-                        title: 'Success!',
-                        text: 'Meeting scheduled successfully and SMS sent to guardian!',
-                        icon: 'success',
-                        confirmButtonText: 'OK',
-                        confirmButtonColor: '#0d9488',
+                        title: "Success!",
+                        text: "Meeting scheduled successfully and SMS sent to guardian!",
+                        icon: "success",
+                        iconColor: '#0d9488',
+                        showConfirmButton: false,
+                        timer: 1500,
+                        backdrop: `
+                                url("/images/confetti-teal.svg")
+                                rgba(16,185,129,0.1)
+                                no-repeat
+                                center top
+                            `,
+                        customClass: {
+                            popup: 'rounded-xl shadow-xl border border-white/30',
+                            icon: 'scale-75 md:scale-100',
+                            title: 'text-xl md:text-2xl font-bold text-teal-600',
+                            htmlContainer: 'text-base text-gray-700',
+                        }
                     });
                 } catch (smsError) {
                     console.error("Failed to send SMS:", smsError);
                     Swal.fire({
-                        title: 'Meeting Scheduled',
-                        text: 'Meeting was scheduled but SMS could not be sent to guardian',
-                        icon: 'warning',
+                        title: 'Meeting Scheduled!',
+                        text: 'Meeting was scheduled but SMS could not be sent to guardian.',
+                        icon: 'error',
+                        iconColor: '#d33',
+                        confirmButtonColor: '#d33',
                         confirmButtonText: 'OK',
-                        confirmButtonColor: '#0d9488',
+                        backdrop: `
+                                url("/images/confetti-teal.svg")
+                                rgba(248,113,113,0.1)
+                                no-repeat
+                                center top
+                            `,
+                        customClass: {
+                            popup: 'rounded-xl shadow-xl border border-white/30',
+                            icon: 'scale-75 md:scale-100',
+                            title: 'text-xl md:text-2xl font-bold text-red-600',
+                            htmlContainer: 'text-base text-gray-700',
+                            confirmButton: `
+                                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                        shadow-md hover:shadow-lg transition-all duration-300
+                                    `,
+                        }
                     });
                 }
             } else {
                 Swal.fire({
-                    title: 'Success!',
-                    text: 'Meeting scheduled successfully! (No SMS sent - guardian number not available)',
-                    icon: 'success',
-                    confirmButtonText: 'OK',
-                    confirmButtonColor: '#0d9488',
+                    title: "Success!",
+                    text: "Meeting scheduled successfully! (No SMS sent - guardian number not available).",
+                    icon: "success",
+                    iconColor: '#0d9488',
+                    showConfirmButton: false,
+                    timer: 1500,
+                    backdrop: `
+                            url("/images/confetti-teal.svg")
+                            rgba(16,185,129,0.1)
+                            no-repeat
+                            center top
+                        `,
+                    customClass: {
+                        popup: 'rounded-xl shadow-xl border border-white/30',
+                        icon: 'scale-75 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-teal-600',
+                        htmlContainer: 'text-base text-gray-700',
+                    }
                 });
             }
 
@@ -259,8 +332,25 @@ const MeetingWithGuardian = () => {
                 title: 'Error!',
                 text: error.response?.data?.error || "Failed to schedule meeting",
                 icon: 'error',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
                 confirmButtonText: 'OK',
-                confirmButtonColor: '#dc2626',
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(248,113,113,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-75 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base text-gray-700',
+                    confirmButton: `
+                                bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                shadow-md hover:shadow-lg transition-all duration-300
+                            `,
+                }
             });
         } finally {
             setIsSubmitting(false);
