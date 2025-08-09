@@ -34,7 +34,7 @@ const getSocialNetworkName = (url) => {
 };
 
 const StudentMonitoring = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();

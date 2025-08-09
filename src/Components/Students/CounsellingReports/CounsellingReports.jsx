@@ -32,7 +32,7 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const CounsellingReports = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const [selectedConversation, setSelectedConversation] = useState(null);

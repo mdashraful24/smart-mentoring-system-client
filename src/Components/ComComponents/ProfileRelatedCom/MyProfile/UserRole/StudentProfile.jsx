@@ -68,7 +68,7 @@ const InfoItem = ({ label, value, icon, last = false }) => (
 );
 
 const StudentProfile = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);

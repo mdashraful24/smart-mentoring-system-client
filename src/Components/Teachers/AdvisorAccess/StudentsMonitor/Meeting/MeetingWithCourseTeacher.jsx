@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 import { format } from "date-fns";
 
 const MeetingWithCourseTeacher = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { teacherId } = useParams();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();

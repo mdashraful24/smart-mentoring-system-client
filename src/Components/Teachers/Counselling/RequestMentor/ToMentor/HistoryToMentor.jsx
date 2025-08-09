@@ -36,7 +36,7 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const HistoryToMentor = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();

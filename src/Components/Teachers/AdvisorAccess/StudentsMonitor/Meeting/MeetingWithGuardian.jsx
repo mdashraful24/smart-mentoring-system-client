@@ -11,7 +11,7 @@ import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { format } from "date-fns";
 
 const MeetingWithGuardian = () => {
-    window.scrollTo(0, 0);
+    // window.scrollTo(0, 0);
     const { studentId } = useParams();
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();

@@ -33,7 +33,7 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const CounselingHistory = () => {
-  window.scrollTo(0, 0);
+  // window.scrollTo(0, 0);
   const { user } = useContext(AuthContext);
   const axiosSecure = useAxiosSecure();
   const [searchText, setSearchText] = useState("");
