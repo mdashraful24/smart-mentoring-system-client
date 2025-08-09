@@ -8,6 +8,7 @@ import MessageSkeleton from './MessageSkeleton';
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
+import { format } from "date-fns";
 
 // Breakpoint constants
 const LG_BREAKPOINT = 1024; // Large screens
@@ -461,7 +462,7 @@ const OpenDiscussion = () => {
                                                         animate={{ y: 0, opacity: 1 }}
                                                         className="flex justify-center my-4"
                                                     >
-                                                        <div className="bg-gray-200 text-gray-600 text-xs px-3 py-1 rounded-full shadow-sm">
+                                                        <div className="bg-gray-200 text-xs px-3 py-1 rounded-full shadow-sm">
                                                             {item.date}
                                                         </div>
                                                     </motion.div>
@@ -516,8 +517,9 @@ const OpenDiscussion = () => {
                                                             <p className="text-[15px] whitespace-pre-wrap">{message.message_content}</p>
 
                                                             <div className="flex justify-end items-center mt-1">
-                                                                <p className={`text-[11px] ${isCurrentUser ? 'text-gray-600' : 'text-gray-500'}`}>
-                                                                    {formatDhakaTime(message.created_at)}
+                                                                <p className={`text-[11px] ${isCurrentUser ? 'text-[#454e53]' : 'text-[#454e53]'}`}>
+                                                                    {/* {formatDhakaTime(message.created_at)} */}
+                                                                    {format(new Date(message.created_at), 'h:mm a')}
                                                                 </p>
                                                                 {isCurrentUser && (
                                                                     <span className={`ml-1 ${message.is_read ? 'text-blue-600' : 'text-gray-500'}`}>

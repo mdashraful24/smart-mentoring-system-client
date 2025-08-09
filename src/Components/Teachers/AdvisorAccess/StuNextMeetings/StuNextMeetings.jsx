@@ -6,6 +6,7 @@ import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import useAuth from "../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
+import { format } from "date-fns";
 
 const StuNextMeetings = () => {
     const { user } = useAuth();
@@ -429,7 +430,8 @@ const StuNextMeetings = () => {
                                                     <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
                                                 </td>
                                                 <td className="px-6 py-3 whitespace-nowrap">
-                                                    {new Date(meeting.next_meeting_date).toLocaleDateString()}
+                                                    {/* {new Date(meeting.next_meeting_date).toLocaleDateString()} */}
+                                                    {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
                                                 </td>
                                             </tr>
 
@@ -456,7 +458,8 @@ const StuNextMeetings = () => {
                                                                     <div className="space-y-1.5">
                                                                         <p><span className="font-semibold">Mentor:</span> {meeting.mentor_name}</p>
                                                                         <p><span className="font-semibold">Mentor Email:</span> {meeting.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Scheduled On:</span> {new Date(meeting.created_at).toLocaleDateString()}</p>
+                                                                        {/* <p><span className="font-semibold">Scheduled On:</span> {new Date(meeting.created_at).toLocaleDateString()}</p> */}
+                                                                        <p><span className="font-semibold">Scheduled On:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy')}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>

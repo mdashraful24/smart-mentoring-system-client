@@ -2,11 +2,12 @@ import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
 import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload } from "react-icons/fa";
 import React, { useState, useRef, useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
+import { format } from "date-fns";
 
 const MeetingWithCourseTeacher = () => {
     window.scrollTo(0, 0);
@@ -726,7 +727,8 @@ const MeetingWithCourseTeacher = () => {
                                                                         <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
                                                                         <p><span className="font-semibold">Title:</span> {meeting.title}</p>
                                                                         <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-                                                                        <p><span className="font-semibold">Date:</span> {new Date(meeting.created_at).toLocaleDateString()}</p>
+                                                                        {/* <p><span className="font-semibold">Date:</span> {new Date(meeting.created_at).toLocaleDateString()}</p> */}
+                                                                        <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                                                     </div>
                                                                     <div>
                                                                         <div>

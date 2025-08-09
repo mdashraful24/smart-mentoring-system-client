@@ -6,6 +6,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 import { FiMessageSquare, FiSend, FiX } from "react-icons/fi";
+import { format } from "date-fns";
 
 // Utility functions for time conversion
 const convertToBangladeshTime = (utcDate) => {
@@ -415,7 +416,8 @@ const CounsellingRequestFromMentor = () => {
                                             </td>
                                             <td className="px-3 py-3 border-b">{request.counselling_reason}</td>
                                             <td className="px-3 py-3 border-b">
-                                                {formatBangladeshDate(request.request_date || request.updated_at)}
+                                                {/* {formatBangladeshDate(request.request_date || request.updated_at)} */}
+                                                {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
                                             </td>
                                             <td className="px-3 py-3 border-b">
                                                 {request.status === 'pending' && (
@@ -480,9 +482,13 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Reason:</span> {request.counselling_reason}</p>
                                                                     <p><span className="font-semibold">Title:</span> {request.counselling_title}</p>
                                                                     <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
-                                                                    <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)}</p>
+                                                                    <p><span className="font-semibold">Request Date:
+                                                                        {/* </span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)} */}
+                                                                    </span> {format(new Date(request.request_date), 'MMMM d, yyyy - h:mm a')}
+                                                                    </p>
                                                                     {request.updated_at && (
-                                                                        <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
+                                                                        // <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
+                                                                        <p><span className="font-semibold">Last Updated:</span> {format(new Date(request.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
                                                                     )}
                                                                 </div>
                                                             </div>
@@ -500,7 +506,8 @@ const CounsellingRequestFromMentor = () => {
                                                                                 {responsesData[request.id].counselling_details}
                                                                             </p>
                                                                             <p className="text-xs mt-2">
-                                                                                Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)}
+                                                                                {/* Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)} */}
+                                                                                Responded on: {format(new Date(responsesData[request.id].created_at), 'MMMM d, yyyy - h:mm a')}
                                                                             </p>
                                                                         </div>
                                                                     </div>

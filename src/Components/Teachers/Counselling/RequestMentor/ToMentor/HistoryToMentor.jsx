@@ -8,6 +8,7 @@ import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
 import { FaEdit } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
+import { format } from "date-fns";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -456,9 +457,11 @@ const HistoryToMentor = () => {
                                                                         <p><span className="font-semibold">Reason:</span> {history.counselling_reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p>
+                                                                        {/* <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
+                                                                        <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.request_date), 'MMMM d, yyyy - h:mm a')}</p>
                                                                         {history.updated_at && (
-                                                                            <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(history.updated_at)} at {formatBangladeshTime(history.updated_at)}</p>
+                                                                            // <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(history.updated_at)} at {formatBangladeshTime(history.updated_at)}</p>
+                                                                            <p><span className="font-semibold">Last Updated:</span> {format(new Date(history.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
                                                                         )}
                                                                     </div>
                                                                 </div>
@@ -476,7 +479,8 @@ const HistoryToMentor = () => {
                                                                                     {responsesData[history.id].counselling_details}
                                                                                 </p>
                                                                                 <p className="text-xs text-gray-700 mt-2">
-                                                                                    Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
+                                                                                    {/* Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)} */}
+                                                                                    Responded on: {format(new Date(responsesData[history.id].created_at), 'MMMM d, yyyy - h:mm a')}
                                                                                 </p>
                                                                             </div>
                                                                         </div>

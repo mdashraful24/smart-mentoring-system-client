@@ -3,6 +3,7 @@ import { AuthContext } from "../../Providers/AuthProviders";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
+import { format } from "date-fns";
 
 const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCount }) => {
     const { user } = useContext(AuthContext);
@@ -242,7 +243,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     return (
         <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-10 rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-br from-teal-800 to-gray-900 text-white p-3 flex items-center justify-between border-b border-[#008069]">
+            <div className="bg-gradient-to-br from-teal-800 to-gray-900 text-white p-1 flex items-center justify-between border-b border-[#008069]">
                 <div className="flex items-center space-x-3">
                     {onClose && (
                         <button
@@ -254,7 +255,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             </svg>
                         </button>
                     )}
-                    <div className="w-10 h-10 rounded-full bg-gray-300 overflow-hidden">
+                    <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
                         {receiverInfo?.image_url ? (
                             <img
                                 src={receiverInfo.image_url}
@@ -263,14 +264,14 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             />
                         ) : (
                             <div className="w-full h-full bg-gray-400 flex items-center justify-center">
-                                <span className="text-white text-lg font-semibold">
+                                <span className="text-white font-semibold">
                                     {getInitials(receiverInfo?.first_name)}
                                 </span>
                             </div>
                         )}
                     </div>
                     <div>
-                        <h3 className="text-lg font-semibold">
+                        <h3 className="font-semibold">
                             {receiverInfo ?
                                 `${receiverInfo.first_name} ${receiverInfo.last_name}` :
                                 "Recipient"}
@@ -363,14 +364,15 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     >
                                         <p className="text-sm whitespace-pre-wrap text-gray-800">{message.message_text}</p>
                                         <div className="flex items-center justify-end mt-1 space-x-1">
-                                            <span className={`text-[10px] ${message.sender_email === user.email
-                                                ? 'text-[#667781]'
-                                                : 'text-gray-500'
+                                            <span className={`text-[11px] ${message.sender_email === user.email
+                                                ? 'text-[#454e53]'
+                                                : 'text-[#454e53]'
                                                 }`}>
-                                                {convertToBangladeshTimeZone(message.created_at).toLocaleTimeString('en-US', {
+                                                {/* {convertToBangladeshTimeZone(message.created_at).toLocaleTimeString('en-US', {
                                                     hour: 'numeric',
                                                     minute: '2-digit'
-                                                })}
+                                                })} */}
+                                                {format(new Date(message.created_at), 'h:mm a')}
                                             </span>
                                             {/* Read receipt indicators */}
                                             {message.sender_email === user.email && (
