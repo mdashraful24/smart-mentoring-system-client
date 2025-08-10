@@ -162,7 +162,7 @@ const HeadAccess = () => {
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
@@ -194,7 +194,7 @@ const HeadAccess = () => {
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
@@ -244,7 +244,7 @@ const HeadAccess = () => {
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
@@ -280,7 +280,7 @@ const HeadAccess = () => {
             `,
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     htmlContainer: 'text-base text-gray-700',
                 },
                 didOpen: () => {
@@ -325,7 +325,7 @@ const HeadAccess = () => {
                     `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-gray-700',
                     confirmButton: `
@@ -357,7 +357,7 @@ const HeadAccess = () => {
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
+                    icon: 'scale-90 md:scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
