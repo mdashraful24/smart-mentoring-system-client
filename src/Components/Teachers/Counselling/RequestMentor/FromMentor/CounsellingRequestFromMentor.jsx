@@ -187,17 +187,18 @@ const CounsellingRequestFromMentor = () => {
                 width: '32rem',
                 padding: '2rem',
                 customClass: {
-                    title: 'text-2xl font-bold text-teal-800',
+                    title: 'text-xl md:text-2xl font-bold text-amber-700',
+                    icon: 'scale-90 md:scale-100',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
-                        text-white font-medium py-2.5 px-6 rounded-lg
+                        text-white font-medium py-2 px-5 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
                 },
                 backdrop: `
-                    rgba(226, 55, 68, 0.1)
+                    rgba(251,191,36,0.1)
                     center top
                     no-repeat
                 `,
@@ -223,16 +224,17 @@ const CounsellingRequestFromMentor = () => {
             `,
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                title: 'text-2xl font-bold text-teal-800',
+                title: 'text-xl md:text-2xl font-bold text-teal-700',
+                icon: 'scale-90 md:scale-100',
                 htmlContainer: 'text-base text-gray-700',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
-                    text-white font-medium py-2.5 px-6 rounded-lg
+                    text-white font-medium py-2 px-4 rounded-lg
                     shadow-md hover:shadow-lg transition-all duration-300
                     focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
                 `,
                 cancelButton: `
-                    py-2.5 px-6 rounded-lg p-1 transition-colors
+                    py-2 px-4 rounded-lg p-1 transition-colors
                 `
             },
         });
@@ -242,6 +244,36 @@ const CounsellingRequestFromMentor = () => {
         }
 
         setSubmitting(true);
+        Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Responding<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we submit your counselling request response.',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-700',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+
         try {
             // If response details are provided, create a response
             if (responseDetails.trim()) {
@@ -285,7 +317,8 @@ const CounsellingRequestFromMentor = () => {
                 text: responseDetails.trim()
                     ? 'Your response has been sent to the student'
                     : 'The counseling request has been updated',
-                confirmButtonColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 2000,
                 backdrop: `
                     rgba(16,185,129,0.1)
                     url("/images/confetti-teal.svg")
@@ -294,14 +327,8 @@ const CounsellingRequestFromMentor = () => {
                 `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-800',
-                    htmlContainer: 'text-gray-700',
-                    confirmButton: `
-                        bg-gradient-to-r from-teal-600 to-teal-500
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                        focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
-                    `,
+                    title: 'text-2xl font-bold text-teal-700',
+                    htmlContainer: 'text-base text-gray-700'
                 },
             });
 
@@ -318,19 +345,23 @@ const CounsellingRequestFromMentor = () => {
                 title: 'Submission Error',
                 text: `An error occurred while processing your request: ${error.message}`,
                 icon: 'error',
-                background: '#fef2f2',
-                color: '#7f1d1d',
+                // background: '#fef2f2',
+                // color: '#7f1d1d',
                 iconColor: '#dc2626',
                 confirmButtonText: 'Try again',
                 width: '32rem',
                 padding: '2rem',
                 customClass: {
                     confirmButton: `
-                        bg-gradient-to-r from-red-500 to-red-600
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                    htmlContainer: 'text-base text-[#9f1d24]',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -362,8 +393,8 @@ const CounsellingRequestFromMentor = () => {
 
             <div className="px-3 lg:px-4">
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-                    <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-                        <thead className="bg-teal-600 text-white">
+                    <table className="w-full text-sm text-left border border-gray-200">
+                        <thead className="bg-teal-800 text-white">
                             <tr>
                                 <th className="px-3 py-3 border-b">Student Id</th>
                                 <th className="px-3 py-3 border-b">Student Name</th>
@@ -401,13 +432,9 @@ const CounsellingRequestFromMentor = () => {
                                                 }`}
                                             onClick={(e) => handleRowClick(request, e)}
                                         >
-                                            <td className="px-3 py-3 border-b font-medium">{request.student_id}</td>
+                                            <td className="px-3 py-3 border-b text-teal-700 font-medium">{request.student_id}</td>
                                             <td className="px-3 py-3 border-b font-medium">{request.student_name}</td>
-                                            <td className="px-3 py-3 border-b">
-                                                <a href={`mailto:${request.student_email}`} className="text-blue-700 hover:underline">
-                                                    {request.student_email}
-                                                </a>
-                                            </td>
+                                            <td className="px-3 py-3 border-b">{request.student_email}</td>
                                             <td className="px-3 py-3 border-b">{request.student_department}</td>
                                             <td className="px-3 py-3 border-b">
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
@@ -463,7 +490,9 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.student_email}`} className="text-blue-700 hover:underline">
                                                                         {request.student_email}
                                                                     </a></p>
-                                                                    <p><span className="font-semibold">Phone:</span> {request.student_phone}</p>
+                                                                    <p><span className="font-semibold">Phone:</span> <a href={`mailto:${request.student_phone}`} className="text-blue-700 hover:underline">
+                                                                        {request.student_phone}
+                                                                    </a></p>
                                                                     <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
                                                                 </div>
@@ -474,7 +503,9 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.requester_email}`} className="text-blue-700 hover:underline">
                                                                         {request.requester_email}
                                                                     </a></p>
-                                                                    <p><span className="font-semibold">Phone:</span> {request.requester_phone}</p>
+                                                                    <p><span className="font-semibold">Phone:</span> <a href={`tel:${request.requester_phone}`} className="text-blue-700 hover:underline">
+                                                                        {request.requester_phone}
+                                                                    </a></p>
                                                                     <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
                                                                 </div>
                                                                 <div className="space-y-1">

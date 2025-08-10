@@ -133,11 +133,13 @@ const HeadAccess = () => {
             const teacher = users.find(t => t.user_id === mentorId);
             const mentorName = teacher ? `${teacher.first_name} ${teacher.last_name}` : null;
             const mentorEmail = teacher ? `${teacher.email}` : null;
+            const mentorPhone = teacher ? `${teacher.phone_number}` : null;
 
             const res = await axiosSecure.patch(`/users/${studentId}`, {
                 mentor_id: mentorId,
                 mentor_name: mentorName,
-                mentor_email: mentorEmail
+                mentor_email: mentorEmail,
+                mentor_phone: mentorPhone
             });
             return res.data;
         },
@@ -198,7 +200,7 @@ const HeadAccess = () => {
                     title: 'text-xl md:text-2xl font-bold text-red-700',
                 },
                 backdrop: `
-                    rgba(226, 55, 68, 0.1)
+                    rgba(251,191,36,0.1)
                     center top
                     no-repeat
                     `,

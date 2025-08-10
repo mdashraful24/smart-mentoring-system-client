@@ -4,9 +4,8 @@ import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence } from "framer-motion";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
-import { toast } from "react-hot-toast";
 import Swal from "sweetalert2";
-import { FaEdit } from "react-icons/fa";
+import { FaEdit, FaSearch } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 
@@ -106,34 +105,90 @@ const HistoryToMentor = () => {
     const { mutate: updateRequest, isLoading: isUpdating } = useMutation({
         mutationFn: async (updatedData) => {
             setLocalIsUpdating(true);
+            Swal.fire({
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                html: 'Please wait while we update your request.',
+                icon: 'info',
+                iconColor: '#0d9488',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    htmlContainer: 'text-base text-gray-700',
+                },
+                didOpen: () => {
+                    const dotSpan = document.querySelector('.dot-animate');
+                    if (!dotSpan) return;
+                    let dots = 1;
+                    setInterval(() => {
+                        dots = (dots % 3) + 1;
+                        dotSpan.textContent = '.'.repeat(dots);
+                    }, 400);
+                }
+            });
+
             const res = await axiosSecure.patch(`/requests-to-mentor-history/${updatedData.id}`, updatedData);
             return res.data;
         },
         onSuccess: () => {
-            toast.success('Request updated successfully');
+            // toast.success('Request updated successfully');
+            Swal.fire({
+                title: "Updated!",
+                text: "Your request has been updated.",
+                icon: "success",
+                iconColor: '#0d9488',
+                showConfirmButton: false,
+                timer: 1500,
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
+                    htmlContainer: 'text-base text-gray-700',
+                }
+            });
+
             queryClient.invalidateQueries(['teacherCounselingHistory']);
             setIsEditModalOpen(false);
         },
         onError: (error) => {
-            toast.error('Failed to update request');
+            // toast.error('Failed to update request');
             console.error('Update error:', error);
             Swal.fire({
-                title: 'Update Failed',
+                title: 'Update Failed!',
                 text: error.response?.data?.message || 'Failed to update the request. Please try again.',
                 icon: 'error',
-                iconColor: '#ef4444',
-                confirmButtonColor: '#0d9488',
+                iconColor: '#d33',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'OK',
+                backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(248,113,113,0.1)
+                        no-repeat
+                        center top
+                    `,
                 customClass: {
-                    popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-red-800',
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
-                        bg-gradient-to-r from-teal-600 to-teal-500
-                        text-white font-medium py-2.5 px-6 rounded-lg
-                        shadow-md hover:shadow-lg transition-all duration-300
-                        focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
-                    `,
-                },
+                                bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                shadow-md hover:shadow-lg transition-all duration-300
+                            `,
+                }
             });
         },
         onSettled: () => {
@@ -191,17 +246,18 @@ const HistoryToMentor = () => {
                 width: '32rem',
                 padding: '2rem',
                 customClass: {
-                    title: 'text-2xl font-bold text-teal-800',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-amber-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
-                        text-white font-medium py-2.5 px-6 rounded-lg
+                        text-white font-medium py-2 px-4 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
                 },
                 backdrop: `
-                    rgba(226, 55, 68, 0.1)
+                    rgba(251,191,36,0.1)
                     center top
                     no-repeat
                     `,
@@ -227,16 +283,17 @@ const HistoryToMentor = () => {
             `,
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                title: 'text-2xl font-bold text-teal-800',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-700',
                 htmlContainer: 'text-base text-gray-700',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
-                    text-white font-medium py-2.5 px-6 rounded-lg
+                    text-white font-medium py-2 px-4 rounded-lg
                     shadow-md hover:shadow-lg transition-all duration-300
                     focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
                 `,
                 cancelButton: `
-                    py-2.5 px-6 rounded-lg p-1 transition-colors
+                    py-2 px-4 rounded-lg p-1 transition-colors
                 `
             },
         }).then((result) => {
@@ -266,47 +323,21 @@ const HistoryToMentor = () => {
 
             <div className="px-3 lg:px-4">
                 {/* Search Box */}
-                {/* <div className="flex justify-end items-center mb-3">
-                    <div className="relative w-full max-w-sm group">
-                        <label
-                            htmlFor="premium-search"
-                            className={`absolute left-5 transition-all duration-200 pointer-events-none ${isFocused || searchText
-                                ? '-top-3 text-sm bg-gray-100 px-2 rounded-xl'
-                                : 'top-1/2 -translate-y-1/2 text-gray-500'
-                                }`}
-                        >
-                            Search name, id or semesters...
-                        </label>
-
-                        <div className={`flex shadow-sm rounded-xl overflow-hidden ${isFocused ? 'ring-2 ring-teal-500 border border-teal-500' : 'border border-gray-300'
-                            }`}>
-                            <input
-                                id="premium-search"
-                                type="text"
-                                value={searchText}
-                                onChange={handleSearchChange}
-                                onFocus={() => setIsFocused(true)}
-                                onBlur={() => setIsFocused(false)}
-                                className="flex-grow px-5 py-2 focus:outline-none transition-all duration-200"
-                            />
-                            <button
-                                onClick={handleSearchSubmit}
-                                className="px-6 bg-teal-600 hover:bg-teal-700 transition-colors duration-200 flex items-center justify-center"
-                            >
-                                <svg
-                                    className="w-5 h-5 text-white"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-                </div> */}
                 <div className="flex justify-end mb-3">
+                    <div className="relative w-full md:max-w-xs">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <FaSearch className="text-gray-500" />
+                        </div>
+                        <input
+                            type="text"
+                            value={searchText}
+                            onChange={handleSearchChange}
+                            placeholder="Search name, ID or semesters..."
+                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+                        />
+                    </div>
+                </div>
+                {/* <div className="flex justify-end mb-3">
                     <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
                         <input
                             type="text"
@@ -330,12 +361,12 @@ const HistoryToMentor = () => {
                             </svg>
                         </button>
                     </div>
-                </div>
+                </div> */}
 
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-                    <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-                        <thead className="bg-teal-600 text-white">
+                    <table className="w-full text-sm text-left border border-gray-200">
+                        <thead className="bg-teal-800 text-white">
                             <tr>
                                 <th className="px-3 py-3 border-b">Student Id</th>
                                 <th className="px-3 py-3 border-b">Student Name</th>
@@ -368,13 +399,9 @@ const HistoryToMentor = () => {
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
-                                            <td className="px-3 py-3 border-b font-medium">{history.student_id}</td>
+                                            <td className="px-3 py-3 border-b font-medium text-teal-800">{history.student_id}</td>
                                             <td className="px-3 py-3 border-b font-medium">{history.student_name}</td>
-                                            <td className="px-3 py-3 border-b">
-                                                <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
-                                                    {history.student_email}
-                                                </a>
-                                            </td>
+                                            <td className="px-3 py-3 border-b">{history.student_email}</td>
                                             <td className="px-3 py-3 border-b">{history.student_phone}</td>
                                             <td className="px-3 py-3 border-b">{history.student_department}</td>
                                             <td className="px-3 py-3 border-b">
@@ -439,7 +466,9 @@ const HistoryToMentor = () => {
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
                                                                             {history.student_email}
                                                                         </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.student_phone}
+                                                                        </a></p>
                                                                         <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
                                                                     </div>
@@ -450,7 +479,9 @@ const HistoryToMentor = () => {
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_phone}
+                                                                        </a></p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -512,8 +543,12 @@ const HistoryToMentor = () => {
                                                                         <h4 className="font-bold text-teal-800">Student Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.student_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.student_email}</p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.student_email}
+                                                                        </a></p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.student_phone}
+                                                                        </a></p>
                                                                         <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
                                                                     </div>
@@ -521,8 +556,12 @@ const HistoryToMentor = () => {
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.mentor_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> {history.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_email}
+                                                                        </a></p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_phone}
+                                                                        </a></p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -623,7 +662,7 @@ const HistoryToMentor = () => {
                                                         <option value="Career Guidance">Career Guidance</option>
                                                         <option value="Other">Other</option>
                                                     </select>
-                                                    
+
                                                     <FiChevronDown className="absolute top-1/2 right-3 w-5 h-5 transform -translate-y-1/2 pointer-events-none" />
                                                 </div>
                                             </div>
