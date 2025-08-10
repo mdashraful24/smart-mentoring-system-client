@@ -19,7 +19,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                     onClick={onClose}
                 >
                     <motion.div
-                        className="relative bg-white rounded-2xl shadow-2xl max-w-xs w-full max-h-[50vh] flex flex-col"
+                        className="relative bg-white rounded-2xl shadow-2xl max-w-xs w-full max-h-[40vh] flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                         initial={{ y: 20 }}
                         animate={{ y: 0 }}
@@ -43,7 +43,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                                             onSelect(item);
                                             onClose();
                                         }}
-                                        className={`px-6 py-3 cursor-pointer transition-all duration-200 flex items-center rounded-lg mx-2 my-1
+                                        className={`px-6 py-2 cursor-pointer transition-all duration-200 flex items-center rounded-lg mx-2 my-1
                                         ${selectedValue === item
                                                 ? "bg-gradient-to-r from-teal-50/80 to-teal-100/80 text-teal-800 font-bold"
                                                 : isHighlighted(item)

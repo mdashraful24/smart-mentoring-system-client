@@ -11,46 +11,96 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
+    loading: () => {
+        return Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Processing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we submit your request.',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+    },
     success: (title, text) => {
         Swal.fire({
             title: title,
             text: text,
-            icon: 'success',
-            background: '#f0fdfa',
-            color: '#134e4a',
+            icon: "success",
             iconColor: '#0d9488',
-            confirmButtonText: 'OK',
-            width: '32rem',
-            padding: '2rem',
+            showConfirmButton: false,
+            timer: 2000,
             backdrop: `
-                rgba(16,185,129,0.1)
-                url("/images/confetti-teal.svg")
-                center top
-                no-repeat
-            `,
-            customClass: {
-                container: 'z-[99999]',
-                popup: 'rounded-2xl shadow-xl border border-white/30',
-                title: 'text-2xl font-bold text-teal-800',
-                htmlContainer: 'text-gray-700',
-                confirmButton: `
-                    bg-gradient-to-r from-teal-600 to-teal-500
-                    text-white font-medium py-2.5 px-6 rounded-lg
-                    shadow-md hover:shadow-lg transition-all duration-300
-                    focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
                 `,
-                closeButton: `
-                    hover:bg-teal-100/50 rounded-full p-1 transition-colors
-                `
-            },
-            buttonsStyling: false,
-            showClass: {
-                popup: 'animate__animated animate__fadeInDown animate__faster'
-            },
-            hideClass: {
-                popup: 'animate__animated animate__fadeOutUp animate__faster'
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-800',
+                htmlContainer: 'text-base text-gray-700',
             }
         });
+        // Swal.fire({
+        //     title: title,
+        //     text: text,
+        //     icon: 'success',
+        //     background: '#f0fdfa',
+        //     color: '#134e4a',
+        //     iconColor: '#0d9488',
+        //     confirmButtonText: 'OK',
+        //     width: '32rem',
+        //     padding: '2rem',
+        //     backdrop: `
+        //         rgba(16,185,129,0.1)
+        //         url("/images/confetti-teal.svg")
+        //         center top
+        //         no-repeat
+        //     `,
+        //     customClass: {
+        //         container: 'z-[99999]',
+        //         popup: 'rounded-2xl shadow-xl border border-white/30',
+        //         title: 'text-2xl font-bold text-teal-800',
+        //         htmlContainer: 'text-gray-700',
+        //         confirmButton: `
+        //             bg-gradient-to-r from-teal-600 to-teal-500
+        //             text-white font-medium py-2.5 px-6 rounded-lg
+        //             shadow-md hover:shadow-lg transition-all duration-300
+        //             focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+        //         `,
+        //         closeButton: `
+        //             hover:bg-teal-100/50 rounded-full p-1 transition-colors
+        //         `
+        //     },
+        //     buttonsStyling: false,
+        //     showClass: {
+        //         popup: 'animate__animated animate__fadeInDown animate__faster'
+        //     },
+        //     hideClass: {
+        //         popup: 'animate__animated animate__fadeOutUp animate__faster'
+        //     }
+        // });
     },
     warning: (title, text) => {
         Swal.fire({
@@ -65,11 +115,13 @@ const showAlert = {
             padding: '2rem',
             customClass: {
                 confirmButton: `
-                bg-gradient-to-r from-amber-500 to-amber-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
+                        bg-gradient-to-r from-amber-500 to-amber-600
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100'
             },
             backdrop: `
                 rgba(226, 55, 68, 0.1)
@@ -85,18 +137,22 @@ const showAlert = {
             text: text,
             icon: 'error',
             background: '#fef2f2',
-            color: '#7f1d1d',
+            color: '#9f1d24',
             iconColor: '#dc2626',
             confirmButtonText: 'Try again',
             width: '32rem',
             padding: '2rem',
             customClass: {
                 confirmButton: `
-                bg-gradient-to-r from-red-500 to-red-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                htmlContainer: 'text-base text-[#9f1d24]',
             },
             backdrop: `
                 rgba(226, 55, 68, 0.1)
@@ -257,6 +313,8 @@ const CourseCounselling = () => {
 
         try {
             setSubmitting(true);
+            showAlert.loading();
+
             const requestData = {
                 student_user_id: studentData?.user_id,
                 student_name: studentName,
@@ -323,11 +381,11 @@ const CourseCounselling = () => {
 
             <div className="container mx-auto px-3 lg:px-0">
                 {/* Two Counselling Button */}
-                <div className="flex flex-col md:flex-row justify-center gap-5 mb-8">
+                <div className="flex flex-col md:flex-row justify-center gap-5 mb-5">
                     <motion.button
                         onClick={() => navigate('/courseCounselling/requestToMentor')}
                         whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2 font-medium flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-500 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
+                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
                     >
                         <FiUser className="hidden md:block mr-2" />
                         Counselling Request to Mentor
@@ -336,7 +394,7 @@ const CourseCounselling = () => {
                     <motion.button
                         onClick={() => navigate('/courseCounselling/requestFromMentor')}
                         whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2 font-medium flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-500 to-teal-700 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
+                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-950 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
                     >
                         <FiUser className="hidden md:block mr-2" />
                         Counselling Request from Mentor
@@ -363,21 +421,21 @@ const CourseCounselling = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
+                    className="bg-white/90 backdrop-blur-sm p-3 md:p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
                 >
                     {/* Form Title */}
-                    <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
+                    <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-3 md:mb-5 flex items-center">
                         <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
                             <FiBook className="text-teal-600" />
                         </span>
                         Request Counselling Session
                     </h3>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-8">
                         <div>
                             {/* Select Semester */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2 ml-1">
                                     Select Semester <span className="text-red-500">*</span>
                                 </label>
                                 <div onClick={() => setShowSemesterDropdown(true)}>
@@ -401,8 +459,8 @@ const CourseCounselling = () => {
                             </div>
 
                             {/* Student ID */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2">
                                     Student ID <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -415,7 +473,7 @@ const CourseCounselling = () => {
                                         onChange={(e) => setStudentId(e.target.value)}
                                         onFocus={() => setIsStudentIdFocused(true)}
                                         onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
                                 </div>
@@ -424,7 +482,7 @@ const CourseCounselling = () => {
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
                                         transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-md"
                                     >
                                         <div className="flex justify-center items-center text-teal-700">
                                             <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -439,20 +497,20 @@ const CourseCounselling = () => {
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
                                         transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                        className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-md"
                                     >
-                                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-5 text-sm">
+                                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-3 md:gap-5 text-sm font-medium italic">
                                             <div>
-                                                <p className="text-xs pb-0.5">Student Name</p>
-                                                <p className="font-medium text-teal-800 truncate">{studentName}</p>
+                                                <p className="text-sm pb-0.5">Student Name</p>
+                                                <p className="text-teal-800 truncate">{studentName}</p>
                                             </div>
                                             <div>
-                                                <p className="text-xs pb-0.5">Department</p>
-                                                <p className="font-medium text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
+                                                <p className="text-sm pb-0.5">Department</p>
+                                                <p className="text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
                                             </div>
                                             <div>
-                                                <p className="text-xs pb-0.5">Assigned Mentor</p>
-                                                <p className="font-medium text-teal-800">
+                                                <p className="text-sm pb-0.5">Assigned Mentor</p>
+                                                <p className="text-teal-800">
                                                     {studentData?.mentor_name || "Not assigned"}
                                                 </p>
                                             </div>
@@ -462,8 +520,8 @@ const CourseCounselling = () => {
                             </div>
 
                             {/* Counselling Reason */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2 ml-1">
                                     Counselling Reason <span className="text-red-500">*</span>
                                 </label>
                                 <div onClick={() => setShowReasonDropdown(true)}>
@@ -491,8 +549,8 @@ const CourseCounselling = () => {
                         {/* Counselling Title */}
                         <div>
                             {/* Counselling Title */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2">
                                     Counselling Title <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -505,7 +563,7 @@ const CourseCounselling = () => {
                                         onChange={(e) => setCounsellingTitle(e.target.value)}
                                         onFocus={() => setIsTitleFocused(true)}
                                         onBlur={() => setIsTitleFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for Counselling Request" : ""}
                                     />
                                 </div>
@@ -513,7 +571,7 @@ const CourseCounselling = () => {
 
                             {/* Counselling Details */}
                             <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block font-medium mb-2">
                                     Counselling Details <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -526,7 +584,7 @@ const CourseCounselling = () => {
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}
                                         onBlur={() => setIsDetailsFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe counselling request in detail" : ""}
                                     />
                                 </div>
@@ -537,9 +595,8 @@ const CourseCounselling = () => {
                     {/* Submit Button */}
                     <motion.button
                         onClick={handleSubmit}
-                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
-                            font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 
-                            flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
+                        whileTap={{ scale: 0.99 }}
+                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-none"
                         disabled={
                             !selectedSemester ||
                             !studentId ||
@@ -550,7 +607,7 @@ const CourseCounselling = () => {
                             (studentId && !studentData)
                         }
                     >
-                        {submitting ? (
+                        {/* {submitting ? (
                             <>
                                 <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -563,7 +620,9 @@ const CourseCounselling = () => {
                                 <FiSend className="mr-2" />
                                 Submit Request
                             </>
-                        )}
+                        )} */}
+                        <FiSend className="mr-2" />
+                        Submit Request
                     </motion.button>
                 </motion.div>
 
@@ -576,7 +635,7 @@ const CourseCounselling = () => {
                         }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-500"
+                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-gradient-to-b from-teal-700 to-teal-950 hover:text-white font-medium rounded-lg shadow-lg transition-all duration-300 flex items-center border border-teal-500"
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
