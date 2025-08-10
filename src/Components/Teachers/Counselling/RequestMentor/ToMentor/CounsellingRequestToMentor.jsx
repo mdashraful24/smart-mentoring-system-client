@@ -11,68 +11,123 @@ import { AuthContext } from "../../../../../Providers/AuthProviders";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
+    loading: () => {
+        return Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Processing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            html: 'Please wait while we submit your request.',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-600',
+                htmlContainer: 'text-base text-gray-700',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+    },
     success: (title, text) => {
         Swal.fire({
             title: title,
             text: text,
-            icon: 'success',
-            background: '#f0fdfa',
-            color: '#134e4a',
+            icon: "success",
             iconColor: '#0d9488',
-            confirmButtonText: 'OK',
-            width: '32rem',
-            padding: '2rem',
+            showConfirmButton: false,
+            timer: 2000,
             backdrop: `
-                rgba(16,185,129,0.1)
-                url("/images/confetti-teal.svg")
-                center top
-                no-repeat
-            `,
-            customClass: {
-                container: 'z-[99999]',
-                popup: 'rounded-2xl shadow-xl border border-white/30',
-                title: 'text-2xl font-bold text-teal-800',
-                htmlContainer: 'text-gray-700',
-                confirmButton: `
-                    bg-gradient-to-r from-teal-600 to-teal-500
-                    text-white font-medium py-2.5 px-6 rounded-lg
-                    shadow-md hover:shadow-lg transition-all duration-300
-                    focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
                 `,
-                closeButton: `
-                    hover:bg-teal-100/50 rounded-full p-1 transition-colors
-                `
-            },
-            buttonsStyling: false,
-            showClass: {
-                popup: 'animate__animated animate__fadeInDown animate__faster'
-            },
-            hideClass: {
-                popup: 'animate__animated animate__fadeOutUp animate__faster'
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-600',
+                htmlContainer: 'text-base text-gray-700',
             }
         });
+        // Swal.fire({
+        //     title: title,
+        //     text: text,
+        //     icon: 'success',
+        //     background: '#f0fdfa',
+        //     color: '#134e4a',
+        //     iconColor: '#0d9488',
+        //     confirmButtonText: 'OK',
+        //     width: '32rem',
+        //     padding: '2rem',
+        //     backdrop: `
+        //         rgba(16,185,129,0.1)
+        //         url("/images/confetti-teal.svg")
+        //         center top
+        //         no-repeat
+        //     `,
+        //     customClass: {
+        //         container: 'z-[99999]',
+        //         popup: 'rounded-2xl shadow-xl border border-white/30',
+        //         title: 'text-2xl font-bold text-teal-800',
+        //         htmlContainer: 'text-gray-700',
+        //         confirmButton: `
+        //             bg-gradient-to-r from-teal-600 to-teal-500
+        //             text-white font-medium py-2.5 px-6 rounded-lg
+        //             shadow-md hover:shadow-lg transition-all duration-300
+        //             focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
+        //         `,
+        //         closeButton: `
+        //             hover:bg-teal-100/50 rounded-full p-1 transition-colors
+        //         `
+        //     },
+        //     buttonsStyling: false,
+        //     showClass: {
+        //         popup: 'animate__animated animate__fadeInDown animate__faster'
+        //     },
+        //     hideClass: {
+        //         popup: 'animate__animated animate__fadeOutUp animate__faster'
+        //     }
+        // });
     },
     warning: (title, text) => {
         Swal.fire({
             title: title,
             text: text,
             icon: 'warning',
-            background: '#fffbeb',
-            color: '#78350f',
+            // background: '#fffbeb',
+            // color: '#78350f',
             iconColor: '#d97706',
             confirmButtonText: 'Got it!',
             width: '32rem',
             padding: '2rem',
             customClass: {
                 confirmButton: `
-                bg-gradient-to-r from-amber-500 to-amber-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
+                        bg-gradient-to-r from-amber-500 to-amber-600
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-amber-600',
+                htmlContainer: 'text-base text-amber-800',
             },
             backdrop: `
-                rgba(226, 55, 68, 0.1)
+                rgba(251,191,36,0.1)
                 center top
                 no-repeat
             `,
@@ -84,7 +139,7 @@ const showAlert = {
             title: title,
             text: text,
             icon: 'error',
-            background: '#fef2f2',
+            // background: '#fef2f2',
             color: '#7f1d1d',
             iconColor: '#dc2626',
             confirmButtonText: 'Try again',
@@ -92,11 +147,15 @@ const showAlert = {
             padding: '2rem',
             customClass: {
                 confirmButton: `
-                bg-gradient-to-r from-red-500 to-red-600
-                text-white font-medium py-2.5 px-6 rounded-lg
-                shadow-md hover:shadow-lg transition-all duration-300
-            `,
-                popup: 'rounded-2xl shadow-xl border border-white/30'
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                htmlContainer: 'text-base text-[#9f1d24]',
             },
             backdrop: `
                 rgba(226, 55, 68, 0.1)
@@ -257,6 +316,8 @@ const CounsellingRequestToMentor = () => {
 
         try {
             setSubmitting(true);
+            showAlert.loading();
+
             const requestData = {
                 student_id: studentData?.user_id,
                 student_name: studentName,
@@ -348,7 +409,7 @@ const CounsellingRequestToMentor = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
+                    className="bg-white/90 backdrop-blur-sm p-3 md:p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
                 >
                     {/* Form Title */}
                     <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
@@ -361,8 +422,8 @@ const CounsellingRequestToMentor = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
                         <div>
                             {/* Select Semester */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2 ml-1">
                                     Select Semester <span className="text-red-500">*</span>
                                 </label>
                                 <div onClick={() => setShowSemesterDropdown(true)}>
@@ -386,8 +447,8 @@ const CounsellingRequestToMentor = () => {
                             </div>
 
                             {/* Student ID */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2">
                                     Student ID <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -400,7 +461,7 @@ const CounsellingRequestToMentor = () => {
                                         onChange={(e) => setStudentId(e.target.value)}
                                         onFocus={() => setIsStudentIdFocused(true)}
                                         onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
                                 </div>
@@ -424,30 +485,34 @@ const CounsellingRequestToMentor = () => {
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
                                         transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
+                                        className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
                                     >
-                                        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-5 text-sm">
+                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm font-medium italic">
                                             <div>
-                                                <p className="text-xs pb-0.5">Student Name</p>
-                                                <p className="font-medium text-teal-800 truncate">{studentName}</p>
+                                                <p className="pb-0.5">Student Name</p>
+                                                <p className="text-teal-800 truncate">{studentName}</p>
                                             </div>
                                             <div>
-                                                <p className="text-xs pb-0.5">Mentor Id</p>
-                                                <p className="font-medium text-teal-800">
+                                                <p className="pb-0.5">Mentor Id</p>
+                                                <p className="text-teal-800">
                                                     {studentData?.mentor_id || "Not assigned"}
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-xs pb-0.5">Mentor Name</p>
-                                                <p className="font-medium text-teal-800">
+                                                <p className="pb-0.5">Mentor Name</p>
+                                                <p className="text-teal-800">
                                                     {studentData?.mentor_name || "Not assigned"}
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="text-xs pb-0.5">Mentor Email</p>
-                                                <p className="font-medium text-teal-800">
+                                                <p className="pb-0.5">Mentor Email</p>
+                                                <p className="text-teal-800">
                                                     {studentData?.mentor_email || "Not assigned"}
                                                 </p>
+                                            </div>
+                                            <div className="md:col-span-4">
+                                                <p className="pb-0.5">Department</p>
+                                                <p className="text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
                                             </div>
                                         </div>
                                     </motion.div>
@@ -455,8 +520,8 @@ const CounsellingRequestToMentor = () => {
                             </div>
 
                             {/* Counselling Reason */}
-                            <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2 ml-1">
+                            <div className="mb-6 md:mb-8">
+                                <label className="block font-medium mb-2 ml-1">
                                     Select Counselling Request Reason <span className="text-red-500">*</span>
                                 </label>
                                 <div onClick={() => setShowReasonDropdown(true)}>
@@ -485,7 +550,7 @@ const CounsellingRequestToMentor = () => {
                         <div>
                             {/* Counselling Title */}
                             <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block font-medium mb-2">
                                     Counselling Request Title <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -498,7 +563,7 @@ const CounsellingRequestToMentor = () => {
                                         onChange={(e) => setCounsellingTitle(e.target.value)}
                                         onFocus={() => setIsTitleFocused(true)}
                                         onBlur={() => setIsTitleFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isTitleFocused && counsellingTitle === "" ? "Enter a title for Counselling Request" : ""}
                                     />
                                 </div>
@@ -506,7 +571,7 @@ const CounsellingRequestToMentor = () => {
 
                             {/* Counselling Details */}
                             <div className="mb-8">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block font-medium mb-2">
                                     Counselling Request Details <span className="text-red-500">*</span>
                                 </label>
                                 <div className="relative">
@@ -514,12 +579,12 @@ const CounsellingRequestToMentor = () => {
                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
-                                        rows={10}
+                                        rows={8}
                                         value={counsellingDetails}
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}
                                         onBlur={() => setIsDetailsFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-gray-700 font-semibold placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isDetailsFocused && counsellingDetails === "" ? "Describe counselling request in detail" : ""}
                                     />
                                 </div>
@@ -530,9 +595,8 @@ const CounsellingRequestToMentor = () => {
                     {/* Submit Button */}
                     <motion.button
                         onClick={handleSubmit}
-                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-r from-teal-700 to-teal-500 text-white 
-                            font-medium rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 
-                            flex items-center justify-center disabled:opacity-30 disabled:cursor-not-allowed"
+                        whileTap={{ scale: 0.99 }}
+                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                         disabled={
                             !selectedSemester ||
                             !studentId ||
@@ -557,6 +621,8 @@ const CounsellingRequestToMentor = () => {
                                 Submit Request
                             </>
                         )}
+                        {/* <FiSend className="mr-2" />
+                        Submit Request */}
                     </motion.button>
                 </motion.div>
 
@@ -569,10 +635,18 @@ const CounsellingRequestToMentor = () => {
                         }}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-teal-700 hover:text-white font-medium rounded-lg shadow-md hover:shadow-lg transition-all duration-300 flex items-center border border-teal-500"
+                        className="relative px-4 py-2 bg-white text-teal-700 hover:bg-gradient-to-b from-teal-700 to-teal-950 hover:text-white font-medium rounded-lg shadow-lg transition-all duration-300 flex items-center border border-teal-500"
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
+
+                        {/* <FiClock className="mr-2" />
+                        View Counselling History
+                        {unreadMessageCount > 0 && (
+                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                            </span>
+                        )} */}
                     </motion.button>
                 </div>
             </div>

@@ -18,7 +18,7 @@ const DropdownButton = ({ isOpen, onClick, selectedValue, placeholder, icon }) =
             <span className="text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm">
                 {icon}
             </span>
-            <span className={`${selectedValue ? "text-gray-800 font-medium" : "text-gray-500"}`}>
+            <span className={`${selectedValue ? "text-gray-800" : "text-gray-500"}`}>
                 {selectedValue || placeholder}
             </span>
         </div>

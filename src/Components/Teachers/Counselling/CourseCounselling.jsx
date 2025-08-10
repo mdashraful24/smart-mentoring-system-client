@@ -28,6 +28,7 @@ const showAlert = {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-teal-600',
                 htmlContainer: 'text-base text-gray-700',
             },
             didOpen: () => {
@@ -121,10 +122,12 @@ const showAlert = {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100'
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-amber-600',
+                htmlContainer: 'text-base text-gray-700',
             },
             backdrop: `
-                rgba(226, 55, 68, 0.1)
+                rgba(251,191,36,0.1)
                 center top
                 no-repeat
             `,
@@ -596,7 +599,7 @@ const CourseCounselling = () => {
                     <motion.button
                         onClick={handleSubmit}
                         whileTap={{ scale: 0.99 }}
-                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-none"
+                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                         disabled={
                             !selectedSemester ||
                             !studentId ||
@@ -607,7 +610,7 @@ const CourseCounselling = () => {
                             (studentId && !studentData)
                         }
                     >
-                        {/* {submitting ? (
+                        {submitting ? (
                             <>
                                 <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
@@ -620,9 +623,9 @@ const CourseCounselling = () => {
                                 <FiSend className="mr-2" />
                                 Submit Request
                             </>
-                        )} */}
-                        <FiSend className="mr-2" />
-                        Submit Request
+                        )}
+                        {/* <FiSend className="mr-2" />
+                        Submit Request */}
                     </motion.button>
                 </motion.div>
 
