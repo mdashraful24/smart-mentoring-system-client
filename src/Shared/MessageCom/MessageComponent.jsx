@@ -244,7 +244,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     return (
         <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-t from-teal-800 to-gray-950 text-white p-3 flex items-center justify-between border-b border-[#008069]">
+            <div className="bg-gradient-to-b from-teal-800 to-gray-950 text-white p-3 flex items-center justify-between border-b border-[#008069]">
                 {/* Left side: User img and name */}
                 <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
@@ -284,22 +284,44 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
             <div className="flex-1 overflow-y-auto p-4 bg-white bg-opacity-30">
                 {isLoading ? (
                     <div className="space-y-3">
-                        {[...Array(5)].map((_, i) => (
-                            <div key={i} className={`flex ${i % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
-                                <div className="flex space-x-2 max-w-xs">
-                                    {/* 🔴Not Remove */}
+                        {/* Date Separator Skeleton */}
+                        <div className="flex justify-center">
+                            <div className="px-4 py-1 rounded-full bg-gray-300 animate-pulse w-24 h-5"></div>
+                        </div>
+                        {[...Array(6)].map((_, i) => (
+                            <div
+                                key={i}
+                                className={`flex flex-col ${i % 2 === 0 ? "items-start" : "items-end"}`}
+                            >
+                                {/* 🔴Not Remove */}
+                                <div className="flex items-start space-x-2 max-w-xs">
+                                    {/* WhatsApp-Style Avatar Skeleton */}
                                     {/* {i % 2 === 0 && (
-                                        <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
+                                        <div className="w-12 h-12 rounded-full bg-gray-300 animate-pulse"></div>
                                     )} */}
-                                    <div className={`rounded-lg p-3 ${i % 2 === 0 ? 'bg-gray-200' : 'bg-[#DCF8C6]'} animate-pulse w-40 h-12`}></div>
+                                    {/* Message Bubble Skeleton */}
+                                    <div
+                                        className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-200" : "bg-[#DCF8C6]"
+                                            } animate-pulse w-40 h-12`}
+                                    ></div>
+                                    {/* Avatar on Right for sender */}
+                                    {/* {i % 2 !== 0 && (
+                                        <div className="w-12 h-12 rounded-full bg-gray-300 animate-pulse"></div>
+                                    )} */}
                                 </div>
+
+                                {/* Date/Time Skeleton */}
+                                <div
+                                    className={`mt-1 h-3 w-16 rounded-full bg-gray-300 animate-pulse ${i % 2 === 0 ? "ml-0" : "mr-0" // "ml-14" : "mr-14"
+                                        }`}
+                                ></div>
                             </div>
                         ))}
                     </div>
                 ) : groupedMessages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full gap-0.5">
+                    <div className="flex flex-col items-center justify-center h-full gap-1">
                         <p className="font-medium">No messages yet</p>
-                        <p className="text-sm">Start a conversation with {receiverInfo?.first_name || "the recipient"}</p>
+                        <p className="text-sm text-gray-600">Start a conversation with {receiverInfo?.first_name || "the recipient"}</p>
                     </div>
                 ) : (
                     groupedMessages.map((item) => {
@@ -357,7 +379,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     {/* Message bubble */}
                                     <div
                                         className={`relative rounded-xl p-2 px-3 border ${message.sender_email === user.email
-                                            ? 'bg-[#DCF8C6] rounded-tr-none'
+                                            ? 'bg-[#ebfcde] rounded-tr-none'
                                             : 'bg-gray-100 rounded-tl-none'
                                             }`}
                                         style={{
@@ -380,9 +402,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             </span>
                                             {/* Read receipt indicators */}
                                             {message.sender_email === user.email && (
-                                                <span className="text-xs">
+                                                <span className="text-sm">
                                                     {message.is_read ? (
-                                                        <PiChecksBold className="text-blue-600" />
+                                                        <PiChecksBold className="text-[16px] text-blue-600" />
                                                     ) : (
                                                         <PiCheckBold className="text-gray-500" />
                                                     )}

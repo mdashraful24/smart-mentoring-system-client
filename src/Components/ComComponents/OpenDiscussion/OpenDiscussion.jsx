@@ -287,12 +287,12 @@ const OpenDiscussion = () => {
     const subtext = "Select a user to start chatting";
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 min-h-screen'>
             <Helmet>
                 <title>Open Discussion | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="flex h-[calc(100vh-100px)] bg-gray-100 overflow-hidden">
+            <div className="flex h-[calc(100vh-64px)]">
                 {/* Sidebar */}
                 <AnimatePresence>
                     {(isSidebarOpen || window.innerWidth >= LG_BREAKPOINT) && (
@@ -428,10 +428,10 @@ const OpenDiscussion = () => {
                                         className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-md"
                                     />
                                     <div>
-                                        <h3 className="font-bold text-gray-800">
+                                        <h3 className="font-bold">
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
-                                        <p className="text-xs text-gray-500 capitalize">
+                                        <p className="text-xs capitalize">
                                             {selectedUser.role || 'User'} • ID: {selectedUser.user_id}
                                         </p>
                                     </div>
@@ -443,7 +443,7 @@ const OpenDiscussion = () => {
                                 onScroll={handleScroll}
                                 initial={{ opacity: 0 }}
                                 animate={{ opacity: 1 }}
-                                className="flex-1 px-4 overflow-y-auto bg-gradient-to-b from-gray-50 to-gray-100"
+                                className="flex-1 px-4 overflow-y-auto bg-gradient-to-t from-gray-50 to-gray-100"
                             >
                                 {messagesLoading ? (
                                     <div className="space-y-4">
@@ -462,7 +462,7 @@ const OpenDiscussion = () => {
                                                         animate={{ y: 0, opacity: 1 }}
                                                         className="flex justify-center my-4"
                                                     >
-                                                        <div className="bg-gray-200 text-xs px-3 py-1 rounded-full shadow-sm">
+                                                        <div className="bg-gray-300 text-xs font-medium px-3 py-1 rounded-full shadow-sm">
                                                             {item.date}
                                                         </div>
                                                     </motion.div>
@@ -491,10 +491,15 @@ const OpenDiscussion = () => {
 
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
-                                                            className={`max-w-60 md:max-w-md px-4 py-2 rounded-xl relative shadow-sm ${isCurrentUser
-                                                                ? 'bg-[#DCF8C6] border border-gray-200 rounded-tr-none'
-                                                                : 'bg-white border border-gray-200 rounded-tl-none'
+                                                            className={`max-w-60 md:max-w-md px-4 py-2 border rounded-xl relative shadow-sm ${isCurrentUser
+                                                                ? 'bg-[#DCF8C6] rounded-tr-none'
+                                                                : 'bg-white rounded-tl-none'
                                                                 }`}
+                                                            style={{
+                                                                // 🔴Not Remove
+                                                                // boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
+                                                                boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
+                                                            }}
                                                         >
                                                             {/* {!isCurrentUser && (
                                                                 <div className="flex items-center mb-1">
@@ -514,10 +519,10 @@ const OpenDiscussion = () => {
                                                                     />
                                                                 </div>
                                                             )} */}
-                                                            <p className="text-[15px] whitespace-pre-wrap">{message.message_content}</p>
+                                                            <p className="text-sm whitespace-pre-wrap">{message.message_content}</p>
 
                                                             <div className="flex justify-end items-center mt-1">
-                                                                <p className={`text-[11px] ${isCurrentUser ? 'text-[#454e53]' : 'text-[#454e53]'}`}>
+                                                                <p className={`text-[11px] font-medium ${isCurrentUser ? 'text-[#454e53]' : 'text-[#454e53]'}`}>
                                                                     {/* {formatDhakaTime(message.created_at)} */}
                                                                     {format(new Date(message.created_at), 'h:mm a')}
                                                                 </p>
@@ -526,7 +531,7 @@ const OpenDiscussion = () => {
                                                                         {message.is_read ? (
                                                                             <PiChecksBold />
                                                                         ) : (
-                                                                            <PiCheckBold className='text-[14px]'/>
+                                                                            <PiCheckBold className='text-[14px]' />
                                                                         )}
                                                                     </span>
                                                                 )}
@@ -543,10 +548,10 @@ const OpenDiscussion = () => {
                                         animate={{ opacity: 1 }}
                                         className="flex flex-col items-center justify-center h-full text-center p-6"
                                     >
-                                        <h3 className="text-xl font-medium text-gray-700 mb-2">
+                                        <h3 className="text-xl font-medium mb-2">
                                             No messages yet
                                         </h3>
-                                        <p className="text-gray-500 max-w-md">
+                                        <p className="text-gray-700 max-w-lg">
                                             Start the conversation with {selectedUser.first_name} {selectedUser.last_name} by sending your first message
                                         </p>
                                     </motion.div>
@@ -564,7 +569,7 @@ const OpenDiscussion = () => {
                                         <input
                                             type="text"
                                             placeholder="Type your message..."
-                                            className="w-full p-3 pr-12 border border-gray-400 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-600"
+                                            className="w-full p-3 pl-5 border border-gray-400 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-600"
                                             value={newMessage}
                                             onChange={(e) => setNewMessage(e.target.value)}
                                             onKeyPress={handleKeyPress}
