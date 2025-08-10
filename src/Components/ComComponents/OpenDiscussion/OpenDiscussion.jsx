@@ -428,7 +428,7 @@ const OpenDiscussion = () => {
                                         className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-md"
                                     />
                                     <div>
-                                        <h3 className="font-bold">
+                                        <h3 className="font-semibold">
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
                                         <p className="text-xs capitalize">
