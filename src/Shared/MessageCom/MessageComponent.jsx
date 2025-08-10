@@ -3,6 +3,7 @@ import { AuthContext } from "../../Providers/AuthProviders";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
+import { MdKeyboardArrowLeft } from "react-icons/md";
 import { format } from "date-fns";
 
 const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCount }) => {
@@ -241,20 +242,11 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     const groupedMessages = groupMessagesByDate();
 
     return (
-        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-10 rounded-lg shadow-xl overflow-hidden">
+        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
-            <div className="bg-gradient-to-br from-teal-800 to-gray-900 text-white p-1 flex items-center justify-between border-b border-[#008069]">
-                <div className="flex items-center space-x-3">
-                    {onClose && (
-                        <button
-                            onClick={onClose}
-                            className="md:hidden text-white p-1 rounded-full hover:bg-[#075E54]"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
-                        </button>
-                    )}
+            <div className="bg-gradient-to-t from-teal-800 to-gray-950 text-white p-3 flex items-center justify-between border-b border-[#008069]">
+                {/* Left side: User img and name */}
+                <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
                         {receiverInfo?.image_url ? (
                             <img
@@ -270,34 +262,43 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             </div>
                         )}
                     </div>
-                    <div>
-                        <h3 className="font-semibold">
-                            {receiverInfo ?
-                                `${receiverInfo.first_name} ${receiverInfo.last_name}` :
-                                "Recipient"}
-                        </h3>
-                    </div>
+                    <h3 className="font-semibold">
+                        {receiverInfo
+                            ? `${receiverInfo.first_name} ${receiverInfo.last_name}`
+                            : "Recipient"}
+                    </h3>
                 </div>
+
+                {/* Right side: Close button */}
+                {onClose && (
+                    <button
+                        onClick={onClose}
+                        className="text-white p-1 rounded-full hover:bg-[#075E54]"
+                    >
+                        <MdKeyboardArrowLeft className="text-2xl" />
+                    </button>
+                )}
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 bg-[#e5ddd5] bg-opacity-30">
+            <div className="flex-1 overflow-y-auto p-4 bg-white bg-opacity-30">
                 {isLoading ? (
                     <div className="space-y-3">
                         {[...Array(5)].map((_, i) => (
                             <div key={i} className={`flex ${i % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
                                 <div className="flex space-x-2 max-w-xs">
-                                    {i % 2 === 0 && (
+                                    {/* 🔴Not Remove */}
+                                    {/* {i % 2 === 0 && (
                                         <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
-                                    )}
+                                    )} */}
                                     <div className={`rounded-lg p-3 ${i % 2 === 0 ? 'bg-gray-200' : 'bg-[#DCF8C6]'} animate-pulse w-40 h-12`}></div>
                                 </div>
                             </div>
                         ))}
                     </div>
                 ) : groupedMessages.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                        <p>No messages yet</p>
+                    <div className="flex flex-col items-center justify-center h-full gap-0.5">
+                        <p className="font-medium">No messages yet</p>
                         <p className="text-sm">Start a conversation with {receiverInfo?.first_name || "the recipient"}</p>
                     </div>
                 ) : (
@@ -320,6 +321,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
                             >
                                 <div className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
+                                    {/* 🔴Not Remove: User Image */}
                                     {/* <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ml-2">
                                         {message.sender_email === user.email ? (
                                             user.image_url ? (
@@ -354,19 +356,21 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
 
                                     {/* Message bubble */}
                                     <div
-                                        className={`relative rounded-xl p-2 px-3 ${message.sender_email === user.email
+                                        className={`relative rounded-xl p-2 px-3 border ${message.sender_email === user.email
                                             ? 'bg-[#DCF8C6] rounded-tr-none'
-                                            : 'bg-white rounded-tl-none'
+                                            : 'bg-gray-100 rounded-tl-none'
                                             }`}
                                         style={{
-                                            boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
+                                            // 🔴Not Remove
+                                            // boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)'
+                                            boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
                                         }}
                                     >
-                                        <p className="text-sm whitespace-pre-wrap text-gray-800">{message.message_text}</p>
+                                        <p className="text-sm whitespace-pre-wrap">{message.message_text}</p>
                                         <div className="flex items-center justify-end mt-1 space-x-1">
                                             <span className={`text-[11px] ${message.sender_email === user.email
-                                                ? 'text-[#454e53]'
-                                                : 'text-[#454e53]'
+                                                ? 'text-gray-700'
+                                                : 'text-gray-700'
                                                 }`}>
                                                 {/* {convertToBangladeshTimeZone(message.created_at).toLocaleTimeString('en-US', {
                                                     hour: 'numeric',
@@ -387,7 +391,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         </div>
 
                                         {/* Bubble tip */}
-                                        {message.sender_email === user.email ? (
+                                        {/* {message.sender_email === user.email ? (
                                             <div className="absolute right-0 top-0 w-2 h-3 overflow-hidden -translate-x-full">
                                                 <div className="w-3 h-3 bg-[#DCF8C6] rotate-45 origin-bottom-right transform -translate-y-1/2"></div>
                                             </div>
@@ -395,7 +399,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             <div className="absolute left-0 top-0 w-2 h-3 overflow-hidden translate-x-full">
                                                 <div className="w-3 h-3 bg-white rotate-45 origin-bottom-left transform -translate-y-1/2"></div>
                                             </div>
-                                        )}
+                                        )} */}
                                     </div>
                                 </div>
                             </div>
@@ -438,7 +442,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                     </button>
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
 

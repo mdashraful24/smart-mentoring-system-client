@@ -6,6 +6,7 @@ import { AuthContext } from "../../../Providers/AuthProviders";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
+import { FaSearch, FaTimes } from "react-icons/fa";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -149,7 +150,7 @@ const CounselingHistory = () => {
 
       <div className="px-3 lg:px-4">
         {/* Search Box */}
-        <div className="flex justify-end mb-3">
+        {/* <div className="flex justify-end mb-3">
           <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
             <input
               type="text"
@@ -173,12 +174,26 @@ const CounselingHistory = () => {
               </svg>
             </button>
           </div>
+        </div> */}
+        <div className="flex justify-end mb-3">
+          <div className="relative w-full md:max-w-xs">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <FaSearch className="text-gray-500" />
+            </div>
+            <input
+              type="text"
+              value={searchText}
+              onChange={handleSearchChange}
+              placeholder="Search name, ID or semesters..."
+              className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+            />
+          </div>
         </div>
 
         {/* Table */}
         <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-          <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-            <thead className="bg-teal-600 text-white">
+          <table className="w-full text-sm text-left border border-gray-200">
+            <thead className="bg-teal-800 text-white">
               <tr>
                 <th className="px-3 py-3 border">Student Id</th>
                 <th className="px-3 py-3 border">Student Name</th>
@@ -213,9 +228,7 @@ const CounselingHistory = () => {
                     >
                       <td className="px-3 py-2 border font-medium">{history.student_user_id}</td>
                       <td className="px-3 py-2 border font-medium">{history.student_name}</td>
-                      <td className="px-3 py-2 border"><a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
-                        {history.student_email}
-                      </a></td>
+                      <td className="px-3 py-2 border">{history.student_email}</td>
                       <td className="px-3 py-2 border">{history.student_phone}</td>
                       <td className="px-3 py-2 border">{history.student_department}</td>
                       <td className="px-3 py-2 border">
@@ -315,7 +328,9 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
                                       {history.student_email}
                                     </a></p>
-                                    <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                    <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
+                                      {history.student_phone}
+                                    </a></p>
                                     <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
                                   </div>
@@ -332,7 +347,7 @@ const CounselingHistory = () => {
                             </motion.div>
                           </motion.div>
                         </td>
-                        
+
                         {/* Content for small screens */}
                         <td
                           colSpan={4}
@@ -359,7 +374,9 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
                                       {history.student_email}
                                     </a></p>
-                                    <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+                                    <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
+                                      {history.student_phone}
+                                    </a></p>
                                     <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
                                   </div>
@@ -417,8 +434,9 @@ const CounselingHistory = () => {
               }}
               className="fixed inset-0 flex items-center justify-center z-50 px-2"
             >
-              <div className="bg-gray-200 rounded-lg p-4 w-full max-w-2xl h-[80vh] flex flex-col">
-                <div className="flex justify-between items-center mb-4">
+              <div className="bg-white rounded-lg w-full max-w-2xl h-[80vh] flex flex-col">
+                {/* 🔴Not Remove */}
+                {/* <div className="flex justify-between items-center mb-4"> p-4
                   <h3 className="text-lg font-bold">Counselling Message</h3>
                   <button
                     onClick={closeMessageModal}
@@ -428,7 +446,7 @@ const CounselingHistory = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
-                </div>
+                </div> */}
                 {selectedConversation && (
                   <MessageComponent
                     receiverEmail={selectedConversation.email}
