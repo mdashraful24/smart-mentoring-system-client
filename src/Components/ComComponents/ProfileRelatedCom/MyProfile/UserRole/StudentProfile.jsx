@@ -2,14 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import useAuth from '../../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
-import {
-    FaEnvelope, FaPhone, FaIdCard, FaBook, FaVenusMars,
-    FaBirthdayCake, FaGlobe, FaUser, FaUserTie, FaFileAlt, FaCalendarAlt, FaUniversity,
-    FaHome,
-    FaAddressBook
-} from 'react-icons/fa';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from "framer-motion";
+import { FaEnvelope, FaPhone, FaIdCard, FaBook, FaVenusMars, FaBirthdayCake, FaGlobe, FaUser, FaUserTie, FaFileAlt, FaCalendarAlt, FaUniversity, FaHome, FaAddressBook } from 'react-icons/fa';
 import { MdBloodtype, MdDriveFileRenameOutline, MdQuickreply, MdVerified } from "react-icons/md";
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
@@ -56,19 +51,19 @@ const SectionHeader = ({ title, icon }) => (
 
 // Info Item Component
 const InfoItem = ({ label, value, icon, last = false }) => (
-    <div className={`flex items-start px-4 py-3.5 ${!last ? 'border-b border-blue-100' : ''}`}>
+    <div className={`flex items-start px-4 py-3.5 ${!last ? 'lg:border-b lg:border-blue-100' : ''}`}>
         <div className="bg-blue-100 p-2 rounded-full mr-4 flex-shrink-0">
             <span className="text-blue-600">{icon}</span>
         </div>
         <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-blue-800">{label}</p>
-            <p className="mt-1">{value || 'Not specified'}</p>
+            <p className="text-[15px] mt-1">{value || 'Not specified'}</p>
         </div>
     </div>
 );
 
 const StudentProfile = () => {
-    // window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);
@@ -137,7 +132,7 @@ const StudentProfile = () => {
     }
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>{`${profileData.first_name || 'Student'} Profile | Academic Portal`}</title>
             </Helmet>
@@ -170,7 +165,7 @@ const StudentProfile = () => {
                                     </div>
                                 </motion.div>
 
-                                <h2 className="text-2xl font-bold text-center">
+                                <h2 className="text-xl md:text-2xl font-bold text-center">
                                     {profileData.first_name} {profileData.last_name}
                                 </h2>
                                 <p className="text-teal-700 font-medium mt-1">
@@ -185,22 +180,6 @@ const StudentProfile = () => {
                                         <span className="text-sm font-medium text-blue-800">Student ID</span>
                                         <span className="text-sm font-mono">{profileData.user_id}</span>
                                     </div>
-                                    {/* <div className="flex justify-between items-center py-3 border-t border-blue-100">
-                                        <span className="text-sm font-medium text-blue-800">Status</span>
-                                        <span className="flex items-center">
-                                            {new Date(profileData.id_card_expiry_date) > new Date() ? (
-                                                <>
-                                                    <span className="h-2 w-2 rounded-full bg-green-500 mr-2"></span>
-                                                    <span className="text-sm font-medium text-green-600">Active</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <span className="h-2 w-2 rounded-full bg-red-500 mr-2"></span>
-                                                    <span className="text-sm font-medium text-red-600">Not Active</span>
-                                                </>
-                                            )}
-                                        </span>
-                                    </div> */}
                                     <div className="flex justify-between items-center pt-3 border-t border-blue-100">
                                         <span className="text-sm font-medium text-blue-800">Status</span>
                                         <span className="flex items-center">
@@ -225,14 +204,14 @@ const StudentProfile = () => {
                         <GradientCard className="mt-6">
                             <SectionHeader title="Quick Stats" icon={<MdQuickreply />} />
                             <div className="p-4">
-                                <div className="space-y-4">
+                                <div className="grid md:grid-cols-3 lg:grid-cols-1 gap-4">
                                     <div className="flex items-center">
                                         <div className="bg-blue-100 p-2 rounded-full mr-3">
                                             <MdDriveFileRenameOutline className="text-blue-600" size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-blue-800">Nick Name</p>
-                                            <p>{profileData.nick_name || "Not specified"}</p>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Nick Name</p>
+                                            <p className='text-[15px]'>{profileData.nick_name || "Not specified"}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
@@ -240,8 +219,8 @@ const StudentProfile = () => {
                                             <MdBloodtype className="text-blue-600" size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-blue-800">Blood Group</p>
-                                            <p>{profileData.blood_group || "Not specified"}</p>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Blood Group</p>
+                                            <p className='text-[15px]'>{profileData.blood_group || "Not specified"}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
@@ -249,44 +228,53 @@ const StudentProfile = () => {
                                             <FaBook className="text-blue-600" size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-blue-800">Semester</p>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Semester</p>
                                             <p>{profileData.semester || "Not specified"}</p>
                                         </div>
                                     </div>
                                     <div className="flex items-center">
                                         <div className="bg-blue-100 p-2 rounded-full mr-3">
+                                            <FaPhone className="text-blue-600" size={14} />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Father's Number</p>
+                                            <p className='text-[15px]'>{profileData.fathers_number || "Not specified"}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center">
+                                        <div className="bg-blue-100 p-2 rounded-full mr-3">
+                                            <FaPhone className="text-blue-600" size={14} />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Mother's Number</p>
+                                            <p className='text-[15px]'>{profileData.mothers_number || "Not specified"}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center">
+                                        <div className="bg-blue-100 p-2 rounded-full mr-3">
+                                            <FaPhone className="text-blue-600" size={14} />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Local Guardian Number</p>
+                                            <p className='text-[15px]'>{profileData.local_guardian_number || "Not specified"}</p>
+                                        </div>
+                                    </div>
+                                    <div className="hidden lg:hidden md:flex items-center">
+                                        <div className="bg-blue-100 p-2 rounded-full mr-3">
                                             <FaUserTie className="text-blue-600" size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-blue-800">Mentor</p>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Mentor Name</p>
                                             <p>{profileData.mentor_name || "Not specified"}</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center">
+                                    <div className="hidden lg:hidden md:flex items-center">
                                         <div className="bg-blue-100 p-2 rounded-full mr-3">
-                                            <FaPhone className="text-blue-600" size={14} />
+                                            <FaUserTie className="text-blue-600" size={14} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-medium text-blue-800">Father's Number</p>
-                                            <p>{profileData.fathers_number || "Not specified"}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <div className="bg-blue-100 p-2 rounded-full mr-3">
-                                            <FaPhone className="text-blue-600" size={14} />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-blue-800">Mother's Number</p>
-                                            <p>{profileData.mothers_number || "Not specified"}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center">
-                                        <div className="bg-blue-100 p-2 rounded-full mr-3">
-                                            <FaPhone className="text-blue-600" size={14} />
-                                        </div>
-                                        <div>
-                                            <p className="text-sm font-medium text-blue-800">Local Guardian Number</p>
-                                            <p>{profileData.local_guardian_number || "Not specified"}</p>
+                                            <p className="text-sm font-medium text-blue-800 mb-1">Mentor Phone</p>
+                                            <p>{profileData.mentor_phone || "Not specified"}</p>
                                         </div>
                                     </div>
                                 </div>
@@ -299,7 +287,7 @@ const StudentProfile = () => {
                         {/* Personal Information */}
                         <GradientCard>
                             <SectionHeader title="Personal Information" icon={<FaUser />} />
-                            <div className="grid grid-cols-1 md:grid-cols-2">
+                            <div className="grid grid-cols-1 md:grid-cols-3">
                                 <div>
                                     <InfoItem
                                         label="Full Name"
@@ -312,21 +300,27 @@ const StudentProfile = () => {
                                         icon={<FaBirthdayCake size={14} />}
                                     />
                                     <InfoItem
-                                        label="Gender"
-                                        value={profileData.gender}
-                                        icon={<FaVenusMars size={14} />}
-                                    />
-                                    <InfoItem
-                                        label="Religion"
-                                        value={profileData.religion}
-                                        icon={<FaGlobe size={14} />}
-                                    />
-                                    <InfoItem
                                         label="Blood Group"
                                         value={profileData.blood_group}
                                         icon={<MdBloodtype size={14} />}
-                                        last={true}
                                     />
+                                    {isProfileOwner && (
+                                        <InfoItem
+                                            icon={<FaEnvelope size={14} />}
+                                            label="Social Network"
+                                            value={profileData.social_network_id ? (
+                                                <a
+                                                    href={profileData.social_network_id}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 font-medium hover:underline"
+                                                >
+                                                    {getSocialNetworkName(profileData.social_network_id)}
+                                                </a>
+                                            ) : 'N/A'}
+                                            last={true}
+                                        />
+                                    )}
                                 </div>
                                 <div>
                                     <InfoItem
@@ -344,28 +338,23 @@ const StudentProfile = () => {
                                         value={profileData.marital_status}
                                         icon={<FaGlobe size={14} />}
                                     />
+                                </div>
+                                <div>
+                                    <InfoItem
+                                        label="Gender"
+                                        value={profileData.gender}
+                                        icon={<FaVenusMars size={14} />}
+                                    />
+                                    <InfoItem
+                                        label="Religion"
+                                        value={profileData.religion}
+                                        icon={<FaGlobe size={14} />}
+                                    />
                                     <InfoItem
                                         label="Nationality"
                                         value={profileData.nationality}
                                         icon={<FaGlobe size={14} />}
                                     />
-                                    {isProfileOwner && (
-                                        <InfoItem
-                                            icon={<FaEnvelope size={14} />}
-                                            label="Social Network"
-                                            value={profileData.social_network_id ? (
-                                                <a
-                                                    href={profileData.social_network_id}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="text-blue-600 hover:underline"
-                                                >
-                                                    {getSocialNetworkName(profileData.social_network_id)}
-                                                </a>
-                                            ) : 'N/A'}
-                                            last={true}
-                                        />
-                                    )}
                                 </div>
                             </div>
                         </GradientCard>
@@ -386,8 +375,8 @@ const StudentProfile = () => {
                                         icon={<FaBook size={14} />}
                                     />
                                     <InfoItem
-                                        label="Mentor ID"
-                                        value={profileData.mentor_id}
+                                        label="Mentor Phone"
+                                        value={profileData.mentor_phone}
                                         icon={<FaUserTie size={14} />}
                                         last={true}
                                     />
@@ -436,6 +425,7 @@ const StudentProfile = () => {
                                             label="Occupation"
                                             value={profileData.fathers_occupation}
                                             icon={<FaUserTie size={12} />}
+                                            last={true}
                                         />
                                     </div>
                                     <div>
@@ -498,6 +488,7 @@ const StudentProfile = () => {
                                         label="Permanent Address"
                                         value={profileData.permanent_address}
                                         icon={<FaHome size={12} />}
+                                        last={true}
                                     />
                                 </div>
                             </GradientCard>
@@ -507,48 +498,46 @@ const StudentProfile = () => {
                         {isProfileOwner && (
                             <GradientCard>
                                 <SectionHeader title="Documents" icon={<FaFileAlt />} />
-                                <div className="grid grid-cols-1 md:grid-cols-2">
-                                    <div>
-                                        <InfoItem
-                                            label="ID Issue Date"
-                                            value={formatDate(profileData.id_card_issue_date)}
-                                            icon={<FaCalendarAlt size={14} />}
-                                        />
-                                        <InfoItem
-                                            label="ID Card Status"
-                                            value={
-                                                hasValidID ? (
-                                                    <span className="text-green-600 flex items-center">
-                                                        <MdVerified className="mr-1" /> Valid until {formatDate(profileData.id_card_expiry_date)}
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-red-500">
-                                                        {profileData.id_card_expiry_date ? `Expired on ${formatDate(profileData.id_card_expiry_date)}` : 'No ID card'}
-                                                    </span>
-                                                )
-                                            }
-                                            icon={<FaIdCard size={14} />}
-                                            last={true}
-                                        />
-                                    </div>
-                                    <div>
-                                        <InfoItem
-                                            label="NID/Birth Certificate"
-                                            value={
-                                                profileData.nid_image_url ? (
-                                                    <a
-                                                        href={profileData.nid_image_url}
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        className="text-blue-600 hover:underline flex items-center"
-                                                    >
-                                                        View Document
-                                                    </a>
-                                                ) : 'Not available'
-                                            }
-                                            icon={<FaFileAlt size={14} />}
-                                        />
-                                    </div>
+                                <div className="grid grid-cols-1 md:grid-cols-3">
+                                    <InfoItem
+                                        label="NID/Birth Certificate"
+                                        value={
+                                            profileData.nid_image_url ? (
+                                                <a
+                                                    href={profileData.nid_image_url}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    className="text-blue-600 hover:underline flex items-center"
+                                                >
+                                                    View Document
+                                                </a>
+                                            ) : 'Not available'
+                                        }
+                                        icon={<FaFileAlt size={14} />}
+                                        last={true}
+                                    />
+                                    <InfoItem
+                                        label="ID Issue Date"
+                                        value={formatDate(profileData.id_card_issue_date)}
+                                        icon={<FaCalendarAlt size={14} />}
+                                        last={true}
+                                    />
+                                    <InfoItem
+                                        label="ID Card Status"
+                                        value={
+                                            hasValidID ? (
+                                                <span className="text-green-600 flex items-center">
+                                                    <MdVerified className="mr-1" /> Valid until {formatDate(profileData.id_card_expiry_date)}
+                                                </span>
+                                            ) : (
+                                                <span className="text-red-500">
+                                                    {profileData.id_card_expiry_date ? `Expired on ${formatDate(profileData.id_card_expiry_date)}` : 'No ID card'}
+                                                </span>
+                                            )
+                                        }
+                                        icon={<FaIdCard size={14} />}
+                                        last={true}
+                                    />
                                 </div>
                             </GradientCard>
                         )}
