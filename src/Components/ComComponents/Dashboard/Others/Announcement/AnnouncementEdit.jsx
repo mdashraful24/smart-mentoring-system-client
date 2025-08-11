@@ -6,8 +6,8 @@ import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
-import { FaArrowLeft } from "react-icons/fa";
-import { IoIosArrowDown } from "react-icons/io";
+import { FaCheck, FaChevronDown } from "react-icons/fa";
+import { FaArrowLeftLong } from "react-icons/fa6";
 
 const AnnouncementEdit = () => {
     const { id } = useParams();
@@ -170,44 +170,90 @@ const AnnouncementEdit = () => {
     }
 
     return (
-        <div className="pt-16 pb-8 bg-gray-50 min-h-screen">
+        <div className="pt-20 pb-8 bg-gray-50 min-h-screen">
             <Helmet><title>Edit Announcement | Smart Mentoring System</title></Helmet>
-
-            <h2 className="text-xl md:text-2xl text-center font-bold text-teal-800 mb-6 bg-teal-50 p-2 shadow-md">
-                Edit Announcement
-            </h2>
 
             <div className="grid lg:grid-cols-3 gap-5 px-3">
                 <div className="lg:col-span-2">
                     <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-                        <div className="bg-gradient-to-r from-teal-900 to-teal-700 px-6 py-3">
-                            <h2 className="text-lg font-bold text-white"><FaArrowLeft onClick={() => navigate('/announcements-list')} className="inline mr-2 cursor-pointer" />Edit Your Announcement</h2>
+                        <div className="bg-gradient-to-r from-teal-900 to-teal-700 px-4 lg:px-6 py-2">
+                            <h2 className="text-lg font-semibold text-white flex items-center"><FaArrowLeftLong onClick={() => navigate('/announcements-list')} className="inline mr-2 cursor-pointer" />Edit Your Announcement</h2>
                         </div>
 
-                        <form onSubmit={handleSubmit(onSubmit)} className="px-4 md:px-6 pt-4 pb-6 space-y-6">
+                        <form onSubmit={handleSubmit(onSubmit)} className="px-4 md:px-6 pt-2 md:pt-4 pb-6 space-y-4 md:space-y-6">
                             {/* Fields: Priority, Title, Text */}
-                            <div className="flex flex-col md:flex-row lg:items-center justify-between gap-5">
+                            <div className="flex flex-col md:flex-row lg:items-center justify-between gap-4 md:gap-5">
                                 {/* Priority */}
                                 <div className="md:w-4/12">
                                     <label className="block font-semibold mb-1">
                                         Priority Level <span className="text-red-500">*</span>
                                     </label>
+
                                     <div className="relative">
-                                        <select
-                                            {...register("priority", { required: "Priority is required" })}
+                                        <button
+                                            type="button"
                                             onClick={() => setIsPriorityOpen(!isPriorityOpen)}
-                                            className={`w-full px-3 py-2.5 border rounded-md appearance-none focus:outline-none focus:ring-1 focus:ring-teal-700 ${watch('priority') ? 'bg-gray-50' : 'bg-white'}`}
+                                            className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-md text-left ${watch('priority')
+                                                    ? 'border-teal-600 bg-gray-50'
+                                                    : 'border-teal-600'
+                                                } ${isPriorityOpen ? 'ring-1 ring-teal-700' : ''
+                                                }`}
                                         >
-                                            <option value="" disabled>Select Priority Level</option>
-                                            <option value="normal">Normal Priority</option>
-                                            <option value="high">High Priority</option>
-                                            <option value="urgent">Urgent Priority</option>
-                                        </select>
-                                        <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                                            <IoIosArrowDown className={`w-5 h-5 transform ${isPriorityOpen ? 'rotate-180' : ''}`} />
-                                        </div>
-                                        {errors.priority && <p className="text-red-600 text-sm mt-1">{errors.priority.message}</p>}
+                                            <span className="capitalize">
+                                                {watch('priority')
+                                                    ? `${watch('priority')} priority`
+                                                    : "Select priority"}
+                                            </span>
+                                            <FaChevronDown
+                                                className={`ml-2 h-4 w-4 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''
+                                                    }`}
+                                            />
+                                        </button>
+
+                                        {/* Dropdown menu */}
+                                        {isPriorityOpen && (
+                                            <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 py-1">
+                                                {/* <div
+                                                    className={`px-3 py-2 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!watch('priority')
+                                                            ? "bg-teal-50 text-teal-700"
+                                                            : "text-gray-700"
+                                                        }`}
+                                                    onClick={() => {
+                                                        reset({ ...watch(), priority: "" });
+                                                        setIsPriorityOpen(false);
+                                                    }}
+                                                >
+                                                    <span>Select priority</span>
+                                                    {!watch('priority') && (
+                                                        <FaCheck className="h-4 w-4 text-teal-600" />
+                                                    )}
+                                                </div> */}
+
+                                                {['normal', 'high', 'urgent'].map((option) => (
+                                                    <div
+                                                        key={option}
+                                                        className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
+                                                                ? "bg-teal-50 text-teal-700"
+                                                                : "text-gray-800"
+                                                            }`}
+                                                        onClick={() => {
+                                                            reset({ ...watch(), priority: option });
+                                                            setIsPriorityOpen(false);
+                                                        }}
+                                                    >
+                                                        {option} priority
+                                                        {watch('priority') === option && (
+                                                            <FaCheck className="h-4 w-4 text-teal-600" />
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
+
+                                    {errors.priority && (
+                                        <p className="text-red-600 text-sm mt-1">{errors.priority.message}</p>
+                                    )}
                                 </div>
 
                                 {/* Title */}
@@ -319,8 +365,8 @@ const AnnouncementEdit = () => {
                         <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
                             <h3 className="font-bold text-teal-800">Preview</h3>
                             <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
-                            <div className="whitespace-pre-line text-gray-800 mt-2">
-                                {watch('announcement_text') || "Your announcement content will appear here"}
+                            <div className="whitespace-pre-line text-gray-900 mt-2">
+                                {watch('announcement_text') || "Your announcement content will appear here..."}
                             </div>
                             <div className="mt-4 capitalize">
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
