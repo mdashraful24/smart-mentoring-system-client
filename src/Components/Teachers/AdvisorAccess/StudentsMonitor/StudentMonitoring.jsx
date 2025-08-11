@@ -113,9 +113,9 @@ const StudentMonitoring = () => {
             </h2>
 
             <div className='px-3 lg:px-4'>
-                <div className="mb-7">
+                <div className="mb-8">
                     {/* Header with breadcrumb and actions */}
-                    <nav className='hidden md:block mb-4'>
+                    <nav className='hidden md:block mb-5'>
                         <div className="flex items-center text-sm font-medium">
                             <button
                                 onClick={() => navigate(-1)}
@@ -129,8 +129,53 @@ const StudentMonitoring = () => {
                         </div>
                     </nav>
 
+                    {/* Profile */}
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-7">
+                        <div className='flex flex-col sm:flex-row md:items-center gap-0.5 md:gap-5'>
+                            <div className="flex justify-center items-center gap-5">
+                                <div className="flex-shrink-0 h-16 w-16 md:h-20 md:w-20 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
+                                    {combinedData.image_url ? (
+                                        <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
+                                    ) : (
+                                        <div className="h-10 w-10 text-gray-400" />
+                                    )}
+                                </div>
+                                <div className="sm:hidden">
+                                    <h1 className="text-xl md:text-2xl font-semibold mb-1">
+                                        {combinedData.first_name && combinedData.last_name
+                                            ? `${combinedData.first_name} ${combinedData.last_name}`
+                                            : displayData(combinedData.name)}
+                                    </h1>
+                                    <span className="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-100">
+                                        ID: {displayData(combinedData.id || combinedData.user_id)}
+                                    </span>
+                                </div>
+                            </div>
+                            <div>
+                                <h1 className="hidden sm:block text-xl md:text-2xl font-semibold">
+                                    {combinedData.first_name && combinedData.last_name
+                                        ? `${combinedData.first_name} ${combinedData.last_name}`
+                                        : displayData(combinedData.name)}
+                                </h1>
+                                <div className="flex flex-wrap justify-center gap-2 mt-1 md:mt-3 text-sm font-medium">
+                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full bg-blue-100">
+                                        ID: {displayData(combinedData.id || combinedData.user_id)}
+                                    </span>
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100">
+                                        {displayData(combinedData.department || 'Computer Science')}
+                                    </span>
+                                    {combinedData.cgpa && (
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-purple-100">
+                                            CGPA: {displayData(combinedData.cgpa)}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {/* Buttons */}
-                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
@@ -166,85 +211,6 @@ const StudentMonitoring = () => {
                             Meeting with Course Teacher
                             <IoArrowRedoCircle className="ml-2" />
                         </button>
-                    </div>
-
-                    {/* Profile */}
-                    {/* <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div className='flex md:items-center gap-5'>
-                            <div className="flex md:items-center">
-                                <div className="flex-shrink-0 h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
-                                    {combinedData.image_url ? (
-                                        <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
-                                    ) : (
-                                        <div className="h-10 w-10 text-gray-400" />
-                                    )}
-                                </div>
-                            </div>
-                            <div>
-                                <h1 className="text-xl md:text-2xl font-semibold">
-                                    {combinedData.first_name && combinedData.last_name
-                                        ? `${combinedData.first_name} ${combinedData.last_name}`
-                                        : displayData(combinedData.name)}
-                                </h1>
-                                <div className="flex flex-wrap gap-2 mt-1 text-sm font-medium">
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-blue-100">
-                                        ID: {displayData(combinedData.id || combinedData.user_id)}
-                                    </span>
-                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-green-100">
-                                        {displayData(combinedData.department || 'Computer Science')}
-                                    </span>
-                                    {combinedData.cgpa && (
-                                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100">
-                                            CGPA: {displayData(combinedData.cgpa)}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
-                    </div> */}
-
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                        <div className='flex flex-col sm:flex-row md:items-center gap-0.5 md:gap-5'>
-                            <div className="flex justify-center items-center gap-5">
-                                <div className="flex-shrink-0 h-16 w-16 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
-                                    {combinedData.image_url ? (
-                                        <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
-                                    ) : (
-                                        <div className="h-10 w-10 text-gray-400" />
-                                    )}
-                                </div>
-                                <div className="sm:hidden">
-                                    <h1 className="text-xl md:text-2xl font-semibold mb-1">
-                                        {combinedData.first_name && combinedData.last_name
-                                            ? `${combinedData.first_name} ${combinedData.last_name}`
-                                            : displayData(combinedData.name)}
-                                    </h1>
-                                    <span className="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-100">
-                                        ID: {displayData(combinedData.id || combinedData.user_id)}
-                                    </span>
-                                </div>
-                            </div>
-                            <div>
-                                <h1 className="hidden sm:block text-xl md:text-2xl font-semibold">
-                                    {combinedData.first_name && combinedData.last_name
-                                        ? `${combinedData.first_name} ${combinedData.last_name}`
-                                        : displayData(combinedData.name)}
-                                </h1>
-                                <div className="flex flex-wrap justify-center gap-2 mt-1 text-sm font-medium">
-                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full bg-blue-100">
-                                        ID: {displayData(combinedData.id || combinedData.user_id)}
-                                    </span>
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100">
-                                        {displayData(combinedData.department || 'Computer Science')}
-                                    </span>
-                                    {combinedData.cgpa && (
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-purple-100">
-                                            CGPA: {displayData(combinedData.cgpa)}
-                                        </span>
-                                    )}
-                                </div>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
