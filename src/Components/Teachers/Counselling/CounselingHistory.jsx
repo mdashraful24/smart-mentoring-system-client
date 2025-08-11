@@ -8,31 +8,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch, FaTimes } from "react-icons/fa";
 
-// Utility function to convert UTC to Bangladesh time (UTC+6)
-const convertToBangladeshTime = (utcDate) => {
-  const date = new Date(utcDate);
-  date.setHours(date.getHours() + 6);
-  return date;
-};
-
-// Format date in Bangladesh time
-const formatBangladeshDate = (dateString) => {
-  return convertToBangladeshTime(dateString).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric'
-  });
-};
-
-// Format time in Bangladesh time
-const formatBangladeshTime = (dateString) => {
-  return convertToBangladeshTime(dateString).toLocaleTimeString('en-US', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true
-  });
-};
-
 const CounselingHistory = () => {
   // window.scrollTo(0, 0);
   const { user } = useContext(AuthContext);
@@ -46,29 +21,29 @@ const CounselingHistory = () => {
   const [expandedRow, setExpandedRow] = useState(null);
   const tableRef = useRef(null);
 
-  // Prevent body scrolling when modal is open
-  useEffect(() => {
-    const handleTouchMove = (e) => {
-      if (selectedConversation) {
-        e.preventDefault();
-      }
-    };
+  // // Prevent body scrolling when modal is open
+  // useEffect(() => {
+  //   const handleTouchMove = (e) => {
+  //     if (selectedConversation) {
+  //       e.preventDefault();
+  //     }
+  //   };
 
-    if (selectedConversation) {
-      document.body.style.overflow = 'hidden';
-      document.addEventListener('touchmove', handleTouchMove, { passive: false });
-    } else {
-      document.body.style.overflow = 'auto';
-      document.removeEventListener('touchmove', handleTouchMove);
-    }
+  //   if (selectedConversation) {
+  //     document.body.style.overflow = 'hidden';
+  //     document.addEventListener('touchmove', handleTouchMove, { passive: false });
+  //   } else {
+  //     document.body.style.overflow = 'auto';
+  //     document.removeEventListener('touchmove', handleTouchMove);
+  //   }
 
-    return () => {
-      document.body.style.overflow = 'auto';
-      document.removeEventListener('touchmove', handleTouchMove);
-    };
-  }, [selectedConversation]);
+  //   return () => {
+  //     document.body.style.overflow = 'auto';
+  //     document.removeEventListener('touchmove', handleTouchMove);
+  //   };
+  // }, [selectedConversation]);
 
-  // Close expanded row when clicking outside
+  // // Close expanded row when clicking outside
   // useEffect(() => {
   //   const handleClickOutside = (event) => {
   //     if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
@@ -172,31 +147,6 @@ const CounselingHistory = () => {
 
       <div className="px-3 lg:px-4">
         {/* Search Box */}
-        {/* <div className="flex justify-end mb-3">
-          <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
-            <input
-              type="text"
-              value={searchText}
-              onChange={handleSearchChange}
-              placeholder="Search name, ID or semesters..."
-              className="flex-grow px-4 py-2 focus:outline-none placeholder:text-gray-500"
-            />
-            <button
-              onClick={handleSearchSubmit}
-              className="px-4 bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </button>
-          </div>
-        </div> */}
         <div className="flex justify-end mb-3">
           <div className="relative w-full md:max-w-xs">
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -254,7 +204,7 @@ const CounselingHistory = () => {
                       <td className="px-3 py-2 border">{history.student_phone}</td>
                       <td className="px-3 py-2 border">{history.student_department}</td>
                       <td className="px-3 py-2 border">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-900">
                           {history.semester}
                         </span>
                       </td>
@@ -267,7 +217,7 @@ const CounselingHistory = () => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-2 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
+                            className="px-2 py-1 bg-teal-700 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
                           >
                             Message
                           </button>
@@ -314,7 +264,6 @@ const CounselingHistory = () => {
 
                               <div className="mt-5">
                                 <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
-                                <p>{formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}</p>
                               </div>
                             </div>
                           </motion.div>
@@ -361,7 +310,6 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    {/* <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
                                     <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
@@ -407,7 +355,6 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    {/* <p><span className="font-semibold">Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
                                     <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
