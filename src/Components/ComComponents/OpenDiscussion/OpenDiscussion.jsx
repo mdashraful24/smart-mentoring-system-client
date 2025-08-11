@@ -72,23 +72,26 @@ const OpenDiscussion = () => {
     // Format date for grouping
     const formatMessageGroupDate = (dateString) => {
         const date = new Date(dateString);
-        const dhakaTime = new Date(date.getTime() + 6 * 60 * 60 * 1000);
+
+        // Create dates for comparison (in local timezone)
         const today = new Date();
         today.setHours(0, 0, 0, 0);
+
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);
 
-        const messageDate = new Date(dhakaTime);
+        const messageDate = new Date(date);
         messageDate.setHours(0, 0, 0, 0);
 
         if (messageDate.getTime() === today.getTime()) return 'Today';
         if (messageDate.getTime() === yesterday.getTime()) return 'Yesterday';
 
-        return dhakaTime.toLocaleDateString('en-BD', {
+        // For older dates, use a more readable format
+        return messageDate.toLocaleDateString('en-US', {
             weekday: 'long',
-            day: 'numeric',
             month: 'short',
-            year: 'numeric'
+            day: 'numeric',
+            year: messageDate.getFullYear() !== today.getFullYear() ? 'numeric' : undefined
         });
     };
 
