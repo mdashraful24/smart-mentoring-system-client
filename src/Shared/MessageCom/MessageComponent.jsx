@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useContext } from "react";
 import { AuthContext } from "../../Providers/AuthProviders";
 import useAxiosSecure from "../../Hooks/useAxiosSecure";
+import { motion } from "framer-motion";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
 import { MdKeyboardArrowLeft } from "react-icons/md";
@@ -281,11 +282,11 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
             </div>
 
             {/* Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 bg-white bg-opacity-30">
+            <div className="flex-1 overflow-y-auto px-4 bg-white bg-opacity-30">
                 {isLoading ? (
                     <div className="space-y-3">
                         {/* Date Separator Skeleton */}
-                        <div className="flex justify-center">
+                        <div className="flex justify-center py-4">
                             <div className="px-4 py-1 rounded-full bg-gray-300 animate-pulse w-24 h-5"></div>
                         </div>
                         {[...Array(6)].map((_, i) => (
@@ -328,7 +329,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                         if (item.type === 'date') {
                             return (
                                 <div key={item.id} className="flex justify-center my-4">
-                                    <div className="bg-[#008069] bg-opacity-20 text-teal-800 text-xs font-semibold px-2 py-1 rounded-full">
+                                    <div className="bg-[#008069] bg-opacity-20 text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full">
                                         {formattedDate(item.date)}
                                     </div>
                                 </div>
@@ -342,7 +343,11 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 data-message-id={message.id}
                                 className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
                             >
-                                <div className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
+                                <motion.div
+                                    initial={{ y: 20, opacity: 0 }}
+                                    animate={{ y: 0, opacity: 1 }}
+                                    transition={{ delay: 0.05 }}
+                                    className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
                                     {/* 🔴Not Remove: User Image */}
                                     {/* <div className="w-8 h-8 rounded-full overflow-hidden flex-shrink-0 border border-gray-200 ml-2">
                                         {message.sender_email === user.email ? (
@@ -377,9 +382,10 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     </div> */}
 
                                     {/* Message bubble */}
-                                    <div
-                                        className={`relative rounded-xl p-2 px-3 border ${message.sender_email === user.email
-                                            ? 'bg-[#ebfcde] rounded-tr-none'
+                                    <motion.div
+                                        whileHover={{ scale: 1.02 }}
+                                        className={`relative rounded-xl p-2 border ${message.sender_email === user.email
+                                            ? 'bg-[#DCF8C6] rounded-tr-none'
                                             : 'bg-gray-100 rounded-tl-none'
                                             }`}
                                         style={{
@@ -390,7 +396,10 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     >
                                         <p className="text-sm whitespace-pre-wrap">{message.message_text}</p>
                                         <div className="flex items-center justify-end mt-1 space-x-1">
-                                            <span className={`text-[11px] ${message.sender_email === user.email
+                                            <span className="text-[11px]">
+                                                {format(new Date(message.created_at), 'h:mm a')}
+                                                {/* 🔴Not Remove
+                                                <span className={`text-[11px] ${message.sender_email === user.email
                                                 ? 'text-gray-700'
                                                 : 'text-gray-700'
                                                 }`}>
@@ -398,7 +407,6 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                     hour: 'numeric',
                                                     minute: '2-digit'
                                                 })} */}
-                                                {format(new Date(message.created_at), 'h:mm a')}
                                             </span>
                                             {/* Read receipt indicators */}
                                             {message.sender_email === user.email && (
@@ -422,8 +430,8 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                 <div className="w-3 h-3 bg-white rotate-45 origin-bottom-left transform -translate-y-1/2"></div>
                                             </div>
                                         )} */}
-                                    </div>
-                                </div>
+                                    </motion.div>
+                                </motion.div>
                             </div>
                         );
                     })

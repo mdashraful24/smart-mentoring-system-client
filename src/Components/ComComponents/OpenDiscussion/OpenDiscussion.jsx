@@ -491,7 +491,7 @@ const OpenDiscussion = () => {
 
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
-                                                            className={`max-w-60 md:max-w-md px-4 py-2 border rounded-xl relative shadow-sm ${isCurrentUser
+                                                            className={`max-w-xs md:max-w-md p-2 border rounded-xl relative shadow-sm ${isCurrentUser
                                                                 ? 'bg-[#DCF8C6] rounded-tr-none'
                                                                 : 'bg-white rounded-tl-none'
                                                                 }`}
@@ -522,7 +522,8 @@ const OpenDiscussion = () => {
                                                             <p className="text-sm whitespace-pre-wrap">{message.message_content}</p>
 
                                                             <div className="flex justify-end items-center mt-1">
-                                                                <p className={`text-[11px] font-medium ${isCurrentUser ? 'text-[#454e53]' : 'text-[#454e53]'}`}>
+                                                                {/* <p className={`text-[11px] font-medium ${isCurrentUser ? 'text-[#454e53]' : 'text-[#454e53]'}`}> */}
+                                                                <p className="text-[11px] font-medium">
                                                                     {/* {formatDhakaTime(message.created_at)} */}
                                                                     {format(new Date(message.created_at), 'h:mm a')}
                                                                 </p>

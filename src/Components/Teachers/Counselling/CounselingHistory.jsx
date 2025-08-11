@@ -46,6 +46,28 @@ const CounselingHistory = () => {
   const [expandedRow, setExpandedRow] = useState(null);
   const tableRef = useRef(null);
 
+  // Prevent body scrolling when modal is open
+  useEffect(() => {
+    const handleTouchMove = (e) => {
+      if (selectedConversation) {
+        e.preventDefault();
+      }
+    };
+
+    if (selectedConversation) {
+      document.body.style.overflow = 'hidden';
+      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    } else {
+      document.body.style.overflow = 'auto';
+      document.removeEventListener('touchmove', handleTouchMove);
+    }
+
+    return () => {
+      document.body.style.overflow = 'auto';
+      document.removeEventListener('touchmove', handleTouchMove);
+    };
+  }, [selectedConversation]);
+
   // Close expanded row when clicking outside
   // useEffect(() => {
   //   const handleClickOutside = (event) => {
