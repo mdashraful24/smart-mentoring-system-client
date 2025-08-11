@@ -213,7 +213,7 @@ const useDataFetch = () => {
     const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
         queryKey: ['unreadMessages', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/conversations/${user?.email}`);
+            const res = await axiosSecure.get(`/messages/${user?.email}`); // /conversations/ {if any problem then use this api}
             const totalUnread = res.data.reduce((sum, conversation) => sum + Number(conversation.unread_count), 0);
             return totalUnread;
         },

@@ -11,6 +11,7 @@ import { FaArrowLeftLong } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
 
 const AnnouncementEdit = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { id } = useParams();
     const navigate = useNavigate();
     const axiosSecure = useAxiosSecure();
@@ -55,7 +56,7 @@ const AnnouncementEdit = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-teal-800',
+                    title: 'text-xl md:text-2xl font-bold text-teal-700',
                     htmlContainer: 'text-base text-gray-700',
                 },
                 // timerProgressBar: true,
@@ -79,7 +80,7 @@ const AnnouncementEdit = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-800',
+                    title: 'text-xl md:text-2xl font-bold text-red-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                                     bg-red-600 text-white font-medium py-2 px-4 rounded-md
@@ -112,7 +113,7 @@ const AnnouncementEdit = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-amber-800',
+                    title: 'text-xl md:text-2xl font-bold text-amber-700',
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                                     bg-amber-600 text-white font-medium py-2 px-4 rounded-md
@@ -124,7 +125,7 @@ const AnnouncementEdit = () => {
         }
 
         Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
             html: 'Please wait while we update your announcement',
             icon: 'info',
             iconColor: '#0d9488',
@@ -171,7 +172,7 @@ const AnnouncementEdit = () => {
     }
 
     return (
-        <div className="pt-20 pb-8 bg-gray-50 min-h-screen">
+        <div className="pt-20 pb-8 min-h-screen">
             <Helmet><title>Edit Announcement | Smart Mentoring System</title></Helmet>
 
             <div className="grid lg:grid-cols-3 gap-5 px-3">
@@ -197,7 +198,7 @@ const AnnouncementEdit = () => {
                                             className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-md text-left ${watch('priority')
                                                 ? 'border-teal-600 bg-gray-50'
                                                 : 'border-teal-600'
-                                                } ${isPriorityOpen ? 'border-teal-600 ring-1 ring-teal-500' : ''
+                                                } ${isPriorityOpen ? 'border-teal-600 ring-1 ring-teal-600' : ''
                                                 } transition-all duration-200`}
                                         >
                                             <span className="capitalize">
@@ -289,7 +290,7 @@ const AnnouncementEdit = () => {
                                     Announcement Text <span className="text-red-500">*</span>
                                 </label>
                                 <textarea
-                                    rows="8"
+                                    rows="12"
                                     placeholder="Update your announcement..."
                                     {...register("announcement_text", {
                                         required: "Content is required",
@@ -332,59 +333,62 @@ const AnnouncementEdit = () => {
                     </div>
                 </div>
 
+                {/* Right Side */}
                 <div className="lg:col-span-1">
-                    {/* Announcement Details & Preview */}
-                    <div className="grid grid-cols-1 gap-y-5">
-                        {/* Details */}
-                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
-                            <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
-                                <div>
-                                    <p className="font-semibold">Created By</p>
-                                    <p>{announcement.announcer_name}</p>
+                    <div className="sticky top-20 space-y-5">
+                        {/* Announcement Details & Preview */}
+                        <div className="grid grid-cols-1 gap-y-5">
+                            {/* Details */}
+                            <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
+                                <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
+                                    <div>
+                                        <p className="font-semibold">Created By</p>
+                                        <p>{announcement.announcer_name}</p>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Department</p>
+                                        <p>{announcement.announcer_department}</p>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Created At</p>
+                                        <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Last Updated</p>
+                                        <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    </div>
+                                    <div>
+                                        <p className="font-semibold">Current Priority</p>
+                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
+                                            ? 'bg-red-100 text-red-800'
+                                            : announcement.priority === 'high'
+                                                ? 'bg-blue-100 text-blue-800'
+                                                : 'bg-green-100 text-green-800'
+                                            }`}>
+                                            {announcement.priority}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p className="font-semibold">Department</p>
-                                    <p>{announcement.announcer_department}</p>
+                            </div>
+
+                            {/* Preview */}
+                            <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
+                                <h3 className="font-bold text-teal-800">Preview</h3>
+                                <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
+                                <div className="whitespace-pre-line text-gray-900 mt-2">
+                                    {watch('announcement_text') || "Your announcement content will appear here..."}
                                 </div>
-                                <div>
-                                    <p className="font-semibold">Created At</p>
-                                    <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                </div>
-                                <div>
-                                    <p className="font-semibold">Last Updated</p>
-                                    <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                </div>
-                                <div>
-                                    <p className="font-semibold">Current Priority</p>
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
+                                <div className="mt-4 capitalize">
+                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
                                         ? 'bg-red-100 text-red-800'
-                                        : announcement.priority === 'high'
+                                        : watch('priority') === 'high'
                                             ? 'bg-blue-100 text-blue-800'
                                             : 'bg-green-100 text-green-800'
                                         }`}>
-                                        {announcement.priority}
+                                        {watch('priority') ? `${watch('priority')} priority` : "Priority"}
                                     </span>
                                 </div>
-                            </div>
-                        </div>
-
-                        {/* Preview */}
-                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
-                            <h3 className="font-bold text-teal-800">Preview</h3>
-                            <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
-                            <div className="whitespace-pre-line text-gray-900 mt-2">
-                                {watch('announcement_text') || "Your announcement content will appear here..."}
-                            </div>
-                            <div className="mt-4 capitalize">
-                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
-                                    ? 'bg-red-100 text-red-800'
-                                    : watch('priority') === 'high'
-                                        ? 'bg-blue-100 text-blue-800'
-                                        : 'bg-green-100 text-green-800'
-                                    }`}>
-                                    {watch('priority') ? `${watch('priority')} priority` : "Priority"}
-                                </span>
                             </div>
                         </div>
                     </div>

@@ -76,7 +76,7 @@ const CounselingHistory = () => {
     queryFn: async () => {
       const [historyRes, conversationsRes] = await Promise.all([
         axiosSecure.get(`/counseling-history/${user.email}?search=${debouncedSearch}`),
-        axiosSecure.get(`/conversations/${user.email}`)
+        axiosSecure.get(`/messages/${user.email}`) // /conversations/ {if any problem then use this api}
       ]);
 
       // Create mapping of unread counts by student_email and counseling_id
