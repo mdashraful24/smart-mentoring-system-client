@@ -5,31 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
-
-// Utility function to convert UTC to Bangladesh time (UTC+6)
-const convertToBangladeshTime = (utcDate) => {
-    const date = new Date(utcDate);
-    date.setHours(date.getHours() + 6);
-    return date;
-};
-
-// Format date in Bangladesh time
-const formatBangladeshDate = (dateString) => {
-    return convertToBangladeshTime(dateString).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
-    });
-};
-
-// Format time in Bangladesh time
-const formatBangladeshTime = (dateString) => {
-    return convertToBangladeshTime(dateString).toLocaleTimeString('en-US', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true
-    });
-};
+import { format } from "date-fns";
 
 const CounsellingReports = () => {
     // window.scrollTo(0, 0);
@@ -41,18 +17,18 @@ const CounsellingReports = () => {
     const tableRef = useRef(null);
 
     // Close expanded row when clicking outside
-    // useEffect(() => {
-    //     const handleClickOutside = (event) => {
-    //         if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
-    //             setExpandedRow(null);
-    //         }
-    //     };
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
+                setExpandedRow(null);
+            }
+        };
 
-    //     document.addEventListener('mousedown', handleClickOutside);
-    //     return () => {
-    //         document.removeEventListener('mousedown', handleClickOutside);
-    //     };
-    // }, [expandedRow]);
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [expandedRow]);
 
     const { data: histories = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['studentCounselingHistory', user?.email],
@@ -125,13 +101,13 @@ const CounsellingReports = () => {
             <div className="px-3">
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
-                    <table className="w-full text-sm text-left text-gray-700 border border-gray-200">
-                        <thead className="bg-teal-600 text-white">
+                    <table className="w-full text-sm text-left border border-gray-200">
+                        <thead className="bg-teal-800 text-white">
                             <tr>
                                 <th className="px-3 py-3 border">Mentor Name</th>
                                 <th className="px-3 py-3 border">Mentor Email</th>
                                 <th className="px-3 py-3 border">Mentor Phone</th>
-                                <th className="px-3 py-3 border">Department</th>
+                                {/* <th className="px-3 py-3 border">Department</th> */}
                                 <th className="px-3 py-3 border">Reason</th>
                                 <th className="px-3 py-3 border">Session</th>
                                 <th className="px-3 py-3 border">Request Date</th>
@@ -144,7 +120,7 @@ const CounsellingReports = () => {
                                     <td colSpan="8" className="text-center py-8">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                                            </div>
+                                        </div>
                                     </td>
                                 </tr>
                             ) : histories.length > 0 ? (
@@ -152,25 +128,20 @@ const CounsellingReports = () => {
                                     <React.Fragment key={history.id}>
                                         <tr
                                             className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
-                                                ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                ? 'bg-teal-50 border-l-4 border-teal-800'
                                                 : 'bg-white hover:bg-teal-50'
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
                                             <td className="px-3 py-2 border font-medium">{history.mentor_name}</td>
-                                            <td className="px-3 py-2 border"><a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
-                                                {history.mentor_email}
-                                            </a></td>
+                                            <td className="px-3 py-2 border">{history.mentor_email}</td>
                                             <td className="px-3 py-2 border">{history.mentor_phone}</td>
-                                            <td className="px-3 py-2 border">{history.student_department}</td>
+                                            {/* <td className="px-3 py-2 border">{history.mentor_department}</td> */}
                                             <td className="px-3 py-2 border">{history.reason}</td>
                                             <td className="px-3 py-2 border">{history.counselling_title}</td>
                                             <td className="px-3 py-2 border">
-                                                {formatBangladeshDate(history.created_at)}
+                                                {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}
                                             </td>
-                                            {/* <td className="px-3 py-2 border">
-                                                {formatBangladeshDate(history.created_at)} at {formatBangladeshTime(history.created_at)}
-                                            </td> */}
                                             <td className="px-3 py-2 border">
                                                 <div className="relative inline-block message-button">
                                                     <button
@@ -178,7 +149,7 @@ const CounsellingReports = () => {
                                                             e.stopPropagation();
                                                             openMessageModal(history.mentor_email, history.id);
                                                         }}
-                                                        className="px-2 py-1 bg-teal-600 hover:bg-teal-500 text-white font-medium message-button rounded-md transition-colors duration-200"
+                                                        className="px-2 py-1 bg-teal-700 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
                                                     >
                                                         Message
                                                     </button>
@@ -193,10 +164,46 @@ const CounsellingReports = () => {
                                                 </div>
                                             </td>
                                         </tr>
-                                        <tr className="bg-teal-50">
-                                            <td colSpan="10" className="px-3 py-0 border">
-                                                <AnimatePresence>
-                                                    {expandedRow === history.id && (
+                                        {expandedRow === history.id && (
+                                            <tr className="bg-teal-50">
+                                                {/* Content for large screens */}
+                                                <td colSpan="10" className="px-3 py-0 border hidden md:table-cell">
+                                                    <AnimatePresence>
+                                                        <motion.div
+                                                            initial={{ opacity: 0, height: 0 }}
+                                                            animate={{ opacity: 1, height: 'auto' }}
+                                                            transition={{ duration: 0.2 }}
+                                                            className="overflow-hidden py-3"
+                                                        >
+                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                                                    <div className="space-y-1">
+                                                                        <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
+                                                                            {history.mentor_email}
+                                                                        </a></p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`mailto:${history.mentor_phone}`} className="text-blue-700">
+                                                                            {history.mentor_phone}
+                                                                        </a></p>
+                                                                    </div>
+                                                                    <div className="space-y-1">
+                                                                        <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+                                                                        <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+                                                                        <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
+                                                                        <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
+                                                                        <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </motion.div>
+                                                    </AnimatePresence>
+                                                </td>
+
+                                                {/* Content for small screens */}
+                                                <td colSpan="4" className="px-3 py-0 border table-cell sm:hidden">
+                                                    <AnimatePresence>
                                                         <motion.div
                                                             initial={{ opacity: 0, height: 0 }}
                                                             animate={{ opacity: 1, height: 'auto' }}
@@ -212,22 +219,24 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> {history.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> <a href={`mailto:${history.mentor_phone}`} className="text-blue-700">
+                                                                            {history.mentor_phone}
+                                                                        </a></p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
                                                                         <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p>
+                                                                        <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
                                                         </motion.div>
-                                                    )}
-                                                </AnimatePresence>
-                                            </td>
-                                        </tr>
+                                                    </AnimatePresence>
+                                                </td>
+                                            </tr>
+                                        )}
                                     </React.Fragment>
                                 ))
                             ) : (
@@ -267,8 +276,8 @@ const CounsellingReports = () => {
                             }}
                             className="fixed inset-0 flex items-center justify-center z-50 px-2"
                         >
-                            <div className="bg-gray-200 rounded-lg p-4 w-full max-w-2xl h-[80vh] flex flex-col">
-                                <div className="flex justify-between items-center mb-4">
+                            <div className="bg-gray-200 rounded-lg w-full max-w-2xl h-[80vh] flex flex-col">
+                                {/* <div className="flex justify-between items-center mb-4"> p-4
                                     <h3 className="text-lg font-bold">Counselling Message</h3>
                                     <button
                                         onClick={closeMessageModal}
@@ -278,7 +287,7 @@ const CounsellingReports = () => {
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                         </svg>
                                     </button>
-                                </div>
+                                </div> */}
                                 {selectedConversation && (
                                     <MessageComponent
                                         receiverEmail={selectedConversation.email}
@@ -299,3 +308,30 @@ const CounsellingReports = () => {
 };
 
 export default CounsellingReports;
+
+
+// DATE TIME FORMATE
+// // Utility function to convert UTC to Bangladesh time (UTC+6)
+// const convertToBangladeshTime = (utcDate) => {
+//     const date = new Date(utcDate);
+//     date.setHours(date.getHours() + 6);
+//     return date;
+// };
+
+// // Format date in Bangladesh time
+// const formatBangladeshDate = (dateString) => {
+//     return convertToBangladeshTime(dateString).toLocaleDateString('en-US', {
+//         year: 'numeric',
+//         month: 'short',
+//         day: 'numeric'
+//     });
+// };
+
+// // Format time in Bangladesh time
+// const formatBangladeshTime = (dateString) => {
+//     return convertToBangladeshTime(dateString).toLocaleTimeString('en-US', {
+//         hour: '2-digit',
+//         minute: '2-digit',
+//         hour12: true
+//     });
+// };
