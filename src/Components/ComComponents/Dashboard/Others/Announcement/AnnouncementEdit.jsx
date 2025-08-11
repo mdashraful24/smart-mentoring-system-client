@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { FaCheck, FaChevronDown } from "react-icons/fa";
 import { FaArrowLeftLong } from "react-icons/fa6";
+import { motion, AnimatePresence } from "framer-motion";
 
 const AnnouncementEdit = () => {
     const { id } = useParams();
@@ -194,10 +195,10 @@ const AnnouncementEdit = () => {
                                             type="button"
                                             onClick={() => setIsPriorityOpen(!isPriorityOpen)}
                                             className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-md text-left ${watch('priority')
-                                                    ? 'border-teal-600 bg-gray-50'
-                                                    : 'border-teal-600'
-                                                } ${isPriorityOpen ? 'ring-1 ring-teal-700' : ''
-                                                }`}
+                                                ? 'border-teal-600 bg-gray-50'
+                                                : 'border-teal-600'
+                                                } ${isPriorityOpen ? 'border-teal-600 ring-1 ring-teal-500' : ''
+                                                } transition-all duration-200`}
                                         >
                                             <span className="capitalize">
                                                 {watch('priority')
@@ -211,9 +212,15 @@ const AnnouncementEdit = () => {
                                         </button>
 
                                         {/* Dropdown menu */}
-                                        {isPriorityOpen && (
-                                            <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 py-1">
-                                                {/* <div
+                                        <AnimatePresence>
+                                            {isPriorityOpen && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: -10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -10 }}
+                                                    transition={{ duration: 0.2, ease: "easeOut" }}
+                                                    className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 py-1">
+                                                    {/* <div
                                                     className={`px-3 py-2 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!watch('priority')
                                                             ? "bg-teal-50 text-teal-700"
                                                             : "text-gray-700"
@@ -229,26 +236,27 @@ const AnnouncementEdit = () => {
                                                     )}
                                                 </div> */}
 
-                                                {['normal', 'high', 'urgent'].map((option) => (
-                                                    <div
-                                                        key={option}
-                                                        className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
-                                                                ? "bg-teal-50 text-teal-700"
+                                                    {['normal', 'high', 'urgent'].map((option) => (
+                                                        <motion.div
+                                                            key={option}
+                                                            className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
+                                                                ? "bg-teal-50 text-teal-800"
                                                                 : "text-gray-800"
-                                                            }`}
-                                                        onClick={() => {
-                                                            reset({ ...watch(), priority: option });
-                                                            setIsPriorityOpen(false);
-                                                        }}
-                                                    >
-                                                        {option} priority
-                                                        {watch('priority') === option && (
-                                                            <FaCheck className="h-4 w-4 text-teal-600" />
-                                                        )}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
+                                                                }`}
+                                                            onClick={() => {
+                                                                reset({ ...watch(), priority: option });
+                                                                setIsPriorityOpen(false);
+                                                            }}
+                                                        >
+                                                            {option} priority
+                                                            {watch('priority') === option && (
+                                                                <FaCheck className="h-4 w-4 text-teal-600" />
+                                                            )}
+                                                        </motion.div>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
 
                                     {errors.priority && (

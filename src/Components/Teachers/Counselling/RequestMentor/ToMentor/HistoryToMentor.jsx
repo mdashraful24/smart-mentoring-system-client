@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
-import { FaEdit, FaSearch } from "react-icons/fa";
+import { FaCheck, FaEdit, FaSearch } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 
@@ -35,34 +35,50 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const HistoryToMentor = () => {
-    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [searchText, setSearchText] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [isTyping, setIsTyping] = useState(false);
-    const [isFocused, setIsFocused] = useState(false);
     const [expandedRow, setExpandedRow] = useState(null);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingRequest, setEditingRequest] = useState(null);
     const [originalRequest, setOriginalRequest] = useState(null);
     const [localIsUpdating, setLocalIsUpdating] = useState(false);
+    const [isReasonOpen, setIsReasonOpen] = useState(false);
     const tableRef = useRef(null);
 
-    // Close expanded row when clicking outside
-    // useEffect(() => {
-    //     const handleClickOutside = (event) => {
-    //         if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
-    //             setExpandedRow(null);
-    //         }
-    //     };
+    const reasons = [
+        "Academic Performance",
+        "Registration",
+        "Extracurricular Activities",
+        "Personal Issues",
+        "Career Guidance",
+        "Other"
+    ];
 
-    //     document.addEventListener('mousedown', handleClickOutside);
-    //     return () => {
-    //         document.removeEventListener('mousedown', handleClickOutside);
-    //     };
-    // }, [expandedRow]);
+    // Prevent body scrolling when modal is open
+    useEffect(() => {
+        const handleTouchMove = (e) => {
+            if (isEditModalOpen) {
+                e.preventDefault();
+            }
+        };
+
+        if (isEditModalOpen) {
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+        } else {
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('touchmove', handleTouchMove);
+        }
+
+        return () => {
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('touchmove', handleTouchMove);
+        };
+    }, [isEditModalOpen]);
 
     // Debounce Effect
     useEffect(() => {
@@ -138,7 +154,6 @@ const HistoryToMentor = () => {
             return res.data;
         },
         onSuccess: () => {
-            // toast.success('Request updated successfully');
             Swal.fire({
                 title: "Updated!",
                 text: "Your request has been updated.",
@@ -164,7 +179,6 @@ const HistoryToMentor = () => {
             setIsEditModalOpen(false);
         },
         onError: (error) => {
-            // toast.error('Failed to update request');
             console.error('Update error:', error);
             Swal.fire({
                 title: 'Update Failed!',
@@ -201,10 +215,6 @@ const HistoryToMentor = () => {
 
     const handleSearchChange = (e) => {
         setSearchText(e.target.value);
-    };
-
-    const handleSearchSubmit = () => {
-        setDebouncedSearch(searchText);
     };
 
     const toggleRowExpansion = (id, e) => {
@@ -251,7 +261,7 @@ const HistoryToMentor = () => {
                     htmlContainer: 'text-base text-gray-700',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
-                        text-white font-medium py-2 px-4 rounded-lg
+                        text-white font-medium py-2 px-5 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30'
@@ -337,31 +347,6 @@ const HistoryToMentor = () => {
                         />
                     </div>
                 </div>
-                {/* <div className="flex justify-end mb-3">
-                    <div className="flex w-full max-w-xs border border-gray-300 rounded-lg overflow-hidden">
-                        <input
-                            type="text"
-                            value={searchText}
-                            onChange={handleSearchChange}
-                            placeholder="Search name, ID or semesters..."
-                            className="flex-grow px-4 py-2 focus:outline-none placeholder:text-gray-500"
-                        />
-                        <button
-                            onClick={handleSearchSubmit}
-                            className="px-4 bg-teal-600 hover:bg-teal-700 text-white flex items-center justify-center"
-                        >
-                            <svg
-                                className="w-5 h-5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                viewBox="0 0 24 24"
-                            >
-                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </button>
-                    </div>
-                </div> */}
 
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
@@ -622,21 +607,21 @@ const HistoryToMentor = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3"
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
                         >
-                            <div className="px-5 md:px-8 py-6">
-                                <div className="flex justify-between items-center mb-5">
-                                    <h3 className="text-lg md:text-xl text-teal-900 font-semibold">Edit Counseling Request</h3>
+                            <div className="p-4 md:p-6 overflow-hidden">
+                                <div className="flex justify-between items-center mb-3">
+                                    <h3 className="text-lg md:text-xl text-teal-800 font-semibold">Edit Counseling Request</h3>
                                     <button
                                         onClick={() => setIsEditModalOpen(false)}
-                                        className="p-0.5 hover:bg-gray-300 rounded-full transition"
+                                        className="p-0.5 md:p-1 hover:bg-gray-300 rounded-full transition"
                                     >
                                         <FiX className="h-5 w-5" />
                                     </button>
@@ -644,31 +629,67 @@ const HistoryToMentor = () => {
 
                                 {editingRequest && (
                                     <form onSubmit={handleSubmit}>
-                                        <div className="grid grid-cols-1 gap-6">
+                                        <div className="grid grid-cols-1 gap-3 md:gap-5">
                                             <div className="relative">
-                                                <label className="block font-medium mb-2">Reason</label>
-
+                                                <label className="block font-medium mb-1">Reason</label>
                                                 <div className="relative">
-                                                    <select
-                                                        name="counselling_reason"
-                                                        value={editingRequest.counselling_reason}
-                                                        onChange={handleInputChange}
-                                                        className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white appearance-none pr-10"
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setIsReasonOpen(!isReasonOpen)}
+                                                        // onBlur={() => setTimeout(() => setIsReasonOpen(false), 200)}
+                                                        className={` w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
+                                                                ${isReasonOpen ? 'border-teal-600 ring-1 ring-teal-500'
+                                                                : 'border-teal-600'} ${editingRequest ? 'bg-white'
+                                                                    : 'bg-white'} transition-all duration-200 
+                                                            `}
                                                     >
-                                                        <option value="Academic Performance">Academic Performance</option>
-                                                        <option value="Attendance">Attendance</option>
-                                                        <option value="Extracurricular Activities">Extracurricular Activities</option>
-                                                        <option value="Personal Issues">Personal Issues</option>
-                                                        <option value="Career Guidance">Career Guidance</option>
-                                                        <option value="Other">Other</option>
-                                                    </select>
+                                                        <span>{editingRequest.counselling_reason}</span>
+                                                        <motion.div
+                                                            animate={{ rotate: isReasonOpen ? 180 : 0 }}
+                                                            transition={{ duration: 0.2 }}
+                                                        >
+                                                            <FiChevronDown className="w-6 h-6" />
+                                                        </motion.div>
+                                                    </button>
 
-                                                    <FiChevronDown className="absolute top-1/2 right-3 w-5 h-5 transform -translate-y-1/2 pointer-events-none" />
+                                                    <AnimatePresence>
+                                                        {isReasonOpen && (
+                                                            <motion.ul
+                                                                initial={{ opacity: 0, y: -10 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                exit={{ opacity: 0, y: -10 }}
+                                                                transition={{ duration: 0.2 }}
+                                                                className="absolute z-10 mt-1 w-full h-52 bg-white border border-teal-600 rounded-lg shadow-lg overflow-y-auto"
+                                                            >
+                                                                {reasons.map((reason) => (
+                                                                    <li
+                                                                        key={reason}
+                                                                        className={`px-4 py-2 cursor-pointer hover:bg-teal-50 flex items-center justify-between ${editingRequest.counselling_reason === reason
+                                                                            ? "bg-teal-50 text-teal-800"
+                                                                            : "text-gray-800"
+                                                                            }`}
+                                                                        onClick={() => {
+                                                                            setEditingRequest(prev => ({
+                                                                                ...prev,
+                                                                                counselling_reason: reason
+                                                                            }));
+                                                                            setIsReasonOpen(false);
+                                                                        }}
+                                                                    >
+                                                                        {reason}
+                                                                        {editingRequest.counselling_reason === reason && (
+                                                                            <FaCheck className="h-4 w-4 text-teal-600" />
+                                                                        )}
+                                                                    </li>
+                                                                ))}
+                                                            </motion.ul>
+                                                        )}
+                                                    </AnimatePresence>
                                                 </div>
                                             </div>
 
                                             <div>
-                                                <label className="block font-medium mb-2">Title</label>
+                                                <label className="block font-medium mb-1">Title</label>
                                                 <input
                                                     type="text"
                                                     name="counselling_title"
@@ -679,7 +700,7 @@ const HistoryToMentor = () => {
                                             </div>
 
                                             <div>
-                                                <label className="block font-medium mb-2">Details</label>
+                                                <label className="block font-medium mb-1">Details</label>
                                                 <textarea
                                                     name="counselling_details"
                                                     value={editingRequest.counselling_details}
@@ -690,13 +711,13 @@ const HistoryToMentor = () => {
                                             </div>
                                         </div>
 
-                                        <div className="flex justify-between items-center space-x-4 mt-5">
+                                        <div className="flex justify-between items-center space-x-4 mt-5 text-sm md:text-base font-medium">
                                             <motion.button
                                                 type="button"
                                                 onClick={() => setIsEditModalOpen(false)}
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
-                                                className="px-5 py-2 border border-gray-500 rounded-lg font-medium hover:bg-gray-50 transition"
+                                                className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50 transition"
                                             >
                                                 Cancel
                                             </motion.button>
@@ -706,7 +727,7 @@ const HistoryToMentor = () => {
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 disabled={isSaving}
-                                                className="px-5 py-2 bg-teal-700 text-white font-medium rounded-lg hover:bg-teal-600 transition disabled:opacity-50"
+                                                className="px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700 transition disabled:opacity-50"
                                             >
                                                 {isSaving ? (
                                                     <>

@@ -49,7 +49,7 @@ const showAlert = {
             icon: "success",
             iconColor: '#0d9488',
             showConfirmButton: false,
-            timer: 2000,
+            timer: 1500,
             backdrop: `
                     url("/images/confetti-teal.svg")
                     rgba(16,185,129,0.1)
@@ -117,7 +117,7 @@ const showAlert = {
             customClass: {
                 confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-600
-                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        text-white font-medium px-5 py-2 rounded-lg shadow-md hover:shadow-lg
                         transition-all duration-300 focus:outline-none focus:ring-2
                         focus:ring-red-600 focus:ring-opacity-50
                     `,

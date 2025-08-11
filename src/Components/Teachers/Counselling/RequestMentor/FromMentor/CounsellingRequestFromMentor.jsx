@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from "react";
+import React, { useContext, useState, useRef, useEffect } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { Helmet } from "react-helmet-async";
@@ -43,6 +43,28 @@ const CounsellingRequestFromMentor = () => {
     const [responseDetails, setResponseDetails] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const tableRef = useRef(null);
+
+    // Prevent body scrolling when modal is open
+    useEffect(() => {
+        const handleTouchMove = (e) => {
+            if (isEditModalOpen) {
+                e.preventDefault();
+            }
+        };
+
+        if (isEditModalOpen) {
+            document.body.style.overflow = 'hidden';
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+        } else {
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('touchmove', handleTouchMove);
+        }
+
+        return () => {
+            document.body.style.overflow = 'auto';
+            document.removeEventListener('touchmove', handleTouchMove);
+        };
+    }, [isEditModalOpen]);
 
     // Fetch counselling requests
     const { data: requests = [], isLoading, isError, refetch } = useQuery({
@@ -565,23 +587,23 @@ const CounsellingRequestFromMentor = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3"
                     >
                         <motion.div
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
                             exit={{ opacity: 0, scale: 0.95 }}
                             transition={{ type: "spring", damping: 25, stiffness: 400 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
                         >
-                            <div className="px-5 md:px-8 py-6">
-                                <div className="flex justify-between items-center mb-5">
-                                    <h3 className="text-lg md:text-xl text-teal-900 font-semibold">
+                            <div className="p-4 md:p-6 overflow-hidden">
+                                <div className="flex justify-between items-center mb-3">
+                                    <h3 className="text-lg md:text-xl text-teal-800 font-semibold">
                                         {responseRequest?.status === 'pending' ? 'Respond to Counseling Request' : 'Edit Counseling Request'}
                                     </h3>
                                     <button
                                         onClick={() => setIsEditModalOpen(false)}
-                                        className="p-0.5 hover:bg-gray-300 rounded-full transition"
+                                        className="p-0.5 md:p-1 hover:bg-gray-300 rounded-full transition"
                                     >
                                         <FiX className="h-5 w-5" />
                                     </button>
@@ -615,7 +637,7 @@ const CounsellingRequestFromMentor = () => {
                                                 onClick={() => setIsEditModalOpen(false)}
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
-                                                className="px-5 py-2 border border-gray-500 rounded-lg font-medium hover:bg-gray-50 transition"
+                                                className="px-4 py-2 border border-gray-500 rounded-lg text-sm md:text-base font-medium hover:bg-gray-50 transition"
                                             >
                                                 Cancel
                                             </motion.button>
@@ -625,7 +647,7 @@ const CounsellingRequestFromMentor = () => {
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 disabled={submitting}
-                                                className={`px-5 py-2 text-white font-medium rounded-lg transition ${submitting
+                                                className={`px-4 py-2 text-white text-sm md:text-base font-medium rounded-lg transition ${submitting
                                                     ? 'bg-teal-700 cursor-not-allowed'
                                                     : 'bg-teal-700 hover:bg-teal-600'
                                                     }`}
@@ -640,7 +662,7 @@ const CounsellingRequestFromMentor = () => {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <FiSend className="inline mr-2" />
+                                                        <FiSend className="hidden md:inline mr-2" />
                                                         Accept & Send Response
                                                     </>
                                                 )}

@@ -2,12 +2,11 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useQuery } from "@tanstack/react-query";
-import { FaSearch, FaTimes, FaChevronDown } from "react-icons/fa";
+import { FaSearch, FaTimes, FaChevronDown, FaCheck } from "react-icons/fa";
 import React, { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
-import { FiCheck } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
 const AnnouncementsList = () => {
@@ -256,10 +255,14 @@ const AnnouncementsList = () => {
 
                         <div className="flex flex-col md:flex-row justify-end items-center gap-5 w-full lg:w-5/12">
                             <div className="w-full md:w-4/12 lg:w-48">
-                                <div className="relative font-medium">
+                                <div className="relative">
                                     <button
                                         onClick={() => setDropdownOpen(!dropdownOpen)}
-                                        className="w-full flex items-center justify-between px-4 py-2 border border-gray-400 rounded-lg bg-white text-gray-700 hover:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                        className={` w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
+                                            ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-500' 
+                                                : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50' 
+                                                    : 'bg-white'} transition-all duration-200 
+                                                `}
                                     >
                                         {priorityFilter ? (
                                             <span className="capitalize">{priorityFilter} Priority</span>
@@ -268,37 +271,45 @@ const AnnouncementsList = () => {
                                         )}
                                         <FaChevronDown className={`ml-2 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
                                     </button>
-                                    {dropdownOpen && (
-                                        <div className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1">
-                                            <div
-                                                className={`px-4 py-2 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!priorityFilter ? "bg-teal-50 text-teal-700" : "text-gray-700"}`}
-                                                onClick={() => {
-                                                    setPriorityFilter("");
-                                                    setDropdownOpen(false);
-                                                }}
-                                            >
-                                                All Priorities
-                                                {!priorityFilter && (
-                                                    <FiCheck className="h-4 w-4 text-teal-600" />
-                                                )}
-                                            </div>
-                                            {priorityOptions.map((option) => (
+                                    {/* Dropdown */}
+                                    <AnimatePresence>
+                                        {dropdownOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: -10 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                exit={{ opacity: 0, y: -10 }}
+                                                transition={{ duration: 0.2, ease: "easeOut" }}
+                                                className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-lg py-1">
                                                 <div
-                                                    key={option}
-                                                    className={`px-4 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${priorityFilter === option ? "bg-teal-50 text-teal-700" : "text-gray-700"}`}
+                                                    className={`px-3 py-2 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!priorityFilter ? "bg-teal-50 text-teal-700" : "text-gray-800"}`}
                                                     onClick={() => {
-                                                        setPriorityFilter(option);
+                                                        setPriorityFilter("");
                                                         setDropdownOpen(false);
                                                     }}
                                                 >
-                                                    {option} Priority
-                                                    {priorityFilter === option && (
-                                                        <FiCheck className="h-4 w-4 text-teal-600" />
+                                                    All Priorities
+                                                    {!priorityFilter && (
+                                                        <FaCheck className="h-4 w-4 text-teal-600" />
                                                     )}
                                                 </div>
-                                            ))}
-                                        </div>
-                                    )}
+                                                {priorityOptions.map((option) => (
+                                                    <motion.div
+                                                        key={option}
+                                                        className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${priorityFilter === option ? "bg-teal-50 text-teal-700" : "text-gray-800"}`}
+                                                        onClick={() => {
+                                                            setPriorityFilter(option);
+                                                            setDropdownOpen(false);
+                                                        }}
+                                                    >
+                                                        {option} Priority
+                                                        {priorityFilter === option && (
+                                                            <FaCheck className="h-4 w-4 text-teal-600" />
+                                                        )}
+                                                    </motion.div>
+                                                ))}
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
                                 </div>
                             </div>
 
