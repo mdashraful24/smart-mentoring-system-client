@@ -329,9 +329,16 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                         if (item.type === 'date') {
                             return (
                                 <div key={item.id} className="flex justify-center my-4">
-                                    <div className="bg-[#008069] bg-opacity-20 text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full">
-                                        {formattedDate(item.date)}
-                                    </div>
+                                    <motion.div
+                                        initial={{ y: 20, opacity: 0 }}
+                                        animate={{ y: 0, opacity: 1 }}
+                                        transition={{ delay: 0.05 }}
+                                        whileHover={{ scale: 1.1 }}
+                                    >
+                                        <div className="bg-[#008069] bg-opacity-20 text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full">
+                                            {formattedDate(item.date)}
+                                        </div>
+                                    </motion.div>
                                 </div>
                             );
                         }

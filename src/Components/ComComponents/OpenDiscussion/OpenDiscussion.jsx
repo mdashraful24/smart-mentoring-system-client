@@ -494,7 +494,7 @@ const OpenDiscussion = () => {
 
                                                         <motion.div
                                                             whileHover={{ scale: 1.02 }}
-                                                            className={`max-w-xs md:max-w-md p-2 border rounded-xl relative shadow-sm ${isCurrentUser
+                                                            className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 border rounded-xl relative shadow-sm ${isCurrentUser
                                                                 ? 'bg-[#DCF8C6] rounded-tr-none'
                                                                 : 'bg-white rounded-tl-none'
                                                                 }`}
