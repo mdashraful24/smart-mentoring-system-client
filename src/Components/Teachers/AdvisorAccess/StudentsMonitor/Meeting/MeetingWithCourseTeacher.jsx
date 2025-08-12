@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload, FaTimesCircle } from "react-icons/fa";
 import React, { useState, useRef, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -8,6 +8,7 @@ import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 
 const MeetingWithCourseTeacher = () => {
     // window.scrollTo(0, 0);
@@ -328,7 +329,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.title || formValues.title
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-700 font-medium"
                                     : "top-5 text-base"
                                     }`}
                             >
@@ -354,7 +355,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="relative" ref={dropdownRefs.semester}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.semester || formValues.semester
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-700 font-medium"
                                     : "top-5 text-base"
                                     }`}
                             >
@@ -372,7 +373,7 @@ const MeetingWithCourseTeacher = () => {
                                 <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
                                     {formValues.semester || "Select semester"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -400,7 +401,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="relative" ref={dropdownRefs.semester}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.semester || formValues.semester
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-700 font-medium"
                                     : "top-5 text-base"
                                     }`}
                             >
@@ -417,7 +418,7 @@ const MeetingWithCourseTeacher = () => {
                                 <span className={formValues.semester ? "text-gray-800" : "text-transparent"}>
                                     {teacherData ? `${teacherData.first_name} ${teacherData.last_name}` : "Select teacher"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 transition-transform duration-200 ${dropdownOpen.semester ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                         </div>
 
@@ -425,7 +426,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="relative" ref={dropdownRefs.reason}>
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.reason || formValues.reason
-                                    ? "top-0 text-sm text-teal-600 font-medium"
+                                    ? "top-0 text-sm text-teal-700 font-medium"
                                     : "top-5 text-base"
                                     }`}
                             >
@@ -443,7 +444,7 @@ const MeetingWithCourseTeacher = () => {
                                 <span className={formValues.reason ? "text-gray-800" : "text-transparent"}>
                                     {formValues.reason || "Select reason"}
                                 </span>
-                                <FaChevronDown className={`h-4 w-4 text-gray-500 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180 text-teal-500" : ""}`} />
+                                <FaChevronDown className={`h-4 w-4 transition-transform duration-200 ${dropdownOpen.reason ? "transform rotate-180 text-teal-500" : ""}`} />
                             </div>
                             <input
                                 type="hidden"
@@ -471,7 +472,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="relative">
                             <label
                                 className={`absolute left-0 transition-all duration-200 pointer-events-none ${focusedFields.remarks || formValues.remarks
-                                    ? "top-0 text-sm text-teal-600 font-medium bg-white"
+                                    ? "top-0 text-sm text-teal-700 font-medium bg-white"
                                     : "top-5 text-base"
                                     }`}
                             >
@@ -496,19 +497,19 @@ const MeetingWithCourseTeacher = () => {
 
                         {/* File Upload Field */}
                         <div className="space-y-2">
-                            <label className="block text-sm font-medium text-gray-700">
+                            <label className="block text-sm font-medium">
                                 Attach File (Optional)
                             </label>
                             <div className="flex items-center gap-3">
                                 <label className="flex-1">
-                                    <div className={`flex items-center justify-between px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer ${selectedFile ? "border-teal-500 bg-teal-50" : "border-gray-300 hover:border-teal-500"}`}>
+                                    <div className={`flex items-center justify-between px-4 py-2 border-2 border-dashed rounded-lg cursor-pointer ${selectedFile ? "border-teal-500 bg-teal-50" : "border-gray-500 hover:border-teal-500"}`}>
                                         <div className="flex items-center gap-2">
-                                            <FaPaperclip className="text-gray-500" />
+                                            <FaPaperclip className="" />
                                             <span className="text-sm truncate max-w-[180px]">
                                                 {selectedFile ? selectedFile.name : "Choose a file"}
                                             </span>
                                         </div>
-                                        <span className="text-xs text-gray-500">
+                                        <span className="text-xs">
                                             {selectedFile ? formatFileSize(selectedFile.size) : "Max 5MB"}
                                         </span>
                                     </div>
@@ -541,7 +542,7 @@ const MeetingWithCourseTeacher = () => {
                                     </div>
                                 )}
                             </div>
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs">
                                 Supported formats: PDF, DOC, DOCX, JPG, PNG (max 5MB)
                             </p>
                         </div>
@@ -562,6 +563,9 @@ const MeetingWithCourseTeacher = () => {
                                         reason: false,
                                         remarks: false
                                     });
+                                    toast.success("Course Teacher Meeting Details Canceled", {
+                                        icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                    });
                                 }}
                                 className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
@@ -570,7 +574,7 @@ const MeetingWithCourseTeacher = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
+                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-800 hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -662,14 +666,14 @@ const MeetingWithCourseTeacher = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-600 text-white">
+                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">SL</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Semester</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Title</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Reason</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Remarks</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Attachment</th>
+                                        <th className="px-6 py-3">SL</th>
+                                        <th className="px-6 py-3">Semester</th>
+                                        <th className="px-6 py-3">Title</th>
+                                        <th className="px-6 py-3">Reason</th>
+                                        <th className="px-6 py-3">Remarks</th>
+                                        <th className="px-6 py-3">Attachment</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">

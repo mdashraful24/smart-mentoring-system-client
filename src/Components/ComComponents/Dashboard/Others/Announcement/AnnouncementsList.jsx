@@ -10,6 +10,7 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 
 const AnnouncementsList = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [searchTerm, setSearchTerm] = useState("");
@@ -21,7 +22,6 @@ const AnnouncementsList = () => {
         direction: 'desc'
     });
     const navigate = useNavigate();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const { data: allAnnouncements = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['announcer-announcements', user?.email],
@@ -260,8 +260,8 @@ const AnnouncementsList = () => {
                                     <button
                                         onClick={() => setDropdownOpen(!dropdownOpen)}
                                         className={` w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
-                                            ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-500' 
-                                                : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50' 
+                                            ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-500'
+                                                : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
                                                     : 'bg-white'} transition-all duration-200 
                                                 `}
                                     >

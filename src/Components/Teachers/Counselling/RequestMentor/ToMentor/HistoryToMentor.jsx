@@ -5,9 +5,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
-import { FaCheck, FaEdit, FaSearch } from "react-icons/fa";
+import { FaCheck, FaEdit, FaSearch, FaTimesCircle } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -58,27 +59,27 @@ const HistoryToMentor = () => {
         "Other"
     ];
 
-    // Prevent body scrolling when modal is open
-    useEffect(() => {
-        const handleTouchMove = (e) => {
-            if (isEditModalOpen) {
-                e.preventDefault();
-            }
-        };
+    // // Prevent body scrolling when modal is open
+    // useEffect(() => {
+    //     const handleTouchMove = (e) => {
+    //         if (isEditModalOpen) {
+    //             e.preventDefault();
+    //         }
+    //     };
 
-        if (isEditModalOpen) {
-            document.body.style.overflow = 'hidden';
-            document.addEventListener('touchmove', handleTouchMove, { passive: false });
-        } else {
-            document.body.style.overflow = 'auto';
-            document.removeEventListener('touchmove', handleTouchMove);
-        }
+    //     if (isEditModalOpen) {
+    //         document.body.style.overflow = 'hidden';
+    //         document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    //     } else {
+    //         document.body.style.overflow = 'auto';
+    //         document.removeEventListener('touchmove', handleTouchMove);
+    //     }
 
-        return () => {
-            document.body.style.overflow = 'auto';
-            document.removeEventListener('touchmove', handleTouchMove);
-        };
-    }, [isEditModalOpen]);
+    //     return () => {
+    //         document.body.style.overflow = 'auto';
+    //         document.removeEventListener('touchmove', handleTouchMove);
+    //     };
+    // }, [isEditModalOpen]);
 
     // Debounce Effect
     useEffect(() => {
@@ -122,7 +123,7 @@ const HistoryToMentor = () => {
         mutationFn: async (updatedData) => {
             setLocalIsUpdating(true);
             Swal.fire({
-                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-600">Updating<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
                 html: 'Please wait while we update your request.',
                 icon: 'info',
                 iconColor: '#0d9488',
@@ -137,7 +138,7 @@ const HistoryToMentor = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-90 md:scale-100',
-                    htmlContainer: 'text-base text-gray-700',
+                    htmlContainer: 'text-base',
                 },
                 didOpen: () => {
                     const dotSpan = document.querySelector('.dot-animate');
@@ -170,8 +171,8 @@ const HistoryToMentor = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-teal-700',
-                    htmlContainer: 'text-base text-gray-700',
+                    title: 'text-xl md:text-2xl font-bold text-teal-600',
+                    htmlContainer: 'text-base',
                 }
             });
 
@@ -196,8 +197,8 @@ const HistoryToMentor = () => {
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
                     icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-700',
-                    htmlContainer: 'text-base text-gray-700',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base',
                     confirmButton: `
                                 bg-red-600 text-white font-medium py-2 px-4 rounded-md
                                 shadow-md hover:shadow-lg transition-all duration-300
@@ -257,8 +258,8 @@ const HistoryToMentor = () => {
                 padding: '2rem',
                 customClass: {
                     icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-amber-700',
-                    htmlContainer: 'text-base text-gray-700',
+                    title: 'text-xl md:text-2xl font-bold text-amber-600',
+                    htmlContainer: 'text-base',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
                         text-white font-medium py-2 px-5 rounded-lg
@@ -294,8 +295,8 @@ const HistoryToMentor = () => {
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-700',
-                htmlContainer: 'text-base text-gray-700',
+                title: 'text-xl md:text-2xl font-bold text-teal-600',
+                htmlContainer: 'text-base',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
                     text-white font-medium py-2 px-4 rounded-lg
@@ -589,7 +590,7 @@ const HistoryToMentor = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="11" className="text-center py-8 text-gray-500">
+                                    <td colSpan="11" className="text-center py-8">
                                         No counseling history found.
                                     </td>
                                 </tr>
@@ -620,7 +621,12 @@ const HistoryToMentor = () => {
                                 <div className="flex justify-between items-center mb-3">
                                     <h3 className="text-lg md:text-xl text-teal-800 font-semibold">Edit Counseling Request</h3>
                                     <button
-                                        onClick={() => setIsEditModalOpen(false)}
+                                        onClick={() => {
+                                            setIsEditModalOpen(false);
+                                            toast.success("Edit Counseling Request Canceled", {
+                                                icon: <FaEdit className="text-blue-600 text-lg" />
+                                            });
+                                        }}
                                         className="p-0.5 md:p-1 hover:bg-gray-300 rounded-full transition"
                                     >
                                         <FiX className="h-5 w-5" />
@@ -714,7 +720,12 @@ const HistoryToMentor = () => {
                                         <div className="flex justify-between items-center space-x-4 mt-5 text-sm md:text-base font-medium">
                                             <motion.button
                                                 type="button"
-                                                onClick={() => setIsEditModalOpen(false)}
+                                                onClick={() => {
+                                                    setIsEditModalOpen(false);
+                                                    toast.success("Counseling Request Edit Modal Closed", {
+                                                        icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                                    });
+                                                }}
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50 transition"

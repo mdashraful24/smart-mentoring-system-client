@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
-import { FaSearch, FaCalendarAlt, FaUserGraduate, FaTimes } from "react-icons/fa";
+import { FaSearch, FaCalendarAlt, FaUserGraduate, FaTimes, FaTimesCircle } from "react-icons/fa";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import useAuth from "../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 
 const StuNextMeetings = () => {
     const { user } = useAuth();
@@ -325,6 +326,9 @@ const StuNextMeetings = () => {
                                 reset();
                                 setSelectedMeeting(null);
                                 setMeetingTitleInput("");
+                                toast.success("Next Meeting Details Canceled", {
+                                    icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                });
                             }}
                             className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                         >

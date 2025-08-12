@@ -73,7 +73,7 @@ const AnnounceForm = () => {
 
     const onSubmit = async (data) => {
         Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Publishing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-600">Publishing<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
             html: 'Please wait while we update your announcement',
             icon: 'info',
             iconColor: '#0d9488',
@@ -87,8 +87,8 @@ const AnnounceForm = () => {
             `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-75 md:scale-100',
-                htmlContainer: 'text-base text-gray-700',
+                icon: 'scale-90 md:scale-100',
+                htmlContainer: 'text-base',
             },
             didOpen: () => {
                 const dotSpan = document.querySelector('.dot-animate');
@@ -120,9 +120,9 @@ const AnnounceForm = () => {
                     `,
                     customClass: {
                         popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-75 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-teal-700',
-                        htmlContainer: 'text-base text-gray-700',
+                        icon: 'scale-90 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-teal-600',
+                        htmlContainer: 'text-base',
                     },
                 });
                 reset();
@@ -142,9 +142,9 @@ const AnnounceForm = () => {
                     `,
                     customClass: {
                         popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-75 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-red-700',
-                        htmlContainer: 'text-base text-gray-700',
+                        icon: 'scale-90 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-red-600',
+                        htmlContainer: 'text-base',
                         confirmButton: `
                             bg-red-600 text-white font-medium py-2 px-4 rounded-md
                             shadow-md hover:shadow-lg transition-all duration-300
@@ -168,9 +168,9 @@ const AnnounceForm = () => {
                 `,
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-700',
-                    htmlContainer: 'text-base text-gray-700',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base',
                     confirmButton: `
                         bg-red-600 text-white font-medium py-2 px-4 rounded-md
                         shadow-md hover:shadow-lg transition-all duration-300
@@ -185,7 +185,7 @@ const AnnounceForm = () => {
     const onCancel = () => {
         reset();
         toast.success("Announcement discarded", {
-            icon: <FaTrash className="text-red-500 text-lg" />
+            icon: <FaTrash className="text-red-600 text-lg" />
         });
 
         setTimeout(() => {
@@ -210,9 +210,9 @@ const AnnounceForm = () => {
     //         `,
     //         customClass: {
     //             popup: 'rounded-xl shadow-xl border border-white/30',
-    //             icon: 'scale-75 md:scale-100',
-    //             title: 'text-xl md:text-2xl font-bold text-teal-700',
-    //             htmlContainer: 'text-base text-gray-700',
+    //             icon: 'scale-90 md:scale-100',
+    //             title: 'text-xl md:text-2xl font-bold text-teal-600',
+    //             htmlContainer: 'text-base',
     //         },
     //         didClose: () => navigate('/dashboard')
     //     });

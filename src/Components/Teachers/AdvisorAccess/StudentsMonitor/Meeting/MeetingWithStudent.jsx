@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload, FaTimesCircle } from "react-icons/fa";
 import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -9,9 +9,9 @@ import useAuth from "../../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 
 const MeetingWithStudent = () => {
-    // window.scrollTo(0, 0);
     const { user } = useAuth();
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
@@ -617,6 +617,9 @@ const MeetingWithStudent = () => {
                                         reason: false,
                                         remarks: false
                                     });
+                                    toast.success("Student Meeting Details Canceled", {
+                                        icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                    });
                                 }}
                                 className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
@@ -625,7 +628,7 @@ const MeetingWithStudent = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
+                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-800 hover:bg-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -717,14 +720,14 @@ const MeetingWithStudent = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-600 text-white">
+                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">SL</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Semester</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Title</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Reason</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Remarks</th>
-                                        <th className="px-6 py-3 text-left font-semibold uppercase tracking-wider">Attachment</th>
+                                        <th className="px-6 py-3">SL</th>
+                                        <th className="px-6 py-3">Semester</th>
+                                        <th className="px-6 py-3">Title</th>
+                                        <th className="px-6 py-3">Reason</th>
+                                        <th className="px-6 py-3">Remarks</th>
+                                        <th className="px-6 py-3">Attachment</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">

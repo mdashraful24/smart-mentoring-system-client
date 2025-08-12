@@ -7,6 +7,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import Swal from "sweetalert2";
 import { FiMessageSquare, FiSend, FiX } from "react-icons/fi";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
+import { FaBan, FaTimesCircle, FaWindowClose } from "react-icons/fa";
 
 // Utility functions for time conversion
 const convertToBangladeshTime = (utcDate) => {
@@ -44,27 +46,27 @@ const CounsellingRequestFromMentor = () => {
     const [submitting, setSubmitting] = useState(false);
     const tableRef = useRef(null);
 
-    // Prevent body scrolling when modal is open
-    useEffect(() => {
-        const handleTouchMove = (e) => {
-            if (isEditModalOpen) {
-                e.preventDefault();
-            }
-        };
+    // // Prevent body scrolling when modal is open
+    // useEffect(() => {
+    //     const handleTouchMove = (e) => {
+    //         if (isEditModalOpen) {
+    //             e.preventDefault();
+    //         }
+    //     };
 
-        if (isEditModalOpen) {
-            document.body.style.overflow = 'hidden';
-            document.addEventListener('touchmove', handleTouchMove, { passive: false });
-        } else {
-            document.body.style.overflow = 'auto';
-            document.removeEventListener('touchmove', handleTouchMove);
-        }
+    //     if (isEditModalOpen) {
+    //         document.body.style.overflow = 'hidden';
+    //         document.addEventListener('touchmove', handleTouchMove, { passive: false });
+    //     } else {
+    //         document.body.style.overflow = 'auto';
+    //         document.removeEventListener('touchmove', handleTouchMove);
+    //     }
 
-        return () => {
-            document.body.style.overflow = 'auto';
-            document.removeEventListener('touchmove', handleTouchMove);
-        };
-    }, [isEditModalOpen]);
+    //     return () => {
+    //         document.body.style.overflow = 'auto';
+    //         document.removeEventListener('touchmove', handleTouchMove);
+    //     };
+    // }, [isEditModalOpen]);
 
     // Fetch counselling requests
     const { data: requests = [], isLoading, isError, refetch } = useQuery({
@@ -105,7 +107,7 @@ const CounsellingRequestFromMentor = () => {
                 title: 'Update Error',
                 text: `Failed to update request status: ${error.message}`,
                 icon: 'error',
-                background: '#fef2f2',
+                // background: '#fef2f2',
                 color: '#7f1d1d',
                 iconColor: '#dc2626',
                 confirmButtonText: 'Try again',
@@ -117,7 +119,9 @@ const CounsellingRequestFromMentor = () => {
                         text-white font-medium py-2.5 px-6 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -141,7 +145,7 @@ const CounsellingRequestFromMentor = () => {
                 title: 'Submission Error',
                 text: `Failed to submit response: ${error.message}`,
                 icon: 'error',
-                background: '#fef2f2',
+                // background: '#fef2f2',
                 color: '#7f1d1d',
                 iconColor: '#dc2626',
                 confirmButtonText: 'Try again',
@@ -153,7 +157,9 @@ const CounsellingRequestFromMentor = () => {
                         text-white font-medium py-2.5 px-6 rounded-lg
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
-                    popup: 'rounded-2xl shadow-xl border border-white/30'
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -209,9 +215,9 @@ const CounsellingRequestFromMentor = () => {
                 width: '32rem',
                 padding: '2rem',
                 customClass: {
-                    title: 'text-xl md:text-2xl font-bold text-amber-700',
+                    title: 'text-xl md:text-2xl font-bold text-amber-600',
                     icon: 'scale-90 md:scale-100',
-                    htmlContainer: 'text-base text-gray-700',
+                    htmlContainer: 'text-base',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
                         text-white font-medium py-2 px-5 rounded-lg
@@ -246,9 +252,9 @@ const CounsellingRequestFromMentor = () => {
             `,
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                title: 'text-xl md:text-2xl font-bold text-teal-700',
+                title: 'text-xl md:text-2xl font-bold text-teal-600',
                 icon: 'scale-90 md:scale-100',
-                htmlContainer: 'text-base text-gray-700',
+                htmlContainer: 'text-base',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
                     text-white font-medium py-2 px-4 rounded-lg
@@ -267,7 +273,7 @@ const CounsellingRequestFromMentor = () => {
 
         setSubmitting(true);
         Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Responding<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-600">Responding<span class="dot-animate inline-block w-[2ch] text-teal-600 text-left">.</span></span>',
             html: 'Please wait while we submit your counselling request response.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -282,8 +288,7 @@ const CounsellingRequestFromMentor = () => {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-700',
-                htmlContainer: 'text-base text-gray-700',
+                htmlContainer: 'text-base',
             },
             didOpen: () => {
                 const dotSpan = document.querySelector('.dot-animate');
@@ -349,8 +354,8 @@ const CounsellingRequestFromMentor = () => {
                 `,
                 customClass: {
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    title: 'text-2xl font-bold text-teal-700',
-                    htmlContainer: 'text-base text-gray-700'
+                    title: 'text-2xl font-bold text-teal-600',
+                    htmlContainer: 'text-base'
                 },
             });
 
@@ -382,8 +387,8 @@ const CounsellingRequestFromMentor = () => {
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
                     icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
-                    htmlContainer: 'text-base text-[#9f1d24]',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base',
                 },
                 backdrop: `
                     rgba(226, 55, 68, 0.1)
@@ -485,7 +490,7 @@ const CounsellingRequestFromMentor = () => {
                                                     onClick={(e) => handleEditClick(request, e)}
                                                     className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${request.status === 'approved'
                                                         ? 'bg-gray-400 cursor-not-allowed'
-                                                        : 'bg-teal-600 hover:bg-teal-500'
+                                                        : 'bg-teal-700 hover:bg-teal-600 hover:shadow-md'
                                                         }`}
                                                     disabled={request.status === 'approved'}
                                                 >
@@ -602,7 +607,12 @@ const CounsellingRequestFromMentor = () => {
                                         {responseRequest?.status === 'pending' ? 'Respond to Counseling Request' : 'Edit Counseling Request'}
                                     </h3>
                                     <button
-                                        onClick={() => setIsEditModalOpen(false)}
+                                        onClick={() => {
+                                            setIsEditModalOpen(false);
+                                            toast.success("Respond Counseling Request Modal Closed", {
+                                                icon: <FaWindowClose className="text-blue-600 text-lg" />
+                                            });
+                                        }}
                                         className="p-0.5 md:p-1 hover:bg-gray-300 rounded-full transition"
                                     >
                                         <FiX className="h-5 w-5" />
@@ -634,7 +644,12 @@ const CounsellingRequestFromMentor = () => {
                                         <div className="flex justify-between items-center space-x-4 mt-5">
                                             <motion.button
                                                 type="button"
-                                                onClick={() => setIsEditModalOpen(false)}
+                                                onClick={() => {
+                                                    setIsEditModalOpen(false);
+                                                    toast.success("Respond Counseling Request Canceled", {
+                                                        icon: <FaBan className="text-red-600 text-lg" />
+                                                    });
+                                                }}
                                                 whileHover={{ scale: 1.03 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 className="px-4 py-2 border border-gray-500 rounded-lg text-sm md:text-base font-medium hover:bg-gray-50 transition"
@@ -648,8 +663,8 @@ const CounsellingRequestFromMentor = () => {
                                                 whileTap={{ scale: 0.97 }}
                                                 disabled={submitting}
                                                 className={`px-4 py-2 text-white text-sm md:text-base font-medium rounded-lg transition ${submitting
-                                                    ? 'bg-teal-700 cursor-not-allowed'
-                                                    : 'bg-teal-700 hover:bg-teal-600'
+                                                    ? 'bg-teal-800 cursor-not-allowed'
+                                                    : 'bg-teal-800 hover:bg-teal-700'
                                                     }`}
                                             >
                                                 {submitting ? (

@@ -8,12 +8,12 @@ import { AuthContext } from '../../../Providers/AuthProviders';
 import StuNextMeetings from './StuNextMeetings/StuNextMeetings';
 
 const AdvisorAccess = () => {
-    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosPublic();
     const [activeTab, setActiveTab] = useState('mentoring');
     const [searchTerm, setSearchTerm] = useState('');
     const navigate = useNavigate();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // First query: Fetch mentor's assigned students
     const {

@@ -1,6 +1,6 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FaChevronDown, FaSearch, FaTimes } from "react-icons/fa";
+import { FaChevronDown, FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import React, { useState, useRef, useEffect, useContext } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
@@ -9,9 +9,9 @@ import { motion } from "framer-motion";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { format } from "date-fns";
+import toast from "react-hot-toast";
 
 const MeetingWithGuardian = () => {
-    // window.scrollTo(0, 0);
     const { studentId } = useParams();
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
@@ -636,7 +636,12 @@ const MeetingWithGuardian = () => {
                         <div className="flex justify-between gap-4 pt-5">
                             <button
                                 type="button"
-                                onClick={() => reset()}
+                                onClick={() => {
+                                    reset();
+                                    toast.success("Guardian Meeting Details Canceled", {
+                                        icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                    });
+                                }}
                                 className="px-3 py-2 border border-gray-400 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-500 transition-all duration-100"
                             >
                                 Cancel
@@ -644,7 +649,7 @@ const MeetingWithGuardian = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-600 hover:bg-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
+                                className="px-3 py-2 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white bg-teal-800 hover:bg-teal-700 focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-70 disabled:cursor-not-allowed transition-all duration-100"
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center justify-center gap-2">
@@ -736,13 +741,13 @@ const MeetingWithGuardian = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-600 text-white">
+                                <thead className="bg-teal-800 text-white text-left text-sm font-semibold uppercase tracking-wider">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Serial</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Semester</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Guardian Type</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Reason</th>
-                                        <th className="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider">Remarks</th>
+                                        <th className="px-6 py-3">Serial</th>
+                                        <th className="px-6 py-3">Semester</th>
+                                        <th className="px-6 py-3">Guardian Type</th>
+                                        <th className="px-6 py-3">Reason</th>
+                                        <th className="px-6 py-3">Remarks</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
