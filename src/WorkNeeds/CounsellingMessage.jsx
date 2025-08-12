@@ -14,6 +14,7 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
     const queryClient = useQueryClient();
     const [newMessage, setNewMessage] = useState("");
     const [isInputFocused, setIsInputFocused] = useState(false);
+    const [hoveredDate, setHoveredDate] = useState(null);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
@@ -152,17 +153,19 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
         }
     });
 
-    // Date and Time related functions
-    const convertToBangladeshTime = (utcDate) => {
-        return new Date(new Date(utcDate).toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+    // Check if two dates are the same day
+    const isSameDate = (date1, date2) => {
+        if (!date1 || !date2) return false;
+        const d1 = new Date(date1);
+        const d2 = new Date(date2);
+        return (
+            d1.getFullYear() === d2.getFullYear() &&
+            d1.getMonth() === d2.getMonth() &&
+            d1.getDate() === d2.getDate()
+        );
     };
 
-    const convertToBangladeshTimeZone = (utcDate) => {
-        const date = new Date(utcDate);
-        return new Date(date.getTime() + 6 * 60 * 60 * 1000);
-    }
-
-    // Group messages by date (Bangladesh time)
+    // Group messages by date
     const groupMessagesByDate = () => {
         if (!messages.length) return [];
 
@@ -170,8 +173,7 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
         let currentDate = null;
 
         messages.forEach((message) => {
-            const dateBD = convertToBangladeshTime(message.created_at);
-            const messageDate = dateBD.toDateString();
+            const messageDate = new Date(message.created_at).toDateString();
 
             if (messageDate !== currentDate) {
                 grouped.push({
@@ -191,14 +193,14 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
         return grouped;
     };
 
-    // Format date in Bangladesh time
+    // Format date
     const formattedDate = (dateString) => {
-        const today = convertToBangladeshTime(new Date());
-        const dateBD = convertToBangladeshTime(dateString);
+        const today = new Date();
+        const date = new Date(dateString);
 
         // Create date-only objects for comparison
         const todayDateOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-        const messageDateOnly = new Date(dateBD.getFullYear(), dateBD.getMonth(), dateBD.getDate());
+        const messageDateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
         if (messageDateOnly.getTime() === todayDateOnly.getTime()) {
             return 'Today';
@@ -211,7 +213,7 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
             return 'Yesterday';
         }
 
-        return dateBD.toLocaleDateString('en-US', {
+        return date.toLocaleDateString('en-US', {
             month: 'numeric',
             day: 'numeric',
             year: 'numeric'
@@ -340,20 +342,35 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
                     groupedMessages.map((item) => {
                         if (item.type === 'date') {
                             return (
-                                <div key={item.id} className="flex justify-center my-4">
-                                    <div className="bg-[#008069] bg-opacity-20 text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full">
-                                        {formattedDate(item.date)}
-                                    </div>
+                                <div
+                                    key={item.id}
+                                    className="w-20 self-stretch mx-auto text-center my-4"
+                                    onMouseEnter={() => setHoveredDate(item.date)}
+                                    onMouseLeave={() => setHoveredDate(null)}
+                                >
+                                    <motion.div
+                                        whileHover={{ scale: 1.05 }}
+                                    >
+                                        <div className={`bg-[#008069] text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full transition-all duration-200 ${hoveredDate && isSameDate(hoveredDate, item.date)
+                                            ? 'bg-opacity-20'
+                                            : 'bg-opacity-20'
+                                            }`}>
+                                            {formattedDate(item.date)}
+                                        </div>
+                                    </motion.div>
                                 </div>
                             );
                         }
 
                         const message = item;
+                        const isHovered = hoveredDate && isSameDate(hoveredDate, message.created_at);
+
                         return (
                             <div
                                 key={message.id}
                                 data-message-id={message.id}
-                                className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'}`}
+                                className={`flex mb-4 ${message.sender_email === user.email ? 'justify-end' : 'justify-start'} ${isHovered ? 'opacity-100' : 'opacity-90 hover:opacity-100'
+                                    } transition-opacity duration-200`}
                             >
                                 <motion.div
                                     initial={{ y: 20, opacity: 0 }}
@@ -361,26 +378,29 @@ const CounsellingMessage = ({ receiverEmail, counselingId, onClose, updateUnread
                                     transition={{ delay: 0.05 }}
                                     className={`flex space-x-2 max-w-xs md:max-w-md ${message.sender_email === user.email ? 'flex-row-reverse' : ''}`}>
                                     <motion.div
-                                        whileHover={{ scale: 1.02 }}
+                                        // whileHover={{ scale: 1.02 }}
                                         className={`relative rounded-xl p-2 border ${message.sender_email === user.email
                                             ? 'bg-[#DCF8C6] rounded-tr-none'
                                             : 'bg-gray-100 rounded-tl-none'
+                                            } ${isHovered ? 'bg-gray-200 ring-2 ring-[#008069] ring-opacity-50' : ''
                                             }`}
                                         style={{
                                             boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
                                         }}
                                     >
-                                        <p className="text-sm whitespace-pre-wrap">{message.message_text}</p>
-                                        <div className="flex items-center justify-end mt-1 space-x-1">
-                                            <span className="text-[11px]">
+                                        <p className={`text-sm font-medium whitespace-pre-wrap ${isHovered ? '' : ''}`}>
+                                            {message.message_text}
+                                        </p>
+                                        <div className={`flex items-center justify-end mt-1 space-x-1 ${isHovered ? '' : ''}`}>
+                                            <span className="text-[11px] font-medium">
                                                 {format(new Date(message.created_at), 'h:mm a')}
                                             </span>
                                             {message.sender_email === user.email && (
                                                 <span className="text-sm">
                                                     {message.is_read ? (
-                                                        <PiChecksBold className="text-[16px] text-blue-600" />
+                                                        <PiChecksBold className={`text-[16px] ${isHovered ? 'text-blue-600' : 'text-blue-600'}`} />
                                                     ) : (
-                                                        <PiCheckBold className="text-gray-500" />
+                                                        <PiCheckBold className={`${isHovered ? 'text-blue-600' : 'text-gray-600'}`} />
                                                     )}
                                                 </span>
                                             )}

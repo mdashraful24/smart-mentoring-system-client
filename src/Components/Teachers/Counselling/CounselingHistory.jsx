@@ -7,6 +7,7 @@ import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch, FaTimes } from "react-icons/fa";
+import CounsellingMessage from "../../../WorkNeeds/CounsellingMessage";
 
 const CounselingHistory = () => {
   // window.scrollTo(0, 0);
@@ -403,7 +404,7 @@ const CounselingHistory = () => {
               }}
               className="fixed inset-0 flex items-center justify-center z-50 px-2"
             >
-              <div className="bg-white rounded-lg w-full max-w-2xl h-[80vh] flex flex-col">
+              <div className="bg-white rounded-xl w-full max-w-2xl h-[80vh] flex flex-col">
                 {/* 🔴Not Remove */}
                 {/* <div className="flex justify-between items-center mb-4"> p-4
                   <h3 className="text-lg font-bold">Counselling Message</h3>
@@ -417,7 +418,7 @@ const CounselingHistory = () => {
                   </button>
                 </div> */}
                 {selectedConversation && (
-                  <MessageComponent
+                  <CounsellingMessage
                     receiverEmail={selectedConversation.email}
                     counselingId={selectedConversation.counselingId}
                     onClose={closeMessageModal}
