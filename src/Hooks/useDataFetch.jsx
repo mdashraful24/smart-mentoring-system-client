@@ -224,7 +224,7 @@ const useDataFetch = () => {
     const { data: unreadMessages, isLoading: unreadMessagesLoading, error: unreadMessagesError, isError: unreadMessagesIsError } = useQuery({
         queryKey: ['userUnreadMessages', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/conversations-sms/unread/${user?.email}`);
+            const res = await axiosSecure.get(`/open-discussion/unread/${user?.email}`); // /conversations-sms {if any problem then use this api}
             return res.data;
         },
         enabled: !!user?.email,
@@ -237,7 +237,7 @@ const useDataFetch = () => {
     const { data: lastMonthSentMessagesCount, isLoading: sentMessagesLoading } = useQuery({
         queryKey: ['lastMonthSentMessages', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get('/conversations-sms');
+            const res = await axiosSecure.get('/open-discussion'); // /conversations-sms {if any problem then use this api}
             const allMessages = res.data;
 
             // Calculate date range for last month
@@ -264,7 +264,7 @@ const useDataFetch = () => {
     const { data: lastMonthReceivedMessagesCount, isLoading: receivedMessagesLoading } = useQuery({
         queryKey: ['lastMonthReceivedMessages', user?.email],
         queryFn: async () => {
-            const res = await axiosSecure.get('/conversations-sms');
+            const res = await axiosSecure.get('/open-discussion'); // /conversations-sms {if any problem then use this api}
             const allMessages = res.data;
 
             // Calculate date range for last month

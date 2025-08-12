@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef, useEffect } from "react";
+import React, { useContext, useState, useRef } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { Helmet } from "react-helmet-async";
@@ -8,7 +8,7 @@ import Swal from "sweetalert2";
 import { FiMessageSquare, FiSend, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
-import { FaBan, FaTimesCircle, FaWindowClose } from "react-icons/fa";
+import { FaBan, FaWindowClose } from "react-icons/fa";
 
 // Utility functions for time conversion
 const convertToBangladeshTime = (utcDate) => {
@@ -34,7 +34,6 @@ const formatBangladeshTime = (dateString) => {
 };
 
 const CounsellingRequestFromMentor = () => {
-    // window.scrollTo(0, 0);
     const axiosSecure = useAxiosSecure();
     const { user } = useContext(AuthContext);
     const [sortOption, setSortOption] = useState('recent');
@@ -463,7 +462,7 @@ const CounsellingRequestFromMentor = () => {
                                             <td className="px-3 py-3 border-b font-medium">{request.student_name}</td>
                                             <td className="px-3 py-3 border-b">{request.student_email}</td>
                                             <td className="px-3 py-3 border-b">{request.student_department}</td>
-                                            <td className="px-3 py-3 border-b">
+                                            <td className="px-3 py-3 border-b font-medium">
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
                                                     {request.student_semester}
                                                 </span>
@@ -473,7 +472,7 @@ const CounsellingRequestFromMentor = () => {
                                                 {/* {formatBangladeshDate(request.request_date || request.updated_at)} */}
                                                 {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
                                             </td>
-                                            <td className="px-3 py-3 border-b">
+                                            <td className="px-3 py-3 border-b font-medium">
                                                 {request.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
                                                         Pending
@@ -634,7 +633,7 @@ const CounsellingRequestFromMentor = () => {
                                                         rows={5}
                                                         value={responseDetails}
                                                         onChange={(e) => setResponseDetails(e.target.value)}
-                                                        className="w-full pl-14 pr-3 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white text-gray-700 resize-none"
+                                                        className="w-full pl-14 pr-3 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white resize-none"
                                                         placeholder="Enter your response to the student"
                                                     />
                                                 </div>

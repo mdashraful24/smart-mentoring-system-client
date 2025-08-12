@@ -128,7 +128,7 @@ const OpenDiscussion = () => {
         queryKey: ['messages', activeConversation],
         queryFn: async () => {
             if (!activeConversation) return [];
-            const res = await axiosSecure.get(`/conversations-sms/${activeConversation}`);
+            const res = await axiosSecure.get(`/open-discussion/${activeConversation}`); // /conversations-sms {if any problem then use this api}
             return res.data;
         },
         enabled: !!activeConversation
@@ -137,7 +137,7 @@ const OpenDiscussion = () => {
     // Send message mutation
     const { mutate: sendMessageMutation, isPending: isSending } = useMutation({
         mutationFn: async (messageData) => {
-            const res = await axiosSecure.post('/conversations-sms', messageData);
+            const res = await axiosSecure.post('/open-discussion', messageData); // /conversations-sms {if any problem then use this api}
             return res.data;
         },
         onSuccess: () => {
@@ -150,7 +150,7 @@ const OpenDiscussion = () => {
     // Mark as read mutation
     const { mutate: markMessagesAsRead } = useMutation({
         mutationFn: async ({ messageIds, readerEmail }) => {
-            const res = await axiosSecure.put('/conversations-sms/mark-read', {
+            const res = await axiosSecure.put('/open-discussion/mark-read', { // /conversations-sms {if any problem then use this api}
                 messageIds,
                 readerEmail
             });
@@ -170,7 +170,7 @@ const OpenDiscussion = () => {
             const promises = allUsers.map(async (userItem) => {
                 const conversationId = generateConversationId(user.email, userItem.email);
                 try {
-                    const res = await axiosSecure.get(`/conversations-sms/${conversationId}`);
+                    const res = await axiosSecure.get(`/open-discussion/${conversationId}`); // /conversations-sms {if any problem then use this api}
                     counts[conversationId] = res.data.filter(
                         msg => msg.receiver_email === user.email && !msg.is_read
                     ).length;
