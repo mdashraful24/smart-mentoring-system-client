@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../../Hooks/useAxiosPublic';
 import { AuthContext } from '../../../Providers/AuthProviders';
 import NextMeetings from './NextMeetings/NextMeetings';
+import CourseTeacher from './CourseTeacher/CourseTeacher';
 
 const AdvisorAccess = () => {
     const { user } = useContext(AuthContext);
@@ -233,10 +234,7 @@ const AdvisorAccess = () => {
                         )}
 
                         {activeTab === 'courseTeacher' && (
-                            <div className="bg-white p-4 rounded-lg shadow">
-                                <h2 className="text-lg font-semibold text-gray-700 mb-4">Requests from Course Teachers</h2>
-                                <p className="text-gray-600">Content for course teacher requests will appear here.</p>
-                            </div>
+                            <CourseTeacher />
                         )}
 
                         {activeTab === 'proctorOffice' && (
