@@ -6,8 +6,7 @@ import { AuthContext } from "../../../Providers/AuthProviders";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
-import { FaSearch, FaTimes } from "react-icons/fa";
-import CounsellingMessage from "../../../WorkNeeds/CounsellingMessage";
+import { FaSearch } from "react-icons/fa";
 
 const CounselingHistory = () => {
   // window.scrollTo(0, 0);
@@ -418,7 +417,7 @@ const CounselingHistory = () => {
                   </button>
                 </div> */}
                 {selectedConversation && (
-                  <CounsellingMessage
+                  <MessageComponent
                     receiverEmail={selectedConversation.email}
                     counselingId={selectedConversation.counselingId}
                     onClose={closeMessageModal}
