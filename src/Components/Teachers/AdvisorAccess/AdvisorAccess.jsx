@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../../Hooks/useAxiosPublic';
 import { AuthContext } from '../../../Providers/AuthProviders';
-import StuNextMeetings from './StuNextMeetings/StuNextMeetings';
+import NextMeetings from './NextMeetings/NextMeetings';
 
 const AdvisorAccess = () => {
     const { user } = useContext(AuthContext);
@@ -248,7 +248,7 @@ const AdvisorAccess = () => {
 
                         {/* Student Next Meetings */}
                         {activeTab === 'nextMeeting' && (
-                            <StuNextMeetings />
+                            <NextMeetings />
                         )}
                     </>
                 )}

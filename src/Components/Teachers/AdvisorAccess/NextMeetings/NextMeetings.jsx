@@ -9,10 +9,10 @@ import { motion } from "framer-motion";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 
-const StuNextMeetings = () => {
+const NextMeetings = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
-    const [selectedMeeting, setSelectedMeeting] = useState(null);
+    const [selectedMeeting, setSelectedMeeting] = useState(null); 
     const [searchTerm, setSearchTerm] = useState("");
     const [expandedRow, setExpandedRow] = useState(null);
     const [meetingTitleInput, setMeetingTitleInput] = useState("");
@@ -492,4 +492,4 @@ const StuNextMeetings = () => {
     );
 };
 
-export default StuNextMeetings;
+export default NextMeetings;
