@@ -6,12 +6,12 @@ import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
-import { FaCheck, FaChevronDown } from "react-icons/fa";
+import { FaCheck, FaChevronDown, FaTrash } from "react-icons/fa";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { motion, AnimatePresence } from "framer-motion";
+import toast from "react-hot-toast";
 
 const AnnouncementEdit = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { id } = useParams();
     const navigate = useNavigate();
     const axiosSecure = useAxiosSecure();
@@ -160,6 +160,42 @@ const AnnouncementEdit = () => {
         }
     };
 
+    const onCancel = () => {
+        reset();
+        toast.success("Edit announcement discarded", {
+            icon: <FaTrash className="text-red-500 text-lg" />
+        });
+
+        setTimeout(() => {
+            navigate('/announcements-list');
+        });
+    };
+
+    // const onCancel = () => {
+    //     reset();
+    //     Swal.fire({
+    //         title: "Success!",
+    //         text: "Announcement discarded",
+    //         icon: "success",
+    //         iconColor: '#0d9488',
+    //         showConfirmButton: false,
+    //         timer: 1000,
+    //         backdrop: `
+    //             url("/images/confetti-teal.svg")
+    //             rgba(16,185,129,0.1)
+    //             no-repeat
+    //             center top
+    //         `,
+    //         customClass: {
+    //             popup: 'rounded-xl shadow-xl border border-white/30',
+    //             icon: 'scale-75 md:scale-100',
+    //             title: 'text-xl md:text-2xl font-bold text-teal-700',
+    //             htmlContainer: 'text-base text-gray-700',
+    //         },
+    //         didClose: () => navigate('/announcements-list')
+    //     });
+    // };
+
     if (isLoading) return <div className="flex justify-center h-screen items-center"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div></div>;
 
     if (isError || !announcement) {
@@ -306,7 +342,7 @@ const AnnouncementEdit = () => {
                             <div className="flex justify-end space-x-4 text-sm md:text-base mt-6">
                                 <button
                                     type="button"
-                                    onClick={() => navigate('/announcements-list')}
+                                    onClick={onCancel}
                                     className="px-4 py-2 font-medium bg-white border border-gray-400 rounded-md shadow-sm hover:border-teal-600 hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-600"
                                 >
                                     Cancel
@@ -335,60 +371,58 @@ const AnnouncementEdit = () => {
 
                 {/* Right Side */}
                 <div className="lg:col-span-1">
-                    <div className="sticky top-20 space-y-5">
-                        {/* Announcement Details & Preview */}
-                        <div className="grid grid-cols-1 gap-y-5">
-                            {/* Details */}
-                            <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
-                                <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
-                                    <div>
-                                        <p className="font-semibold">Created By</p>
-                                        <p>{announcement.announcer_name}</p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">Department</p>
-                                        <p>{announcement.announcer_department}</p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">Created At</p>
-                                        <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">Last Updated</p>
-                                        <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                    </div>
-                                    <div>
-                                        <p className="font-semibold">Current Priority</p>
-                                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
-                                            ? 'bg-red-100 text-red-800'
-                                            : announcement.priority === 'high'
-                                                ? 'bg-blue-100 text-blue-800'
-                                                : 'bg-green-100 text-green-800'
-                                            }`}>
-                                            {announcement.priority}
-                                        </span>
-                                    </div>
+                    {/* Announcement Details & Preview */}
+                    <div className="grid grid-cols-1 gap-y-5 sticky top-20">
+                        {/* Details */}
+                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
+                            <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
+                                <div>
+                                    <p className="font-semibold">Created By</p>
+                                    <p>{announcement.announcer_name}</p>
                                 </div>
-                            </div>
-
-                            {/* Preview */}
-                            <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
-                                <h3 className="font-bold text-teal-800">Preview</h3>
-                                <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
-                                <div className="whitespace-pre-line text-gray-900 mt-2">
-                                    {watch('announcement_text') || "Your announcement content will appear here..."}
+                                <div>
+                                    <p className="font-semibold">Department</p>
+                                    <p>{announcement.announcer_department}</p>
                                 </div>
-                                <div className="mt-4 capitalize">
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
+                                <div>
+                                    <p className="font-semibold">Created At</p>
+                                    <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold">Last Updated</p>
+                                    <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                </div>
+                                <div>
+                                    <p className="font-semibold">Current Priority</p>
+                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
                                         ? 'bg-red-100 text-red-800'
-                                        : watch('priority') === 'high'
+                                        : announcement.priority === 'high'
                                             ? 'bg-blue-100 text-blue-800'
                                             : 'bg-green-100 text-green-800'
                                         }`}>
-                                        {watch('priority') ? `${watch('priority')} priority` : "Priority"}
+                                        {announcement.priority}
                                     </span>
                                 </div>
+                            </div>
+                        </div>
+
+                        {/* Preview */}
+                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
+                            <h3 className="font-bold text-teal-800">Preview</h3>
+                            <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
+                            <div className="whitespace-pre-line text-gray-900 mt-2">
+                                {watch('announcement_text') || "Your announcement content will appear here..."}
+                            </div>
+                            <div className="mt-4 capitalize">
+                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
+                                    ? 'bg-red-100 text-red-800'
+                                    : watch('priority') === 'high'
+                                        ? 'bg-blue-100 text-blue-800'
+                                        : 'bg-green-100 text-green-800'
+                                    }`}>
+                                    {watch('priority') ? `${watch('priority')} priority` : "Priority"}
+                                </span>
                             </div>
                         </div>
                     </div>

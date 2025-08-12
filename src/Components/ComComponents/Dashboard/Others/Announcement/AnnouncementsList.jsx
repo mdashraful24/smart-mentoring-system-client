@@ -21,6 +21,7 @@ const AnnouncementsList = () => {
         direction: 'desc'
     });
     const navigate = useNavigate();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const { data: allAnnouncements = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['announcer-announcements', user?.email],
@@ -403,9 +404,9 @@ const AnnouncementsList = () => {
                                                 <td className="px-6 py-2 font-medium whitespace-nowrap">{announcement.announcement_title}</td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
-                                                        ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-800' :
-                                                            announcement.priority === 'high' ? 'bg-blue-100 text-blue-800' :
-                                                                'bg-green-100 text-green-800'}`}>
+                                                        ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
+                                                            announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
+                                                                'bg-green-100 text-green-700'}`}>
                                                         {announcement.priority}
                                                     </span>
                                                 </td>

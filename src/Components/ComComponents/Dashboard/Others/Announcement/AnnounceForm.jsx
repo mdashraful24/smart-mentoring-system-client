@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useForm } from "react-hook-form";
-import { FaCheck, FaPaperPlane } from "react-icons/fa";
+import { FaCheck, FaPaperPlane, FaTrash } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
 import { useState } from "react";
 import Swal from "sweetalert2";
@@ -10,14 +10,15 @@ import { motion } from "framer-motion";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate } from "react-router-dom";
+import toast from "react-hot-toast";
 
 const AnnounceForm = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isPriorityOpen, setIsPriorityOpen] = useState(false);
     const navigate = useNavigate();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     const schema = yup.object().shape({
         announcer_name: yup.string(),
@@ -183,28 +184,39 @@ const AnnounceForm = () => {
 
     const onCancel = () => {
         reset();
-        Swal.fire({
-            title: "Success!",
-            text: "Announcement discarded",
-            icon: "success",
-            iconColor: '#0d9488',
-            showConfirmButton: false,
-            timer: 1000,
-            backdrop: `
-                url("/images/confetti-teal.svg")
-                rgba(16,185,129,0.1)
-                no-repeat
-                center top
-            `,
-            customClass: {
-                popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-75 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-700',
-                htmlContainer: 'text-base text-gray-700',
-            },
-            didClose: () => navigate('/dashboard')
+        toast.success("Announcement discarded", {
+            icon: <FaTrash className="text-red-500 text-lg" />
+        });
+
+        setTimeout(() => {
+            navigate('/dashboard');
         });
     };
+
+    // const onCancel = () => {
+    //     reset();
+    //     Swal.fire({
+    //         title: "Success!",
+    //         text: "Announcement discarded",
+    //         icon: "success",
+    //         iconColor: '#0d9488',
+    //         showConfirmButton: false,
+    //         timer: 1000,
+    //         backdrop: `
+    //             url("/images/confetti-teal.svg")
+    //             rgba(16,185,129,0.1)
+    //             no-repeat
+    //             center top
+    //         `,
+    //         customClass: {
+    //             popup: 'rounded-xl shadow-xl border border-white/30',
+    //             icon: 'scale-75 md:scale-100',
+    //             title: 'text-xl md:text-2xl font-bold text-teal-700',
+    //             htmlContainer: 'text-base text-gray-700',
+    //         },
+    //         didClose: () => navigate('/dashboard')
+    //     });
+    // };
 
     return (
         <div className='pt-20 pb-8 min-h-screen'>
@@ -404,7 +416,7 @@ const AnnounceForm = () => {
                                             <img
                                                 src={user.image_url}
                                                 alt={formData.announcer_name}
-                                                className="w-11 h-11 rounded-full mr-3 object-cover border-2 border-gray-400"
+                                                className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-gray-300"
                                             />
                                         )}
                                         <div>
@@ -412,7 +424,7 @@ const AnnounceForm = () => {
                                             <p className="text-sm">{formData.announcer_department}</p>
                                         </div>
                                     </div>
-                                    <div className="text-sm">
+                                    <div className="text-xs md:text-sm">
                                         {new Date().toLocaleDateString('en-US', {
                                             year: 'numeric',
                                             month: 'short',
@@ -440,6 +452,7 @@ const AnnounceForm = () => {
                                         <p className="italic">[Announcement content will appear here]</p>
                                     )}
                                 </div>
+
                                 {/* Priority Level */}
                                 {formData.priority && getPriorityBadge(formData.priority)}
 
