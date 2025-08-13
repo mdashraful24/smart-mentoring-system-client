@@ -3,13 +3,14 @@ import { motion } from "framer-motion";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import { FiX, FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck } from "react-icons/fi";
 import Swal from "sweetalert2";
-import { FaSearch, FaTimes } from "react-icons/fa";
+import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
+import toast from "react-hot-toast";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
     loading: () => {
         return Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Processing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -24,8 +25,7 @@ const showAlert = {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-600',
-                htmlContainer: 'text-base text-gray-700',
+                htmlContainer: 'text-base',
             },
             didOpen: () => {
                 const dotSpan = document.querySelector('.dot-animate');
@@ -55,8 +55,8 @@ const showAlert = {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-800',
-                htmlContainer: 'text-base text-gray-700',
+                title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
+                htmlContainer: 'text-base',
             }
         });
     },
@@ -80,8 +80,8 @@ const showAlert = {
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-amber-600',
-                htmlContainer: 'text-base text-gray-700',
+                title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                htmlContainer: 'text-base',
             },
             backdrop: `
                 rgba(251,191,36,0.1)
@@ -112,7 +112,7 @@ const showAlert = {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
-                htmlContainer: 'text-base text-[#9f1d24]',
+                htmlContainer: 'text-base',
             },
             backdrop: `
                 rgba(226, 55, 68, 0.1)
@@ -269,6 +269,8 @@ const CourseTeacher = () => {
         setIsSemesterManuallySelected(true);
     };
 
+    const hasInput = studentId || selectedTeacher || submitting;
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -333,6 +335,10 @@ const CourseTeacher = () => {
         setIsSemesterDropdownOpen(false);
         setIsSemesterManuallySelected(false);
         setError(null);
+
+        toast.success("Requests Course Teacher Canceled", {
+            icon: <FaTimesCircle className="text-red-600 text-lg" />
+        });
     };
 
     return (
@@ -358,11 +364,11 @@ const CourseTeacher = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border border-white/30"
+                    className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30"
                 >
                     {/* Form Title */}
-                    <h3 className="text-lg md:text-xl font-bold text-teal-800 mb-5 flex items-center">
-                        <span className="bg-teal-100/50 p-1 rounded-xl mr-3 backdrop-blur-sm">
+                    <h3 className="text-lg md:text-xl font-bold text-teal-900 mb-5 flex items-center">
+                        <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                             <FiBook className="text-teal-600" />
                         </span>
                         Requests From Course Teacher
@@ -376,7 +382,7 @@ const CourseTeacher = () => {
                             </label>
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                    <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                 </div>
                                 <input
                                     type="text"
@@ -384,7 +390,7 @@ const CourseTeacher = () => {
                                     onChange={(e) => setStudentId(e.target.value)}
                                     onFocus={() => setIsStudentIdFocused(true)}
                                     onBlur={() => setIsStudentIdFocused(false)}
-                                    className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-sm placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                    className="block w-full pl-[60px] pr-3 py-3 rounded-lg text-sm md:text-base placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                     placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                 />
                             </div>
@@ -444,12 +450,14 @@ const CourseTeacher = () => {
                                     className="w-full flex justify-between items-center pl-3 pr-2 py-3 bg-white rounded-lg focus:border-b focus:border-teal-500 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-shadow duration-300 text-left"
                                 >
                                     <div className="flex items-center">
-                                        <FiCalendar className="h-5 w-5 text-teal-600 mr-2" />
-                                        <span className="truncate text-sm">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <FiCalendar className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        </div>
+                                        <span className={`truncate capitalize pl-12 text-sm md:text-base ${selectedSemester ? "" : "text-gray-700"} `}>
                                             {selectedSemester || "Select Semester"}
                                         </span>
                                     </div>
-                                    <FiChevronDown className={`h-6 w-6 transition-transform ${isSemesterDropdownOpen ? 'transform rotate-180' : ''}`} />
+                                    <FiChevronDown className={`h-6 w-6 transition-transform text-gray-600 ${isSemesterDropdownOpen ? 'transform rotate-180' : ''}`} />
                                 </button>
 
                                 {isSemesterDropdownOpen && (
@@ -493,13 +501,10 @@ const CourseTeacher = () => {
                                     className="w-full flex justify-between items-center pl-3 pr-2 py-3 bg-white rounded-lg focus:border-b focus:border-teal-500 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-shadow duration-300 text-left"
                                 >
                                     <div className="flex items-center">
-                                        <FiUser className="h-5 w-5 text-teal-600 mr-2" />
-                                        {/* <span className="truncate text-sm">
-                                            {selectedTeacher
-                                                ? `${teachers.find(t => t.user_id === selectedTeacher)?.first_name} ${teachers.find(t => t.user_id === selectedTeacher)?.last_name} (${selectedTeacher})`
-                                                : "Select Teacher"}
-                                        </span> */}
-                                        <span className="truncate text-sm min-w-0">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        </div>
+                                        <span className={`truncate capitalize pl-12 ${selectedTeacher ? "text-sm md:text-base lg:text-[14px]" : "text-gray-700"} `}>
                                             {selectedTeacher ? (
                                                 <>
                                                     <span className="hidden sm:inline">
@@ -512,7 +517,7 @@ const CourseTeacher = () => {
                                             ) : "Select Teacher"}
                                         </span>
                                     </div>
-                                    <FiChevronDown className={`h-6 w-6 transition-transform ${isTeacherDropdownOpen ? 'transform rotate-180' : ''}`} />
+                                    <FiChevronDown className={`h-6 w-6 transition-transform text-gray-600 ${isTeacherDropdownOpen ? 'transform rotate-180' : ''}`} />
                                 </button>
 
                                 {isTeacherDropdownOpen && (
@@ -555,14 +560,16 @@ const CourseTeacher = () => {
 
                     {/* Form Buttons */}
                     <div className="flex justify-between gap-3 mt-6">
-                        <motion.button
-                            type="button"
-                            onClick={handleCancel}
-                            whileTap={{ scale: 0.98 }}
-                            className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
-                        >
-                            Cancel
-                        </motion.button>
+                        {hasInput &&
+                            <motion.button
+                                type="button"
+                                onClick={handleCancel}
+                                whileTap={{ scale: 0.98 }}
+                                className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                            >
+                                Cancel
+                            </motion.button>
+                        }
 
                         <motion.button
                             onClick={handleSubmit}

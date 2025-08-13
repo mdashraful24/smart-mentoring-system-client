@@ -6,10 +6,120 @@ import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
-import { FaCheck, FaChevronDown, FaTrash } from "react-icons/fa";
-import { FaArrowLeftLong } from "react-icons/fa6";
+import { FiCheck, FiChevronDown, FiX, FiSend, FiAlertCircle, FiEdit2 } from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+
+// Custom SweetAlert2 configuration
+const showAlert = {
+    loading: () => {
+        return Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            html: 'Please wait while we update your announcement',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                htmlContainer: 'text-base',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+    },
+    success: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: "success",
+            iconColor: '#0d9488',
+            showConfirmButton: false,
+            timer: 2000,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
+                htmlContainer: 'text-base',
+            }
+        });
+    },
+    warning: () => {
+        return Swal.fire({
+            title: 'No Changes Detected',
+            text: "You haven\'t made any changes to this announcement",
+            icon: 'warning',
+            iconColor: '#d97706',
+            confirmButtonText: 'OK',
+            backdrop: `
+                        url("/images/confetti-teal.svg")
+                        rgba(251,191,36,0.1)
+                        no-repeat
+                        center top
+                    `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                htmlContainer: 'text-base',
+                confirmButton: `
+                                bg-amber-600 text-white font-medium py-2 px-4 rounded-md
+                                shadow-md hover:shadow-lg transition-all duration-300
+                            `,
+            }
+        });
+    },
+    error: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'error',
+            color: '#9f1d24',
+            iconColor: '#dc2626',
+            confirmButtonText: 'Try again',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                htmlContainer: 'text-base',
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    }
+};
 
 const AnnouncementEdit = () => {
     const { id } = useParams();
@@ -17,6 +127,7 @@ const AnnouncementEdit = () => {
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [isPriorityOpen, setIsPriorityOpen] = useState(false);
+    const [isDetailsOpen, setIsDetailsOpen] = useState(true);
 
     const { data: announcement, isLoading, isError } = useQuery({
         queryKey: ['announcement', id],
@@ -40,119 +151,26 @@ const AnnouncementEdit = () => {
         onSuccess: () => {
             queryClient.invalidateQueries(['announcement', id]);
             queryClient.invalidateQueries(['announcer-announcements']);
-            Swal.fire({
-                title: "Success!",
-                text: "Announcement updated successfully.",
-                icon: "success",
-                iconColor: '#0d9488',
-                showConfirmButton: false,
-                timer: 2000,
-                backdrop: `
-                            url("/images/confetti-teal.svg")
-                            rgba(16,185,129,0.1)
-                            no-repeat
-                            center top
-                        `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-teal-700',
-                    htmlContainer: 'text-base text-gray-700',
-                },
-                // timerProgressBar: true,
-                didClose: () => navigate('/announcements-list')
-            });
+            showAlert.success("Success!", "Announcement updated successfully!");
+            setTimeout(() => navigate('/announcements-list'), 2000);
         },
-        onError: error =>
-            Swal.fire({
-                title: 'Error!',
-                text: error?.response?.data?.message || 'Failed to update announcement',
-                icon: 'error',
-                iconColor: '#d33',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK',
-                backdrop: `
-                            url("/images/confetti-teal.svg")
-                            rgba(248,113,113,0.1)
-                            no-repeat
-                            center top
-                        `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-700',
-                    htmlContainer: 'text-base text-gray-700',
-                    confirmButton: `
-                                    bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                                    shadow-md hover:shadow-lg transition-all duration-300
-                                `,
-                }
-            })
+        onError: error => {
+            showAlert.error("Error", error?.response?.data?.message || 'Failed to update announcement');
+        }
     });
 
     const onSubmit = async (data) => {
-        // Check if any field has changed
         const hasChanges =
             data.announcement_title !== announcement.announcement_title ||
             data.announcement_text !== announcement.announcement_text ||
             data.priority !== announcement.priority;
 
         if (!hasChanges) {
-            Swal.fire({
-                title: 'No Changes Detected',
-                text: "You haven\'t made any changes to this announcement",
-                icon: 'warning',
-                iconColor: '#d97706',
-                confirmButtonText: 'OK',
-                backdrop: `
-                            url("/images/confetti-teal.svg")
-                            rgba(251,191,36,0.1)
-                            no-repeat
-                            center top
-                        `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-amber-700',
-                    htmlContainer: 'text-base text-gray-700',
-                    confirmButton: `
-                                    bg-amber-600 text-white font-medium py-2 px-4 rounded-md
-                                    shadow-md hover:shadow-lg transition-all duration-300
-                                `,
-                }
-            });
+            showAlert.warning();
             return;
         }
 
-        Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Updating<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
-            html: 'Please wait while we update your announcement',
-            icon: 'info',
-            iconColor: '#0d9488',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            backdrop: `
-                        url("/images/confetti-teal.svg")
-                        rgba(16,185,129,0.1)
-                        no-repeat
-                        center top
-                    `,
-            customClass: {
-                popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-75 md:scale-100',
-                htmlContainer: 'text-base text-gray-700',
-            },
-            didOpen: () => {
-                const dotSpan = document.querySelector('.dot-animate');
-                if (!dotSpan) return;
-                let dots = 1;
-                setInterval(() => {
-                    dots = (dots % 3) + 1;
-                    dotSpan.textContent = '.'.repeat(dots);
-                }, 400);
-            }
-        });
-
+        showAlert.loading();
         try {
             await updateAnnouncement.mutateAsync(data);
         } catch (error) {
@@ -163,220 +181,212 @@ const AnnouncementEdit = () => {
     const onCancel = () => {
         reset();
         toast.success("Edit announcement discarded", {
-            icon: <FaTrash className="text-red-500 text-lg" />
+            icon: <FiX className="text-red-50 bg-red-600" />
         });
-
-        setTimeout(() => {
-            navigate('/announcements-list');
-        });
+        setTimeout(() => navigate('/announcements-list'));
     };
 
-    // const onCancel = () => {
-    //     reset();
-    //     Swal.fire({
-    //         title: "Success!",
-    //         text: "Announcement discarded",
-    //         icon: "success",
-    //         iconColor: '#0d9488',
-    //         showConfirmButton: false,
-    //         timer: 1000,
-    //         backdrop: `
-    //             url("/images/confetti-teal.svg")
-    //             rgba(16,185,129,0.1)
-    //             no-repeat
-    //             center top
-    //         `,
-    //         customClass: {
-    //             popup: 'rounded-xl shadow-xl border border-white/30',
-    //             icon: 'scale-75 md:scale-100',
-    //             title: 'text-xl md:text-2xl font-bold text-teal-700',
-    //             htmlContainer: 'text-base text-gray-700',
-    //         },
-    //         didClose: () => navigate('/announcements-list')
-    //     });
-    // };
-
-    if (isLoading) return <div className="flex justify-center h-screen items-center"><div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div></div>;
+    if (isLoading) return (
+        <div className="flex justify-center h-screen items-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+        </div>
+    );
 
     if (isError || !announcement) {
         return (
             <div className="text-center py-12">
-                <p className="text-red-500 text-lg">Failed to load announcement.</p>
-                <button onClick={() => navigate('/announcements-list')} className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Back to Announcements</button>
+                <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm max-w-md mx-auto"
+                    role="alert"
+                >
+                    <div className="flex items-center justify-center">
+                        <FiX className="h-5 w-5 mr-2" />
+                        <p className="font-medium">Failed to load announcement.</p>
+                    </div>
+                </motion.div>
+                <button
+                    onClick={() => navigate('/announcements-list')}
+                    className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 hover:shadow-lg"
+                >
+                    Back to Announcements
+                </button>
             </div>
         );
     }
 
     return (
-        <div className="pt-20 pb-8 min-h-screen">
-            <Helmet><title>Edit Announcement | Smart Mentoring System</title></Helmet>
+        <div className="pt-20 pb-8 min-h-screen px-3">
+            <Helmet>
+                <title>Edit Announcement | Smart Mentoring System</title>
+            </Helmet>
 
-            <div className="grid lg:grid-cols-3 gap-5 px-3">
+            <div className="grid lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
-                    <div className="bg-white rounded-lg shadow-lg overflow-hidden">
-                        <div className="bg-gradient-to-r from-teal-900 to-teal-700 px-4 lg:px-6 py-2">
-                            <h2 className="text-lg font-semibold text-white flex items-center"><FaArrowLeftLong onClick={() => navigate('/announcements-list')} className="inline mr-2 cursor-pointer" />Edit Your Announcement</h2>
-                        </div>
+                    {/* Main Form Card */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30"
+                    >
+                        {/* Form Title */}
+                        <h3 className="text-lg md:text-xl font-bold text-teal-800 mb-5 flex items-center">
+                            <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
+                                <FiEdit2 className="text-teal-600" />
+                            </span>
+                            Edit Announcement
+                        </h3>
 
-                        <form onSubmit={handleSubmit(onSubmit)} className="px-4 md:px-6 pt-2 md:pt-4 pb-6 space-y-4 md:space-y-6">
-                            {/* Fields: Priority, Title, Text */}
-                            <div className="flex flex-col md:flex-row lg:items-center justify-between gap-4 md:gap-5">
-                                {/* Priority */}
-                                <div className="md:w-4/12">
-                                    <label className="block font-semibold mb-1">
-                                        Priority Level <span className="text-red-500">*</span>
-                                    </label>
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <div className="space-y-6">
+                                <div className="flex flex-col md:flex-row lg:items-center justify-between gap-6">
+                                    {/* Priority Dropdown */}
+                                    <div className="md:w-4/12">
+                                        <label className="block font-medium mb-2 ml-1">
+                                            Priority Level <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsPriorityOpen(!isPriorityOpen)}
+                                                className="w-full flex justify-between items-center pl-3 pr-2 py-3 bg-white rounded-lg focus:border-b focus:border-teal-500 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-shadow duration-300 text-left"
+                                            >
+                                                <div className="flex items-center">
+                                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                        <FiAlertCircle className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                                    </div>
+                                                    <span className="truncate capitalize pl-12">
+                                                        {watch('priority') ? `${watch('priority')} priority` : "Select priority"}
+                                                    </span>
+                                                </div>
+                                                <FiChevronDown className={`h-6 w-6 ml-5 lg:ml-0 transition-transform text-gray-600 ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
+                                            </button>
 
-                                    <div className="relative">
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsPriorityOpen(!isPriorityOpen)}
-                                            className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-md text-left ${watch('priority')
-                                                ? 'border-teal-600 bg-gray-50'
-                                                : 'border-teal-600'
-                                                } ${isPriorityOpen ? 'border-teal-600 ring-1 ring-teal-600' : ''
-                                                } transition-all duration-200`}
-                                        >
-                                            <span className="capitalize">
-                                                {watch('priority')
-                                                    ? `${watch('priority')} priority`
-                                                    : "Select priority"}
-                                            </span>
-                                            <FaChevronDown
-                                                className={`ml-2 h-4 w-4 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''
-                                                    }`}
-                                            />
-                                        </button>
-
-                                        {/* Dropdown menu */}
-                                        <AnimatePresence>
                                             {isPriorityOpen && (
-                                                <motion.div
-                                                    initial={{ opacity: 0, y: -10 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, y: -10 }}
-                                                    transition={{ duration: 0.2, ease: "easeOut" }}
-                                                    className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 py-1">
-                                                    {/* <div
-                                                    className={`px-3 py-2 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!watch('priority')
-                                                            ? "bg-teal-50 text-teal-700"
-                                                            : "text-gray-700"
-                                                        }`}
-                                                    onClick={() => {
-                                                        reset({ ...watch(), priority: "" });
-                                                        setIsPriorityOpen(false);
-                                                    }}
-                                                >
-                                                    <span>Select priority</span>
-                                                    {!watch('priority') && (
-                                                        <FaCheck className="h-4 w-4 text-teal-600" />
-                                                    )}
-                                                </div> */}
-
+                                                <div className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
                                                     {['normal', 'high', 'urgent'].map((option) => (
-                                                        <motion.div
+                                                        <div
                                                             key={option}
-                                                            className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
-                                                                ? "bg-teal-50 text-teal-800"
-                                                                : "text-gray-800"
-                                                                }`}
                                                             onClick={() => {
                                                                 reset({ ...watch(), priority: option });
                                                                 setIsPriorityOpen(false);
                                                             }}
+                                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
+                                                                ? 'bg-teal-50 text-teal-800'
+                                                                : 'text-gray-800'
+                                                                }`}
                                                         >
                                                             {option} priority
                                                             {watch('priority') === option && (
-                                                                <FaCheck className="h-4 w-4 text-teal-600" />
+                                                                <FiCheck className="h-5 w-5 text-teal-600" />
                                                             )}
-                                                        </motion.div>
+                                                        </div>
                                                     ))}
-                                                </motion.div>
+                                                </div>
                                             )}
-                                        </AnimatePresence>
+                                        </div>
+                                        {errors.priority && (
+                                            <p className="text-red-600 text-sm mt-1">{errors.priority.message}</p>
+                                        )}
                                     </div>
 
-                                    {errors.priority && (
-                                        <p className="text-red-600 text-sm mt-1">{errors.priority.message}</p>
+                                    {/* Title Input */}
+                                    <div className="md:w-full">
+                                        <label className="block font-medium mb-2">
+                                            Announcement Title <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <input
+                                                type="text"
+                                                placeholder="Edit your title"
+                                                {...register("announcement_title", {
+                                                    required: "Title is required",
+                                                    minLength: { value: 5, message: "Minimum 5 characters" },
+                                                    maxLength: { value: 100, message: "Maximum 100 characters" }
+                                                })}
+                                                className="block w-full pl-3 pr-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            />
+                                        </div>
+                                        {errors.announcement_title && (
+                                            <p className="text-red-600 text-sm mt-1">{errors.announcement_title.message}</p>
+                                        )}
+                                    </div>
+                                </div>
+
+                                {/* Content Textarea */}
+                                <div>
+                                    <label className="block font-medium mb-2">
+                                        Announcement Content <span className="text-red-500">*</span>
+                                    </label>
+                                    <textarea
+                                        rows="12"
+                                        placeholder="Update your announcement..."
+                                        {...register("announcement_text", {
+                                            required: "Content is required",
+                                            minLength: { value: 10, message: "Minimum 10 characters" },
+                                            maxLength: { value: 2000, message: "Maximum 2000 characters" }
+                                        })}
+                                        className="block w-full px-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                    ></textarea>
+                                    {errors.announcement_text && (
+                                        <p className="text-red-600 text-sm mt-1">{errors.announcement_text.message}</p>
                                     )}
                                 </div>
-
-                                {/* Title */}
-                                <div className="md:w-full">
-                                    <label className="block font-semibold mb-1">
-                                        Announcement Title <span className="text-red-500">*</span>
-                                    </label>
-                                    <input
-                                        type="text"
-                                        placeholder="Edit your title"
-                                        {...register("announcement_title", {
-                                            required: "Title is required",
-                                            minLength: { value: 5, message: "Minimum 5 characters" },
-                                            maxLength: { value: 100, message: "Maximum 100 characters" }
-                                        })}
-                                        className={`w-full px-3 py-2.5 border rounded-md focus:outline-none focus:ring-1 ${watch('announcement_title') ? 'border-teal-600 bg-gray-50 focus:ring-teal-700' : 'border-teal-600 focus:ring-teal-700'}`}
-                                    />
-                                    {errors.announcement_title && <p className="text-red-600 text-sm mt-1">{errors.announcement_title.message}</p>}
-                                </div>
                             </div>
 
-                            {/* Announcement Text */}
-                            <div>
-                                <label className="block font-semibold mb-1">
-                                    Announcement Text <span className="text-red-500">*</span>
-                                </label>
-                                <textarea
-                                    rows="12"
-                                    placeholder="Update your announcement..."
-                                    {...register("announcement_text", {
-                                        required: "Content is required",
-                                        minLength: { value: 10, message: "Minimum 10 characters" },
-                                        maxLength: { value: 2000, message: "Maximum 2000 characters" }
-                                    })}
-                                    className={`w-full px-3 py-2.5 border rounded-md focus:outline-none focus:ring-1 ${watch('announcement_text') ? 'border-teal-600 bg-gray-50 focus:ring-teal-700' : 'border-teal-600 focus:ring-teal-700'}`}
-                                ></textarea>
-                                {errors.announcement_text && <p className="text-red-600 text-sm mt-1">{errors.announcement_text.message}</p>}
-                            </div>
-
-                            {/* Action Buttons */}
-                            <div className="flex justify-end space-x-4 text-sm md:text-base mt-6">
-                                <button
+                            {/* Form Buttons */}
+                            <div className="flex justify-between gap-3 mt-6">
+                                <motion.button
                                     type="button"
                                     onClick={onCancel}
-                                    className="px-4 py-2 font-medium bg-white border border-gray-400 rounded-md shadow-sm hover:border-teal-600 hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                                    whileTap={{ scale: 0.98 }}
+                                    className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
                                 >
                                     Cancel
-                                </button>
-                                <button
+                                </motion.button>
+
+                                <motion.button
                                     type="submit"
-                                    disabled={isSubmitting || (
-                                        watch('announcement_title') === announcement.announcement_title &&
-                                        watch('announcement_text') === announcement.announcement_text &&
-                                        watch('priority') === announcement.priority
-                                    )}
-                                    className={`flex items-center px-4 py-2 font-medium text-white bg-teal-700 border border-transparent rounded-md shadow-sm hover:bg-teal-800 focus:outline-none focus:ring-2 focus:ring-teal-500 ${isSubmitting || (
-                                        watch('announcement_title') === announcement.announcement_title &&
-                                        watch('announcement_text') === announcement.announcement_text &&
-                                        watch('priority') === announcement.priority
-                                    ) ? 'opacity-70 cursor-not-allowed' : ''
-                                        }`}
+                                    whileTap={{ scale: 0.98 }}
+                                    className="px-4 py-2 md:px-6 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                                    disabled={
+                                        isSubmitting || (
+                                            watch('announcement_title') === announcement.announcement_title &&
+                                            watch('announcement_text') === announcement.announcement_text &&
+                                            watch('priority') === announcement.priority
+                                        )
+                                    }
                                 >
-                                    Save Changes
-                                    {/* {isSubmitting ? <><CgSpinner className="mr-2 animate-spin" />Saving...</> : <><FaPaperPlane className="mr-2" />Save Changes</>} */}
-                                </button>
+                                    {isSubmitting ? (
+                                        <>
+                                            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Updating...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FiSend className="mr-2" />
+                                            Save Changes
+                                        </>
+                                    )}
+                                </motion.button>
                             </div>
                         </form>
-                    </div>
+                    </motion.div>
                 </div>
 
-                {/* Right Side */}
                 <div className="lg:col-span-1">
-                    {/* Announcement Details & Preview */}
                     <div className="grid grid-cols-1 gap-y-5 sticky top-20">
-                        {/* Details */}
-                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200">
-                            <h3 className="font-bold text-lg text-teal-800 mb-2">Announcement Details</h3>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-5 text-sm">
+                        {/* Announcement Details */}
+                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-md">
+                            <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-bold text-teal-800">Announcement Details</h4>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                                 <div>
                                     <p className="font-semibold">Created By</p>
                                     <p>{announcement.announcer_name}</p>
@@ -393,37 +403,49 @@ const AnnouncementEdit = () => {
                                     <p className="font-semibold">Last Updated</p>
                                     <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
                                 </div>
-                                <div>
-                                    <p className="font-semibold">Current Priority</p>
-                                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${announcement.priority === 'urgent'
-                                        ? 'bg-red-100 text-red-800'
-                                        : announcement.priority === 'high'
-                                            ? 'bg-blue-100 text-blue-800'
-                                            : 'bg-green-100 text-green-800'
-                                        }`}>
-                                        {announcement.priority}
-                                    </span>
-                                </div>
                             </div>
                         </div>
 
-                        {/* Preview */}
-                        <div className="bg-gray-50 p-4 rounded-lg shadow-lg border border-gray-200 prose max-w-full text-sm">
-                            <h3 className="font-bold text-teal-800">Preview</h3>
-                            <h4 className="text-teal-900">{watch('announcement_title') || "Your announcement title"}</h4>
-                            <div className="whitespace-pre-line text-gray-900 mt-2">
-                                {watch('announcement_text') || "Your announcement content will appear here..."}
+                        {/* Preview Section */}
+                        <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-md">
+                            <div className="flex items-center justify-between mb-3">
+                                <h3 className="font-bold text-teal-800">Preview</h3>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsDetailsOpen(!isDetailsOpen)}
+                                    className="text-teal-800 hover:text-teal-700"
+                                >
+                                    <FiChevronDown className={`h-6 w-6 transition-transform ${isDetailsOpen ? 'transform rotate-180' : ''}`} />
+                                </button>
                             </div>
-                            <div className="mt-4 capitalize">
-                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
-                                    ? 'bg-red-100 text-red-800'
-                                    : watch('priority') === 'high'
-                                        ? 'bg-blue-100 text-blue-800'
-                                        : 'bg-green-100 text-green-800'
-                                    }`}>
-                                    {watch('priority') ? `${watch('priority')} priority` : "Priority"}
-                                </span>
-                            </div>
+
+                            <AnimatePresence>
+                                {isDetailsOpen && (
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        transition={{ duration: 0.3 }}
+                                    >
+                                        <div className="prose max-w-none text-sm">
+                                            <h4 className="text-teal-800">{watch('announcement_title') || "Your announcement title"}</h4>
+                                            <div className="whitespace-pre-line text-gray-900 mt-2">
+                                                {watch('announcement_text') || "Your announcement content will appear here..."}
+                                            </div>
+                                            <div className="mt-4 capitalize">
+                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
+                                                    ? 'bg-red-100 text-red-800'
+                                                    : watch('priority') === 'high'
+                                                        ? 'bg-blue-100 text-blue-800'
+                                                        : 'bg-green-100 text-green-800'
+                                                    }`}>
+                                                    {watch('priority') ? `${watch('priority')} priority` : "Priority"}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     </div>
                 </div>

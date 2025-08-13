@@ -75,6 +75,7 @@ const NewsMarquee = () => {
     return (
         <div>
             <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-semibold">
+                <span>•</span>
                 {announcements.map((announcement, index) => (
                     <span key={announcement.id || index}>
                         <span
@@ -92,7 +93,7 @@ const NewsMarquee = () => {
                         )}
                     </span>
                 ))}
-                <span>•</span>
+                {/* <span>•</span> */}
             </Marquee>
         </div>
     );

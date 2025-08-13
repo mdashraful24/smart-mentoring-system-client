@@ -128,8 +128,8 @@ const AnnouncementsList = () => {
             `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-75 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-800',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
                 htmlContainer: 'text-base',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
@@ -144,22 +144,22 @@ const AnnouncementsList = () => {
 
         if (confirmResult.isConfirmed) {
             Swal.fire({
-                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Deleting<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+                title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Deleting<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
                 html: 'Please wait while we delete your announcement',
                 icon: 'info',
                 iconColor: '#0d9488',
                 allowOutsideClick: false,
                 showConfirmButton: false,
                 backdrop: `
-                            url("/images/confetti-teal.svg")
-                            rgba(16,185,129,0.1)
-                            no-repeat
-                            center top
-                        `,
+                        url("/images/confetti-teal.svg")
+                        rgba(16,185,129,0.1)
+                        no-repeat
+                        center top
+                    `,
                 customClass: {
                     popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-75 md:scale-100',
-                    htmlContainer: 'text-base text-gray-700',
+                    icon: 'scale-90 md:scale-100',
+                    htmlContainer: 'text-base',
                 },
                 didOpen: () => {
                     const dotSpan = document.querySelector('.dot-animate');
@@ -183,16 +183,16 @@ const AnnouncementsList = () => {
                     showConfirmButton: false,
                     timer: 1500,
                     backdrop: `
-                                url("/images/confetti-teal.svg")
-                                rgba(16,185,129,0.1)
-                                no-repeat
-                                center top
-                            `,
+                            url("/images/confetti-teal.svg")
+                            rgba(16,185,129,0.1)
+                            no-repeat
+                            center top
+                        `,
                     customClass: {
                         popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-75 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-teal-800',
-                        htmlContainer: 'text-base text-gray-700',
+                        icon: 'scale-90 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
+                        htmlContainer: 'text-base',
                     }
                 });
 
@@ -207,20 +207,20 @@ const AnnouncementsList = () => {
                     confirmButtonColor: '#d33',
                     confirmButtonText: 'OK',
                     backdrop: `
-                                url("/images/confetti-teal.svg")
-                                rgba(248,113,113,0.1)
-                                no-repeat
-                                center top
-                            `,
+                            url("/images/confetti-teal.svg")
+                            rgba(248,113,113,0.1)
+                            no-repeat
+                            center top
+                        `,
                     customClass: {
                         popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-75 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-red-800',
-                        htmlContainer: 'text-base text-gray-700',
+                        icon: 'scale-90 md:scale-100',
+                        title: 'text-xl md:text-2xl font-bold text-[#d33]',
+                        htmlContainer: 'text-base',
                         confirmButton: `
-                                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                                        shadow-md hover:shadow-lg transition-all duration-300
-                                    `,
+                                    bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                                    shadow-md hover:shadow-lg transition-all duration-300
+                                `,
                     }
                 });
             }
@@ -270,7 +270,7 @@ const AnnouncementsList = () => {
                                         ) : (
                                             <span>Filter by priority</span>
                                         )}
-                                        <FaChevronDown className={`ml-2 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
+                                        <FaChevronDown className={`ml-2 text-gray-600 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
                                     </button>
                                     {/* Dropdown */}
                                     <AnimatePresence>

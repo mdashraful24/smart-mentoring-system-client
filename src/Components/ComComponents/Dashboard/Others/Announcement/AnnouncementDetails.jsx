@@ -104,34 +104,34 @@ const AnnouncementDetails = () => {
     const recentTime = getMostRecentTime();
 
     return (
-        <div className="min-h-screen pt-16 pb-8">
+        <div className="min-h-screen pt-20 pb-8">
             <Helmet>
                 <title>Announcement Details | Smart Mentoring System</title>
             </Helmet>
-
+            {/* 
             <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-8 text-center ${priorityBadge.bg} p-1 shadow-md`}>
                 Details of this Announcement
-            </h2>
+            </h2> */}
 
             <div className="max-w-6xl mx-auto px-3">
                 <div className="bg-white rounded-xl shadow-lg overflow-hidden">
                     {/* Header Section */}
-                    <div className={`p-5 md:p-7 border-b ${priorityBadge.bg}`}>
-                        <h1 className="text-xl md:text-2xl font-bold mb-2 leading-tight">
+                    <div className={`p-5 border-b ${priorityBadge.bg}`}>
+                        <h1 className="text-xl md:text-2xl font-bold mb-4 leading-tight">
                             {announcement.announcement_title}
                         </h1>
-                        <div className="text-sm flex flex-wrap items-center capitalize">
+                        <div className="flex flex-wrap items-center text-sm md:text-[15px] capitalize">
                             <span className="font-semibold mr-2">Posted by:</span>
-                            <span>{announcement.announcer_name}</span>
-                            <span className="mx-1">·</span>
-                            <span>{announcement.announcer_role}</span>
-                            <span className="mx-1">·</span>
-                            <span>{announcement.announcer_department}</span>
+                            <span className='font-medium'>{announcement.announcer_name}</span>
+                            <span className="font-semibold mx-2">·</span>
+                            <span className='font-medium'>{announcement.announcer_role}</span>
+                            <span className="font-semibold mx-2">·</span>
+                            <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>
-                        <div className="flex flex-col md:flex-row md:items-center gap-3 mt-3">
+                        <div className="flex flex-row justify-between items-center gap-3 mt-3 text-xs md:text-[13px]">
                             {announcement.priority && (
                                 <div>
-                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-semibold rounded-full capitalize 
+                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 font-semibold rounded-full capitalize 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
                                                 'bg-green-100 text-green-700'
@@ -141,7 +141,7 @@ const AnnouncementDetails = () => {
                                     </span>
                                 </div>
                             )}
-                            <span className="inline-flex items-center text-xs">
+                            <span className="inline-flex items-center font-medium">
                                 <FiClock className="mr-1" />
                                 {recentTime.value}
                                 {/* {recentTime.label}: {recentTime.value} */}
@@ -151,9 +151,9 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5 md:p-7">
-                        <div className="prose max-w-none">
+                        <div className="prose max-w-none text-gray-950">
                             <h4>Announcement Details:</h4>
-                            <div className="whitespace-pre-line leading-relaxed text-gray-800">
+                            <div className="whitespace-pre-line leading-relaxed">
                                 {announcement.announcement_text}
                             </div>
                         </div>

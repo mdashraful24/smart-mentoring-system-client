@@ -1,24 +1,140 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useForm } from "react-hook-form";
-import { FaCheck, FaPaperPlane, FaTrash } from "react-icons/fa";
-import { IoIosArrowDown } from "react-icons/io";
-import { useState } from "react";
+import { FaTrash } from "react-icons/fa";
+import { FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck, FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
-import { motion } from "framer-motion";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 
+// Custom SweetAlert2 configuration
+const showAlert = {
+    loading: () => {
+        return Swal.fire({
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            html: 'Please wait while we submit your request.',
+            icon: 'info',
+            iconColor: '#0d9488',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(16,185,129,0.1)
+                no-repeat
+                center top
+            `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                htmlContainer: 'text-base',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+            }
+        });
+    },
+    success: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: "success",
+            iconColor: '#0d9488',
+            showConfirmButton: false,
+            timer: 2000,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
+                htmlContainer: 'text-base',
+            }
+        });
+    },
+    warning: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'warning',
+            color: '#78350f',
+            iconColor: '#d97706',
+            confirmButtonText: 'Got it!',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                        bg-gradient-to-r from-amber-500 to-amber-600
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                htmlContainer: 'text-base',
+            },
+            backdrop: `
+                rgba(251,191,36,0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    },
+    error: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'error',
+            color: '#9f1d24',
+            iconColor: '#dc2626',
+            confirmButtonText: 'Try again',
+            width: '32rem',
+            padding: '2rem',
+            customClass: {
+                confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                popup: 'rounded-2xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                htmlContainer: 'text-base',
+            },
+            backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+            buttonsStyling: false
+        });
+    }
+};
+
 const AnnounceForm = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isPriorityOpen, setIsPriorityOpen] = useState(false);
     const navigate = useNavigate();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const [isPriorityOpen, setIsPriorityOpen] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [error, setError] = useState(null);
 
     const schema = yup.object().shape({
         announcer_name: yup.string(),
@@ -49,13 +165,8 @@ const AnnounceForm = () => {
         resolver: yupResolver(schema)
     });
 
-    // Watch all form data for live preview
     const formData = watch();
-
-    // Check if all required fields are filled
     const isFormValid = formData.announcement_title && formData.announcement_text && formData.priority;
-
-    // Check if any field has a value
     const hasInput = formData.announcement_title || formData.announcement_text || formData.priority;
 
     const getPriorityBadge = (priority) => {
@@ -72,111 +183,24 @@ const AnnounceForm = () => {
     };
 
     const onSubmit = async (data) => {
-        Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-600">Publishing<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
-            html: 'Please wait while we update your announcement',
-            icon: 'info',
-            iconColor: '#0d9488',
-            allowOutsideClick: false,
-            showConfirmButton: false,
-            backdrop: `
-                url("/images/confetti-teal.svg")
-                rgba(16,185,129,0.1)
-                no-repeat
-                center top
-            `,
-            customClass: {
-                popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
-                htmlContainer: 'text-base',
-            },
-            didOpen: () => {
-                const dotSpan = document.querySelector('.dot-animate');
-                if (!dotSpan) return;
-                let dots = 1;
-                setInterval(() => {
-                    dots = (dots % 3) + 1;
-                    dotSpan.textContent = '.'.repeat(dots);
-                }, 400);
-            }
-        });
-
         try {
+            setIsSubmitting(true);
+            showAlert.loading();
+
             const res = await axiosSecure.post('/announcements', data);
 
             if (res.data?.insertedId || res.data?.id || res.data?._id) {
-                Swal.fire({
-                    title: "Success!",
-                    text: "Announcement posted successfully!",
-                    icon: "success",
-                    iconColor: '#0d9488',
-                    showConfirmButton: false,
-                    timer: 2000,
-                    backdrop: `
-                        url("/images/confetti-teal.svg")
-                        rgba(16,185,129,0.1)
-                        no-repeat
-                        center top
-                    `,
-                    customClass: {
-                        popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-90 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-teal-600',
-                        htmlContainer: 'text-base',
-                    },
-                });
+                showAlert.success("Success!", "Announcement posted successfully!");
                 reset();
+                // navigate('/dashboard/announcements');
             } else {
-                Swal.fire({
-                    title: 'Error!',
-                    text: res.data || 'Announcement posted but with unexpected response',
-                    icon: 'error',
-                    iconColor: '#d33',
-                    confirmButtonColor: '#d33',
-                    confirmButtonText: 'OK',
-                    backdrop: `
-                        url("/images/confetti-teal.svg")
-                        rgba(248,113,113,0.1)
-                        no-repeat
-                        center top
-                    `,
-                    customClass: {
-                        popup: 'rounded-xl shadow-xl border border-white/30',
-                        icon: 'scale-90 md:scale-100',
-                        title: 'text-xl md:text-2xl font-bold text-red-600',
-                        htmlContainer: 'text-base',
-                        confirmButton: `
-                            bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                            shadow-md hover:shadow-lg transition-all duration-300
-                        `,
-                    }
-                })
+                setError("Failed to post announcement");
+                showAlert.error("Error", "Failed to post announcement with unexpected response");
             }
-        } catch (error) {
-            Swal.fire({
-                title: 'Error!',
-                text: error.response?.data?.message || 'Failed to post announcement',
-                icon: 'error',
-                iconColor: '#d33',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK',
-                backdrop: `
-                    url("/images/confetti-teal.svg")
-                    rgba(248,113,113,0.1)
-                    no-repeat
-                    center top
-                `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-600',
-                    htmlContainer: 'text-base',
-                    confirmButton: `
-                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                        shadow-md hover:shadow-lg transition-all duration-300
-                    `,
-                }
-            })
+        } catch (err) {
+            console.error("Error posting announcement:", err);
+            setError(err.response?.data?.message || "Failed to post announcement");
+            showAlert.error("Error", err.response?.data?.message || "Failed to post announcement");
         } finally {
             setIsSubmitting(false);
         }
@@ -187,326 +211,349 @@ const AnnounceForm = () => {
         toast.success("Announcement discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
-
-        setTimeout(() => {
-            navigate('/dashboard');
-        });
+        navigate('/dashboard');
     };
 
-    // const onCancel = () => {
-    //     reset();
-    //     Swal.fire({
-    //         title: "Success!",
-    //         text: "Announcement discarded",
-    //         icon: "success",
-    //         iconColor: '#0d9488',
-    //         showConfirmButton: false,
-    //         timer: 1000,
-    //         backdrop: `
-    //             url("/images/confetti-teal.svg")
-    //             rgba(16,185,129,0.1)
-    //             no-repeat
-    //             center top
-    //         `,
-    //         customClass: {
-    //             popup: 'rounded-xl shadow-xl border border-white/30',
-    //             icon: 'scale-90 md:scale-100',
-    //             title: 'text-xl md:text-2xl font-bold text-teal-600',
-    //             htmlContainer: 'text-base',
-    //         },
-    //         didClose: () => navigate('/dashboard')
-    //     });
-    // };
-
     return (
-        <div className='pt-20 pb-8 min-h-screen'>
+        <div className='pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
                 <title>Announcement Form | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="px-3">
-                <div className="flex flex-col lg:flex-row gap-6">
-                    {/* Form Section (Left) */}
-                    <div className="w-full lg:w-7/12 bg-white rounded-xl shadow-xl overflow-hidden">
-                        <div className="bg-gradient-to-r from-teal-900 to-teal-700 px-6 py-2">
-                            <h2 className="text-xl font-bold text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 inline-block mr-2 -mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
-                                </svg>
-                                New Announcement
-                            </h2>
-                        </div>
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
+                {/* Form Section */}
+                <div className="lg:col-span-3">
+                    {/* Error */}
+                    {error && (
+                        <motion.div
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm"
+                            role="alert"
+                        >
+                            <div className="flex items-center">
+                                <FiX className="h-5 w-5 mr-2" />
+                                <p className="font-medium">{error}</p>
+                            </div>
+                        </motion.div>
+                    )}
 
-                        <form onSubmit={handleSubmit(onSubmit)} className="px-4 md:px-6 pt-2 md:pt-4 pb-6">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-5">
-                                {[
-                                    { label: "Announcer Name", field: "announcer_name" },
-                                    { label: "Announcer ID", field: "announcer_id" },
-                                    { label: "Department", field: "announcer_department" }
-                                ].map((item, index) => (
-                                    <div key={index} className="mb-4 md:mb-6">
-                                        <label className="block font-semibold mb-1">
-                                            {item.label}
+                    {/* Form */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[-1px_2px_6px_-1px_rgba(0,0,0,0.2)] border border-white/30"
+                    >
+                        {/* Form Title */}
+                        <h3 className="text-lg md:text-xl text-teal-900 font-bold mb-5 flex items-center">
+                            <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
+                                <FiBook className="text-teal-600" />
+                            </span>
+                            Create New Announcement
+                        </h3>
+
+                        <form onSubmit={handleSubmit(onSubmit)}>
+                            <div className="grid grid-cols-1 gap-6 mb-8">
+                                {/* Announcer Info (readonly fields) */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block font-medium mb-2">
+                                            Announcer Name
                                         </label>
-                                        <div>
+                                        <div className="relative">
+                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                            </div>
                                             <input
                                                 type="text"
-                                                {...register(item.field)}
+                                                {...register("announcer_name")}
                                                 readOnly
-                                                className={`w-full px-3 py-2.5 border border-teal-600 rounded-md bg-gray-50 focus:outline-none cursor-not-allowed ${item.capitalize ? 'capitalize' : ''}`}
+                                                className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
                                             />
                                         </div>
                                     </div>
-                                ))}
 
-                                {/* Priority Level - Custom Dropdown */}
-                                <div className="mb-4 md:mb-6">
-                                    <label className="block font-semibold mb-1">
-                                        Priority Level <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="relative">
-                                        <button
-                                            type="button"
-                                            onClick={() => setIsPriorityOpen(!isPriorityOpen)}
-                                            className={`w-full flex items-center justify-between px-3 py-2.5 border rounded-md text-left ${watch('priority')
-                                                ? 'border-teal-600 bg-gray-50'
-                                                : 'border-teal-600'
-                                                } ${isPriorityOpen ? 'border-teal-600 ring-1 ring-teal-600' : ''
-                                                } transition-all duration-200`}
-                                        >
-                                            <span className="capitalize">
-                                                {watch('priority')
-                                                    ? `${watch('priority')} priority`
-                                                    : "Select priority"}
-                                            </span>
-                                            <IoIosArrowDown
-                                                className={`ml-2 w-5 h-5 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''
-                                                    }`}
-                                            />
-                                        </button>
-
-                                        {/* Dropdown menu */}
-                                        {isPriorityOpen && (
-                                            <div className="absolute z-10 mt-1 w-full bg-white shadow-lg rounded-md border border-gray-200 py-0.5">
-                                                {['normal', 'high', 'urgent'].map((option) => (
-                                                    <div
-                                                        key={option}
-                                                        className={`px-3 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
-                                                            ? "bg-teal-50 text-teal-800"
-                                                            : "text-gray-800"
-                                                            }`}
-                                                        onClick={() => {
-                                                            setValue('priority', option);
-                                                            setIsPriorityOpen(false);
-                                                        }}
-                                                    >
-                                                        {option} priority
-                                                        {watch('priority') === option && (
-                                                            <FaCheck className="h-4 w-4 text-teal-600" />
-                                                        )}
-                                                    </div>
-                                                ))}
+                                    <div>
+                                        <label className="block font-medium mb-2">
+                                            Announcer ID
+                                        </label>
+                                        <div className="relative">
+                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                             </div>
-                                        )}
-                                    </div>
-                                    {errors.priority && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                            </svg>
-                                            {errors.priority.message}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Announcement content fields */}
-                            <div className="mb-4 md:mb-6">
-                                <label className="block font-semibold mb-1">
-                                    Announcement Title <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <input
-                                        type="text"
-                                        {...register("announcement_title", { required: "Title is required" })}
-                                        className={`w-full px-3 py-2.5 border rounded-md placeholder:text-gray-500 focus:outline-none focus:ring-1 ${formData.announcement_title
-                                            ? 'border-teal-600 bg-gray-50 focus:ring-teal-700'
-                                            : 'border-teal-600 focus:ring-teal-700'
-                                            }`}
-                                        placeholder="Enter a clear and concise title"
-                                    />
-                                    {errors.announcement_title && (
-                                        <p className="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                            </svg>
-                                            {errors.announcement_title.message}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="mb-6">
-                                <label className="block font-semibold mb-1">
-                                    Announcement Text <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <textarea
-                                        {...register("announcement_text", { required: "Announcement text is required" })}
-                                        rows="6"
-                                        className={`w-full px-3 py-2.5 border rounded-md placeholder:text-gray-500 focus:outline-none focus:ring-1 ${formData.announcement_text
-                                            ? 'border-teal-600 bg-gray-50 focus:ring-teal-700'
-                                            : 'border-teal-600 focus:ring-teal-700'
-                                            }`}
-                                        placeholder="Write your announcement details here..."
-                                    ></textarea>
-                                    {errors.announcement_text && (
-                                        <p className="text-sm text-red-600 flex items-center">
-                                            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                                            </svg>
-                                            {errors.announcement_text.message}
-                                        </p>
-                                    )}
-                                </div>
-                            </div>
-
-                            <div className="flex justify-end space-x-4 text-sm md:text-base">
-                                {hasInput && (
-                                    <button
-                                        type="button"
-                                        onClick={onCancel}
-                                        className="px-4 py-2 font-medium hover:font-semibold bg-white border border-gray-400 rounded-md shadow-sm hover:border-teal-600 hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-teal-600"
-                                    >
-                                        Cancel
-                                    </button>
-                                )}
-                                <button
-                                    type="submit"
-                                    disabled={!isFormValid || isSubmitting}
-                                    className={`px-4 py-2 font-medium text-white rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 ${!isFormValid
-                                        ? 'bg-gray-400 cursor-not-allowed'
-                                        : 'bg-teal-700 hover:bg-teal-800'
-                                        }`}
-                                >
-                                    <FaPaperPlane className="mr-2 inline" />
-                                    Publish Announcement
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-
-                    {/* Preview Section (Right) */}
-                    <div className="w-full lg:w-5/12 bg-gray-50 rounded-xl shadow-xl overflow-hidden h-fit sticky top-20">
-                        <div className="bg-gradient-to-r from-teal-900 to-teal-700 px-6 py-2">
-                            <h2 className="text-xl font-bold text-white">
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 inline-block mr-2 -mt-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                </svg>
-                                Live Preview
-                            </h2>
-                        </div>
-
-                        <div className="p-4 md:p-6">
-                            <div className="bg-gray-50 p-4 md:p-6 rounded-lg shadow-sm border border-gray-300">
-                                <div className="flex justify-between items-start mb-3">
-                                    <div className="flex items-center">
-                                        {user?.image_url && (
-                                            <img
-                                                src={user.image_url}
-                                                alt={formData.announcer_name}
-                                                className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-gray-300"
+                                            <input
+                                                type="text"
+                                                {...register("announcer_id")}
+                                                readOnly
+                                                className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
                                             />
-                                        )}
-                                        <div>
-                                            <h4 className="font-bold">{formData.announcer_name}</h4>
-                                            <p className="text-sm">{formData.announcer_department}</p>
                                         </div>
                                     </div>
-                                    <div className="text-xs md:text-sm">
-                                        {new Date().toLocaleDateString('en-US', {
-                                            year: 'numeric',
-                                            month: 'short',
-                                            day: 'numeric',
-                                            hour: '2-digit',
-                                            minute: '2-digit'
-                                        })}
+
+                                    <div>
+                                        <label className="block font-medium mb-2">
+                                            Department
+                                        </label>
+                                        <div className="relative">
+                                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <FiBook className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                            </div>
+                                            <input
+                                                type="text"
+                                                {...register("announcer_department")}
+                                                readOnly
+                                                className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Priority Level */}
+                                    <div>
+                                        <label className="block font-medium mb-2 ml-1">
+                                            Priority Level <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsPriorityOpen(!isPriorityOpen)}
+                                                className="w-full flex justify-between items-center pl-3 pr-2 py-3 bg-white rounded-lg focus:border-b focus:border-teal-500 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-shadow duration-300 text-left"
+                                            >
+                                                <div className="flex items-center">
+                                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                        <FiCalendar className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                                    </div>
+                                                    <span className="truncate capitalize pl-12 text-sm md:text-base">
+                                                        {formData.priority ? `${formData.priority} priority` : "Select priority"}
+                                                    </span>
+                                                </div>
+                                                <FiChevronDown className={`h-6 w-6 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
+                                            </button>
+
+                                            {isPriorityOpen && (
+                                                <div className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-52 overflow-auto">
+                                                    {['normal', 'high', 'urgent'].map((option) => (
+                                                        <div
+                                                            key={option}
+                                                            onClick={() => {
+                                                                setValue('priority', option);
+                                                                setIsPriorityOpen(false);
+                                                            }}
+                                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer capitalize ${formData.priority === option ? 'bg-teal-50' : ''}`}
+                                                        >
+                                                            <div className="flex justify-between items-center">
+                                                                <span>
+                                                                    {option} priority
+                                                                </span>
+                                                                {formData.priority === option && (
+                                                                    <span className="bg-teal-100/80 p-1 rounded-full">
+                                                                        <FiCheck className="h-4 w-4 text-teal-600" />
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+                                        {errors.priority && (
+                                            <p className="mt-1 text-sm text-red-600 flex items-center">
+                                                <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                </svg>
+                                                {errors.priority.message}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
                                 {/* Announcement Title */}
-                                <div className="mb-4">
-                                    <div className="flex items-center justify-between prose">
-                                        <h4>
-                                            {formData.announcement_title || '[No title yet]'}
-                                        </h4>
+                                <div>
+                                    <label className="block font-medium mb-2 ml-1">
+                                        Announcement Title <span className="text-red-500">*</span>
+                                    </label>
+                                    <div className="relative">
+                                        <input
+                                            type="text"
+                                            {...register("announcement_title")}
+                                            className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            placeholder="Enter announcement title"
+                                        />
+                                        {errors.announcement_title && (
+                                            <p className="mt-1 text-sm text-red-600 flex items-center">
+                                                <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                </svg>
+                                                {errors.announcement_title.message}
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
-                                {/* Announcement Details */}
-                                <div className="prose text-gray-800 max-w-none mb-2">
-                                    {formData.announcement_text ? (
-                                        <p className="whitespace-pre-line">{formData.announcement_text}</p>
-                                    ) : (
-                                        <p className="italic">[Announcement content will appear here]</p>
-                                    )}
+                                {/* Announcement Text */}
+                                <div>
+                                    <label className="block font-medium mb-2 ml-1">
+                                        Announcement Text <span className="text-red-500">*</span>
+                                    </label>
+                                    <div className="relative">
+                                        <textarea
+                                            {...register("announcement_text")}
+                                            rows="8"
+                                            className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            placeholder="Write your announcement details here..."
+                                        ></textarea>
+                                        {errors.announcement_text && (
+                                            <p className="mt-1 text-sm text-red-600 flex items-center">
+                                                <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                                                </svg>
+                                                {errors.announcement_text.message}
+                                            </p>
+                                        )}
+                                    </div>
                                 </div>
+                            </div>
 
-                                {/* Priority Level */}
-                                {formData.priority && getPriorityBadge(formData.priority)}
-
-                                {/* Animation */}
-                                {!formData.announcement_title && !formData.announcement_text && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 20 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
-                                        className="mt-8 text-center text-gray-800 italic"
+                            {/* Form Buttons */}
+                            <div className="flex justify-between gap-3 mt-6">
+                                {hasInput && (
+                                    <motion.button
+                                        type="button"
+                                        onClick={onCancel}
+                                        whileTap={{ scale: 0.98 }}
+                                        className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
                                     >
-                                        <motion.div
-                                            animate={{
-                                                rotate: [0, -5, 5, -5, 5, 0],
-                                                y: [0, -5, 5, -5, 0]
-                                            }}
-                                            transition={{
-                                                duration: 4,
-                                                repeat: Infinity,
-                                                ease: "easeInOut"
-                                            }}
-                                        >
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                className="h-12 w-12 mx-auto"
-                                                fill="none"
-                                                viewBox="0 0 24 24"
-                                                stroke="currentColor"
-                                            >
-                                                <path
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                    strokeWidth={1}
-                                                    d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                                                />
-                                            </svg>
-                                        </motion.div>
-
-                                        <motion.p
-                                            className="mt-2"
-                                            animate={{
-                                                scale: [1, 1.05, 1],
-                                            }}
-                                            transition={{
-                                                duration: 2,
-                                                repeat: Infinity,
-                                            }}
-                                        >
-                                            Start typing to see the preview
-                                        </motion.p>
-                                    </motion.div>
+                                        Cancel
+                                    </motion.button>
                                 )}
+
+                                <motion.button
+                                    type="submit"
+                                    whileTap={{ scale: 0.98 }}
+                                    className={`px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center ${!isFormValid ? 'opacity-60 cursor-not-allowed' : ''}`}
+                                    disabled={!isFormValid || isSubmitting}
+                                >
+                                    {isSubmitting ? (
+                                        <>
+                                            <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                            </svg>
+                                            Processing...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <FiSend className="mr-2" />
+                                            Publish Announcement
+                                        </>
+                                    )}
+                                </motion.button>
+                            </div>
+                        </form>
+                    </motion.div>
+                </div>
+
+                {/* Preview Section */}
+                <div className="lg:col-span-2 bg-gray-50 rounded-xl shadow-lg border border-gray-200 p-4 self-start sticky top-20">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+                        <div className="flex items-center gap-3">
+                            <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
+                            <h3 className="text-lg md:text-xl text-teal-800 font-bold">
+                                Announcement Preview
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div className="bg-gray-50 p-4 rounded-lg border border-gray-300">
+                        <div className="flex justify-between items-start mb-3">
+                            <div className="flex items-center">
+                                {user?.image_url && (
+                                    <img
+                                        src={user.image_url}
+                                        alt={formData.announcer_name}
+                                        className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-gray-300"
+                                    />
+                                )}
+                                <div>
+                                    <h4 className="font-bold">{formData.announcer_name}</h4>
+                                    <p className="text-sm">{formData.announcer_department}</p>
+                                </div>
+                            </div>
+                            <div className="text-xs md:text-sm">
+                                {new Date().toLocaleDateString('en-US', {
+                                    year: 'numeric',
+                                    month: 'short',
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                })}
                             </div>
                         </div>
+
+                        <div className="mb-4">
+                            <h4 className="font-bold">
+                                {formData.announcement_title || '[No title yet]'}
+                            </h4>
+                        </div>
+
+                        <div className="text-gray-800 mb-2 whitespace-pre-line">
+                            {formData.announcement_text ? (
+                                formData.announcement_text
+                            ) : (
+                                <p className="italic">[Announcement content will appear here]</p>
+                            )}
+                        </div>
+
+                        {formData.priority && getPriorityBadge(formData.priority)}
+
+                        {!formData.announcement_title && !formData.announcement_text && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5, type: "spring", stiffness: 100 }}
+                                className="mt-8 text-center text-gray-800 italic"
+                            >
+                                <motion.div
+                                    animate={{
+                                        rotate: [0, -5, 5, -5, 5, 0],
+                                        y: [0, -5, 5, -5, 0]
+                                    }}
+                                    transition={{
+                                        duration: 4,
+                                        repeat: Infinity,
+                                        ease: "easeInOut"
+                                    }}
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        className="h-12 w-12 mx-auto"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={1}
+                                            d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                        />
+                                    </svg>
+                                </motion.div>
+
+                                <motion.p
+                                    className="mt-2"
+                                    animate={{
+                                        scale: [1, 1.05, 1],
+                                    }}
+                                    transition={{
+                                        duration: 2,
+                                        repeat: Infinity,
+                                    }}
+                                >
+                                    Start typing to see the preview
+                                </motion.p>
+                            </motion.div>
+                        )}
                     </div>
                 </div>
             </div>
