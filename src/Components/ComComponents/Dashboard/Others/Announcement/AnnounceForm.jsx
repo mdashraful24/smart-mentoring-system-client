@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { useForm } from "react-hook-form";
 import { FaTrash } from "react-icons/fa";
 import { FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck, FiX } from "react-icons/fi";
+import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -135,6 +136,16 @@ const AnnounceForm = () => {
     const [isPriorityOpen, setIsPriorityOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState(null);
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     const schema = yup.object().shape({
         announcer_name: yup.string(),
@@ -276,7 +287,7 @@ const AnnounceForm = () => {
 
                                     <div>
                                         <label className="block font-medium mb-2">
-                                            Announcer ID
+                                            Announcer Email
                                         </label>
                                         <div className="relative">
                                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -284,7 +295,7 @@ const AnnounceForm = () => {
                                             </div>
                                             <input
                                                 type="text"
-                                                {...register("announcer_id")}
+                                                {...register("announcer_email")}
                                                 readOnly
                                                 className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
                                             />
@@ -327,34 +338,57 @@ const AnnounceForm = () => {
                                                         {formData.priority ? `${formData.priority} priority` : "Select priority"}
                                                     </span>
                                                 </div>
-                                                <FiChevronDown className={`h-6 w-6 transition-transform ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
+                                                <FiChevronDown className={`h-6 w-6 transition-transform text-gray-600 ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
                                             </button>
 
-                                            {isPriorityOpen && (
-                                                <div className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-52 overflow-auto">
-                                                    {['normal', 'high', 'urgent'].map((option) => (
-                                                        <div
-                                                            key={option}
-                                                            onClick={() => {
-                                                                setValue('priority', option);
-                                                                setIsPriorityOpen(false);
-                                                            }}
-                                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer capitalize ${formData.priority === option ? 'bg-teal-50' : ''}`}
-                                                        >
-                                                            <div className="flex justify-between items-center">
-                                                                <span>
-                                                                    {option} priority
-                                                                </span>
-                                                                {formData.priority === option && (
-                                                                    <span className="bg-teal-100/80 p-1 rounded-full">
-                                                                        <FiCheck className="h-4 w-4 text-teal-600" />
-                                                                    </span>
-                                                                )}
+                                            <AnimatePresence>
+                                                {isPriorityOpen && (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, y: -10 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        exit={{ opacity: 0, y: -10 }}
+                                                        transition={{ duration: 0.2, ease: "easeOut" }}
+                                                        className={`absolute z-10 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-52 overflow-auto ${isMobile ? 'bottom-full mb-2' : 'mt-1'
+                                                            }`}
+                                                    >
+                                                        {['normal', 'high', 'urgent'].map((option) => (
+                                                            <div
+                                                                key={option}
+                                                                onClick={() => {
+                                                                    setValue('priority', option);
+                                                                    setIsPriorityOpen(false);
+                                                                }}
+                                                                className={`px-4 md:px-6 py-2.5 hover:bg-teal-50 cursor-pointer capitalize ${formData.priority === option ? 'bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-semibold' : ''
+                                                                    }`}
+                                                            >
+                                                                <div className="flex justify-between items-center">
+                                                                    <div className="flex items-center md:gap-2">
+                                                                        <span
+                                                                            className={`w-2 h-2 rounded-full mr-3 ${option === 'urgent'
+                                                                                ? 'bg-red-500 animate-pulse'
+                                                                                : option === 'high'
+                                                                                    ? 'bg-blue-500 animate-pulse'
+                                                                                    : option === 'normal'
+                                                                                        ? 'bg-green-500 animate-pulse'
+                                                                                        : ''
+                                                                                }`}
+                                                                        ></span>
+                                                                        <span className="capitalize">
+                                                                            {option} priority
+                                                                        </span>
+                                                                    </div>
+
+                                                                    {formData.priority === option && (
+                                                                        <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                            <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                        </span>
+                                                                    )}
+                                                                </div>
                                                             </div>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
+                                                        ))}
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
                                         </div>
                                         {errors.priority && (
                                             <p className="mt-1 text-sm text-red-600 flex items-center">

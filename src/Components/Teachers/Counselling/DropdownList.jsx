@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { FiCheck, FiX } from "react-icons/fi";
+import { FiX } from "react-icons/fi";
+import { GiCheckMark } from "react-icons/gi";
 
 // Modal Dropdown List
 // After Modify
@@ -19,7 +20,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                     onClick={onClose}
                 >
                     <motion.div
-                        className="relative bg-white rounded-2xl shadow-2xl max-w-xs w-full max-h-[40vh] flex flex-col"
+                        className="relative bg-white rounded-2xl shadow-2xl max-w-sm w-full max-h-[40vh] flex flex-col"
                         onClick={(e) => e.stopPropagation()}
                         initial={{ y: 20 }}
                         animate={{ y: 0 }}
@@ -45,7 +46,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                                         }}
                                         className={`px-6 py-2 cursor-pointer transition-all duration-200 flex items-center rounded-lg mx-2 my-1
                                         ${selectedValue === item
-                                                ? "bg-gradient-to-r from-teal-50/80 to-teal-100/80 text-teal-800 font-bold"
+                                                ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-bold"
                                                 : isHighlighted(item)
                                                     ? "bg-amber-50/80 text-amber-800 font-medium"
                                                     : "hover:bg-teal-50/80 hover:font-bold text-gray-800"
@@ -58,8 +59,8 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                                     >
                                         <span className="flex-grow">{item}</span>
                                         {selectedValue === item && (
-                                            <span className="bg-teal-100/80 p-1 rounded-full">
-                                                <FiCheck className="h-4 w-4 text-teal-600" />
+                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                <GiCheckMark className="h-4 w-4 text-teal-600" />
                                             </span>
                                         )}
                                         {isHighlighted(item) && !(selectedValue === item) && (

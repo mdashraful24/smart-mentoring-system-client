@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
 import { FiCheck, FiChevronDown, FiX, FiSend, FiAlertCircle, FiEdit2 } from "react-icons/fi";
+import { GiCheckMark } from "react-icons/gi";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 
@@ -264,28 +265,51 @@ const AnnouncementEdit = () => {
                                                 <FiChevronDown className={`h-6 w-6 ml-5 lg:ml-0 transition-transform text-gray-600 ${isPriorityOpen ? 'transform rotate-180' : ''}`} />
                                             </button>
 
-                                            {isPriorityOpen && (
-                                                <div className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
-                                                    {['normal', 'high', 'urgent'].map((option) => (
-                                                        <div
-                                                            key={option}
-                                                            onClick={() => {
-                                                                reset({ ...watch(), priority: option });
-                                                                setIsPriorityOpen(false);
-                                                            }}
-                                                            className={`px-4 py-2 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
-                                                                ? 'bg-teal-50 text-teal-800'
-                                                                : 'text-gray-800'
-                                                                }`}
-                                                        >
-                                                            {option} priority
-                                                            {watch('priority') === option && (
-                                                                <FiCheck className="h-5 w-5 text-teal-600" />
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
+                                            <AnimatePresence>
+                                                {isPriorityOpen && (
+                                                    <motion.div
+                                                        initial={{ opacity: 0, y: -10 }}
+                                                        animate={{ opacity: 1, y: 0 }}
+                                                        exit={{ opacity: 0, y: -10 }}
+                                                        transition={{ duration: 0.2, ease: "easeOut" }}
+                                                        className="absolute z-10 mt-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-60 overflow-auto">
+                                                        {['normal', 'high', 'urgent'].map((option) => (
+                                                            <div
+                                                                key={option}
+                                                                onClick={() => {
+                                                                    reset({ ...watch(), priority: option });
+                                                                    setIsPriorityOpen(false);
+                                                                }}
+                                                                className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
+                                                                    ? 'bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold'
+                                                                    : 'text-gray-800'
+                                                                    }`}
+                                                            >
+                                                                <div className="flex items-center gap-">
+                                                                    <span
+                                                                        className={`w-2 h-2 rounded-full mr-3 ${option === 'urgent'
+                                                                            ? 'bg-red-500 animate-pulse'
+                                                                            : option === 'high'
+                                                                                ? 'bg-blue-500'
+                                                                                : option === 'normal'
+                                                                                    ? 'bg-green-500'
+                                                                                    : ''
+                                                                            }`}
+                                                                    ></span>
+                                                                    <span className="capitalize font-medium">
+                                                                        {option} priority
+                                                                    </span>
+                                                                </div>
+                                                                {watch('priority') === option && (
+                                                                    <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                        <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        ))}
+                                                    </motion.div>
+                                                )}
+                                            </AnimatePresence>
                                         </div>
                                         {errors.priority && (
                                             <p className="text-red-600 text-sm mt-1">{errors.priority.message}</p>

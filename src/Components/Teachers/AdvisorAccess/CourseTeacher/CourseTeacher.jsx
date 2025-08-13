@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import { FiX, FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck } from "react-icons/fi";
-import Swal from "sweetalert2";
 import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
+import { GiCheckMark } from "react-icons/gi";
+import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 
 // Custom SweetAlert2 configuration
@@ -460,32 +461,39 @@ const CourseTeacher = () => {
                                     <FiChevronDown className={`h-6 w-6 transition-transform text-gray-600 ${isSemesterDropdownOpen ? 'transform rotate-180' : ''}`} />
                                 </button>
 
-                                {isSemesterDropdownOpen && (
-                                    <div className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-52 overflow-auto">
-                                        {semesters.length > 0 ? (
-                                            semesters.map((semester) => (
-                                                <div
-                                                    key={semester.value}
-                                                    onClick={() => handleSemesterSelect(semester.value)}
-                                                    className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${selectedSemester === semester.value ? 'bg-teal-50' : ''}`}
-                                                >
-                                                    <div className="flex justify-between items-center">
-                                                        <span>
-                                                            {semester.label}
-                                                        </span>
-                                                        {selectedSemester === semester.value && (
-                                                            <span className="bg-teal-100/80 p-1 rounded-full">
-                                                                <FiCheck className="h-4 w-4 text-teal-600" />
+                                <AnimatePresence>
+                                    {isSemesterDropdownOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, x: 10 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 10 }}
+                                            transition={{ duration: 0.2, ease: "easeOut" }}
+                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-56 overflow-auto">
+                                            {semesters.length > 0 ? (
+                                                semesters.map((semester) => (
+                                                    <div
+                                                        key={semester.value}
+                                                        onClick={() => handleSemesterSelect(semester.value)}
+                                                        className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer ${selectedSemester === semester.value ? 'bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold' : ''}`}
+                                                    >
+                                                        <div className="flex justify-between items-center">
+                                                            <span>
+                                                                {semester.label}
                                                             </span>
-                                                        )}
+                                                            {selectedSemester === semester.value && (
+                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className="px-4 py-2 text-gray-500">No semesters available</div>
-                                        )}
-                                    </div>
-                                )}
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-gray-500">No semesters available</div>
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         </div>
 
@@ -520,40 +528,47 @@ const CourseTeacher = () => {
                                     <FiChevronDown className={`h-6 w-6 transition-transform text-gray-600 ${isTeacherDropdownOpen ? 'transform rotate-180' : ''}`} />
                                 </button>
 
-                                {isTeacherDropdownOpen && (
-                                    <div className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-lg border border-gray-200 max-h-60 overflow-auto">
-                                        {teachers.length > 0 ? (
-                                            teachers.map((teacher) => (
-                                                <div
-                                                    key={teacher.user_id}
-                                                    onClick={() => {
-                                                        setSelectedTeacher(teacher.user_id);
-                                                        setIsTeacherDropdownOpen(false);
-                                                    }}
-                                                    className={`px-4 py-2 hover:bg-teal-50 cursor-pointer ${selectedTeacher === teacher.user_id ? 'bg-teal-50' : ''}`}
-                                                >
-                                                    <div className="flex justify-between items-center">
-                                                        <div>
-                                                            <div className="flex items-center">
-                                                                <span className="text-sm font-medium">
-                                                                    {teacher.first_name} {teacher.last_name} ({teacher.user_id})
-                                                                </span>
+                                <AnimatePresence>
+                                    {isTeacherDropdownOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, x: 10 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 10 }}
+                                            transition={{ duration: 0.2, ease: "easeOut" }}
+                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-56 overflow-auto">
+                                            {teachers.length > 0 ? (
+                                                teachers.map((teacher) => (
+                                                    <div
+                                                        key={teacher.user_id}
+                                                        onClick={() => {
+                                                            setSelectedTeacher(teacher.user_id);
+                                                            setIsTeacherDropdownOpen(false);
+                                                        }}
+                                                        className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer ${selectedTeacher === teacher.user_id ? 'bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-900 font-semibold' : ''}`}
+                                                    >
+                                                        <div className="flex justify-between items-center">
+                                                            <div>
+                                                                <div className="flex items-center">
+                                                                    <span className="text-sm font-medium">
+                                                                        {teacher.first_name} {teacher.last_name} ({teacher.user_id})
+                                                                    </span>
+                                                                </div>
+                                                                <div className="text-sm text-gray-500 truncate">{teacher.email}</div>
                                                             </div>
-                                                            <div className="text-sm text-gray-500 truncate">{teacher.email}</div>
-                                                        </div>
-                                                        <div>
                                                             {selectedTeacher === teacher.user_id && (
-                                                                <FiCheck className="h-5 w-5 text-teal-600" />
+                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                </span>
                                                             )}
                                                         </div>
                                                     </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className="px-4 py-2 text-gray-500">No teachers available</div>
-                                        )}
-                                    </div>
-                                )}
+                                                ))
+                                            ) : (
+                                                <div className="px-4 py-2 text-gray-500">No teachers available</div>
+                                            )}
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
                             </div>
                         </div>
                     </div>
@@ -620,7 +635,7 @@ const CourseTeacher = () => {
                             <input
                                 type="text"
                                 placeholder="Search by ID or meetings Title"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                             />
                             <button
                                 onClick={() => setSearchTerm("")}

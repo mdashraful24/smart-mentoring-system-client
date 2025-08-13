@@ -6,6 +6,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FaSearch, FaChalkboardTeacher, FaUserGraduate, FaUsers, FaUserCheck, FaTimes, FaCheck } from "react-icons/fa";
 import { GiGraduateCap } from "react-icons/gi";
 import { IoArrowRedoCircle } from "react-icons/io5";
+import { GiCheckMark } from "react-icons/gi";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from 'sweetalert2';
 
@@ -479,7 +480,7 @@ const HeadAccess = () => {
                                     Assign Selected Mentors
                                     <IoArrowRedoCircle className="text-xl ml-1" />
                                 </button>
-                                
+
                                 {/* <button
                                     onClick={assignMentors}
                                     disabled={
@@ -529,11 +530,11 @@ const HeadAccess = () => {
                                     <span>{unassignedTeachersCount}</span>
                                 </div>
                                 <div className="relative w-full md:w-auto">
-                                    <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                                    <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                     <input
                                         type="text"
                                         placeholder="Search by ID or name..."
-                                        className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full md:w-64 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                        className="pl-3 py-2 border border-gray-500 rounded-md w-full md:w-64 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500"
                                         value={teacherSearch}
                                         onChange={(e) => setTeacherSearch(e.target.value)}
                                         disabled={totalAvailableTeachers === 0}
@@ -646,7 +647,7 @@ const HeadAccess = () => {
                                     {/* Semester Selector Button */}
                                     <button
                                         onClick={() => setShowSemesterModal(true)}
-                                        className="w-full md:w-40 p-2 border border-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-500 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                        className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
                                         disabled={totalAvailableStudents === 0}
                                     >
                                         <span className="truncate font-medium">{selectedSemester}</span>
@@ -657,11 +658,11 @@ const HeadAccess = () => {
 
                                     {/* Search Input */}
                                     <div className="relative w-full md:w-80">
-                                        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                                        <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                         <input
                                             type="text"
                                             placeholder="Search by ID, name or semester..."
-                                            className="pl-10 pr-4 py-2 border border-gray-400 rounded-md w-full placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500"
+                                            className="pl-3 py-2 border border-gray-500 rounded-md w-full placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
                                             value={studentSearch}
                                             onChange={(e) => setStudentSearch(e.target.value)}
                                             disabled={totalAvailableStudents === 0}
@@ -707,7 +708,7 @@ const HeadAccess = () => {
                                                                 setShowSemesterModal(false);
                                                             }}
                                                             className={`px-6 py-3 cursor-pointer transition-all duration-200 flex items-center rounded-lg mx-2 my-1 ${selectedSemester === semester
-                                                                ? "bg-gradient-to-r from-teal-50/80 to-teal-100/80 text-teal-800 font-bold"
+                                                                ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold"
                                                                 : "hover:bg-teal-50/80 hover:font-medium text-gray-800"
                                                                 }`}
                                                             whileHover={{ scale: 1.02 }}
@@ -718,8 +719,8 @@ const HeadAccess = () => {
                                                         >
                                                             <span className="flex-grow">{semester}</span>
                                                             {selectedSemester === semester && (
-                                                                <span className="bg-teal-100/80 p-1 rounded-full">
-                                                                    <FaCheck className="h-4 w-4 text-teal-600" />
+                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
                                                                 </span>
                                                             )}
                                                         </motion.div>
