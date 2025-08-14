@@ -185,7 +185,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
 
         return dateBD.toLocaleDateString('en-US', {
-            month: 'numeric',
+            month: 'long',
             day: 'numeric',
             year: 'numeric'
         });
