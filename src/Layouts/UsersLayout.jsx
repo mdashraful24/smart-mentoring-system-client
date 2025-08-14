@@ -10,7 +10,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const isStudent = user?.role === 'student';
 
     // Check if any of the required profile fields are missing
-    const isProfileIncomplete = user?.id_card_issue_date;
+    const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.id_card_issue_date;
 
     return (
         <>

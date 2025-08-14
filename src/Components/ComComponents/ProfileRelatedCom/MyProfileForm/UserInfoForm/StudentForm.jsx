@@ -382,24 +382,24 @@ const StudentForm = () => {
         );
     }
 
-    // if (allFieldsFilled) {
-    //     return (
-    //         <div className="flex flex-col items-center justify-center min-h-screen px-4">
-    //             <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
-    //                 <h2 className="text-2xl font-bold text-teal-800 mb-4">Profile Complete</h2>
-    //                 <p className="text-gray-700 mb-6">
-    //                     Your profile information is complete. You can visit your profile page to view your information or visit the profile edit page to edit your information.
-    //                 </p>
-    //                 <button
-    //                     onClick={() => navigate('/')}
-    //                     className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
-    //                 >
-    //                     View Profile
-    //                 </button>
-    //             </div>
-    //         </div>
-    //     );
-    // }
+    if (allFieldsFilled) {
+        return (
+            <div className="flex flex-col items-center justify-center min-h-screen px-4">
+                <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
+                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Profile Complete</h2>
+                    <p className="text-gray-700 mb-6">
+                        Your profile information is complete. You can visit your profile page to view your information or visit the profile edit page to edit your information.
+                    </p>
+                    <button
+                        onClick={() => navigate('/')}
+                        className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
+                    >
+                        View Profile
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
