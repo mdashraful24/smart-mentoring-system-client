@@ -63,7 +63,7 @@ const InfoItem = ({ label, value, icon, last = false }) => (
 );
 
 const TeachersProfile = () => {
-    // window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);
@@ -107,7 +107,7 @@ const TeachersProfile = () => {
     };
 
     const isProfileOwner = user?.email === profileData?.email;
-    const hasValidID = profileData.id_card_expiry_date && new Date(profileData.id_card_expiry_date) > new Date();
+    const hasValidID = new Date(profileData.id_card_issue_date);
 
     if (isError && error.response?.status !== 404) {
         return (
@@ -168,8 +168,8 @@ const TeachersProfile = () => {
                                 <h2 className="text-xl md:text-2xl font-bold text-center">
                                     {profileData.first_name} {profileData.last_name}
                                 </h2>
-                                <p className="text-teal-700 font-medium mt-1 capitalize">
-                                    {profileData.role || 'Teacher'}
+                                <p className="text-teal-800 font-medium mt-1 capitalize">
+                                    {profileData.designation || 'Teacher'}
                                 </p>
                                 <p className="text-sm text-center mt-1">
                                     {profileData.department || 'Department'}
@@ -338,22 +338,28 @@ const TeachersProfile = () => {
                             <div className="grid grid-cols-1 lg:grid-cols-2">
                                 <div className='capitalize'>
                                     <InfoItem
+                                        label="Professional Role"
+                                        value={profileData.role}
+                                        icon={<PiStudentBold size={14} />}
+                                    />
+                                    <InfoItem
                                         label="Department"
                                         value={profileData.department}
                                         icon={<FaUniversity size={14} />}
-                                    />
-                                    <InfoItem
-                                        label="Designation"
-                                        value={profileData.role}
-                                        icon={<PiStudentBold size={14} />}
                                         last={true}
                                     />
                                 </div>
                                 <div>
                                     <InfoItem
+                                        label="Designation"
+                                        value={profileData.designation}
+                                        icon={<PiStudentBold size={14} />}
+                                    />
+                                    <InfoItem
                                         label="Joining Date"
                                         value={formatDate(profileData.id_card_issue_date)}
                                         icon={<FaBook size={14} />}
+                                        last={true}
                                     />
                                 </div>
                             </div>
@@ -484,11 +490,11 @@ const TeachersProfile = () => {
                                         value={
                                             hasValidID ? (
                                                 <span className="text-green-600 flex items-center">
-                                                    <MdVerified className="mr-1" /> Valid until {formatDate(profileData.id_card_expiry_date)}
+                                                    <MdVerified className="mr-1" /> Valid until {formatDate(profileData.id_card_issue_date)}
                                                 </span>
                                             ) : (
                                                 <span className="text-red-500">
-                                                    {profileData.id_card_expiry_date ? `Expired on ${formatDate(profileData.id_card_expiry_date)}` : 'No ID card'}
+                                                    {profileData.id_card_issue_date ? `Expired on ${formatDate(profileData.id_card_issue_date)}` : 'No ID card'}
                                                 </span>
                                             )
                                         }
