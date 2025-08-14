@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from '../../../../../Providers/AuthProviders';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import CustomSelect from '../../CustomSelect/CustomSelect';
+import departmentData from '../../../../../../public/departments.json';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiUpload } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt, FaUser, FaChalkboardTeacher } from 'react-icons/fa';
 import { MdMapsHomeWork, MdOutlineWorkHistory } from 'react-icons/md';
@@ -31,13 +32,18 @@ const EditStudentInfo = () => {
         enabled: !!user?.email,
     });
 
-    const departmentOptions = [
-        { value: "Computer Science", label: "Computer Science" },
-        { value: "Electrical Engineering", label: "Electrical Engineering" },
-        { value: "Mechanical Engineering", label: "Mechanical Engineering" },
-        { value: "Business Administration", label: "Business Administration" },
-        { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
-    ];
+    const departmentOptions = departmentData.map(dept => ({
+        value: dept.value,
+        label: dept.label
+    }));
+
+    // const departmentOptions = [
+    //     { value: "Computer Science", label: "Computer Science" },
+    //     { value: "Electrical Engineering", label: "Electrical Engineering" },
+    //     { value: "Mechanical Engineering", label: "Mechanical Engineering" },
+    //     { value: "Business Administration", label: "Business Administration" },
+    //     { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
+    // ];
 
     // Generate Automatically Semester
     const generateSeasonalSemesters = () => {
@@ -95,8 +101,7 @@ const EditStudentInfo = () => {
     // Gender
     const genderOptions = [
         { value: "Male", label: "Male" },
-        { value: "Female", label: "Female" },
-        { value: "Other", label: "Other" }
+        { value: "Female", label: "Female" }
     ];
 
     // Marital Status

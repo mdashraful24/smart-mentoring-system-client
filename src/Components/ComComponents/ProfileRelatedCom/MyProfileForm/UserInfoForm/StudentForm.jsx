@@ -2,6 +2,7 @@ import { useState, useRef, useContext, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import departments from '../../../../../../public/fromDepartment.json';
 import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
@@ -273,32 +274,19 @@ const StudentForm = () => {
     };
 
     // Departments and semesters based on student level
-    const departments = {
-        "Undergraduate": [
-            "Computer Science and Engineering",
-            "Electrical and Electronic Engineering",
-            "Mechanical Engineering",
-            "Civil Engineering",
-            "Information and Communication Engineering",
-            "Architecture",
-            "Business Administration",
-            "Economics",
-            "English",
-            "Law"
-        ],
-        "Graduate": [
-            "MSc in Computer Science",
-            "MBA",
-            "Masters in Economics",
-            "Masters in English",
-            "LLM"
-        ],
-        "Diploma": [
-            "Diploma in Engineering",
-            "Diploma in Business",
-            "Diploma in Computer Applications"
-        ]
-    };
+    // const departments = {
+    //     "Undergraduate": [
+    //         "Computer Science and Engineering",
+    //         "Electrical and Electronic Engineering",
+    //         "Information and Communication Engineering"
+    //     ],
+    //     "Graduate": [
+    //         "MSc in Computer Science"
+    //     ],
+    //     "Diploma": [
+    //         "Diploma in Engineering"
+    //     ]
+    // };
 
     const semesters = {
         "Undergraduate": generateSemesters(),
@@ -394,24 +382,24 @@ const StudentForm = () => {
         );
     }
 
-    if (allFieldsFilled) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen px-4">
-                <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
-                    <h2 className="text-2xl font-bold text-teal-800 mb-4">Profile Complete</h2>
-                    <p className="text-gray-700 mb-6">
-                        Your profile information is complete. You can visit your profile page to view your information or visit the profile edit page to edit your information.
-                    </p>
-                    <button
-                        onClick={() => navigate('/')}
-                        className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
-                    >
-                        View Profile
-                    </button>
-                </div>
-            </div>
-        );
-    }
+    // if (allFieldsFilled) {
+    //     return (
+    //         <div className="flex flex-col items-center justify-center min-h-screen px-4">
+    //             <div className="bg-white p-8 rounded-lg shadow-md max-w-md text-center">
+    //                 <h2 className="text-2xl font-bold text-teal-800 mb-4">Profile Complete</h2>
+    //                 <p className="text-gray-700 mb-6">
+    //                     Your profile information is complete. You can visit your profile page to view your information or visit the profile edit page to edit your information.
+    //                 </p>
+    //                 <button
+    //                     onClick={() => navigate('/')}
+    //                     className="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-6 rounded-lg"
+    //                 >
+    //                     View Profile
+    //                 </button>
+    //             </div>
+    //         </div>
+    //     );
+    // }
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
@@ -423,7 +411,7 @@ const StudentForm = () => {
                 Student Information Form
             </h2>
 
-            <div className="px-3 bg-gray-100 mt-10">
+            <div className="px-3">
                 <div className="bg-white max-w-7xl mx-auto rounded-lg shadow-md p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}
@@ -1180,11 +1168,18 @@ const StudentForm = () => {
                         </div>
 
                         {/* Submit Button */}
-                        <div className="flex justify-center mt-8">
+                        <div className="flex justify-end mt-8 gap-4">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/')}
+                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300"
+                            >
+                                Cancel
+                            </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="bg-teal-800 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 disabled:opacity-70"
+                                className="bg-teal-800 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 disabled:opacity-70"
                             >
                                 {isSubmitting ? "Submitting..." : "Submit Form"}
                             </button>

@@ -2,11 +2,13 @@ import { useState, useRef, useContext, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import departments from "../../../../../../public/tfDepart.json"
 import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
+import { GiCheckMark } from "react-icons/gi";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -224,18 +226,14 @@ const TeacherForm = () => {
     const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
     const designations = ["Professor", "Associate Professor", "Assistant Professor", "Lecturer", "Senior Lecturer", "Visiting Faculty"];
-    const departments = [
-        "Computer Science and Engineering",
-        "Electrical and Electronic Engineering",
-        "Mechanical Engineering",
-        "Civil Engineering",
-        "Information and Communication Engineering",
-        "Architecture",
-        "Business Administration",
-        "Economics",
-        "English",
-        "Law"
-    ];
+
+    // Department
+    // const departments = [
+    //     "Pharmacy",
+    //     "Business Administration",
+    //     "Computer Science and Engineering",
+    //     "Information and Communication Engineering"
+    // ];
 
     const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
     const [isDesignationOpen, setIsDesignationOpen] = useState(false);
@@ -334,7 +332,7 @@ const TeacherForm = () => {
     }
 
     return (
-        <div className="pt-16 pb-8 min-h-screen">
+        <div className="pt-16 pb-10 min-h-screen">
             <Helmet>
                 <title>Teacher Information Form | Smart Mentoring System</title>
             </Helmet>
@@ -343,8 +341,8 @@ const TeacherForm = () => {
                 Teacher Information Form
             </h2>
 
-            <div className="px-3 bg-gray-100 mt-10">
-                <div className="bg-white max-w-7xl mx-auto rounded-lg shadow-md p-5">
+            <div className="px-3">
+                <div className="bg-white max-w-7xl mx-auto rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] p-5">
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                         {/* Personal Information Section */}
                         <div ref={personalInfoRef} className="border border-teal-200 rounded-lg overflow-hidden">
@@ -708,15 +706,24 @@ const TeacherForm = () => {
                                                 <IoIosArrowDown className={`transition-transform ${isDesignationOpen ? "transform rotate-180" : ""}`} />
                                             </div>
                                             {isDesignationOpen && (
-                                                <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                <div className="absolute z-10 w-full bottom-full mt-1 bg-white border border-teal-200 rounded-md shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] max-h-60 overflow-y-auto">
                                                     {designations.map((designation) => (
                                                         <div
                                                             key={designation}
                                                             onClick={() => handleDesignationSelect(designation)}
-                                                            className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDesignation === designation ? "bg-teal-800 text-white" : ""
+                                                            className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80  cursor-pointer ${selectedDesignation === designation ? "bg-gradient-to-r from-teal-100/80 to-teal-300/80" : ""
                                                                 }`}
                                                         >
-                                                            {designation}
+                                                            <div className="flex justify-between items-center">
+                                                                <span>
+                                                                    {designation}
+                                                                </span>
+                                                                {selectedDesignation === designation && (
+                                                                    <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                        <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                    </span>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -731,7 +738,7 @@ const TeacherForm = () => {
                                         </div>
                                     </div>
 
-                                    {/* ID Card Dates */}
+                                    {/* Departments */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* Department Dropdown */}
                                         <div className="relative">
@@ -741,18 +748,27 @@ const TeacherForm = () => {
                                                 className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
                                             >
                                                 <span>{selectedDepartment || "Select Department"}</span>
-                                                <IoIosArrowDown className={`transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
+                                                <IoIosArrowDown className={`h-5 w-5 transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
                                             </div>
                                             {isDepartmentOpen && (
-                                                <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                <div className="absolute z-10 bottom-full w-full mt-1 bg-white border border-teal-300 rounded-md shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] max-h-60 overflow-y-auto">
                                                     {departments.map((dept) => (
                                                         <div
                                                             key={dept}
                                                             onClick={() => handleDepartmentSelect(dept)}
-                                                            className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDepartment === dept ? "bg-teal-800 text-white" : ""
+                                                            className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer ${selectedDepartment === dept ? "bg-gradient-to-r from-teal-100/80 to-teal-300/80" : ""
                                                                 }`}
                                                         >
-                                                            {dept}
+                                                            <div className="flex justify-between items-center">
+                                                                <span>
+                                                                    {dept}
+                                                                </span>
+                                                                {selectedDepartment === dept && (
+                                                                    <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                        <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                    </span>
+                                                                )}
+                                                            </div>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -1044,11 +1060,18 @@ const TeacherForm = () => {
                         </div>
 
                         {/* Submit Button */}
-                        <div className="flex justify-center mt-8">
+                        <div className="flex justify-between gap-4">
+                            <button
+                                type="button"
+                                onClick={() => navigate('/')}
+                                className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300"
+                            >
+                                Cancel
+                            </button>
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="bg-teal-800 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 disabled:opacity-70"
+                                className="bg-teal-800 hover:bg-teal-700 text-white font-bold py-3 px-6 rounded-lg focus:outline-none focus:shadow-outline transition duration-300 disabled:opacity-70"
                             >
                                 {isSubmitting ? "Submitting..." : "Submit Form"}
                             </button>

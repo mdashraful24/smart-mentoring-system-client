@@ -1,0 +1,157 @@
+[
+    {
+        "id": 1,
+        "value": "Pharmacy",
+        "label": "Pharmacy"
+    },
+    {
+        "id": 2,
+        "value": "Business Administration",
+        "label": "Business Administration"
+    },
+    {
+        "id": 3,
+        "value": "Computer Science and Engineering",
+        "label": "Computer Science and Engineering"
+    },
+    {
+        "id": 4,
+        "value": "Information and Communication Engineering",
+        "label": "Information and Communication Engineering"
+    },
+    {
+        "id": 5,
+        "value": "English",
+        "label": "English"
+    },
+    {
+        "id": 6,
+        "value": "Software Engineering",
+        "label": "Software Engineering"
+    },
+    {
+        "id": 7,
+        "value": "Nutrition and Food Engineering",
+        "label": "Nutrition and Food Engineering"
+    },
+    {
+        "id": 8,
+        "value": "Textile Engineering",
+        "label": "Textile Engineering"
+    },
+    {
+        "id": 9,
+        "value": "Tourism & Hospitality Management",
+        "label": "Tourism & Hospitality Management"
+    },
+    {
+        "id": 10,
+        "value": "Law",
+        "label": "Law"
+    },
+    {
+        "id": 11,
+        "value": "Electrical and Electronic Engineering",
+        "label": "Electrical and Electronic Engineering"
+    },
+    {
+        "id": 12,
+        "value": "Public Health",
+        "label": "Public Health"
+    },
+    {
+        "id": 13,
+        "value": "Innovation & Entrepreneurship",
+        "label": "Innovation & Entrepreneurship"
+    },
+    {
+        "id": 14,
+        "value": "Multimedia & Creative Technology",
+        "label": "Multimedia & Creative Technology"
+    },
+    {
+        "id": 15,
+        "value": "Journalism, Media and Communication",
+        "label": "Journalism, Media and Communication"
+    },
+    {
+        "id": 16,
+        "value": "Development Studies",
+        "label": "Development Studies"
+    },
+    {
+        "id": 17,
+        "value": "Real Estate",
+        "label": "Real Estate"
+    },
+    {
+        "id": 18,
+        "value": "Architecture",
+        "label": "Architecture"
+    },
+    {
+        "id": 19,
+        "value": "Agricultural Science",
+        "label": "Agricultural Science"
+    },
+    {
+        "id": 20,
+        "value": "Management",
+        "label": "Management"
+    },
+    {
+        "id": 21,
+        "value": "Civil Engineering",
+        "label": "Civil Engineering"
+    },
+    {
+        "id": 22,
+        "value": "Environmental Science and Disaster Management",
+        "label": "Environmental Science and Disaster Management"
+    },
+    {
+        "id": 23,
+        "value": "Information Science and Library Management",
+        "label": "Information Science and Library Management"
+    },
+    {
+        "id": 24,
+        "value": "Computing and Information Systems",
+        "label": "Computing and Information Systems"
+    },
+    {
+        "id": 25,
+        "value": "Information Technology & Management",
+        "label": "Information Technology & Management"
+    },
+    {
+        "id": 26,
+        "value": "Physical Education & Sports Science",
+        "label": "Physical Education & Sports Science"
+    },
+    {
+        "id": 27,
+        "value": "Accounting",
+        "label": "Accounting"
+    },
+    {
+        "id": 28,
+        "value": "Genetic Engineering and Biotechnology",
+        "label": "Genetic Engineering and Biotechnology"
+    },
+    {
+        "id": 29,
+        "value": "Finance & Banking",
+        "label": "Finance & Banking"
+    },
+    {
+        "id": 30,
+        "value": "Marketing",
+        "label": "Marketing"
+    },
+    {
+        "id": 31,
+        "value": "ICT Education",
+        "label": "ICT Education"
+    }
+]
