@@ -36,7 +36,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 px-3 text-white z-50">
+    <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
       <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
         <div className="flex items-center gap-1.5 md:gap-3">
@@ -48,7 +48,7 @@ const Navbar = () => {
               aria-label="Open menu"
               aria-expanded={isOpen}
             >
-              <Menu className="h-6 w-6" />
+              <Menu className="h-5 w-5 md:h-6 md:w-6" />
             </button>
           )}
 
@@ -56,13 +56,13 @@ const Navbar = () => {
             <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
           ) : (
             <a
-              href="/"
+              href="/dashboard"
               className="text-xl font-semibold hover:text-teal-300 transition-colors"
             >
               <span className="hidden md:inline">Smart Monitoring System</span>
             </a>
           )}
-          <p className="block md:hidden text-xl font-semibold">SMS</p>
+          <p className="block md:hidden md:text-xl font-semibold">SMS</p>
         </div>
 
         {/* Right Contents */}
@@ -89,7 +89,7 @@ const Navbar = () => {
                 />
               )}
               <span className="flex gap-1 md:text-lg">
-                {user?.first_name} <span className="hidden md:block">{user?.last_name}</span>
+                {user?.first_name} {user?.last_name}
               </span>
             </div>
           ) : (
