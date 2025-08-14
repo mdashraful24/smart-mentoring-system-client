@@ -1,8 +1,9 @@
 import { Helmet } from "react-helmet-async";
 import { useParams } from "react-router-dom";
-import { FiX, FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiFile } from "react-icons/fi";
-import { FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload, FaTimesCircle } from "react-icons/fa";
+import { FiUser, FiBook, FiSend, FiChevronDown, FiFile } from "react-icons/fi";
+import { FaSearch, FaTimes, FaPaperclip, FaEye, FaDownload } from "react-icons/fa";
 import React, { useState, useRef, useEffect } from "react";
+import { GiCheckMark } from "react-icons/gi";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
@@ -10,7 +11,6 @@ import useAuth from "../../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
-import { GiCheckMark } from "react-icons/gi";
 
 const MeetingWithStudent = () => {
     const { user } = useAuth();
@@ -274,7 +274,8 @@ const MeetingWithStudent = () => {
         try {
             const formData = new FormData();
             formData.append('title', data.title);
-            formData.append('semester', data.semester);
+            // formData.append('semester', data.semester);
+            formData.append('semester', studentData.semester);
             formData.append('reason', data.reason);
             formData.append('remarks', data.remarks);
             formData.append('studentId', studentId);
@@ -370,7 +371,7 @@ const MeetingWithStudent = () => {
                 Meeting With Student
             </h2>
 
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 px-3 lg:px-4">
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 px-3">
                 {/* Form Section */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -392,7 +393,7 @@ const MeetingWithStudent = () => {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             transition={{ duration: 0.3 }}
-                            className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-md mb-4"
+                            className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5"
                         >
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic">
                                 <div>
@@ -415,7 +416,7 @@ const MeetingWithStudent = () => {
                         </motion.div>
                     )}
 
-                    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-6 mb-8">
+                    <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-5">
                         {/* Title Field */}
                         <div>
                             <label className="block font-medium mb-2">
@@ -433,8 +434,8 @@ const MeetingWithStudent = () => {
                         </div>
 
                         {/* Semester Selection */}
-                        <div>
-                            <label className="block font-medium mb-2 ml-1">
+                        {/* <div>
+                            <label className="block font-medium mb-2">
                                 Semester <span className="text-red-500">*</span>
                             </label>
                             <div className="relative" ref={dropdownRefs.semester}>
@@ -488,11 +489,11 @@ const MeetingWithStudent = () => {
                                     )}
                                 </AnimatePresence>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Reason Selection */}
                         <div>
-                            <label className="block font-medium mb-2 ml-1">
+                            <label className="block font-medium mb-2">
                                 Reason for Meeting <span className="text-red-500">*</span>
                             </label>
                             <div className="relative" ref={dropdownRefs.reason}>
@@ -555,7 +556,7 @@ const MeetingWithStudent = () => {
                             </label>
                             <textarea
                                 {...register("remarks", { required: true })}
-                                rows={5}
+                                rows={4}
                                 className="block w-full px-3 py-3 rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                 placeholder="Enter remarks or comments"
                                 required
@@ -668,7 +669,7 @@ const MeetingWithStudent = () => {
                         </div>
 
                         {/* Form Buttons */}
-                        <div className="flex justify-between gap-3 mt-6">
+                        <div className="flex justify-between gap-3 mt-3">
                             <motion.button
                                 type="button"
                                 onClick={handleFormCancel}
@@ -682,7 +683,7 @@ const MeetingWithStudent = () => {
                                 type="submit"
                                 whileTap={{ scale: 0.98 }}
                                 className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={!formValues.title || !formValues.semester || !formValues.reason || !formValues.remarks || isSubmitting}
+                                disabled={!formValues.title || !formValues.reason || !formValues.remarks || isSubmitting}  // || !formValues.semester
                             >
                                 {isSubmitting ? (
                                     <>
@@ -704,7 +705,7 @@ const MeetingWithStudent = () => {
                 </motion.div>
 
                 {/* Table Section */}
-                <div className="lg:col-span-3 bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4 self-start">
+                <div className="lg:col-span-3 bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4 self-start sticky top-20">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
@@ -776,107 +777,109 @@ const MeetingWithStudent = () => {
                         </div>
                     ) : (
                         <div className="overflow-y-auto">
-                            <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
-                                    <tr>
-                                        <th className="px-6 py-3">SL</th>
-                                        <th className="px-6 py-3">Semester</th>
-                                        <th className="px-6 py-3">Title</th>
-                                        <th className="px-6 py-3">Reason</th>
-                                        <th className="px-6 py-3">Remarks</th>
-                                        <th className="px-6 py-3">Attachment</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
-                                    {filteredMeetings.map((meeting, index) => (
-                                        <React.Fragment key={meeting.id}>
-                                            <tr
-                                                key={meeting.id}
-                                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
-                                                    ? 'bg-teal-50'
-                                                    : 'bg-white hover:bg-teal-50'
-                                                    }`}
-                                                onClick={(e) => toggleRowExpansion(meeting.id, e)}
-                                            >
-                                                <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
-                                                    }`}>{index + 1}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
-                                                <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
-                                                <td className="px-6 py-3">
-                                                    {meeting.remarks ? (
-                                                        <span className="line-clamp-1">{meeting.remarks}</span>
-                                                    ) : '-'}
-                                                </td>
-                                                <td className="px-6 py-3">
-                                                    {meeting.file_name ? (
-                                                        <button
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleDownloadFile(meeting.id, meeting.file_name);
-                                                            }}
-                                                            className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
-                                                        >
-                                                            <FaDownload />
-                                                            <span className="font-semibold">Download</span>
-                                                        </button>
-                                                    ) : 'N/A'}
-                                                </td>
-                                            </tr>
-
-                                            {expandedRow === meeting.id && (
-                                                <tr className="bg-teal-50">
-                                                    <td colSpan="6" className="px-3 py-3 border">
-                                                        <motion.div
-                                                            initial={{ opacity: 0, height: 0 }}
-                                                            animate={{ opacity: 1, height: 'auto' }}
-                                                            exit={{ opacity: 0, height: 0 }}
-                                                            transition={{ duration: 0.2 }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                                    <div className="space-y-1.5">
-                                                                        <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
-                                                                        <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
-                                                                        <p><span className="font-semibold">Title:</span> {meeting.title}</p>
-                                                                        <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-                                                                        <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                                                    </div>
-                                                                    <div>
-                                                                        <div>
-                                                                            <h4 className="font-bold text-teal-800 mb-1">Full Remarks:</h4>
-                                                                            <p className="text-gray-700 whitespace-pre-line">
-                                                                                {meeting.remarks || 'No remarks provided'}
-                                                                            </p>
-                                                                        </div>
-                                                                        {meeting.file_name && (
-                                                                            <div className="mt-4">
-                                                                                <h4 className="font-bold text-teal-800 mb-1">Attachment:</h4>
-                                                                                <button
-                                                                                    onClick={(e) => {
-                                                                                        e.stopPropagation();
-                                                                                        handleDownloadFile(meeting.id, meeting.file_name);
-                                                                                    }}
-                                                                                    className="inline-flex items-center px-3 py-1 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm"
-                                                                                >
-                                                                                    <FaDownload className="mr-2" />
-                                                                                    {meeting.file_name} ({formatFileSize(meeting.file_size)})
-                                                                                </button>
-                                                                            </div>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </motion.div>
+                            <div className="max-h-[600px] overflow-y-auto">
+                                <table className="min-w-full text-sm border border-gray-200">
+                                    <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
+                                        <tr>
+                                            <th className="px-6 py-3">SL</th>
+                                            <th className="px-6 py-3">Semester</th>
+                                            <th className="px-6 py-3">Title</th>
+                                            <th className="px-6 py-3">Reason</th>
+                                            <th className="px-6 py-3">Remarks</th>
+                                            <th className="px-6 py-3">Attachment</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-200">
+                                        {filteredMeetings.map((meeting, index) => (
+                                            <React.Fragment key={meeting.id}>
+                                                <tr
+                                                    key={meeting.id}
+                                                    className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
+                                                        ? 'bg-teal-50'
+                                                        : 'bg-white hover:bg-teal-50'
+                                                        }`}
+                                                    onClick={(e) => toggleRowExpansion(meeting.id, e)}
+                                                >
+                                                    <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                        }`}>{index + 1}</td>
+                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
+                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
+                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
+                                                    <td className="px-6 py-3">
+                                                        {meeting.remarks ? (
+                                                            <span className="line-clamp-1">{meeting.remarks}</span>
+                                                        ) : '-'}
+                                                    </td>
+                                                    <td className="px-6 py-3">
+                                                        {meeting.file_name ? (
+                                                            <button
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    handleDownloadFile(meeting.id, meeting.file_name);
+                                                                }}
+                                                                className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
+                                                            >
+                                                                <FaDownload />
+                                                                <span className="font-semibold">Download</span>
+                                                            </button>
+                                                        ) : 'N/A'}
                                                     </td>
                                                 </tr>
-                                            )}
-                                        </React.Fragment>
-                                    ))}
-                                </tbody>
-                            </table>
+
+                                                {expandedRow === meeting.id && (
+                                                    <tr className="bg-teal-50">
+                                                        <td colSpan="6" className="px-3 py-3 border">
+                                                            <motion.div
+                                                                initial={{ opacity: 0, height: 0 }}
+                                                                animate={{ opacity: 1, height: 'auto' }}
+                                                                exit={{ opacity: 0, height: 0 }}
+                                                                transition={{ duration: 0.2 }}
+                                                                className="overflow-hidden"
+                                                            >
+                                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                    <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                        <div className="space-y-1.5">
+                                                                            <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
+                                                                            <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
+                                                                            <p><span className="font-semibold">Title:</span> {meeting.title}</p>
+                                                                            <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
+                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                        </div>
+                                                                        <div>
+                                                                            <div>
+                                                                                <h4 className="font-bold text-teal-800 mb-1">Full Remarks:</h4>
+                                                                                <p className="text-gray-700 whitespace-pre-line">
+                                                                                    {meeting.remarks || 'No remarks provided'}
+                                                                                </p>
+                                                                            </div>
+                                                                            {meeting.file_name && (
+                                                                                <div className="mt-4">
+                                                                                    <h4 className="font-bold text-teal-800 mb-1">Attachment:</h4>
+                                                                                    <button
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            handleDownloadFile(meeting.id, meeting.file_name);
+                                                                                        }}
+                                                                                        className="inline-flex items-center px-3 py-1 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm"
+                                                                                    >
+                                                                                        <FaDownload className="mr-2" />
+                                                                                        {meeting.file_name} ({formatFileSize(meeting.file_size)})
+                                                                                    </button>
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </React.Fragment>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     )}
                 </div>

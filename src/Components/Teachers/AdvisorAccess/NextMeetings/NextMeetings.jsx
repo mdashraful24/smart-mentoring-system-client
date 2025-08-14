@@ -451,7 +451,7 @@ const NextMeetings = () => {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <div className="max-h-[540px] overflow-y-auto">
+                        <div className="max-h-[500px] overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
                                 <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
