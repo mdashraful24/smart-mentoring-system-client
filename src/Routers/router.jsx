@@ -10,7 +10,7 @@ import Dashboard from "../Components/ComComponents/Dashboard/Dashboard";
 import OpenDiscussion from "../Components/ComComponents/OpenDiscussion/OpenDiscussion";
 import MyProfile from "../Components/ComComponents/ProfileRelatedCom/MyProfile/MyProfile";
 import MyProfileEdit from "../Components/ComComponents/ProfileRelatedCom/MyProfileEdit";
-import MyProfileForm from "../Components/ComComponents/ProfileRelatedCom/MyProfileForm";
+import MyProfileForm from "../Components/ComComponents/ProfileRelatedCom/MyProfileForm/MyProfileForm";
 import CounsellingReports from "../Components/Students/CounsellingReports/CounsellingReports";
 import CourseCounselling from "../Components/Teachers/Counselling/CourseCounselling";
 import CounselingHistory from "../Components/Teachers/Counselling/CounselingHistory";

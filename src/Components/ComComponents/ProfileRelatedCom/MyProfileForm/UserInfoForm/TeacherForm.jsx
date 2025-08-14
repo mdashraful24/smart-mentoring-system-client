@@ -1,17 +1,17 @@
 import { useState, useRef, useContext, useEffect } from "react";
 import { useForm } from "react-hook-form";
-import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool } from "react-icons/fa";
-import useAxiosSecure from "../../../Hooks/useAxiosSecure";
+import { AuthContext } from "../../../../../Providers/AuthProviders";
+import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
+import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
-import { AuthContext } from "../../../Providers/AuthProviders";
 import { useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
-const MyProfileForm = () => {
+const TeacherForm = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
@@ -41,11 +41,9 @@ const MyProfileForm = () => {
             'local_guardian_name',
             'local_guardian_number',
             'local_guardian_occupation',
-            'student_level',
+            'designation',
             'department',
-            'semester',
             'id_card_issue_date',
-            'id_card_expiry_date',
             'nid_image_url'
         ];
 
@@ -61,23 +59,19 @@ const MyProfileForm = () => {
         });
     };
 
-    // Check if student data exists and if all fields are filled
+    // Check if teacher data exists and if all fields are filled
     useEffect(() => {
         const checkExistingData = async () => {
             if (user?.email) {
                 try {
                     const res = await axiosSecure.get(`/users/${user.email}`);
                     if (res.data) {
-                        // console.log("API Data:", res.data); // Debug log
                         setFormData(res.data);
-
                         const isComplete = checkAllFieldsFilled(res.data);
-                        // console.log("Is Complete:", isComplete); // Debug log
-
                         setAllFieldsFilled(isComplete);
                     }
                 } catch (error) {
-                    console.error("Error checking student data:", error);
+                    console.error("Error checking teacher data:", error);
                 } finally {
                     setTimeout(() => {
                         setIsLoading(false);
@@ -104,37 +98,34 @@ const MyProfileForm = () => {
         defaultValues: {
             firstName: "",
             lastName: "",
-            userId: "",
+            nickName: "",
             email: "",
             phoneNumber: "",
-            role: "",
-            imageUrl: "",
-            fathersName: "",
-            fathersNumber: "",
-            mothersName: "",
-            mothersNumber: "",
-            localGuardianName: "",
-            localGuardianNumber: "",
-            bloodGroup: "",
-            nidImage: null,
             dateOfBirth: "",
-            gender: "",
             presentAddress: "",
             permanentAddress: "",
-            nickName: "",
+            gender: "",
+            bloodGroup: "",
             maritalStatus: "",
             religion: "",
             nationality: "",
             socialNetworkId: "",
+            userId: "",
+            role: "",
+            designation: "",
             department: "",
-            semester: "",
-            studentLevel: "",
-            mentor: "",
             idCardIssueDate: "",
-            idCardExpiryDate: "",
+            imageUrl: "",
+            fathersName: "",
+            fathersNumber: "",
             fathersOccupation: "",
+            mothersName: "",
+            mothersNumber: "",
             mothersOccupation: "",
+            localGuardianName: "",
+            localGuardianNumber: "",
             localGuardianOccupation: "",
+            nidImage: null
         }
     });
 
@@ -147,7 +138,7 @@ const MyProfileForm = () => {
             setValue("email", user.email || "");
             setValue("phoneNumber", user.phone_number || "");
             setValue("role", user.role || "");
-            setValue("mentorName", user.mentor_name || "");
+            setValue("designation", user.designation || "");
             setValue("imageUrl", user.image_url || "");
         }
     }, [user, setValue]);
@@ -165,13 +156,14 @@ const MyProfileForm = () => {
         socialNetworkId: false,
         fathersOccupation: false,
         mothersOccupation: false,
-        localGuardianOccupation: false
+        localGuardianOccupation: false,
+        designation: false
     });
 
     // State for collapsible sections
     const [openSections, setOpenSections] = useState({
         personalInfo: true,
-        academicInfo: false,
+        professionalInfo: false,
         addressInfo: false,
         additionalInfo: false,
         familyInfo: false,
@@ -180,7 +172,7 @@ const MyProfileForm = () => {
 
     // Refs for each section
     const personalInfoRef = useRef(null);
-    const academicInfoRef = useRef(null);
+    const professionalInfoRef = useRef(null);
     const familyInfoRef = useRef(null);
     const documentsRef = useRef(null);
 
@@ -196,8 +188,8 @@ const MyProfileForm = () => {
                 case 'personalInfo':
                     element = personalInfoRef.current;
                     break;
-                case 'academicInfo':
-                    element = academicInfoRef.current;
+                case 'professionalInfo':
+                    element = professionalInfoRef.current;
                     break;
                 case 'familyInfo':
                     element = familyInfoRef.current;
@@ -231,116 +223,46 @@ const MyProfileForm = () => {
     const maritalStatuses = ["Single", "Married"];
     const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
-    const studentLevels = ["Undergraduate", "Graduate", "Diploma"];
+    const designations = ["Professor", "Associate Professor", "Assistant Professor", "Lecturer", "Senior Lecturer", "Visiting Faculty"];
+    const departments = [
+        "Computer Science and Engineering",
+        "Electrical and Electronic Engineering",
+        "Mechanical Engineering",
+        "Civil Engineering",
+        "Information and Communication Engineering",
+        "Architecture",
+        "Business Administration",
+        "Economics",
+        "English",
+        "Law"
+    ];
 
-    // Generate Automatically Semester
-    const generateSemesters = () => {
-        const currentYear = new Date().getFullYear();
-        const currentMonth = new Date().getMonth();
-        const START_YEAR = 2025;
-        const seasons = ['Spring', 'Summer', 'Fall'];
-
-        // Determine current season
-        let currentSeason;
-        if (currentMonth >= 1 && currentMonth <= 4) {
-            currentSeason = 'Spring';
-        } else if (currentMonth >= 5 && currentMonth <= 8) {
-            currentSeason = 'Summer';
-        } else {
-            currentSeason = 'Fall';
-        }
-
-        const semesters = [];
-
-        for (let year = currentYear + 1; year >= START_YEAR; year--) {
-            let seasonsForYear = [...seasons].reverse(); // Fall first
-
-            for (let season of seasonsForYear) {
-                let isCurrent = year === currentYear && season === currentSeason;
-
-                // Only include up to current year + 1
-                if (year > currentYear + 1) continue;
-
-                semesters.push({
-                    value: `${season} ${year}`,
-                    label: `${season} ${year}`,
-                    isCurrent
-                });
-            }
-        }
-
-        return semesters;
-    };
-
-    // Departments and semesters based on student level
-    const departments = {
-        "Undergraduate": [
-            "Computer Science and Engineering",
-            "Electrical and Electronic Engineering",
-            "Mechanical Engineering",
-            "Civil Engineering",
-            "Information and Communication Engineering",
-            "Architecture",
-            "Business Administration",
-            "Economics",
-            "English",
-            "Law"
-        ],
-        "Graduate": [
-            "MSc in Computer Science",
-            "MBA",
-            "Masters in Economics",
-            "Masters in English",
-            "LLM"
-        ],
-        "Diploma": [
-            "Diploma in Engineering",
-            "Diploma in Business",
-            "Diploma in Computer Applications"
-        ]
-    };
-
-    const semesters = {
-        "Undergraduate": generateSemesters(),
-        "Graduate": generateSemesters(),
-        "Diploma": generateSemesters()
-    };
-
-    const [availableDepartments, setAvailableDepartments] = useState([]);
-    const [availableSemesters, setAvailableSemesters] = useState([]);
-    const [selectedDepartment, setSelectedDepartment] = useState("");
-    const [selectedSemester, setSelectedSemester] = useState("");
     const [isDepartmentOpen, setIsDepartmentOpen] = useState(false);
-    const [isSemesterOpen, setIsSemesterOpen] = useState(false);
-
-    const handleStudentLevelChange = (level) => {
-        setValue("studentLevel", level);
-        setSelectedDepartment("");
-        setSelectedSemester("");
-        setValue("department", "");
-        setValue("semester", "");
-        setAvailableDepartments(departments[level] || []);
-        setAvailableSemesters(semesters[level] || []);
-    };
+    const [isDesignationOpen, setIsDesignationOpen] = useState(false);
+    const [selectedDepartment, setSelectedDepartment] = useState("");
+    const [selectedDesignation, setSelectedDesignation] = useState("");
 
     const handleDepartmentSelect = (dept) => {
         setSelectedDepartment(dept);
         setValue("department", dept);
         setIsDepartmentOpen(false);
-        const level = getValues("studentLevel");
-        setAvailableSemesters(semesters[level] || []);
-        setSelectedSemester("");
-        setValue("semester", "");
     };
 
-    const handleSemesterSelect = (semester) => {
-        setSelectedSemester(semester);
-        setValue("semester", semester);
-        setIsSemesterOpen(false);
+    const handleDesignationSelect = (designation) => {
+        setSelectedDesignation(designation);
+        setValue("designation", designation);
+        setIsDesignationOpen(false);
     };
 
     const onSubmit = async (data) => {
         try {
+            // Convert empty date strings to null
+            const processedData = {
+                ...data,
+                dateOfBirth: data.dateOfBirth || null,
+                idCardIssueDate: data.idCardIssueDate || null
+            };
+
             let imageUrl = "";
             if (data.nidImage) {
                 const imageFormData = new FormData();
@@ -361,11 +283,10 @@ const MyProfileForm = () => {
             }
 
             const response = await axiosSecure.put(`/users/${user.email}`, {
-                ...data,
+                ...processedData,
                 nidImage: imageUrl
             });
 
-            // console.log("Form submitted successfully:", response.data);
             toast.success("Profile information saved successfully!");
             setAllFieldsFilled(true);
             navigate("/");
@@ -389,7 +310,6 @@ const MyProfileForm = () => {
         return (
             <div className="flex flex-col justify-center items-center min-h-screen">
                 <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
-                {/* <p className="mt-3 text-gray-600">Loading page...</p> */}
             </div>
         );
     }
@@ -416,11 +336,11 @@ const MyProfileForm = () => {
     return (
         <div className="pt-16 pb-8 min-h-screen">
             <Helmet>
-                <title>Student Information Form | Smart Mentoring System</title>
+                <title>Teacher Information Form | Smart Mentoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-1 shadow-md">
-                Student Information Form
+                Teacher Information Form
             </h2>
 
             <div className="px-3 bg-gray-100 mt-10">
@@ -518,7 +438,13 @@ const MyProfileForm = () => {
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="date"
-                                                    {...register("dateOfBirth", { required: "Date of birth is required" })}
+                                                    {...register("dateOfBirth", {
+                                                        required: "Date of birth is required",
+                                                        validate: value => {
+                                                            if (!value) return "Date is required";
+                                                            return true;
+                                                        }
+                                                    })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                 />
                                             </div>
@@ -732,22 +658,22 @@ const MyProfileForm = () => {
                             )}
                         </div>
 
-                        {/* Academic Information Section */}
-                        <div ref={academicInfoRef} className="border border-teal-200 rounded-lg">
+                        {/* Professional Information Section */}
+                        <div ref={professionalInfoRef} className="border border-teal-200 rounded-lg">
                             <div
                                 className="flex justify-between items-center p-4 bg-teal-50 rounded-lg cursor-pointer"
-                                onClick={() => toggleSection("academicInfo")}
+                                onClick={() => toggleSection("professionalInfo")}
                             >
-                                <h3 className="text-lg font-semibold text-teal-800">Academic Information</h3>
-                                {openSections.academicInfo ? <FaChevronUp /> : <FaChevronDown />}
+                                <h3 className="text-lg font-semibold text-teal-800">Professional Information</h3>
+                                {openSections.professionalInfo ? <FaChevronUp /> : <FaChevronDown />}
                             </div>
 
-                            {openSections.academicInfo && (
+                            {openSections.professionalInfo && (
                                 <div className="p-4 space-y-6">
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         {/* User ID */}
                                         <div>
-                                            <label className="block font-medium">Student ID</label>
+                                            <label className="block font-medium">Teacher ID</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="text"
@@ -771,30 +697,88 @@ const MyProfileForm = () => {
                                             </div>
                                         </div>
 
-                                        {/* Mentor Name Input */}
-                                        <div>
-                                            <label className="block font-medium">Mentor Name</label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="text"
-                                                    {...register("mentorName")}
-                                                    className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
-                                                    readOnly
-                                                />
-                                                <FaUser className="text-teal-800" />
+                                        {/* Designation Dropdown */}
+                                        <div className="relative">
+                                            <label className="block font-medium">Designation <span className="text-red-500">*</span></label>
+                                            <div
+                                                onClick={() => setIsDesignationOpen(!isDesignationOpen)}
+                                                className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
+                                            >
+                                                <span>{selectedDesignation || "Select Designation"}</span>
+                                                <IoIosArrowDown className={`transition-transform ${isDesignationOpen ? "transform rotate-180" : ""}`} />
                                             </div>
+                                            {isDesignationOpen && (
+                                                <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                    {designations.map((designation) => (
+                                                        <div
+                                                            key={designation}
+                                                            onClick={() => handleDesignationSelect(designation)}
+                                                            className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDesignation === designation ? "bg-teal-800 text-white" : ""
+                                                                }`}
+                                                        >
+                                                            {designation}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <input
+                                                type="hidden"
+                                                {...register("designation", { required: "Designation is required" })}
+                                            />
+                                            {errors.designation && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.designation.message}</p>
+                                            )}
                                         </div>
                                     </div>
 
                                     {/* ID Card Dates */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-                                        {/* ID Card Issue Date */}
+                                        {/* Department Dropdown */}
+                                        <div className="relative">
+                                            <label className="block font-medium">Department <span className="text-red-500">*</span></label>
+                                            <div
+                                                onClick={() => setIsDepartmentOpen(!isDepartmentOpen)}
+                                                className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
+                                            >
+                                                <span>{selectedDepartment || "Select Department"}</span>
+                                                <IoIosArrowDown className={`transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
+                                            </div>
+                                            {isDepartmentOpen && (
+                                                <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                                                    {departments.map((dept) => (
+                                                        <div
+                                                            key={dept}
+                                                            onClick={() => handleDepartmentSelect(dept)}
+                                                            className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDepartment === dept ? "bg-teal-800 text-white" : ""
+                                                                }`}
+                                                        >
+                                                            {dept}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            <input
+                                                type="hidden"
+                                                {...register("department", { required: "Department is required" })}
+                                            />
+                                            {errors.department && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.department.message}</p>
+                                            )}
+                                        </div>
+
+                                        {/* Joining Date */}
                                         <div>
-                                            <label className="block font-medium">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <label className="block font-medium">Joining Date <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
                                                     type="date"
-                                                    {...register("idCardIssueDate", { required: "ID card issue date is required" })}
+                                                    {...register("idCardIssueDate", {
+                                                        required: "Joining date is required",
+                                                        validate: value => {
+                                                            if (!value) return "Date is required";
+                                                            return true;
+                                                        }
+                                                    })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                 />
                                             </div>
@@ -802,123 +786,6 @@ const MyProfileForm = () => {
                                                 <p className="text-red-500 text-sm mt-1">{errors.idCardIssueDate.message}</p>
                                             )}
                                         </div>
-
-                                        {/* ID Card Expiry Date */}
-                                        <div>
-                                            <label className="block font-medium">ID Card Expiry Date <span className="text-red-500">*</span></label>
-                                            <div className="flex items-center border-b border-teal-800">
-                                                <input
-                                                    type="date"
-                                                    {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
-                                                    className="w-full py-2 focus:outline-none bg-transparent"
-                                                />
-                                            </div>
-                                            {errors.idCardExpiryDate && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.idCardExpiryDate.message}</p>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    {/* Student Level */}
-                                    <div>
-                                        <label className="block font-medium">Student Level <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-10 mt-2">
-                                            {studentLevels.map((level) => (
-                                                <div key={level} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`level-${level}`}
-                                                        {...register("studentLevel", {
-                                                            required: "Student level is required",
-                                                            onChange: (e) => handleStudentLevelChange(e.target.value)
-                                                        })}
-                                                        value={level}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`level-${level}`}
-                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                            peer-checked:bg-teal-800 peer-checked:text-white transition-colors"
-                                                    >
-                                                        {level === "Undergraduate" ? (
-                                                            <FaSchool className="mr-2" />
-                                                        ) : (
-                                                            <FaGraduationCap className="mr-2" />
-                                                        )}
-                                                        {level}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {errors.studentLevel && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.studentLevel.message}</p>
-                                        )}
-                                    </div>
-
-                                    {/* Department Semester */}
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
-                                        {/* Department Dropdown */}
-                                        {getValues("studentLevel") && (
-                                            <div className="relative">
-                                                <label className="block font-medium">Department <span className="text-red-500">*</span></label>
-                                                <div
-                                                    onClick={() => setIsDepartmentOpen(!isDepartmentOpen)}
-                                                    className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
-                                                >
-                                                    <span>{selectedDepartment || "Select Department"}</span>
-                                                    <IoIosArrowDown className={`transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
-                                                </div>
-                                                {isDepartmentOpen && (
-                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                                                        {availableDepartments.map((dept) => (
-                                                            <div
-                                                                key={dept}
-                                                                onClick={() => handleDepartmentSelect(dept)}
-                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedDepartment === dept ? "bg-teal-800 text-white" : ""
-                                                                    }`}
-                                                            >
-                                                                {dept}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                                {errors.department && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.department.message}</p>
-                                                )}
-                                            </div>
-                                        )}
-
-                                        {/* Semester Dropdown */}
-                                        {availableSemesters.length > 0 && (
-                                            <div className="relative">
-                                                <label className="block font-medium">Semester <span className="text-red-500">*</span></label>
-                                                <div
-                                                    onClick={() => setIsSemesterOpen(!isSemesterOpen)}
-                                                    className="flex items-center justify-between py-2 border-b border-teal-800 cursor-pointer"
-                                                >
-                                                    <span>{selectedSemester || "Select Semester"}</span>
-                                                    <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
-                                                </div>
-                                                {isSemesterOpen && (
-                                                    <div className="absolute z-10 w-full mt-1 bg-white border border-teal-200 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                                                        {availableSemesters.map((semester) => (
-                                                            <div
-                                                                key={semester.value}
-                                                                onClick={() => handleSemesterSelect(semester.value)}
-                                                                className={`px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer ${selectedSemester === semester ? "bg-teal-800 text-white" : ""
-                                                                    }`}
-                                                            >
-                                                                {semester.label}
-                                                                {/* {semester.isCurrent && " (Current)"} */}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                )}
-                                                {errors.semester && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
-                                                )}
-                                            </div>
-                                        )}
                                     </div>
                                 </div>
                             )}
@@ -964,7 +831,6 @@ const MyProfileForm = () => {
                                                     {...register("fathersNumber", {
                                                         required: "Father's number is required",
                                                         pattern: {
-                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
@@ -1027,7 +893,6 @@ const MyProfileForm = () => {
                                                     {...register("mothersNumber", {
                                                         required: "Mother's number is required",
                                                         pattern: {
-                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
@@ -1092,7 +957,6 @@ const MyProfileForm = () => {
                                                     {...register("localGuardianNumber", {
                                                         required: "Local guardian number is required",
                                                         pattern: {
-                                                            // value: /^01[3-9]\d{8}$/,
                                                             message: "Invalid Bangladeshi mobile number"
                                                         }
                                                     })}
@@ -1196,4 +1060,4 @@ const MyProfileForm = () => {
     );
 };
 
-export default MyProfileForm;
+export default TeacherForm;
