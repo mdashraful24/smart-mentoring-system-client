@@ -181,8 +181,8 @@ const StudentMonitoring = () => {
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
                             className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'registered'
-                                    ? 'bg-teal-100 border border-teal-300 shadow-lg'
-                                    : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                         >
                             Meeting with Student
                             <IoArrowRedoCircle className="ml-2" />
@@ -193,8 +193,8 @@ const StudentMonitoring = () => {
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
                             className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'proctorOffice'
-                                    ? 'bg-teal-100 border border-teal-300 shadow-lg'
-                                    : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                         >
                             Meeting with Guardian
                             <IoArrowRedoCircle className="ml-2" />
@@ -205,8 +205,8 @@ const StudentMonitoring = () => {
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
                             className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-2 lg:col-span-1
                                 ${activeTab === 'courseTeacher'
-                                    ? 'bg-teal-100 border border-teal-300 shadow-lg'
-                                    : 'bg-white hover:bg-teal-50 hover:shadow-lg border hover:border-teal-100'}`}
+                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                         >
                             Meeting with Course Teacher
                             <IoArrowRedoCircle className="ml-2" />
