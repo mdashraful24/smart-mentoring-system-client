@@ -617,7 +617,7 @@ const CourseTeacher = () => {
             </div>
 
             {/* Table Section */}
-            <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start">
+            <div className="lg:col-span-3 bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start static top-20">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
