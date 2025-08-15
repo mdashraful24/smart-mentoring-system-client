@@ -66,7 +66,6 @@ const showAlert = {
             title: title,
             text: text,
             icon: 'warning',
-            // background: '#fffbeb',
             color: '#78350f',
             iconColor: '#d97706',
             confirmButtonText: 'Got it!',
@@ -97,7 +96,6 @@ const showAlert = {
             title: title,
             text: text,
             icon: 'error',
-            // background: '#fef2f2',
             color: '#9f1d24',
             iconColor: '#dc2626',
             confirmButtonText: 'Try again',
@@ -174,6 +172,7 @@ const CourseTeacher = () => {
     const [submitting, setSubmitting] = useState(false);
     const [searchingStudent, setSearchingStudent] = useState(false);
     const [isSemesterManuallySelected, setIsSemesterManuallySelected] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
 
     const semesters = generateSemesters();
 
@@ -246,8 +245,13 @@ const CourseTeacher = () => {
                         setIsSemesterManuallySelected(false);
                     }
                 } else {
-                    setStudentName("Student not found or doesn't belong to selected semester");
+                    // setStudentName("Student not found or doesn't belong to selected semester");
+                    setStudentName("Student not found");
                     setStudentData(null);
+                    // Clear semester only if it was auto-filled (not manually selected)
+                    if (selectedSemester && !isSemesterManuallySelected) {
+                        setSelectedSemester("");
+                    }
                 }
                 setSearchingStudent(false);
             }, 500);
@@ -424,15 +428,15 @@ const CourseTeacher = () => {
                                         </div>
                                         <div>
                                             <p className="text-sm pb-0.5">Email</p>
-                                            <p className="text-teal-800 whitespace-normal">{studentData?.email || "-"}</p>
+                                            <p className="text-teal-800 whitespace-normal">{studentData?.email || "not found"}</p>
                                         </div>
                                         <div>
                                             <p className="text-sm pb-0.5">Current Semester</p>
-                                            <p className="text-teal-800">{studentData?.semester || "-"}</p>
+                                            <p className="text-teal-800">{studentData?.semester || "not found"}</p>
                                         </div>
                                         <div>
                                             <p className="text-sm pb-0.5">Department</p>
-                                            <p className="text-teal-800">{studentData?.department || "-"}</p>
+                                            <p className="text-teal-800">{studentData?.department || "not found"}</p>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -634,15 +638,22 @@ const CourseTeacher = () => {
                             </div>
                             <input
                                 type="text"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder="Search by ID or meetings Title"
                                 className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                             />
-                            <button
-                                onClick={() => setSearchTerm("")}
-                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                            >
-                                <FaTimes className="text-gray-400 hover:text-gray-600" />
-                            </button>
+                            {searchTerm && (
+                                <motion.button
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    onClick={() => setSearchTerm("")}
+                                    className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                >
+                                    <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                </motion.button>
+                            )}
                         </div>
                     </div>
                 </div>
