@@ -408,7 +408,7 @@ const CounsellingRequestFromMentor = () => {
     }
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>Counselling Request From Mentor | Smart Mentoring System</title>
             </Helmet>
@@ -420,7 +420,7 @@ const CounsellingRequestFromMentor = () => {
             <div className="px-3 lg:px-4">
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-teal-800 text-white">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">
                             <tr>
                                 <th className="px-3 py-3 border-b">Student Id</th>
                                 <th className="px-3 py-3 border-b">Student Name</th>

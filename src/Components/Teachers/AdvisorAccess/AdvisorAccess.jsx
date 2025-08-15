@@ -119,7 +119,7 @@ const AdvisorAccess = () => {
     };
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>Advisor Access | Smart Mentoring System</title>
             </Helmet>
@@ -214,7 +214,7 @@ const AdvisorAccess = () => {
                                         </div>
                                         <input
                                             type="text"
-                                            className="block w-full pl-10 pr-3 py-2 border border-gray-400 rounded-md leading-5 bg-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+                                            className="block w-full pl-10 pr-3 py-2 border border-gray-400 rounded-md leading-5 bg-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                             placeholder="Search by ID or name..."
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
@@ -230,7 +230,7 @@ const AdvisorAccess = () => {
                                     <div className="overflow-x-auto">
                                         <div className="max-h-[500px] overflow-y-auto">
                                             <table className="min-w-full divide-y divide-gray-200">
-                                                <thead className="bg-teal-800 text-sm text-white text-left font-bold tracking-wider uppercase">
+                                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase">
                                                     <tr>
                                                         <th className="px-6 py-3">SL</th>
                                                         <th className="px-6 py-3">Student ID</th>

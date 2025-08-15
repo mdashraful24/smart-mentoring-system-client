@@ -8,12 +8,14 @@ import { useNavigate, useLocation } from "react-router-dom";
 import DropdownButton from "../../DropdownButton";
 import DropdownList from "../../DropdownList";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
+import toast from "react-hot-toast";
+import { FaTimesCircle } from "react-icons/fa";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
     loading: () => {
         return Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-800">Processing<span class="dot-animate inline-block w-[2ch] text-teal-800 text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -28,7 +30,6 @@ const showAlert = {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-600',
                 htmlContainer: 'text-base text-gray-700',
             },
             didOpen: () => {
@@ -59,49 +60,10 @@ const showAlert = {
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-teal-600',
+                title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
                 htmlContainer: 'text-base text-gray-700',
             }
         });
-        // Swal.fire({
-        //     title: title,
-        //     text: text,
-        //     icon: 'success',
-        //     background: '#f0fdfa',
-        //     color: '#134e4a',
-        //     iconColor: '#0d9488',
-        //     confirmButtonText: 'OK',
-        //     width: '32rem',
-        //     padding: '2rem',
-        //     backdrop: `
-        //         rgba(16,185,129,0.1)
-        //         url("/images/confetti-teal.svg")
-        //         center top
-        //         no-repeat
-        //     `,
-        //     customClass: {
-        //         container: 'z-[99999]',
-        //         popup: 'rounded-2xl shadow-xl border border-white/30',
-        //         title: 'text-2xl font-bold text-teal-800',
-        //         htmlContainer: 'text-gray-700',
-        //         confirmButton: `
-        //             bg-gradient-to-r from-teal-600 to-teal-500
-        //             text-white font-medium py-2.5 px-6 rounded-lg
-        //             shadow-md hover:shadow-lg transition-all duration-300
-        //             focus:outline-none focus:ring-2 focus:ring-teal-400 focus:ring-opacity-50
-        //         `,
-        //         closeButton: `
-        //             hover:bg-teal-100/50 rounded-full p-1 transition-colors
-        //         `
-        //     },
-        //     buttonsStyling: false,
-        //     showClass: {
-        //         popup: 'animate__animated animate__fadeInDown animate__faster'
-        //     },
-        //     hideClass: {
-        //         popup: 'animate__animated animate__fadeOutUp animate__faster'
-        //     }
-        // });
     },
     warning: (title, text) => {
         Swal.fire({
@@ -123,8 +85,8 @@ const showAlert = {
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
-                title: 'text-xl md:text-2xl font-bold text-amber-600',
-                htmlContainer: 'text-base text-amber-800',
+                title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                htmlContainer: 'text-base text-gray-700',
             },
             backdrop: `
                 rgba(251,191,36,0.1)
@@ -155,7 +117,7 @@ const showAlert = {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 icon: 'scale-90 md:scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
-                htmlContainer: 'text-base text-[#9f1d24]',
+                htmlContainer: 'text-base text-gray-700',
             },
             backdrop: `
                 rgba(226, 55, 68, 0.1)
@@ -171,7 +133,7 @@ const showAlert = {
 const generateSeasonalSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
-    const START_YEAR = 2024;
+    const START_YEAR = 2025;
     const seasons = ['Spring', 'Summer', 'Fall'];
 
     // Determine current season
@@ -186,7 +148,7 @@ const generateSeasonalSemesters = () => {
 
     const semesters = [];
 
-    for (let year = currentYear + 0; year >= START_YEAR; year--) {
+    for (let year = currentYear + 1; year >= START_YEAR; year--) {
         let seasonsForYear = [...seasons].reverse(); // Fall first
 
         for (let season of seasonsForYear) {
@@ -234,6 +196,7 @@ const CounsellingRequestToMentor = () => {
     const [isTitleFocused, setIsTitleFocused] = useState(false);
     const [isDetailsFocused, setIsDetailsFocused] = useState(false);
     const [searchingStudent, setSearchingStudent] = useState(false);
+    const [isSemesterManuallySelected, setIsSemesterManuallySelected] = useState(false);
 
     const reasons = [
         "Result",
@@ -281,12 +244,15 @@ const CounsellingRequestToMentor = () => {
                 if (foundStudent) {
                     setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
                     setStudentData(foundStudent);
-                    if (foundStudent.semester && !selectedSemester) {
+                    if (foundStudent.semester && !selectedSemester && !isSemesterManuallySelected) {
                         setSelectedSemester(foundStudent.semester);
                     }
                 } else {
                     setStudentName("Student not found");
                     setStudentData(null);
+                    if (!isSemesterManuallySelected) {
+                        setSelectedSemester("");
+                    }
                 }
                 setSearchingStudent(false);
             }, 500);
@@ -296,12 +262,16 @@ const CounsellingRequestToMentor = () => {
             setStudentName("");
             setStudentData(null);
             setSearchingStudent(false);
+            if (!isSemesterManuallySelected) {
+                setSelectedSemester("");
+            }
         }
     }, [studentId, students, selectedSemester]);
 
     const handleSemesterSelect = (semester) => {
         setSelectedSemester(semester);
         setShowSemesterDropdown(false);
+        setIsSemesterManuallySelected(true);
         fetchStudents(semester); // Fetch students for the selected semester
     };
 
@@ -348,6 +318,7 @@ const CounsellingRequestToMentor = () => {
             setStudentId("");
             setSelectedReason("");
             setSelectedSemester("");
+            setIsSemesterManuallySelected(false);
             setCounsellingTitle("");
             setCounsellingDetails("");
             setIsTitleFocused(false);
@@ -360,6 +331,33 @@ const CounsellingRequestToMentor = () => {
         } finally {
             setSubmitting(false);
         }
+    };
+
+    // Check if any field has content
+    const hasContent =
+        studentId ||
+        selectedSemester ||
+        selectedReason ||
+        counsellingTitle ||
+        counsellingDetails;
+
+    const handleCancel = () => {
+        setStudentId("");
+        setSelectedReason("");
+        setSelectedSemester("");
+        setIsSemesterManuallySelected(false);
+        setCounsellingTitle("");
+        setCounsellingDetails("");
+        setIsTitleFocused(false);
+        setIsDetailsFocused(false);
+        setError(null);
+
+        toast.success("Form cleared", {
+            icon: <FaTimesCircle className="text-red-600 text-lg" />,
+            style: {
+                background: '#f0fdf4'
+            },
+        });
     };
 
     return (
@@ -379,7 +377,7 @@ const CounsellingRequestToMentor = () => {
                             onClick={() => setIsIntroModalOpen(true)}
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.98 }}
-                            className="px-2 py-1 bg-gradient-to-r from-teal-700 to-teal-600 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
+                            className="px-2 py-1 bg-gradient-to-t from-teal-800 to-teal-900 text-sm md:text-lg text-white font-bold rounded-md hover:shadow-lg transition-all duration-300 flex items-center shadow-md"
                         >
                             <FiMessageSquare className="hidden md:block mr-2" />
                             Instruction
@@ -409,11 +407,11 @@ const CounsellingRequestToMentor = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-3 md:p-5 lg:p-7 rounded-2xl shadow-lg border border-white/30 mb-8"
+                    className="bg-white/90 backdrop-blur-sm p-4 lg:p-7 rounded-2xl customized-shadow border border-white/30"
                 >
                     {/* Form Title */}
-                    <h3 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 md:mb-8 flex items-center">
-                        <span className="bg-teal-100/50 p-2 rounded-xl mr-3 backdrop-blur-sm">
+                    <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 flex items-center">
+                        <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                             <FiBook className="text-teal-600" />
                         </span>
                         Request Counselling Session
@@ -421,33 +419,8 @@ const CounsellingRequestToMentor = () => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
                         <div>
-                            {/* Select Semester */}
-                            <div className="mb-6 md:mb-8">
-                                <label className="block font-medium mb-2 ml-1">
-                                    Select Semester <span className="text-red-500">*</span>
-                                </label>
-                                <div onClick={() => setShowSemesterDropdown(true)}>
-                                    <DropdownButton
-                                        isOpen={showSemesterDropdown}
-                                        onClick={() => { }}
-                                        selectedValue={selectedSemester}
-                                        placeholder="Select Semester"
-                                        icon={<FiCalendar />}
-                                    />
-                                </div>
-
-                                <DropdownList
-                                    items={semesters.map(sem => sem.value)}
-                                    isVisible={showSemesterDropdown}
-                                    onSelect={handleSemesterSelect}
-                                    onClose={() => setShowSemesterDropdown(false)}
-                                    selectedValue={selectedSemester}
-                                    title="Select Semester"
-                                />
-                            </div>
-
                             {/* Student ID */}
-                            <div className="mb-6 md:mb-8">
+                            <div className="mb-6">
                                 <label className="block font-medium mb-2">
                                     Student ID <span className="text-red-500">*</span>
                                 </label>
@@ -519,8 +492,33 @@ const CounsellingRequestToMentor = () => {
                                 )}
                             </div>
 
+                            {/* Select Semester */}
+                            <div className="mb-6">
+                                <label className="block font-medium mb-2 ml-1">
+                                    Select Semester <span className="text-red-500">*</span>
+                                </label>
+                                <div onClick={() => setShowSemesterDropdown(true)}>
+                                    <DropdownButton
+                                        isOpen={showSemesterDropdown}
+                                        onClick={() => { }}
+                                        selectedValue={selectedSemester}
+                                        placeholder="Select Semester"
+                                        icon={<FiCalendar />}
+                                    />
+                                </div>
+
+                                <DropdownList
+                                    items={semesters.map(sem => sem.value)}
+                                    isVisible={showSemesterDropdown}
+                                    onSelect={handleSemesterSelect}
+                                    onClose={() => setShowSemesterDropdown(false)}
+                                    selectedValue={selectedSemester}
+                                    title="Select Semester"
+                                />
+                            </div>
+
                             {/* Counselling Reason */}
-                            <div className="mb-6 md:mb-8">
+                            <div className="mb-6">
                                 <label className="block font-medium mb-2 ml-1">
                                     Select Counselling Request Reason <span className="text-red-500">*</span>
                                 </label>
@@ -593,37 +591,48 @@ const CounsellingRequestToMentor = () => {
                     </div>
 
                     {/* Submit Button */}
-                    <motion.button
-                        onClick={handleSubmit}
-                        whileTap={{ scale: 0.99 }}
-                        className="w-full px-5 py-2 lg:py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
-                        disabled={
-                            !selectedSemester ||
-                            !studentId ||
-                            !selectedReason ||
-                            !counsellingTitle ||
-                            !counsellingDetails ||
-                            submitting ||
-                            (studentId && !studentData)
-                        }
-                    >
-                        {submitting ? (
-                            <>
-                                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Processing...
-                            </>
-                        ) : (
-                            <>
-                                <FiSend className="mr-2" />
-                                Submit Request
-                            </>
+                    <div className="flex justify-between gap-3 mt-3">
+                        {hasContent && (
+                            <motion.button
+                                type="button"
+                                onClick={handleCancel}
+                                whileTap={{ scale: 0.98 }}
+                                className="px-6 py-3 bg-gray-200 text-gray-700 font-medium rounded-lg shadow-md hover:bg-gray-300 transition-all duration-300"
+                            >
+                                Cancel
+                            </motion.button>
                         )}
-                        {/* <FiSend className="mr-2" />
-                        Submit Request */}
-                    </motion.button>
+
+                        <motion.button
+                            onClick={handleSubmit}
+                            whileTap={{ scale: 0.99 }}
+                            className="px-6 py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                            disabled={
+                                !selectedSemester ||
+                                !studentId ||
+                                !selectedReason ||
+                                !counsellingTitle ||
+                                !counsellingDetails ||
+                                submitting ||
+                                (studentId && !studentData)
+                            }
+                        >
+                            {submitting ? (
+                                <>
+                                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                    </svg>
+                                    Processing...
+                                </>
+                            ) : (
+                                <>
+                                    <FiSend className="mr-2" />
+                                    Submit Request
+                                </>
+                            )}
+                        </motion.button>
+                    </div>
                 </motion.div>
 
                 {/* Counselling History Button */}
@@ -639,14 +648,6 @@ const CounsellingRequestToMentor = () => {
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
-
-                        {/* <FiClock className="mr-2" />
-                        View Counselling History
-                        {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
-                            </span>
-                        )} */}
                     </motion.button>
                 </div>
             </div>
@@ -729,7 +730,7 @@ const CounsellingRequestToMentor = () => {
                                         onClick={() => setIsIntroModalOpen(false)}
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
-                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-600 to-teal-500 text-white rounded-lg hover:shadow-lg transition-all duration-300 w-full font-medium"
+                                        className="px-5 py-2.5 bg-gradient-to-r from-teal-700 to-teal-800 text-white rounded-lg hover:shadow-lg transition-all duration-300 w-full font-medium"
                                     >
                                         Got It!
                                     </motion.button>

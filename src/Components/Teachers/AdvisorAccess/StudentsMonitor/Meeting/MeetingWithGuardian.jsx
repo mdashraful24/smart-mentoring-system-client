@@ -403,7 +403,7 @@ const MeetingWithGuardian = () => {
     };
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>Meeting With Guardian | Smart Mentoring System</title>
             </Helmet>
@@ -814,7 +814,7 @@ const MeetingWithGuardian = () => {
                         <div className="overflow-y-auto">
                             <div className="max-h-[600px] overflow-y-auto">
                                 <table className="min-w-full text-sm border border-gray-200">
-                                    <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
+                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
                                             <th className="px-6 py-3">Semester</th>

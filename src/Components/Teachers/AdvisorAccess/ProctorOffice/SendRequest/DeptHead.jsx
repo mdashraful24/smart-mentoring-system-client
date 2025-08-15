@@ -610,7 +610,7 @@ const DeptHead = () => {
                     <div className="overflow-x-auto">
                         <div className="max-h-[500px] overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>

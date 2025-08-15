@@ -102,7 +102,7 @@ const StudentMonitoring = () => {
     }
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>Student Monitoring | Student Monitoring</title>
             </Helmet>
@@ -179,7 +179,7 @@ const StudentMonitoring = () => {
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-1 lg:col-span-1
+                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'registered'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
                                     : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -191,7 +191,7 @@ const StudentMonitoring = () => {
                         {/* Second button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-1 lg:col-span-1
+                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'proctorOffice'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
                                     : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -203,7 +203,7 @@ const StudentMonitoring = () => {
                         {/* Third button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow transition-all duration-300 md:col-span-2 lg:col-span-1
+                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-2 lg:col-span-1
                                 ${activeTab === 'courseTeacher'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
                                     : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -217,8 +217,8 @@ const StudentMonitoring = () => {
                 {/* Main Content */}
                 <div className='grid grid-cols-1 gap-6'>
                     {/* Personal Information */}
-                    <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
-                        <div className="px-5 py-2 border-b border-gray-200 bg-teal-800">
+                    <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                        <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                             <h3 className="font-semibold text-white">
                                 Personal Information
                             </h3>
@@ -394,8 +394,8 @@ const StudentMonitoring = () => {
                     {/* Academic & Financial */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Summery of Academic info */}
-                        <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
-                            <div className="px-5 py-2 border-b border-gray-200 bg-teal-800">
+                        <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                            <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Summery of Academic Info
                                 </h3>
@@ -435,8 +435,8 @@ const StudentMonitoring = () => {
                         </div>
 
                         {/* Summery of Financial Info */}
-                        <div className="bg-white overflow-hidden shadow-sm rounded-lg border border-gray-200">
-                            <div className="px-5 py-2 border-b border-gray-200 bg-teal-800">
+                        <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                            <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Financial Information
                                 </h3>

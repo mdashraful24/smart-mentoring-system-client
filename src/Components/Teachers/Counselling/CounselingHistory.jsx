@@ -157,7 +157,7 @@ const CounselingHistory = () => {
               value={searchText}
               onChange={handleSearchChange}
               placeholder="Search name, ID or semesters..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+              className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
             />
           </div>
         </div>
@@ -165,7 +165,7 @@ const CounselingHistory = () => {
         {/* Table */}
         <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
           <table className="w-full text-sm text-left border border-gray-200">
-            <thead className="bg-teal-800 text-white">
+            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">
               <tr>
                 <th className="px-3 py-3 border">Student Id</th>
                 <th className="px-3 py-3 border">Student Name</th>

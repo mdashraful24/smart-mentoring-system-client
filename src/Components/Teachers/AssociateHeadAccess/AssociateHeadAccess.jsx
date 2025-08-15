@@ -441,7 +441,7 @@ const HeadAccess = () => {
     }
 
     return (
-        <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
                 <title>Associate Head Access | Smart Mentoring System</title>
             </Helmet>
@@ -545,7 +545,7 @@ const HeadAccess = () => {
                             <div className="overflow-x-auto">
                                 <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-teal-800 text-sm text-white text-left font-medium uppercase tracking-wider">
+                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-medium uppercase tracking-wider">
                                             <tr>
                                                 <th className="px-3 py-3">
                                                     <input
@@ -742,7 +742,7 @@ const HeadAccess = () => {
                             <div className="overflow-x-auto">
                                 <div className="max-h-[515px] overflow-y-auto">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-teal-800 text-sm text-white text-left font-medium uppercase tracking-wider">
+                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-medium uppercase tracking-wider">
                                             <tr>
                                                 <th className="px-3 py-3">
                                                     <input

@@ -9,6 +9,7 @@ import useAuth from "../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
+import { Helmet } from "react-helmet-async";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -237,6 +238,10 @@ const NextMeetings = () => {
 
     return (
         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
+            <Helmet>
+                <title>Student Next Meeting | Smart Mentoring System</title>
+            </Helmet>
+
             {/* Form Section */}
             <div className="container mx-auto">
                 <motion.div
@@ -453,7 +458,7 @@ const NextMeetings = () => {
                     <div className="overflow-x-auto">
                         <div className="max-h-[500px] overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200">
-                                <thead className="bg-teal-800 text-white text-left font-semibold uppercase tracking-wider">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>

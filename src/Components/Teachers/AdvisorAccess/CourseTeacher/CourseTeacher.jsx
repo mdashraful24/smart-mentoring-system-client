@@ -6,6 +6,7 @@ import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
+import { Helmet } from "react-helmet-async";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -355,6 +356,10 @@ const CourseTeacher = () => {
 
     return (
         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
+            <Helmet>
+                <title>Requests From Course Teacher | Smart Mentoring System</title>
+            </Helmet>
+
             <div className="container mx-auto">
                 {/* Error */}
                 {error && (

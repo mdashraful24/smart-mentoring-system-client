@@ -240,7 +240,7 @@ const AnnouncementsList = () => {
     };
 
     return (
-        <div className='pt-20 pb-8 bg-gray-50 min-h-screen'>
+        <div className='pt-20 pb-8 min-h-screen'>
             <Helmet>
                 <title>List of Announcement | Smart Mentoring System</title>
             </Helmet>
@@ -249,7 +249,7 @@ const AnnouncementsList = () => {
                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-teal-600 rounded-full"></div>
+                            <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                             <h3 className="text-xl font-bold">
                                 List of Your Announcements
                             </h3>
@@ -400,7 +400,7 @@ const AnnouncementsList = () => {
                     ) : (
                         <div className="max-h-[500px] md:max-h-[560px] lg:max-h-[700px] overflow-y-auto">
                             <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-teal-800 text-sm text-left text-white font-medium uppercase tracking-wider">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Title</th>
