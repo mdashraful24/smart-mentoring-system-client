@@ -55,14 +55,14 @@ const Navbar = () => {
           {!user ? (
             <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
           ) : (
-              <a
-                href={user.role !== "teacher" ? "/dashboard" : "/"}
-                className="text-xl font-semibold hover:text-teal-300 transition-colors"
-              >
-                <span className="hidden md:inline">Smart Monitoring System</span> 
-              </a>
+            <a
+              href={user.role !== "teacher" ? "/dashboard" : "/"}
+              className="text-xl font-semibold hover:text-teal-300 transition-colors"
+            >
+              <span className="hidden md:inline">Smart Monitoring System</span>
+            </a>
           )}
-          {/* <p className="block md:hidden md:text-xl font-semibold">SMS</p> */}
+          {!user && <p className="block md:hidden md:text-xl font-semibold">SMS</p>}
         </div>
 
         {/* Right Contents */}
