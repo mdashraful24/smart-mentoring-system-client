@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { AuthContext } from '../../../../../Providers/AuthProviders';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import CustomSelect from '../../CustomSelect/CustomSelect';
-import departmentData from '../../../../../../public/departments.json';
+import departmentData from '../../../../../data/departments.json';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiUpload } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt, FaUser, FaChalkboardTeacher } from 'react-icons/fa';
 import { MdMapsHomeWork, MdOutlineWorkHistory } from 'react-icons/md';
