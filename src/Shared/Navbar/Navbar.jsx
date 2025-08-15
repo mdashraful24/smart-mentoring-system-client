@@ -39,7 +39,7 @@ const Navbar = () => {
     <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
       <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
-        <div className="flex items-center gap-1.5 md:gap-3">
+        <div className="flex items-center md:gap-3">
           {/* Only show menu button when user is logged in */}
           {user && (
             <button
@@ -55,14 +55,14 @@ const Navbar = () => {
           {!user ? (
             <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
           ) : (
-            <a
-              href="/dashboard"
-              className="text-xl font-semibold hover:text-teal-300 transition-colors"
-            >
-              <span className="hidden md:inline">Smart Monitoring System</span>
-            </a>
+              <a
+                href={user.role !== "teacher" ? "/dashboard" : "/"}
+                className="text-xl font-semibold hover:text-teal-300 transition-colors"
+              >
+                <span className="hidden md:inline">Smart Monitoring System</span> 
+              </a>
           )}
-          <p className="block md:hidden md:text-xl font-semibold">SMS</p>
+          {/* <p className="block md:hidden md:text-xl font-semibold">SMS</p> */}
         </div>
 
         {/* Right Contents */}
