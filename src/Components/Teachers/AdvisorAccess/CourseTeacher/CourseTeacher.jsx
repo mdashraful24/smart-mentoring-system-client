@@ -123,10 +123,11 @@ const showAlert = {
     }
 };
 
-// Generate semester options
+// Generate Automatically Semester
 const generateSemesters = () => {
     const currentYear = new Date().getFullYear();
     const currentMonth = new Date().getMonth();
+    const START_YEAR = 2008;
     const seasons = ['Spring', 'Summer', 'Fall'];
 
     // Determine current season
@@ -141,18 +142,24 @@ const generateSemesters = () => {
 
     const semesters = [];
 
-    // Generate for current year and next year
-    for (let year = currentYear; year <= currentYear + 1; year++) {
-        for (let season of seasons) {
+    for (let year = currentYear + 0; year >= START_YEAR; year--) {
+        let seasonsForYear = [...seasons].reverse(); // Fall first
+
+        for (let season of seasonsForYear) {
+            let isCurrent = year === currentYear && season === currentSeason;
+
+            // Only include up to current year + 1
+            if (year > currentYear + 1) continue;
+
             semesters.push({
                 value: `${season} ${year}`,
                 label: `${season} ${year}`,
-                isCurrent: year === currentYear && season === currentSeason
+                isCurrent
             });
         }
     }
 
-    return semesters.reverse();
+    return semesters;
 };
 
 const CourseTeacher = () => {
@@ -472,7 +479,7 @@ const CourseTeacher = () => {
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, x: 10 }}
                                             transition={{ duration: 0.2, ease: "easeOut" }}
-                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-56 overflow-auto">
+                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-48 overflow-auto">
                                             {semesters.length > 0 ? (
                                                 semesters.map((semester) => (
                                                     <div
@@ -539,7 +546,7 @@ const CourseTeacher = () => {
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, x: 10 }}
                                             transition={{ duration: 0.2, ease: "easeOut" }}
-                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-56 overflow-auto">
+                                            className="absolute z-10 bottom-full mb-1 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-60 overflow-auto">
                                             {teachers.length > 0 ? (
                                                 teachers.map((teacher) => (
                                                     <div
