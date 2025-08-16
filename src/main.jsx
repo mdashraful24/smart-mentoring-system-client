@@ -11,7 +11,7 @@ import { Toaster } from "react-hot-toast";
 const queryClient = new QueryClient();
 
 createRoot(document.getElementById("root")).render(
-  <div className="bg-gray-100 min-h-screen font-lora">
+  <div className="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen font-lora">
     <StrictMode>
       <HelmetProvider>
         <QueryClientProvider client={queryClient}>
