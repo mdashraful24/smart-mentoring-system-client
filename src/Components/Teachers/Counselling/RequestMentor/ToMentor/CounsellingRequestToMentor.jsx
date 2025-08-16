@@ -10,6 +10,7 @@ import DropdownList from "../../DropdownList";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import toast from "react-hot-toast";
 import { FaTimesCircle } from "react-icons/fa";
+import useDataFetch from "../../../../../Hooks/useDataFetch";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -172,6 +173,7 @@ const CounsellingRequestToMentor = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user } = useContext(AuthContext);
+    const { pendingRequest } = useDataFetch();
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
@@ -648,6 +650,11 @@ const CounsellingRequestToMentor = () => {
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
+                        {pendingRequest > 0 && (
+                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                {pendingRequest > 9 ? "9+" : pendingRequest}
+                            </span>
+                        )}
                     </motion.button>
                 </div>
             </div>
