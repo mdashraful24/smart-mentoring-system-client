@@ -462,7 +462,7 @@ const HeadAccess = () => {
                 <div className="flex flex-col">
                     <div className="flex flex-col lg:flex-row gap-6 px-3 lg:px-4">
                         {/* Teachers Table */}
-                        <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
+                        <div className="flex-1 bg-white p-4 rounded-lg customized-shadow">
                             <div className="flex flex-1">
                                 <div className="hidden md:block bg-blue-100 text-blue-800 px-4 py-1 rounded-full text-center text-sm font-medium mb-4">
                                     <span className="font-semibold">Department:</span> {userDepartment}
@@ -477,7 +477,7 @@ const HeadAccess = () => {
                                         selectedStudents.length === 0
                                     }
                                     className={`w-full md:w-auto btn btn-md ${selectedTeachers.length > 0 && selectedStudents.length > 0
-                                        ? 'bg-blue-800 hover:bg-blue-700'
+                                        ? 'bg-blue-800 hover:bg-blue-700 hover:shadow-md'
                                         : 'bg-gray-400 cursor-not-allowed'
                                         } text-white flex items-center transition-colors`}
                                 >
@@ -489,7 +489,7 @@ const HeadAccess = () => {
                                 </button> */}
                             </div>
 
-                            <div className="flex justify-center gap-4 capitalize my-3">
+                            <div className="flex justify-center gap-4 font-medium capitalize my-3">
                                 {selectedTeachers.length > 0 && (
                                     <span className="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm">
                                         <span className="font-bold">{selectedTeachers.length}</span> teacher selected
@@ -512,12 +512,12 @@ const HeadAccess = () => {
                                     <h3>Total Available Teachers:</h3>
                                     <span>{unassignedTeachersCount}</span>
                                 </div>
-                                <div className="relative w-full md:w-auto">
-                                    <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
+                                <div className="relative w-full md:w-auto shadow-md">
+                                    <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                     <input
                                         type="text"
                                         placeholder="Search by ID or name..."
-                                        className="pl-3 py-2 border border-gray-500 rounded-md w-full md:w-64 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                                        className="pl-10 py-2 border border-gray-500 rounded-md w-full md:w-64 placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
                                         value={teacherSearch}
                                         onChange={(e) => setTeacherSearch(e.target.value)}
                                         disabled={totalAvailableTeachers === 0}
@@ -589,7 +589,7 @@ const HeadAccess = () => {
                         </div>
 
                         {/* Students Table */}
-                        <div className="flex-1 bg-white p-4 rounded-lg shadow-sm">
+                        <div className="flex-1 bg-white p-4 rounded-lg customized-shadow">
                             <h3 className="text-lg font-bold mb-3 flex items-center gap-2">
                                 <FaUserGraduate /> Available Students:
                                 <span>{totalAvailableStudents}</span>
@@ -597,21 +597,21 @@ const HeadAccess = () => {
 
                             {/* Stats Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
-                                <div className="flex items-center gap-2 bg-blue-100 p-2 rounded-lg border border-blue-100">
+                                <div className="flex items-center gap-2 bg-blue-100 p-2 rounded-md shadow-md border border-blue-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUsers />
                                         <h4 className="font-medium">Total Assigned Teachers:</h4>
                                     </div>
                                     <p className="font-bold">{stats.assignedTeachersCount || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-green-100 p-2 rounded-lg border border-green-100">
+                                <div className="flex items-center gap-2 bg-green-100 p-2 rounded-md shadow-md border border-green-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUserCheck />
                                         <h4 className="font-medium">Total Mentoring Students:</h4>
                                     </div>
                                     <p className="font-bold">{totalMentorsAssigned || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-purple-100 p-2 rounded-lg border border-purple-100">
+                                <div className="flex items-center gap-2 bg-purple-100 p-2 rounded-md shadow-md border border-purple-100">
                                     <div className="flex items-center gap-1.5">
                                         <GiGraduateCap />
                                         <h3 className="hidden md:block font-medium">Total Pass Out/Completed:</h3>
@@ -631,7 +631,7 @@ const HeadAccess = () => {
                                     {/* Semester Selector Button */}
                                     <button
                                         onClick={() => setShowSemesterModal(true)}
-                                        className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                        className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors shadow-md"
                                         disabled={totalAvailableStudents === 0}
                                     >
                                         <span className="truncate font-medium">{selectedSemester}</span>
@@ -641,12 +641,12 @@ const HeadAccess = () => {
                                     </button>
 
                                     {/* Search Input */}
-                                    <div className="relative w-full md:w-80">
-                                        <FaSearch className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
+                                    <div className="relative w-full md:w-80 shadow-md">
+                                        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                         <input
                                             type="text"
                                             placeholder="Search by ID, name or semester..."
-                                            className="pl-3 py-2 border border-gray-500 rounded-md w-full placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
+                                            className="pl-10 py-2 border border-gray-500 rounded-md w-full placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600"
                                             value={studentSearch}
                                             onChange={(e) => setStudentSearch(e.target.value)}
                                             disabled={totalAvailableStudents === 0}
