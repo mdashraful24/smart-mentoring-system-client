@@ -11,7 +11,6 @@ import toast from "react-hot-toast";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
-  const [showInitialNotification, setShowInitialNotification] = useState(false);
   const { user, logOut } = useContext(AuthContext);
   const { profileImage, isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest } = useDataFetch();
   const navigate = useNavigate();
@@ -71,28 +70,6 @@ const Navbar = () => {
   const totalNotifications = filteredQuickLinks.reduce((total, link) => {
     return total + (link.count || 0);
   }, 0);
-
-  // Show notification alert on login if there are unread notifications
-  useEffect(() => {
-    if (user && !showInitialNotification && totalNotifications > 0) {
-      toast(
-        t => (
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2 font-medium italic">
-              <Bell className="text-teal-600 font-bold" />
-              <span>You have some unread notifications.</span>
-            </div>
-          </div>
-        )
-      );
-      setShowInitialNotification(true);
-    }
-
-    // Reset when user logs out
-    if (!user) {
-      setShowInitialNotification(false);
-    }
-  }, [user, totalNotifications, showInitialNotification, filteredQuickLinks]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
