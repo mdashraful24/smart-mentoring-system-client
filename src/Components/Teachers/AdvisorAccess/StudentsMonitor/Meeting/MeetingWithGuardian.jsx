@@ -159,58 +159,6 @@ const MeetingWithGuardian = () => {
         }));
     };
 
-    // Handle file download
-    const handleDownloadFile = async (meetingId, fileName) => {
-        try {
-            const response = await axiosSecure.get(
-                `/guardian-meetings/${meetingId}/file`,
-                {
-                    responseType: 'blob'
-                }
-            );
-
-            const blob = new Blob([response.data], {
-                type: response.headers['content-type']
-            });
-
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName || 'meeting_attachment';
-            document.body.appendChild(a);
-            a.click();
-
-            window.URL.revokeObjectURL(url);
-            document.body.removeChild(a);
-        } catch (error) {
-            console.error('Error downloading file:', error);
-            Swal.fire({
-                title: 'Download Failed!',
-                text: 'Could not download the file. Please try again later.',
-                icon: 'error',
-                iconColor: '#d33',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK',
-                backdrop: `
-                        url("/images/confetti-teal.svg")
-                        rgba(248,113,113,0.1)
-                        no-repeat
-                        center top
-                    `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-600',
-                    htmlContainer: 'text-base',
-                    confirmButton: `
-                                bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                                shadow-md hover:shadow-lg transition-all duration-300
-                            `,
-                }
-            });
-        }
-    };
-
     // Form submission handler
     const onSubmit = async (data) => {
         setIsSubmitting(true);
@@ -868,7 +816,7 @@ const MeetingWithGuardian = () => {
                                                                         </div>
                                                                         <div>
                                                                             <div>
-                                                                                <h4 className="font-bold text-teal-800 mb-1">Full Remarks:</h4>
+                                                                                <h4 className="font-bold text-teal-800 mb-1">Remarks:</h4>
                                                                                 <p className="text-gray-700 whitespace-pre-line">
                                                                                     {meeting.remarks || 'No remarks provided'}
                                                                                 </p>
