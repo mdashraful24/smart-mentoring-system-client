@@ -209,7 +209,9 @@ const useDataFetch = () => {
 
 
     // NOT SHOW STATS
-    // Sum up all unread counts from all conversations (existing code - DO NOT REMOVE!)
+
+    // Unread Notification
+    // Sum up all unread counts from all conversations
     const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
         queryKey: ['unreadMessages', user?.email],
         queryFn: async () => {
@@ -229,9 +231,29 @@ const useDataFetch = () => {
         },
         enabled: !!user?.email,
     });
-
     // Calculate total unread message count for the logged-in user
     const totalUnreadMessagesCount = unreadMessages ? unreadMessages.length : 0;
+
+    // Fetch pending request to/from mentor for the logged-in user only
+    const { data: pendingRequestsCount, isLoading: pendingRequestsLoading, error: pendingRequestsError, isError: pendingRequestsIsError } = useQuery({
+        queryKey: ['pendingRequests', user?.email, user?.user_id],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/requests-to-mentor/${user?.email}`);
+            const allRequests = res.data;
+
+            const filtered = allRequests.filter((request) => {
+                const isRequesterMatch =
+                    request.requester_id === user?.user_id ||
+                    request.requester_email === user?.email;
+
+                return isRequesterMatch && request.status === 'pending';
+            });
+
+            return filtered.length;
+        },
+        enabled: !!user?.email && !!user?.user_id,
+    });
+
 
     // Last month's sent messages count (Open discussion)
     const { data: lastMonthSentMessagesCount, isLoading: sentMessagesLoading } = useQuery({
@@ -355,8 +377,12 @@ const useDataFetch = () => {
         lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
 
         // NOT SHOW STATS
+
+        // Unread
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
+        pendingRequest: pendingRequestsCount || 0,
+
         lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
         lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
         lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
@@ -366,13 +392,18 @@ const useDataFetch = () => {
         isLoading: unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
-            sentCounselingLoading || receivedCounselingLoading || requestsLoading || mentorResponsesLoading,
+            sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
+            mentorResponsesLoading || pendingRequestsLoading,
+
         error: unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
-            guardianMeetingsError || requestsError || mentorResponsesError,
+            guardianMeetingsError || requestsError || mentorResponsesError ||
+            pendingRequestsError,
+
         isError: unreadIsError || unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
-            guardianMeetingsIsError || requestsIsError || mentorResponsesIsError,
+            guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
+            pendingRequestsIsError,
     };
 };
 
