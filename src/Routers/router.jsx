@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../Layouts/MainLayout";
 import Login from "../Pages/Login";
 import Register from "../Pages/Register";
+import ResetPassword from "../Pages/ResetPassword";
 import PrivateRoute from "./PrivateRoute";
 import AuthProvider from "../Providers/AuthProviders";
 import DemoForm from "../WorkNeeds/DemoForm";
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
       {
         path: "register",
         element: <RegisterRoute><Register /></RegisterRoute>
+      },
+      {
+        path: "reset-password",
+        element: <ResetPassword />
       },
       {
         path: "userInfoForm",

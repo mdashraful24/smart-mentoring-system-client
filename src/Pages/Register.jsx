@@ -369,8 +369,8 @@ const Register = () => {
   }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex flex-col justify-center items-center bg-gray-100 px-3 pt-[4.8rem] lg:pt-20 pb-4">
-      <div className="w-full max-w-3xl p-5 md:p-7 shadow-md rounded-lg bg-white">
+    <div className="flex justify-center items-center md:min-h-screen px-3 pt-20 md:pt-0 pb-4">
+      <div className="w-full max-w-3xl p-5 md:p-7 customized-shadow rounded-lg bg-white">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
         </div>
