@@ -41,7 +41,7 @@ const GradientCard = ({ children, className = '' }) => (
 
 // Section Header Component
 const SectionHeader = ({ title, icon }) => (
-    <div className="px-6 py-2 bg-gradient-to-r from-teal-800 to-teal-600">
+    <div className="px-6 py-2 bg-gradient-to-b from-teal-900 to-gray-950">
         <div className="flex items-center">
             <span className="text-white mr-3">{icon}</span>
             <h3 className="text-lg font-semibold text-white">{title}</h3>
