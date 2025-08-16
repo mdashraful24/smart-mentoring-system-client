@@ -1,10 +1,10 @@
 import { NavLink } from "react-router-dom";
-import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaSignOutAlt, FaUser, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaLock, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
+// import useDataFetch from "../Hooks/useDataFetch";
+import { FaSignInAlt, FaSignOutAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
-    const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
+    // const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
 
     const isTeacher = user?.role === 'teacher';
     const isStudent = user?.role === 'student';
@@ -97,11 +97,11 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                 }
                             >
                                 <FaFileAlt /> Counselling Reports
-                                {unreadMessageCount > 0 && (
+                                {/* {unreadMessageCount > 0 && (
                                     <span className="absolute -top-0 left-[12.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                                         {unreadMessageCount}
                                     </span>
-                                )}
+                                )} */}
                             </NavLink>
                         </li>
                     )}
@@ -151,11 +151,11 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     }
                                 >
                                     <FaHeadset /> Course Counselling
-                                    {unreadMessageCount > 0 && (
+                                    {/* {unreadMessageCount > 0 && (
                                         <span className="absolute -top-0 left-[12rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
                                             {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
                                         </span>
-                                    )}
+                                    )} */}
                                 </NavLink>
                             </li>
                             <li>
@@ -193,11 +193,11 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             }
                         >
                             <FaComments /> Open Discussion
-                            {totalUnreadMessagesCount > 0 && (
+                            {/* {totalUnreadMessagesCount > 0 && (
                                 <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
                                     {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
                                 </span>
-                            )}
+                            )} */}
                         </NavLink>
                     </li>
 

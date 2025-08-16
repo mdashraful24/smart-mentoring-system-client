@@ -64,11 +64,11 @@ const useDataFetch = () => {
         queryFn: async () => {
             const res = await axiosSecure.get('/users');
             const filtered = res.data.filter(
-                (u) => u.mentor_email === user?.email || u.mentor_id === user?.id
+                (u) => u.mentor_email === user?.email || u.mentor_id === user?.user_id //user to user_id
             );
             return filtered.length;
         },
-        enabled: !!user?.email && !!user?.id,
+        enabled: !!user?.email && !!user?.user_id //user to user_id
     });
 
     // Total Counselling

@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { X, Menu, Bell } from "react-feather";
-import { FaCalendarAlt, FaBook, FaHandshake, FaComments } from "react-icons/fa";
+import { FaCalendarAlt, FaHandshake, FaComments } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
@@ -11,6 +11,7 @@ import toast from "react-hot-toast";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [showInitialNotification, setShowInitialNotification] = useState(false);
   const { user, logOut } = useContext(AuthContext);
   const { profileImage, isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest } = useDataFetch();
   const navigate = useNavigate();
@@ -71,6 +72,28 @@ const Navbar = () => {
     return total + (link.count || 0);
   }, 0);
 
+  // Show notification alert on login if there are unread notifications
+  useEffect(() => {
+    if (user && !showInitialNotification && totalNotifications > 0) {
+      toast(
+        t => (
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2 font-medium italic">
+              <Bell className="text-teal-600 font-bold" />
+              <span>You have some unread notifications.</span>
+            </div>
+          </div>
+        )
+      );
+      setShowInitialNotification(true);
+    }
+
+    // Reset when user logs out
+    if (!user) {
+      setShowInitialNotification(false);
+    }
+  }, [user, totalNotifications, showInitialNotification, filteredQuickLinks]);
+
   // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -119,7 +142,7 @@ const Navbar = () => {
           {user && (
             <button
               onClick={() => setIsOpen(true)}
-              className="text-white focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5"
+              className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
               aria-label="Open menu"
               aria-expanded={isOpen}
             >
@@ -276,7 +299,7 @@ const Navbar = () => {
             <p className="text-lg font-semibold">Smart Mentoring System</p>
             <button
               onClick={closeMenu}
-              className="text-white focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-1"
+              className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
               aria-label="Close menu"
             >
               <X size={24} />
