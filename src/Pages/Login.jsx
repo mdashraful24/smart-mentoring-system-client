@@ -84,7 +84,7 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center bg-gray-100 px-3 pt-[4.8rem] lg:pt-20 pb-4">
+    <div className="flex justify-center items-center px-3 pt-[4.8rem] lg:pt-20 pb-4">
       <div className="bg-white p-5 md:p-7 rounded-lg shadow-md w-full md:w-96">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
@@ -108,8 +108,8 @@ const Login = () => {
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${recoveryEmail ?
-                    '-top-2 text-sm text-teal-600' :
-                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-600'
+                    '-top-2 text-sm text-teal-700' :
+                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-700'
                   }`}
               >
                 Enter your registered email
@@ -159,8 +159,8 @@ const Login = () => {
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${employeeId ?
-                    '-top-2 text-sm text-teal-600' :
-                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-600'
+                    '-top-2 text-sm text-teal-700' :
+                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-700'
                   }`}
               >
                 Employee or Student ID
@@ -189,8 +189,8 @@ const Login = () => {
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${email ?
-                    '-top-2 text-sm text-teal-600' :
-                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-600'
+                    '-top-2 text-sm text-teal-700' :
+                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-700'
                   }`}
               >
                 Email
@@ -219,8 +219,8 @@ const Login = () => {
               <label
                 className={`absolute left-0 transition-all duration-300 pointer-events-none
                   ${password ?
-                    '-top-2 text-sm text-teal-600' :
-                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-600'
+                    '-top-2 text-sm text-teal-700' :
+                    'top-4 text-gray-500 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-700'
                   }`}
               >
                 Password
@@ -261,7 +261,7 @@ const Login = () => {
             </div>
 
             <button
-              className={`w-full font-bold py-1.5 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-600 hover:bg-teal-700 hover:shadow-lg'
+              className={`w-full font-bold py-1.5 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-800 hover:bg-teal-700 hover:shadow-lg'
                 } text-white`}
               type="submit"
               disabled={loading}

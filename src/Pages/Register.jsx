@@ -716,7 +716,7 @@ const Register = () => {
               disabled={!isFormValid || loading}
               className={`w-full font-bold py-2 rounded transition-colors flex justify-center items-center gap-2
       ${isFormValid ?
-                  "text-white bg-teal-700 hover:bg-teal-800 hover:shadow-lg cursor-pointer" :
+                  "text-white bg-teal-800 hover:bg-teal-700 hover:shadow-lg cursor-pointer" :
                   "text-gray-100 bg-gray-300 cursor-not-allowed"
                 }`}
             >
