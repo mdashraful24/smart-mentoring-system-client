@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
-import { FaLock, FaCheck } from "react-icons/fa";
+import { FaLock, FaCheck, FaTimes, FaArrowLeft } from "react-icons/fa";
 import toast from "react-hot-toast";
 import useAxiosPublic from "../Hooks/useAxiosPublic";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
@@ -14,23 +14,52 @@ const ResetPassword = () => {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [tokenValid, setTokenValid] = useState(null); // null = checking, true = valid, false = invalid
+    const [passwordError, setPasswordError] = useState("");
 
-    // Update the handleSubmit function:
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (!password || !confirmPassword) {
-            toast.error("Please fill in all fields");
+    // Check token validity on component mount
+    useEffect(() => {
+        if (!token) {
+            setTokenValid(false);
             return;
         }
 
-        if (password !== confirmPassword) {
-            toast.error("Passwords don't match");
+        const checkToken = async () => {
+            try {
+                setLoading(true);
+                const response = await axiosPublic.post("/validate-reset-token", { token });
+                setTokenValid(response.data.success);
+            } catch (err) {
+                console.error("Token validation error:", err);
+                setTokenValid(false);
+                toast.error("Failed to verify reset link. Please try again.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        checkToken();
+    }, [token, axiosPublic]);
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        // Reset previous errors
+        setPasswordError("");
+
+        // Validate inputs
+        if (!password || !confirmPassword) {
+            setPasswordError("Please fill in all fields");
             return;
         }
 
         if (password.length < 6) {
-            toast.error("Password must be at least 6 characters");
+            setPasswordError("Password must be at least 6 characters");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            setPasswordError("Passwords don't match");
             return;
         }
 
@@ -46,27 +75,54 @@ const ResetPassword = () => {
                 toast.success("Password reset successfully!");
                 setSuccess(true);
                 setTimeout(() => navigate("/login"), 2000);
+            } else {
+                setPasswordError(response.data.error || "Failed to reset password");
             }
         } catch (err) {
             console.error("Reset password error:", err);
-            const errorMsg = err.response?.data?.error || "Failed to reset password";
-            toast.error(errorMsg);
+            const errorMsg = err.response?.data?.error || "Failed to reset password. Please try again.";
+            setPasswordError(errorMsg);
         } finally {
             setLoading(false);
         }
     };
 
-    if (!token) {
+    if (tokenValid === null) {
+        // Still checking token validity
         return (
             <div className="flex justify-center items-center min-h-screen px-3">
-                <div className="bg-white p-5 md:p-7 rounded-lg customized-shadow w-full max-w-md">
-                    <h2 className="text-2xl font-bold text-red-600 mb-2">Invalid Token</h2>
-                    <p>The password reset link is invalid or has expired.</p>
+                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+                    <div className="flex justify-center mb-6">
+                        <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
+                    </div>
+                    <div className="animate-pulse flex flex-col items-center">
+                        <div className="h-4 w-48 bg-gray-200 rounded mb-4"></div>
+                        <div className="h-3 w-64 bg-gray-200 rounded"></div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    if (!token || tokenValid === false) {
+        return (
+            <div className="flex justify-center items-center min-h-screen px-3">
+                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+                    <div className="flex justify-center mb-6">
+                        <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
+                    </div>
+                    <div className="flex justify-center mb-4">
+                        <div className="bg-red-100 p-3 rounded-full shadow-md">
+                            <FaTimes className="text-red-600 text-2xl md:text-3xl" />
+                        </div>
+                    </div>
+                    <h2 className="text-xl md:text-2xl font-bold text-red-600 mb-2">Invalid or Expired Link</h2>
+                    <p className="mb-6 text-sm md:text-base">This password reset link is invalid or has expired.</p>
                     <button
                         onClick={() => navigate("/login")}
-                        className="mt-4 bg-teal-800 text-white py-2 px-3 rounded hover:bg-teal-700"
+                        className="w-full bg-gradient-to-t from-teal-700 to-teal-950 text-white font-medium py-2 px-4 rounded-md transition duration-300 flex items-center justify-center gap-2"
                     >
-                        Request New Link
+                        <FaArrowLeft /> Please request again
                     </button>
                 </div>
             </div>
@@ -76,16 +132,19 @@ const ResetPassword = () => {
     if (success) {
         return (
             <div className="flex justify-center items-center min-h-screen px-3">
-                <div className="bg-white p-5 md:p-7 rounded-lg customized-shadow w-full max-w-md text-center">
+                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+                    <div className="flex justify-center mb-6">
+                        <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
+                    </div>
                     <div className="flex justify-center mb-4">
                         <div className="bg-green-100 p-3 rounded-full shadow-md">
-                            <FaCheck className="text-green-600 text-3xl" />
+                            <FaCheck className="text-green-600 text-2xl md:text-3xl" />
                         </div>
                     </div>
-                    <h2 className="text-2xl font-bold text-green-600 mb-2">Success!</h2>
-                    <div className="text-sm md:text-base space-y-1">
-                        <p>Your password has been reset successfully.</p>
-                        <p>You will be redirected to the login page shortly...</p>
+                    <h2 className="text-xl md:text-2xl font-bold text-green-600 mb-2">Password Reset Successful!</h2>
+                    <p className="mb-3 text-sm md:text-base">You can now login with your new password.</p>
+                    <div className="animate-pulse text-sm">
+                        Redirecting to login page...
                     </div>
                 </div>
             </div>
@@ -93,7 +152,7 @@ const ResetPassword = () => {
     }
 
     return (
-        <div className="flex justify-center items-center md:min-h-screen px-3 pt-32 md:pt-0 pb-4">
+        <div className="flex justify-center items-center min-h-screen px-3 bg-gray-50">
             <div className="bg-white p-5 md:p-7 rounded-lg customized-shadow w-full max-w-md">
                 <div className="flex justify-center">
                     <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
@@ -153,4 +212,3 @@ const ResetPassword = () => {
 };
 
 export default ResetPassword;
-

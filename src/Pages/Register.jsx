@@ -1,6 +1,7 @@
 import { useContext, useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash, FaCheck, FaUser, FaEnvelope, FaPhone, FaIdCard } from "react-icons/fa";
+import { GiCheckMark } from "react-icons/gi";
 import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
@@ -79,7 +80,7 @@ const Register = () => {
   const roleOptions = [
     { value: "student", label: "Student" },
     { value: "teacher", label: "Teacher" },
-    { value: "admin", label: "Admin" },
+    // { value: "admin", label: "Admin" },
   ];
 
   // Password requirement sequences
@@ -199,7 +200,7 @@ const Register = () => {
 
     if (allMet) {
       return (
-        <div className="mt-2 text-sm font-serif text-green-600 flex items-center">
+        <div className="mt-2 text-sm text-green-700 font-medium flex items-center">
           <FaCheck className="mr-1" />
           Password meets all requirements
         </div>
@@ -208,7 +209,7 @@ const Register = () => {
 
     if (isPasswordFocused && !passwordRequirements.hasValue) {
       return (
-        <div className="mt-2 text-sm text-teal-900 flex items-center">
+        <div className="mt-2 text-sm text-blue-700 font-medium flex items-center">
           {requirementSequence[0]?.message || 'Start typing your password'}
         </div>
       );
@@ -223,7 +224,7 @@ const Register = () => {
     }
 
     return (
-      <div className="mt-2 text-sm text-gray-700 flex items-center">
+      <div className="mt-2 text-sm text-blue-700 font-medium flex items-center">
         {currentRequirement?.message || ''}
       </div>
     );
@@ -561,6 +562,48 @@ const Register = () => {
                   className="flex items-center border-b-2 border-teal-800 py-2 cursor-pointer"
                 >
                   <span className="flex-grow capitalize">{role || "Select Role"}</span>
+                  <IoIosArrowDown className={`text-xl transition-transform duration-200 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
+                </div>
+                {isRoleDropdownOpen && (
+                  <ul className="absolute z-10 w-full mt-1 bg-white border border-teal-800 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    {roleOptions.map((option) => (
+                      <li
+                        key={option.value}
+                        onClick={() => {
+                          setRole(option.value);
+                          setIsRoleDropdownOpen(false);
+                          setRoleError("");
+                        }}
+                        className={`px-4 py-2 text-black hover:bg-teal-800 hover:text-white cursor-pointer flex justify-between items-center ${role === option.value ? 'bg-teal-100' : ''
+                          }`}
+                      >
+                        <span className="capitalize">{option.label}</span>
+                        {role === option.value && (
+                          <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                            <GiCheckMark className="h-4 w-4 text-teal-600" />
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+              {roleError && (
+                <p className="text-red-500 text-sm mt-1">{roleError}</p>
+              )}
+            </div>
+
+            {/* <div className="form-control">
+              <label htmlFor="role" className="block text-sm font-medium">
+                Role <span className="text-red-600">*</span>
+              </label>
+              <div className="relative">
+                <div
+                  id="role"
+                  onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
+                  className="flex items-center border-b-2 border-teal-800 py-2 cursor-pointer"
+                >
+                  <span className="flex-grow capitalize">{role || "Select Role"}</span>
                   <IoIosArrowDown className="text-xl" />
                 </div>
                 {isRoleDropdownOpen && (
@@ -584,7 +627,7 @@ const Register = () => {
               {roleError && (
                 <p className="text-red-500 text-sm mt-1">{roleError}</p>
               )}
-            </div>
+            </div> */}
 
             {/* Profile Picture */}
             {/* Medium and large devices */}
@@ -668,7 +711,9 @@ const Register = () => {
                   {showPassword ? <FaEyeSlash /> : <FaEye />}
                 </button>
               </div>
-              {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
+              <span className="italic">
+                {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
+              </span>
               {passwordError && (
                 <p className="text-sm text-red-500 mt-1">{passwordError}</p>
               )}
