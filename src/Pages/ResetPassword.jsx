@@ -4,6 +4,7 @@ import { FaLock, FaCheck, FaTimes, FaArrowLeft } from "react-icons/fa";
 import toast from "react-hot-toast";
 import useAxiosPublic from "../Hooks/useAxiosPublic";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
+import Swal from "sweetalert2";
 
 const ResetPassword = () => {
     const axiosPublic = useAxiosPublic();
@@ -41,6 +42,38 @@ const ResetPassword = () => {
         checkToken();
     }, [token, axiosPublic]);
 
+    const showLoadingSwal = () => {
+        return Swal.fire({
+            title: '<span id="deleting-text" class="text-xl font-bold text-[#0d9488]">Resetting Password<span class="dot-animate inline-block w-[1.5ch] text-[#0d9488] text-left">.</span></span>',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            backdrop: `
+                    url("/images/confetti-teal.svg")
+                    rgba(16,185,129,0.1)
+                    no-repeat
+                    center top
+                `,
+            customClass: {
+                popup: 'rounded-lg shadow-xl border border-white/30 md:max-w-xs',
+            },
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                const interval = setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+                Swal.interval = interval;
+            },
+            willClose: () => {
+                if (Swal.interval) {
+                    clearInterval(Swal.interval);
+                }
+            }
+        });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -64,6 +97,7 @@ const ResetPassword = () => {
         }
 
         setLoading(true);
+        const loadingSwal = showLoadingSwal();
 
         try {
             const response = await axiosPublic.post("/reset-password", {
@@ -72,13 +106,16 @@ const ResetPassword = () => {
             });
 
             if (response.data.success) {
+                await loadingSwal.close();
                 toast.success("Password reset successfully!");
                 setSuccess(true);
                 setTimeout(() => navigate("/login"), 2000);
             } else {
+                await loadingSwal.close();
                 setPasswordError(response.data.error || "Failed to reset password");
             }
         } catch (err) {
+            await loadingSwal.close();
             console.error("Reset password error:", err);
             const errorMsg = err.response?.data?.error || "Failed to reset password. Please try again.";
             setPasswordError(errorMsg);
@@ -196,6 +233,12 @@ const ResetPassword = () => {
                             <FaLock className="absolute right-3 top-3 text-gray-600" />
                         </div>
                     </div>
+
+                    {passwordError && (
+                        <div className="mb-4 text-red-600 text-sm text-center">
+                            {passwordError}
+                        </div>
+                    )}
 
                     <button
                         type="submit"
