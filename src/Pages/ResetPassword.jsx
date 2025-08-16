@@ -63,7 +63,7 @@ const ResetPassword = () => {
                     <h2 className="text-2xl font-bold text-red-600 mb-2">Invalid Token</h2>
                     <p>The password reset link is invalid or has expired.</p>
                     <button
-                        onClick={() => navigate("/forgot-password")}
+                        onClick={() => navigate("/login")}
                         className="mt-4 bg-teal-800 text-white py-2 px-3 rounded hover:bg-teal-700"
                     >
                         Request New Link
