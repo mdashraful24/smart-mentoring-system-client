@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate, FaCalendarAlt, FaBook, FaQuestionCircle, FaBolt, FaArrowRight } from "react-icons/fa";
-import Marquee from "react-fast-marquee";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
-import { HiArrowLongRight } from "react-icons/hi2";
+// import { HiArrowLongRight } from "react-icons/hi2";
 import NewsMarquee from "./Others/Announcement/NewsMarquee";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
@@ -117,9 +116,9 @@ const Dashboard = () => {
     }
   ];
 
-  const handleQuickLinkClick = (path) => {
-    navigate(path);
-  };
+  // const handleQuickLinkClick = (path) => {
+  //   navigate(path);
+  // };
 
   useEffect(() => {
     setIsVisible(true);
@@ -127,7 +126,7 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 pt-16 pb-8">
+    <div className="min-h-screen pt-16 pb-8">
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
         <NewsMarquee />
       </div>
@@ -189,12 +188,11 @@ const Dashboard = () => {
         </div>
 
         {/* Quick Access Section */}
-        <div className="mt-8">
+        {/* <div className="mt-8">
           <div className="flex flex-col lg:items-end">
             <div className="w-full md:w-96 bg-white rounded-lg shadow-md p-5 border border-gray-100">
               <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
                 <span className="mr-2">Quick Actions</span>
-                {/* <FaBolt className="text-yellow-500 w-4 h-4" /> */}
               </h2>
               <div className="space-y-3">
                 {quickLinks.map((link, index) => (
@@ -213,7 +211,7 @@ const Dashboard = () => {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
       </div>
     </div>
   );
