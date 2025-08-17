@@ -42,7 +42,7 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex justify-between items-center p-3 bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-md shadow"
+                className="w-full flex justify-center items-center p-3 bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-md shadow"
             >
                 <span className="font-medium flex items-center gap-3">
                     {summaryItems.find(item => item.tab === activeTab)?.title || (
@@ -52,7 +52,7 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
                         </>
                     )}
                 </span>
-                {isOpen ? <FaChevronUp /> : <FaChevronDown />}
+                {/* {isOpen ? <FaChevronUp /> : <FaChevronDown />} */}
             </button>
 
             <AnimatePresence>

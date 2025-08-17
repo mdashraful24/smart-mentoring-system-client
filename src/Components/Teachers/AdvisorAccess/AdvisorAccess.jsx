@@ -208,8 +208,8 @@ const AdvisorAccess = () => {
                             <div className="bg-white p-4 rounded-lg shadow" ref={stuNextMeetRef}>
                                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
                                     <h2 className="text-lg font-semibold">Mentoring Student List</h2>
-                                    <div className="relative w-full md:w-64">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <div className="relative w-full md:max-w-xs">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center cursor-pointer">
                                             <FaSearch className="text-gray-500" />
                                         </div>
                                         <input
