@@ -41,18 +41,16 @@ const Login = () => {
     setLoading(true);
 
     const loginSwal = Swal.fire({
-      title: '<span id="deleting-text" class="text-xl font-bold text-[#0d9488]">Logging in<span class="dot-animate inline-block w-[1.5ch] text-[#0d9488] text-left">.</span></span>',
+      title: '<span id="deleting-text" class="text-xl text-white text-center">Logging in<span class="dot-animate inline-block w-[1.5ch] text-white text-left">.</span></span>',
       allowOutsideClick: false,
       showConfirmButton: false,
+      background: 'none',
       backdrop: `
               url("/images/confetti-teal.svg")
-              rgba(16,185,129,0.1)
+              rgba(0,0,0,0.6)
               no-repeat
               center top
             `,
-      customClass: {
-        popup: 'rounded-lg shadow-xl border border-white/30 md:max-w-xs',
-      },
       didOpen: () => {
         const dotSpan = document.querySelector('.dot-animate');
         if (!dotSpan) return;
@@ -67,7 +65,7 @@ const Login = () => {
         if (loginSwal.interval) {
           clearInterval(loginSwal.interval);
         }
-      }
+      },
     });
 
     try {
@@ -111,18 +109,16 @@ const Login = () => {
     setError("");
 
     const recoveryMail = Swal.fire({
-      title: '<span id="deleting-text" class="text-xl font-bold text-[#0d9488]">Sending recovery email<span class="dot-animate inline-block w-[1.5ch] text-[#0d9488] text-left">.</span></span>',
+      title: '<span id="deleting-text" class="text-xl text-white text-center">Sending recovery email<span class="dot-animate inline-block w-[1.5ch] text-white text-left">.</span></span>',
       allowOutsideClick: false,
       showConfirmButton: false,
+      background: 'none',
       backdrop: `
               url("/images/confetti-teal.svg")
-              rgba(16,185,129,0.1)
+              rgba(0,0,0,0.6)
               no-repeat
               center top
             `,
-      customClass: {
-        popup: 'rounded-lg shadow-xl border border-white/30 md:max-w-xs',
-      },
       didOpen: () => {
         const dotSpan = document.querySelector('.dot-animate');
         if (!dotSpan) return;
@@ -137,18 +133,20 @@ const Login = () => {
         if (recoveryMail.interval) {
           clearInterval(recoveryMail.interval);
         }
-      }
+      },
     });
 
     try {
       const response = await axiosPublic.post("/forgot-password", {
-        email: recoveryEmail
+        email: recoveryEmail,
       });
 
       recoveryMail.close();
 
       if (response.data.success) {
-        toast.success("Password reset link sent to your email. Please check your inbox.");
+        toast.success(
+          "Password reset link sent to your email. Please check it."
+        );
         setShowForgotPassword(false);
         setRecoveryEmail("");
       } else {
@@ -165,203 +163,250 @@ const Login = () => {
   };
 
   return (
-    <div className="flex justify-center items-center md:min-h-screen px-3 pt-20 md:pt-20 pb-4">
-      <div className="bg-white p-5 md:p-7 rounded-lg customized-shadow w-full max-w-md">
-        <div className="flex justify-center">
-          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+      {/* Decorative blurred circles */}
+      <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
+      <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
+
+      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-3 lg:px-0">
+        {/* Left / Branding Panel */}
+        <div className="hidden md:flex flex-col items-center md:items-start text-center md:text-left gap-4">
+          <img
+            src={diuLogo}
+            alt="Daffodil International University"
+            className="h-12 md:h-14 drop-shadow"
+          />
+          <h1 className="text-2xl md:text-3xl font-bold">
+            Welcome back
+          </h1>
+          <p className="max-w-xs lg:max-w-sm">
+            Sign in to access your dashboard, continue your progress, and stay
+            connected.
+          </p>
         </div>
-        <h2 className="text-center text-xl md:text-2xl font-bold text-teal-800 mb-2">
-          {showForgotPassword ? "Password Recovery" : "Login Panel"}
-        </h2>
-        <div className="border border-teal-600"></div>
 
-        {error && (
-          <div className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-2 mt-5 rounded">
-            <p>{error}</p>
+        {/* Right / Form Card */}
+        <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full max-w-md mx-auto">
+          <div className="flex justify-center md:hidden mb-4">
+            <img
+              src={diuLogo}
+              alt="Daffodil International University"
+              className="h-10"
+            />
           </div>
-        )}
 
-        {showForgotPassword ? (
-          <div className="space-y-6">
-            <div className="relative group my-10">
-              <label
-                className={`absolute left-0 transition-all duration-300 pointer-events-none
-                  ${recoveryEmail ?
-                    '-top-4 text-teal-700 font-medium' :
-                    'top-4 text-gray-500 group-focus-within:-top-4 group-focus-within:text-teal-700 group-focus-within:font-medium'
-                  }`}
-              >
-                Enter your registered email
-              </label>
-              <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-500 pt-2">
-                  <input
-                    type="email"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
-                    value={recoveryEmail}
-                    onChange={(e) => setRecoveryEmail(e.target.value)}
-                    onFocus={() => handleFocus('recoveryEmail')}
-                    onBlur={handleBlur}
-                  />
-                  <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
-                </div>
-                <div
-                  className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'recoveryEmail' ? 'w-full' : 'w-0'
+          <h2 className="text-center text-xl md:text-2xl font-bold text-teal-700 mb-2">
+            {showForgotPassword ? "Password Recovery" : "Login Panel"}
+          </h2>
+
+          <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
+
+          {error && (
+            <div
+              className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-2 mt-5 rounded"
+              role="alert"
+            >
+              <p>{error}</p>
+            </div>
+          )}
+
+          {showForgotPassword ? (
+            <div className="space-y-6">
+              {/* Recovery Email */}
+              <div className="relative group my-10">
+                <label
+                  className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
+                    ? "-top-4 text-teal-700 font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-700 group-focus-within:font-medium"
                     }`}
-                ></div>
+                >
+                  Enter your registered email
+                </label>
+                <div className="relative">
+                  <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                    <input
+                      type="email"
+                      className="w-full py-1.5 focus:outline-none bg-transparent"
+                      value={recoveryEmail}
+                      onChange={(e) => setRecoveryEmail(e.target.value)}
+                      onFocus={() => handleFocus("recoveryEmail")}
+                      onBlur={handleBlur}
+                      aria-label="Recovery Email"
+                    />
+                    <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
+                  </div>
+                  <div
+                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "recoveryEmail" ? "w-full" : "w-0"
+                      }`}
+                  ></div>
+                </div>
+              </div>
+
+              <div className="flex flex-row justify-between gap-5 text-sm md:text-base">
+                <button
+                  type="button"
+                  className="text-teal-900 hover:text-teal-700 font-bold py-1.5 px-3 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                  onClick={() => {
+                    setShowForgotPassword(false);
+                    setError("");
+                  }}
+                >
+                  Back to Login
+                </button>
+
+                <button
+                  type="button"
+                  className="bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 font-bold text-white py-1.5 px-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
+                  onClick={handlePasswordRecovery}
+                  disabled={loading}
+                >
+                  {loading ? "Sending Request..." : "Send Request"}
+                </button>
               </div>
             </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="mt-8">
+              {/* Employee / Student ID */}
+              <div className="relative group">
+                <label
+                  className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
+                    ? "-top-3 text-teal-700 font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    }`}
+                >
+                  Employee or Student ID
+                </label>
+                <div className="relative">
+                  <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                    <input
+                      type="text"
+                      className="w-full py-1.5 focus:outline-none bg-transparent"
+                      value={employeeId}
+                      onChange={(e) => setEmployeeId(e.target.value)}
+                      onFocus={() => handleFocus("employeeId")}
+                      onBlur={handleBlur}
+                      aria-label="Employee or Student ID"
+                    />
+                    <FaUser className="ml-2 group-focus-within:text-teal-700" />
+                  </div>
+                  <div
+                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+                      }`}
+                  ></div>
+                </div>
+              </div>
 
-            <div className="flex flex-row justify-between gap-5 text-sm md:text-base">
-              <button
-                className="text-teal-800 hover:text-teal-700 font-bold py-1.5 px-3 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
-                onClick={() => {
-                  setShowForgotPassword(false);
-                  setError("");
-                }}
-              >
-                Back to Login
-              </button>
+              {/* Email */}
+              <div className="relative mt-8 group">
+                <label
+                  className={`absolute left-0 transition-all duration-300 pointer-events-none ${email
+                    ? "-top-3 text-teal-700 font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    }`}
+                >
+                  Email
+                </label>
+                <div className="relative">
+                  <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                    <input
+                      type="email"
+                      className="w-full py-1.5 focus:outline-none bg-transparent"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      onFocus={() => handleFocus("email")}
+                      onBlur={handleBlur}
+                      aria-label="Email"
+                    />
+                    <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
+                  </div>
+                  <div
+                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" ? "w-full" : "w-0"
+                      }`}
+                  ></div>
+                </div>
+              </div>
 
+              {/* Password */}
+              <div className="relative mt-8 group">
+                <label
+                  className={`absolute left-0 transition-all duration-300 pointer-events-none ${password
+                    ? "-top-3 text-teal-700 font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    }`}
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      className="w-full py-1.5 focus:outline-none bg-transparent"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onFocus={() => handleFocus("password")}
+                      onBlur={handleBlur}
+                      aria-label="Password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="ml-2 focus:outline-none"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? (
+                        <FaEyeSlash className="group-focus-within:text-teal-700" />
+                      ) : (
+                        <FaEye className="group-focus-within:text-teal-700" />
+                      )}
+                    </button>
+                  </div>
+                  <div
+                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" ? "w-full" : "w-0"
+                      }`}
+                  ></div>
+                </div>
+              </div>
+
+              {/* Forgot Password */}
+              <div className="mb-6 text-right">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-teal-800 hover:text-blue-800 hover:underline transition-all duration-300 mt-2"
+                  onClick={() => setShowForgotPassword(true)}
+                >
+                  Forgot Password
+                </button>
+              </div>
+
+              {/* Submit */}
               <button
-                className="bg-teal-800 hover:bg-teal-700 font-bold text-white py-1.5 px-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
-                onClick={handlePasswordRecovery}
+                className={`w-full font-bold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
+                  ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed"
+                  : "bg-gradient-to-b from-teal-800 to-gray-900 hover:shadow-lg"
+                  } text-white`}
+                type="submit"
                 disabled={loading}
               >
-                {loading ? "Sending..." : "Send Request"}
+                {loading ? "Logging in..." : "Login"}{" "}
+                <span>
+                  <FaLocationArrow />
+                </span>
               </button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-8">
-            <div className="relative group">
-              <label
-                className={`absolute left-0 transition-all duration-300 pointer-events-none
-                  ${employeeId ?
-                    '-top-3 text-teal-700 font-medium' :
-                    'top-4 text-gray-500 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium'
-                  }`}
+            </form>
+          )}
+
+          {!showForgotPassword && (
+            <div className="text-sm md:text-base font-medium text-center mt-4">
+              <span>Don't have an account? Go to </span>
+              <Link
+                to="/register"
+                className="text-red-600 hover:text-blue-800 hover:underline transition-colors duration-300"
               >
-                Employee or Student ID
-              </label>
-              <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-500 pt-2">
-                  <input
-                    type="text"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    onFocus={() => handleFocus('employeeId')}
-                    onBlur={handleBlur}
-                  />
-                  <FaUser className="ml-2 group-focus-within:text-teal-700" />
-                </div>
-                <div
-                  className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'employeeId' ? 'w-full' : 'w-0'
-                    }`}
-                ></div>
-              </div>
+                Register
+              </Link>
             </div>
-
-            <div className="relative mt-8 group">
-              <label
-                className={`absolute left-0 transition-all duration-300 pointer-events-none
-                  ${email ?
-                    '-top-3 text-teal-700 font-medium' :
-                    'top-4 text-gray-500 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium'
-                  }`}
-              >
-                Email
-              </label>
-              <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-500 pt-2">
-                  <input
-                    type="email"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    onFocus={() => handleFocus('email')}
-                    onBlur={handleBlur}
-                  />
-                  <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
-                </div>
-                <div
-                  className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'email' ? 'w-full' : 'w-0'
-                    }`}
-                ></div>
-              </div>
-            </div>
-
-            <div className="relative mt-8 group">
-              <label
-                className={`absolute left-0 transition-all duration-300 pointer-events-none
-                  ${password ?
-                    '-top-3 text-teal-700 font-medium' :
-                    'top-4 text-gray-500 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium'
-                  }`}
-              >
-                Password
-              </label>
-              <div className="relative">
-                <div className="flex items-center border-b-2 border-gray-500 pt-2">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => handleFocus('password')}
-                    onBlur={handleBlur}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="ml-2 focus:outline-none"
-                  >
-                    {showPassword ? <FaEyeSlash className="group-focus-within:text-teal-700" /> : <FaEye className="group-focus-within:text-teal-700" />}
-                  </button>
-                </div>
-                <div
-                  className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-400 to-teal-600 transition-all duration-500 ease-out ${focusedField === 'password' ? 'w-full' : 'w-0'
-                    }`}
-                ></div>
-              </div>
-            </div>
-
-            <div className="mb-6 text-right">
-              <button
-                type="button"
-                className="text-sm font-serif text-teal-700 hover:text-teal-800 hover:underline transition-all duration-300 mt-2"
-                onClick={() => setShowForgotPassword(true)}
-              >
-                Forgot Password
-              </button>
-            </div>
-
-            <button
-              className={`w-full font-bold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading ? 'bg-teal-800' : 'bg-teal-800 hover:bg-teal-700 hover:shadow-lg'
-                } text-white`}
-              type="submit"
-              disabled={loading}
-            >
-              {loading ? "Logging in..." : "Login"}{" "}
-              <span>
-                <FaLocationArrow />
-              </span>
-            </button>
-          </form>
-        )}
-
-        {!showForgotPassword && (
-          <div className="text-sm md:text-base text-center font-serif mt-4">
-            <span>Don't have an account? </span>
-            <Link
-              to="/register"
-              className="text-red-600 hover:underline transition-colors duration-300"
-            >
-              Register Here
-            </Link>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </div>
   );
