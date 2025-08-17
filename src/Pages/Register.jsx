@@ -13,11 +13,11 @@ const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_ke
 // Country code data
 const countryCodes = [
   { code: '+880', flag: '🇧🇩' },
-  { code: '+1', flag: '🇺🇸' },
-  { code: '+44', flag: '🇬🇧' },
-  { code: '+91', flag: '🇮🇳' },
-  { code: '+966', flag: '🇸🇦' },
-  { code: '+971', flag: '🇦🇪' },
+  // { code: '+1', flag: '🇺🇸' },
+  // { code: '+44', flag: '🇬🇧' },
+  // { code: '+91', flag: '🇮🇳' },
+  // { code: '+966', flag: '🇸🇦' },
+  // { code: '+971', flag: '🇦🇪' },
 ];
 
 const Register = () => {
@@ -370,290 +370,256 @@ const Register = () => {
   }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex justify-center items-center md:min-h-screen px-3 pt-20 md:pt-20 pb-4">
-      <div className="w-full max-w-3xl p-5 md:p-7 customized-shadow rounded-lg bg-white">
-        <div className="flex justify-center">
-          <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+      {/* Decorative blurred circles */}
+      <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
+      <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
+
+      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-5 items-center px-3 pt-20 pb-4 md:py-0 lg:px-0">
+        {/* Left Side */}
+        <div className="hidden lg:block">
+          <img src={diuLogo} alt="Daffodil International University" className="h-12 md:h-14 drop-shadow mb-4" />
+          <h3 className="text-2xl md:text-3xl font-bold mb-4">Welcome to SMS</h3>
+          <p className="max-w-xs lg:max-w-sm">Join our Smart Monitoring System of students and teachers</p>
         </div>
-        <h2 className="text-center text-xl font-bold text-teal-800 mb-2">
-          Create a New Account
-        </h2>
-        <div className="border border-teal-600 w-full md:w-5/12 mx-auto mb-5"></div>
 
-        <form onSubmit={handleSubmit}>
-          {/* Name Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-6">
-            {/* First Name */}
-            <div className="form-control">
-              <label htmlFor="firstName" className="block text-sm font-medium">
-                First Name <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="firstName"
-                  name="firstName"
-                  type="text"
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('firstName') ? 'First Name' : ''}
-                  value={firstName}
-                  onChange={(e) => {
-                    setFirstNameError("");
-                    setFirstName(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('firstName')}
-                  onBlur={() => handleBlur('firstName')}
-                />
-                <FaUser />
-              </div>
-              {firstNameError && (
-                <p className="text-red-500 text-sm mt-1">{firstNameError}</p>
-              )}
-            </div>
-
-            {/* Last Name - Now Optional */}
-            <div className="form-control">
-              <label htmlFor="lastName" className="block text-sm font-medium">
-                Last Name (Optional)
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="lastName"
-                  name="lastName"
-                  type="text"
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('lastName') ? 'Last Name' : ''}
-                  value={lastName}
-                  onChange={(e) => {
-                    setLastNameError("");
-                    setLastName(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('lastName')}
-                  onBlur={() => handleBlur('lastName')}
-                />
-                <FaUser />
-              </div>
-              {lastNameError && (
-                <p className="text-red-500 text-sm mt-1">{lastNameError}</p>
-              )}
-            </div>
+        {/* Right Side */}
+        <div className="bg-white/90 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
+          <div className="text-center mb-8">
+            <h2 className="text-2xl font-bold text-teal-700 mb-2">Create a New Account</h2>
+            <div className="h-[2px] max-w-sm mx-auto bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
           </div>
 
-          {/* ID and Email */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-6">
-            {/* Employee/Student ID */}
-            <div className="form-control">
-              <label htmlFor="id" className="block text-sm font-medium">
-                Employee/Student ID <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="id"
-                  name="id"
-                  type="text"
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
-                  value={id}
-                  onChange={(e) => {
-                    setIdError("");
-                    setId(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('id')}
-                  onBlur={() => handleBlur('id')}
-                />
-                <FaIdCard />
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Name Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* First Name */}
+              <div className="form-control">
+                <label htmlFor="firstName" className="block text-sm font-medium mb-1">
+                  First Name <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('firstName') ? 'First Name' : ''}
+                    value={firstName}
+                    onChange={(e) => {
+                      setFirstNameError("");
+                      setFirstName(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('firstName')}
+                    onBlur={() => handleBlur('firstName')}
+                  />
+                  <FaUser className="text-slate-400" />
+                </div>
+                {firstNameError && (
+                  <p className="text-red-500 text-xs mt-1">{firstNameError}</p>
+                )}
               </div>
-              {idError && (
-                <p className="text-red-500 text-sm mt-1">{idError}</p>
-              )}
+
+              {/* Last Name - Now Optional */}
+              <div className="form-control">
+                <label htmlFor="lastName" className="block text-sm font-medium mb-1">
+                  Last Name (Optional)
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('lastName') ? 'Last Name' : ''}
+                    value={lastName}
+                    onChange={(e) => {
+                      setLastNameError("");
+                      setLastName(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('lastName')}
+                    onBlur={() => handleBlur('lastName')}
+                  />
+                  <FaUser className="text-gray-400" />
+                </div>
+                {lastNameError && (
+                  <p className="text-red-500 text-xs mt-1">{lastNameError}</p>
+                )}
+              </div>
             </div>
 
-            {/* Email */}
-            <div className="form-control">
-              <label htmlFor="email" className="block text-sm font-medium">
-                Email <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('email') ? 'Email' : ''}
-                  value={email}
-                  onChange={(e) => {
-                    setEmailError("");
-                    setEmail(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('email')}
-                  onBlur={() => handleBlur('email')}
-                />
-                <FaEnvelope />
+            {/* ID and Email */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Employee/Student ID */}
+              <div className="form-control">
+                <label htmlFor="id" className="block text-sm font-medium mb-1">
+                  Employee/Student ID <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="id"
+                    name="id"
+                    type="text"
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
+                    value={id}
+                    onChange={(e) => {
+                      setIdError("");
+                      setId(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('id')}
+                    onBlur={() => handleBlur('id')}
+                  />
+                  <FaIdCard className="text-gray-400" />
+                </div>
+                {idError && (
+                  <p className="text-red-500 text-xs mt-1">{idError}</p>
+                )}
               </div>
-              {emailError && (
-                <p className="text-red-500 text-sm mt-1">{emailError}</p>
-              )}
-            </div>
-          </div>
 
-          {/* Contact Information */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-            {/* Phone Number */}
-            <div className="form-control">
-              <label htmlFor="phone" className="block text-sm font-medium">
-                Phone Number <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <div className="relative flex-grow">
-                  <div
-                    className="flex items-center cursor-pointer pr-2"
-                    onClick={() => setIsCountryCodeOpen(!isCountryCodeOpen)}
-                  >
-                    <span>{countryCode}</span>
-                    <IoIosArrowDown className="ml-1" />
-                  </div>
-                  {isCountryCodeOpen && (
-                    <div className="absolute z-10 mt-1 w-48 bg-white border border-gray-300 rounded-md shadow-lg max-h-40 overflow-auto">
-                      {countryCodes.map((country) => (
-                        <div
-                          key={country.code}
-                          className="px-4 py-2 hover:bg-teal-800 hover:text-white cursor-pointer flex items-center"
-                          onClick={() => {
-                            setCountryCode(country.code);
-                            setIsCountryCodeOpen(false);
-                          }}
-                        >
-                          <span className="mr-2">{country.flag}</span>
-                          <span>{country.name} ({country.code})</span>
-                        </div>
-                      ))}
+              {/* Email */}
+              <div className="form-control">
+                <label htmlFor="email" className="block text-sm font-medium mb-1">
+                  Email <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('email') ? 'Email' : ''}
+                    value={email}
+                    onChange={(e) => {
+                      setEmailError("");
+                      setEmail(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('email')}
+                    onBlur={() => handleBlur('email')}
+                  />
+                  <FaEnvelope className="text-gray-400" />
+                </div>
+                {emailError && (
+                  <p className="text-red-500 text-xs mt-1">{emailError}</p>
+                )}
+              </div>
+            </div>
+
+            {/* Contact Information */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Phone Number */}
+              <div className="form-control">
+                <label htmlFor="phone" className="block text-sm font-medium mb-1">
+                  Phone Number <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <div className="relative">
+                    <div
+                      tabIndex={0}
+                      className="flex items-center cursor-pointer pr-2"
+                      onClick={() => setIsCountryCodeOpen(!isCountryCodeOpen)}
+                    >
+                      <span>{countryCode}</span>
+                      <IoIosArrowDown className="ml-1 text-gray-500" />
                     </div>
+                    {isCountryCodeOpen && (
+                      <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-400 rounded-md shadow-lg max-h-48 overflow-auto">
+                        {countryCodes.map((country) => (
+                          <div
+                            key={country.code}
+                            className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-medium cursor-pointer flex justify-between items-center ${countryCode === country.code ? 'bg-teal-100' : ''}`}
+                            onClick={() => {
+                              setCountryCode(country.code);
+                              setIsCountryCodeOpen(false);
+                            }}
+                          >
+                            <div className="flex items-center">
+                              <span className="mr-2">{country.flag}</span>
+                              <span>{country.code}</span>
+                            </div>
+                            {countryCode === country.code && (
+                              <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                <GiCheckMark className="h-4 w-4 text-teal-600" />
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('phone') ? 'Phone Number' : ''}
+                    value={phone}
+                    onChange={(e) => {
+                      setPhoneError("");
+                      setPhone(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('phone')}
+                    onBlur={() => handleBlur('phone')}
+                  />
+                  <FaPhone className="text-gray-400" />
+                </div>
+                {phoneError && (
+                  <p className="text-red-500 text-xs mt-1">{phoneError}</p>
+                )}
+              </div>
+
+              {/* Select Role */}
+              <div className="form-control">
+                <label htmlFor="role" className="block text-sm font-medium mb-1">
+                  Role <span className="text-red-600">*</span>
+                </label>
+                <div className="relative">
+                  <div
+                    id="role"
+                    tabIndex={0}
+                    onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
+                    className="flex items-center justify-between border-2 border-gray-300 rounded-lg px-3 py-2 cursor-pointer focus:border-teal-600 transition-colors"
+                  >
+                    <span className="capitalize">{role || "Select Role"}</span>
+                    <IoIosArrowDown className={`text-gray-500 transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
+                  </div>
+                  {isRoleDropdownOpen && (
+                    <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-400 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                      {roleOptions.map((option) => (
+                        <li
+                          key={option.value}
+                          onClick={() => {
+                            setRole(option.value);
+                            setIsRoleDropdownOpen(false);
+                            setRoleError("");
+                          }}
+                          className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-medium cursor-pointer flex justify-between items-center ${role === option.value ? 'bg-teal-100' : ''
+                            }`}
+                        >
+                          <span className="capitalize">{option.label}</span>
+                          {role === option.value && (
+                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                              <GiCheckMark className="h-4 w-4 text-teal-600" />
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                 </div>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('phone') ? 'Phone Number' : ''}
-                  value={phone}
-                  onChange={(e) => {
-                    setPhoneError("");
-                    setPhone(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('phone')}
-                  onBlur={() => handleBlur('phone')}
-                />
-                <FaPhone />
-              </div>
-              {phoneError && (
-                <p className="text-red-500 text-sm mt-1">{phoneError}</p>
-              )}
-            </div>
-
-            {/* Select Role */}
-            <div className="form-control">
-              <label htmlFor="role" className="block text-sm font-medium">
-                Role <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <div
-                  id="role"
-                  onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                  className="flex items-center border-b-2 border-teal-800 py-2 cursor-pointer"
-                >
-                  <span className="flex-grow capitalize">{role || "Select Role"}</span>
-                  <IoIosArrowDown className={`text-xl transition-transform duration-200 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
-                </div>
-                {isRoleDropdownOpen && (
-                  <ul className="absolute z-10 w-full mt-1 bg-white border border-teal-800 rounded-md shadow-lg max-h-60 overflow-y-auto">
-                    {roleOptions.map((option) => (
-                      <li
-                        key={option.value}
-                        onClick={() => {
-                          setRole(option.value);
-                          setIsRoleDropdownOpen(false);
-                          setRoleError("");
-                        }}
-                        className={`px-4 py-2 text-black hover:bg-teal-800 hover:text-white cursor-pointer flex justify-between items-center ${role === option.value ? 'bg-teal-100' : ''
-                          }`}
-                      >
-                        <span className="capitalize">{option.label}</span>
-                        {role === option.value && (
-                          <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
-                            <GiCheckMark className="h-4 w-4 text-teal-600" />
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                {roleError && (
+                  <p className="text-red-500 text-xs mt-1">{roleError}</p>
                 )}
               </div>
-              {roleError && (
-                <p className="text-red-500 text-sm mt-1">{roleError}</p>
-              )}
             </div>
-
-            {/* <div className="form-control">
-              <label htmlFor="role" className="block text-sm font-medium">
-                Role <span className="text-red-600">*</span>
-              </label>
-              <div className="relative">
-                <div
-                  id="role"
-                  onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                  className="flex items-center border-b-2 border-teal-800 py-2 cursor-pointer"
-                >
-                  <span className="flex-grow capitalize">{role || "Select Role"}</span>
-                  <IoIosArrowDown className="text-xl" />
-                </div>
-                {isRoleDropdownOpen && (
-                  <ul className="absolute z-10 w-full mt-1 bg-white border border-teal-800 rounded-md shadow-lg">
-                    {roleOptions.map((option) => (
-                      <li
-                        key={option.value}
-                        onClick={() => {
-                          setRole(option.value);
-                          setIsRoleDropdownOpen(false);
-                          setRoleError("");
-                        }}
-                        className="px-4 py-2 text-black hover:bg-teal-800 hover:text-white cursor-pointer"
-                      >
-                        {option.label}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              {roleError && (
-                <p className="text-red-500 text-sm mt-1">{roleError}</p>
-              )}
-            </div> */}
 
             {/* Profile Picture */}
-            {/* Medium and large devices */}
-            <div className="form-control hidden md:block">
-              <label htmlFor="profileImage" className="block text-sm font-medium">
+            <div className="form-control">
+              <label htmlFor="profileImage" className="block text-sm font-medium mb-1">
                 Profile Picture <span className="text-red-600">*</span>
               </label>
-              <input
-                id="profileImage"
-                type="file"
-                accept="image/*"
-                onChange={handleImageUpload}
-                className="block text-xs font-medium line-clamp-1 w-52 file:py-2 file:rounded-md file:border-0 file:bg-teal-100 focus:file:bg-teal-300 hover:file:border hover:file:border-teal-200 pt-2.5 transition-colors duration-200"
-              />
-              {imageError && (
-                <p className="text-red-500 text-sm mt-1">{imageError}</p>
-              )}
-            </div>
-
-            {/* Small device */}
-            <div className="form-control block md:hidden">
-              <label htmlFor="profileImageMobile" className="block text-sm font-medium pb-2">
-                Profile Picture <span className="text-red-600">*</span>
-              </label>
-              <div className="flex-1">
-                <label htmlFor="profileImageMobile" className="flex flex-col items-center px-4 py-2 md:py-1 lg:py-0 border-2 border-dashed border-teal-600 rounded-lg cursor-pointer hover:bg-teal-50 transition-colors">
+              <div className="flex items-center">
+                <label htmlFor="profileImage" className="flex flex-col items-center w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-teal-500 hover:bg-teal-50 transition-colors focus-within:border-teal-600">
                   <div className="flex flex-col items-center justify-center">
                     <p className="text-sm text-center">
                       <span className="font-medium text-teal-800">Click to upload</span>
@@ -663,7 +629,7 @@ const Register = () => {
                     </p>
                   </div>
                   <input
-                    id="profileImageMobile"
+                    id="profileImage"
                     type="file"
                     accept="image/*"
                     onChange={handleImageUpload}
@@ -672,122 +638,123 @@ const Register = () => {
                 </label>
               </div>
               {imageError && (
-                <p className="text-sm text-red-500 mt-1">{imageError}</p>
+                <p className="text-xs text-red-500 mt-1">{imageError}</p>
               )}
             </div>
-          </div>
 
-          {/* Password Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-10">
-            {/* Password */}
-            <div className="form-control">
-              <label htmlFor="password" className="block text-sm font-medium">
-                Password <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('password') ? 'Password' : ''}
-                  value={password}
-                  onChange={handlePasswordChange}
-                  onFocus={() => {
-                    handleFocus('password');
-                    handlePasswordFocus();
-                  }}
-                  onBlur={() => {
-                    handleBlur('password');
-                    handlePasswordBlur();
-                  }}
-                />
-                <button
-                  type="button"
-                  className="focus:outline-none"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
+            {/* Password Section */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Password */}
+              <div className="form-control">
+                <label htmlFor="password" className="block text-sm font-medium mb-1">
+                  Password <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('password') ? 'Password' : ''}
+                    value={password}
+                    onChange={handlePasswordChange}
+                    onFocus={() => {
+                      handleFocus('password');
+                      handlePasswordFocus();
+                    }}
+                    onBlur={() => {
+                      handleBlur('password');
+                      handlePasswordBlur();
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="focus:outline-none text-gray-500 hover:text-gray-700"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+                <span className="italic">
+                  {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
+                </span>
+                {passwordError && (
+                  <p className="text-xs text-red-500 mt-1">{passwordError}</p>
+                )}
               </div>
-              <span className="italic">
-                {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
-              </span>
-              {passwordError && (
-                <p className="text-sm text-red-500 mt-1">{passwordError}</p>
-              )}
-            </div>
 
-            {/* Confirm Password */}
-            <div className="form-control">
-              <label htmlFor="confirmPassword" className="block text-sm font-medium">
-                Confirm Password <span className="text-red-600">*</span>
-              </label>
-              <div className="flex items-center border-b-2 border-teal-800 mb-1">
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  className="w-full py-2 focus:outline-none bg-transparent"
-                  placeholder={shouldShowPlaceholder('confirmPassword') ? 'Confirm Password' : ''}
-                  value={confirmPassword}
-                  onChange={(e) => {
-                    setConfirmPasswordError("");
-                    setConfirmPassword(e.target.value);
-                  }}
-                  onFocus={() => handleFocus('confirmPassword')}
-                  onBlur={() => handleBlur('confirmPassword')}
-                />
-                <button
-                  type="button"
-                  className="focus:outline-none"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                >
-                  {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
+              {/* Confirm Password */}
+              <div className="form-control">
+                <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1">
+                  Confirm Password <span className="text-red-600">*</span>
+                </label>
+                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                  <input
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    className="w-full focus:outline-none bg-transparent"
+                    placeholder={shouldShowPlaceholder('confirmPassword') ? 'Confirm Password' : ''}
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPasswordError("");
+                      setConfirmPassword(e.target.value);
+                    }}
+                    onFocus={() => handleFocus('confirmPassword')}
+                    onBlur={() => handleBlur('confirmPassword')}
+                  />
+                  <button
+                    type="button"
+                    className="focus:outline-none text-gray-500 hover:text-gray-700"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+                {confirmPasswordError && (
+                  <p className="text-red-500 text-xs mt-1">{confirmPasswordError}</p>
+                )}
               </div>
-              {confirmPasswordError && (
-                <p className="text-red-500 text-sm mt-1">{confirmPasswordError}</p>
-              )}
             </div>
-          </div>
 
-          {/* Submit Button */}
-          <div className="form-control">
-            <button
-              type="submit"
-              disabled={!isFormValid || loading}
-              className={`w-full font-bold py-2 rounded transition-colors flex justify-center items-center gap-2
-      ${isFormValid ?
-                  "text-white bg-teal-800 hover:bg-teal-700 hover:shadow-lg cursor-pointer" :
-                  "text-gray-100 bg-gray-300 cursor-not-allowed"
-                }`}
-            >
-              {loading ? (
-                <>
-                  <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Processing...
-                </>
-              ) : (
-                "Register Now"
-              )}
-            </button>
-          </div>
-        </form>
+            {/* Submit Button */}
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={!isFormValid || loading}
+                className={`w-full font-semibold py-2 rounded transition-colors flex justify-center items-center gap-2
+                  ${isFormValid ?
+                    "text-white bg-gradient-to-b from-teal-900 to-gray-950 cursor-pointer" :
+                    "text-gray-400 bg-gray-200 cursor-none"
+                  }`}
+              >
+                {loading ? (
+                  <>
+                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing...
+                  </>
+                ) : (
+                  "Register Now"
+                )}
+              </button>
+            </div>
+          </form>
 
-        {/* Login Link */}
-        <p className="text-center font-serif mt-4">
-          Already have an account?{" "}
-          <Link to="/" className="text-red-600 hover:underline">
-            Login
-          </Link>
-        </p>
+          {/* Login Link */}
+          <p className="text-center text-sm md:text-base font-medium mt-4">
+            Already have an account?{" "}
+            <Link to="/login" className="text-red-600 hover:underline">
+              Login
+            </Link>
+          </p>
+        </div>
       </div>
+
     </div>
   );
 };
