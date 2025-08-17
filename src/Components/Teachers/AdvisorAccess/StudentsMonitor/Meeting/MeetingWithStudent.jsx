@@ -244,7 +244,7 @@ const MeetingWithStudent = () => {
 
         Swal.fire({
             title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Scheduling<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
-            html: 'Please wait while we scheduled meeting',
+            html: 'Please wait while we scheduled meeting and mail sent to student',
             icon: 'info',
             iconColor: '#0d9488',
             allowOutsideClick: false,
@@ -651,17 +651,17 @@ const MeetingWithStudent = () => {
                                     <div className="flex justify-between items-center mt-2 space-x-2 text-sm">
                                         <button
                                             type="button"
-                                            onClick={() => setPreviewFile(selectedFile)}
-                                            className="flex items-center text-teal-700 hover:text-teal-800"
-                                        >
-                                            <FaEye className="mr-1" /> Preview
-                                        </button>
-                                        <button
-                                            type="button"
                                             onClick={removeFile}
                                             className="flex items-center text-red-600 hover:text-red-700"
                                         >
                                             <FaTimes className="mr-1" /> Remove
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setPreviewFile(selectedFile)}
+                                            className="flex items-center text-teal-700 hover:text-teal-800"
+                                        >
+                                            <FaEye className="mr-1" /> Preview
                                         </button>
                                     </div>
                                 )}
@@ -777,7 +777,7 @@ const MeetingWithStudent = () => {
                         </div>
                     ) : (
                         <div className="overflow-y-auto">
-                            <div className="max-h-[600px] overflow-y-auto">
+                            <div className="max-h-[630px] overflow-y-auto">
                                 <table className="min-w-full text-sm border border-gray-200">
                                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
