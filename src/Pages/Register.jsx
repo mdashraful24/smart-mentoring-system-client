@@ -370,7 +370,7 @@ const Register = () => {
   }, [firstName, id, email, role, phone, password, confirmPassword]);
 
   return (
-    <div className="flex justify-center items-center md:min-h-screen px-3 pt-20 md:pt-0 pb-4">
+    <div className="flex justify-center items-center md:min-h-screen px-3 pt-20 md:pt-20 pb-4">
       <div className="w-full max-w-3xl p-5 md:p-7 customized-shadow rounded-lg bg-white">
         <div className="flex justify-center">
           <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5" />
@@ -380,9 +380,9 @@ const Register = () => {
         </h2>
         <div className="border border-teal-600 w-full md:w-5/12 mx-auto mb-5"></div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit}>
           {/* Name Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-6">
             {/* First Name */}
             <div className="form-control">
               <label htmlFor="firstName" className="block text-sm font-medium">
@@ -439,7 +439,7 @@ const Register = () => {
           </div>
 
           {/* ID and Email */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-6">
             {/* Employee/Student ID */}
             <div className="form-control">
               <label htmlFor="id" className="block text-sm font-medium">
@@ -496,7 +496,7 @@ const Register = () => {
           </div>
 
           {/* Contact Information */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
             {/* Phone Number */}
             <div className="form-control">
               <label htmlFor="phone" className="block text-sm font-medium">
@@ -678,7 +678,7 @@ const Register = () => {
           </div>
 
           {/* Password Section */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 mb-10">
             {/* Password */}
             <div className="form-control">
               <label htmlFor="password" className="block text-sm font-medium">
