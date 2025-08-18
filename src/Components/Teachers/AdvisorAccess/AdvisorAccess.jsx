@@ -21,8 +21,7 @@ const AdvisorAccess = () => {
         nextMeetingRef: false
     });
     const navigate = useNavigate();
-    // window.scrollTo({ top: 0, behavior: 'smooth' });
-
+    
     // Refs for each section top scrolling
     const reqCourseTeacherRef = useRef(null);
     const reqProctorOfficeRef = useRef(null);
@@ -51,8 +50,11 @@ const AdvisorAccess = () => {
             }
 
             if (element) {
+                // Responsive offset
+                let offset = window.innerWidth >= 1024 ? 140 : 80;
+
                 window.scrollTo({
-                    top: element.offsetTop - 80,
+                    top: element.offsetTop - offset,
                     behavior: "smooth",
                 });
             }
