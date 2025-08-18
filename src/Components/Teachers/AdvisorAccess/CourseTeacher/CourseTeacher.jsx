@@ -295,7 +295,7 @@ const CourseTeacher = () => {
 
         if (!studentId || !selectedTeacher || !selectedSemester) {
             showAlert.warning("Incomplete Form", "Please fill all required fields");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
             return;
         }
 
@@ -330,10 +330,10 @@ const CourseTeacher = () => {
             setIsSemesterDropdownOpen(false);
             setIsSemesterManuallySelected(false);
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
         } catch (err) {
-            console.error("Error assigning teacher:", err);
-            showAlert.error("Error", "Failed to assign teacher. Please try again.");
+            console.error("Error send the request:", err);
+            showAlert.error("Error", "Failed to send the request to the teacher. Please try again.");
         } finally {
             setSubmitting(false);
         }

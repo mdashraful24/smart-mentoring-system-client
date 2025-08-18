@@ -21,7 +21,7 @@ const AdvisorAccess = () => {
         nextMeetingRef: false
     });
     const navigate = useNavigate();
-    
+
     // Refs for each section top scrolling
     const reqCourseTeacherRef = useRef(null);
     const reqProctorOfficeRef = useRef(null);
@@ -145,7 +145,10 @@ const AdvisorAccess = () => {
                         {/* Navigation Buttons */}
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-6">
                             <button
-                                onClick={() => setActiveTab('mentoring')}
+                                onClick={() => {
+                                    setActiveTab('mentoring');
+                                    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+                                }}
                                 className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'mentoring'
                                         ? 'bg-teal-100 border border-teal-300 customized-shadow'

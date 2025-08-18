@@ -7,12 +7,6 @@ import { useLocation } from "react-router-dom";
 
 const ProctorOffice = () => {
     const [activeTab, setActiveTab] = useState('monitoringStudents');
-    // const location = useLocation();
-
-    // Scroll to top on component mount and route change
-    // useEffect(() => {
-    //     window.scrollTo({ top: 500, behavior: 'smooth' });
-    // }, [location.pathname]);
 
     return (
         <div>

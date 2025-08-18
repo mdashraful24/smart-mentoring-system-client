@@ -12,7 +12,7 @@ import NewsMarquee from "./Others/Announcement/NewsMarquee";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   // const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
   const {

@@ -11,7 +11,6 @@ import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
 
 const AnnouncementsList = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [searchTerm, setSearchTerm] = useState("");

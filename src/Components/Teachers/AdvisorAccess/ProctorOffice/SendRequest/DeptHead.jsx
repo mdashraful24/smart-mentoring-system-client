@@ -227,7 +227,7 @@ const DeptHead = () => {
 
         if (!studentId || !selectedReason || !requestsTitle || !requestsDetails) {
             showAlert.warning("Incomplete Form", "Please fill all required fields");
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
 
@@ -271,7 +271,7 @@ const DeptHead = () => {
             setIsTitleFocused(false);
             setIsDetailsFocused(false);
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error("Error submitting request:", err);
             showAlert.error("Error", "Failed to submit request. Please try again.");

@@ -63,7 +63,7 @@ const InfoItem = ({ label, value, icon, last = false }) => (
 );
 
 const TeachersProfile = () => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);
