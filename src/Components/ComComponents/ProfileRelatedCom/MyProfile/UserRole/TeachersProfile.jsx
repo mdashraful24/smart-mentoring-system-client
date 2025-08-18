@@ -41,7 +41,7 @@ const GradientCard = ({ children, className = '' }) => (
 
 // Section Header Component
 const SectionHeader = ({ title, icon }) => (
-    <div className="px-6 py-1 bg-gradient-to-b from-teal-900 to-gray-950">
+    <div className="px-5 py-1 bg-gradient-to-b from-teal-900 to-gray-950">
         <div className="flex items-center">
             <span className="text-white mr-3">{icon}</span>
             <h3 className="text-lg font-semibold text-white">{title}</h3>
@@ -470,7 +470,7 @@ const TeachersProfile = () => {
                                                     href={profileData.nid_image_url}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="text-blue-600 hover:underline flex items-center"
+                                                    className="text-blue-600 font-medium hover:underline flex items-center"
                                                 >
                                                     View Document
                                                 </a>
