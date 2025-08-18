@@ -115,15 +115,15 @@ const Navbar = () => {
     <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
       <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
-        <div className="flex items-center md:gap-3">
+        <div className="flex items-center gap-3">
           {user && (
             <button
               onClick={() => setIsOpen(true)}
-              className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
+              className="text-white hover:bg-teal-800 focus:outline-none focus:bg-teal-700 rounded p-0.5 md:p-1"
               aria-label="Open menu"
               aria-expanded={isOpen}
             >
-              <Menu className="h-5 w-5 md:h-6 md:w-6" />
+              <Menu className="h-6 w-6" />
             </button>
           )}
 
@@ -135,9 +135,9 @@ const Navbar = () => {
               className="text-xl font-semibold hover:text-teal-300 transition-colors"
             >
               <span className="hidden md:inline">Smart Monitoring System</span>
+                <span className="block md:hidden text-lg">SMS</span>
             </a>
           )}
-          {!user && <p className="block md:hidden md:text-xl font-semibold">SMS</p>}
         </div>
 
         {/* Right Contents */}
@@ -149,7 +149,7 @@ const Navbar = () => {
                 <div className="relative" ref={notificationRef}>
                   <button
                     onClick={toggleNotifications}
-                    className="relative p-1 rounded-full hover:bg-teal-800 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-300"
+                    className="relative p-1 rounded-full hover:bg-teal-900 transition-colors focus:bg-teal-700"
                     aria-label="Notifications"
                     aria-expanded={notificationOpen}
                   >
@@ -224,7 +224,7 @@ const Navbar = () => {
                   }}
                 />
               )}
-              <span className="flex md:text-lg">
+              <span className="hidden lg:block lg:text-lg">
                 {user?.first_name} {user?.last_name}
               </span>
             </div>
@@ -276,7 +276,7 @@ const Navbar = () => {
             <p className="text-lg font-semibold">Smart Mentoring System</p>
             <button
               onClick={closeMenu}
-              className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
+              className="text-white hover:bg-teal-900 transition-colors focus:bg-teal-800 rounded p-0.5 md:p-1"
               aria-label="Close menu"
             >
               <X size={24} />
