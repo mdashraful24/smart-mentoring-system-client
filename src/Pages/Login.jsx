@@ -180,8 +180,7 @@ const Login = () => {
             Welcome back
           </h1>
           <p className="max-w-xs lg:max-w-sm">
-            Sign in to access your dashboard, continue your progress, and stay
-            connected.
+            Log in to access your account, continue your progress, and stay connected.
           </p>
         </div>
 
@@ -195,7 +194,7 @@ const Login = () => {
             />
           </div>
 
-          <h2 className="text-center text-xl md:text-2xl font-bold text-teal-700 mb-2">
+          <h2 className="text-center text-xl md:text-2xl font-bold text-teal-800 mb-2">
             {showForgotPassword ? "Password Recovery" : "Login Panel"}
           </h2>
 

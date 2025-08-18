@@ -375,19 +375,22 @@ const Register = () => {
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-5 items-center px-3 pt-20 pb-4 md:py-0 lg:px-0">
+      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-5 items-center px-3 pt-20 pb-4 lg:py-0 lg:px-0">
         {/* Left Side */}
         <div className="hidden lg:block">
           <img src={diuLogo} alt="Daffodil International University" className="h-12 md:h-14 drop-shadow mb-4" />
           <h3 className="text-2xl md:text-3xl font-bold mb-4">Welcome to SMS</h3>
-          <p className="max-w-xs lg:max-w-sm">Join our Smart Monitoring System of students and teachers</p>
+          <p className="max-w-xs lg:max-w-sm">Join our <strong>Smart Monitoring System</strong> of students and teachers</p>
         </div>
 
         {/* Right Side */}
-        <div className="bg-white/90 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
+        <div className="bg-white/30 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
+          <div className="lg:hidden flex justify-center">
+            <img src={diuLogo} alt="Daffodil International University" className="h-10 drop-shadow mb-4" />
+          </div>
           <div className="text-center mb-8">
-            <h2 className="text-2xl font-bold text-teal-700 mb-2">Create a New Account</h2>
-            <div className="h-[2px] max-w-sm mx-auto bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-1">Create a New Account</h2>
+            <div className="h-[2px] max-w-xs mx-auto bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
