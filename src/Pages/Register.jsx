@@ -319,7 +319,7 @@ const Register = () => {
       const fullPhoneNumber = `${countryCode}${phone}`;
       const userData = {
         firstName,
-        lastName,
+        lastName: lastName || null,
         id,
         email,
         phone: fullPhoneNumber,

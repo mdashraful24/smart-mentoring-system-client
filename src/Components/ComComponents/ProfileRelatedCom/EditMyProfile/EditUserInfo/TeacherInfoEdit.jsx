@@ -38,7 +38,7 @@ const TeacherInfoEdit = () => {
         { value: "Associate Professor", label: "Associate Professor" },
         { value: "Assistant Professor", label: "Assistant Professor" },
         { value: "Lecturer", label: "Lecturer" },
-        { value: "Senior Lecturer", label: "Senior Lecturer" },
+        { value: "Lecturer (Senior Scale)", label: "Lecturer (Senior Scale)" },
         { value: "Visiting Faculty", label: "Visiting Faculty" },
     ];
 
@@ -564,7 +564,7 @@ const TeacherInfoEdit = () => {
     }
 
     return (
-        <div className='pt-20 pb-10 px-3 min-h-screen'>
+        <div className='pt-20 pb-10 px-3 lg:px-0 min-h-screen'>
             <Helmet>
                 <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
             </Helmet>

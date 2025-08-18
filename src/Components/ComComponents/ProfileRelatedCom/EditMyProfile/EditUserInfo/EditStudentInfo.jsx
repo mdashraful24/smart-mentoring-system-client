@@ -596,7 +596,7 @@ const EditStudentInfo = () => {
     }
 
     return (
-        <div className='pt-20 pb-10 px-3 min-h-screen'>
+        <div className='pt-20 pb-10 px-3 lg:px-0 min-h-screen'>
             <Helmet>
                 <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
             </Helmet>

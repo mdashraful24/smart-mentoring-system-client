@@ -225,7 +225,7 @@ const TeacherForm = () => {
     const maritalStatuses = ["Single", "Married"];
     const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
-    const designations = ["Professor", "Associate Professor", "Assistant Professor", "Lecturer", "Senior Lecturer", "Visiting Faculty"];
+    const designations = ["Professor", "Associate Professor", "Assistant Professor", "Lecturer", "Lecturer (Senior Scale)", "Visiting Faculty"];
 
     // Department
     // const departments = [
