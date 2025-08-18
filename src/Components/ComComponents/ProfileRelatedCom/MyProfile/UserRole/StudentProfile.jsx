@@ -34,7 +34,7 @@ const getSocialNetworkName = (url) => {
 
 // Gradient Card Component
 const GradientCard = ({ children, className = '' }) => (
-    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-2xl shadow-lg border border-gray-100 overflow-hidden ${className}`}>
+    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg shadow-lg border overflow-hidden ${className}`}>
         {children}
     </div>
 );
@@ -154,11 +154,11 @@ const StudentProfile = () => {
                                     onClick={() => setShowImageModal(true)}
                                 >
                                     <img
-                                        className="w-40 h-40 rounded-full object-cover border-4 border-white shadow-xl"
+                                        className="w-40 h-40 rounded-full object-cover border-4 border-white customized-shadow"
                                         src={profileData.image_url || '/default-avatar.png'}
                                         alt={`${profileData.first_name} ${profileData.last_name}`}
                                     />
-                                    <div className="absolute inset-0 rounded-full bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-center">
+                                    <div className="absolute inset-0 rounded-full bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
                                         <span className="opacity-0 group-hover:opacity-100 text-white font-medium transition-opacity duration-300">
                                             View
                                         </span>
