@@ -416,7 +416,7 @@ const Register = () => {
                     onFocus={() => handleFocus('firstName')}
                     onBlur={() => handleBlur('firstName')}
                   />
-                  <FaUser className="text-slate-400" />
+                  <FaUser className="ml-3 text-slate-400" />
                 </div>
                 {firstNameError && (
                   <p className="text-red-500 text-xs mt-1">{firstNameError}</p>
@@ -443,7 +443,7 @@ const Register = () => {
                     onFocus={() => handleFocus('lastName')}
                     onBlur={() => handleBlur('lastName')}
                   />
-                  <FaUser className="text-gray-400" />
+                  <FaUser className="ml-3 text-gray-400" />
                 </div>
                 {lastNameError && (
                   <p className="text-red-500 text-xs mt-1">{lastNameError}</p>
@@ -473,7 +473,7 @@ const Register = () => {
                     onFocus={() => handleFocus('id')}
                     onBlur={() => handleBlur('id')}
                   />
-                  <FaIdCard className="text-gray-400" />
+                  <FaIdCard className="ml-3 text-gray-400" />
                 </div>
                 {idError && (
                   <p className="text-red-500 text-xs mt-1">{idError}</p>
@@ -500,7 +500,7 @@ const Register = () => {
                     onFocus={() => handleFocus('email')}
                     onBlur={() => handleBlur('email')}
                   />
-                  <FaEnvelope className="text-gray-400" />
+                  <FaEnvelope className="ml-3 text-gray-400" />
                 </div>
                 {emailError && (
                   <p className="text-red-500 text-xs mt-1">{emailError}</p>
@@ -564,7 +564,7 @@ const Register = () => {
                     onFocus={() => handleFocus('phone')}
                     onBlur={() => handleBlur('phone')}
                   />
-                  <FaPhone className="text-gray-400" />
+                  <FaPhone className="ml-3 h-5 w-5 text-gray-400" />
                 </div>
                 {phoneError && (
                   <p className="text-red-500 text-xs mt-1">{phoneError}</p>
@@ -672,7 +672,7 @@ const Register = () => {
                   />
                   <button
                     type="button"
-                    className="focus:outline-none text-gray-500 hover:text-gray-700"
+                    className="ml-3 focus:outline-none text-gray-500 hover:text-gray-700"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
@@ -709,7 +709,7 @@ const Register = () => {
                   />
                   <button
                     type="button"
-                    className="focus:outline-none text-gray-500 hover:text-gray-700"
+                    className="ml-3 focus:outline-none text-gray-500 hover:text-gray-700"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                   >
