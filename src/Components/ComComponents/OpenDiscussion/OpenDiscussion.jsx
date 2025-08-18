@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 import { format } from "date-fns";
+import avatar from "../../../assets/Users/default-avatar.jpg"
 
 // Breakpoint constants
 const LG_BREAKPOINT = 1024; // Large screens
@@ -364,7 +365,7 @@ const OpenDiscussion = () => {
                                                     >
                                                         <motion.div className="relative">
                                                             <img
-                                                                src={userItem.image_url || '/default-avatar.png'}
+                                                                src={userItem.image_url || avatar}
                                                                 alt={userItem.first_name}
                                                                 className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-sm"
                                                             />
@@ -493,7 +494,7 @@ const OpenDiscussion = () => {
                                                         )} */}
 
                                                         <motion.div
-                                                            whileHover={{ scale: 1.02 }}
+                                                            // whileHover={{ scale: 1.02 }}
                                                             className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 border rounded-xl relative shadow-sm ${isCurrentUser
                                                                 ? 'bg-[#DCF8C6] rounded-tr-none'
                                                                 : 'bg-white rounded-tl-none'

@@ -390,7 +390,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
 
                                     {/* Message bubble */}
                                     <motion.div
-                                        whileHover={{ scale: 1.02 }}
+                                        // whileHover={{ scale: 1.02 }}
                                         className={`relative rounded-xl p-2 border ${message.sender_email === user.email
                                             ? 'bg-[#DCF8C6] rounded-tr-none'
                                             : 'bg-gray-100 rounded-tl-none'
