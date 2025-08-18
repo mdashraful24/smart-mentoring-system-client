@@ -115,11 +115,12 @@ const Navbar = () => {
     <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
       <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 md:gap-3">
           {user && (
             <button
               onClick={() => setIsOpen(true)}
-              className="text-white hover:bg-teal-800 focus:outline-none focus:bg-teal-700 rounded p-0.5 md:p-1"
+              className="text-white hover:bg-teal-800 rounded p-0.5 md:p-1"
+              // className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
               aria-label="Open menu"
               aria-expanded={isOpen}
             >
@@ -128,15 +129,20 @@ const Navbar = () => {
           )}
 
           {!user ? (
-            <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
+            <>
+              <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
+              <span className="md:hidden block text-lg font-semibold">SMS</span>
+            </>
           ) : (
-            <a
-              href={user.role === "teacher" ? "/dashboard" : "/"}
-              className="text-xl font-semibold hover:text-teal-300 transition-colors"
-            >
-              <span className="hidden md:inline">Smart Monitoring System</span>
-                <span className="block md:hidden text-lg">SMS</span>
-            </a>
+            <>
+              <a
+                href={user.role === "teacher" ? "/dashboard" : "/"}
+                className="text-xl font-semibold hover:text-teal-300 transition-colors"
+              >
+                <span className="hidden md:inline">Smart Monitoring System</span>
+              </a>
+              <span className="block md:hidden text-lg font-semibold">SMS</span>
+            </>
           )}
         </div>
 
@@ -149,11 +155,12 @@ const Navbar = () => {
                 <div className="relative" ref={notificationRef}>
                   <button
                     onClick={toggleNotifications}
-                    className="relative p-1 rounded-full hover:bg-teal-900 transition-colors focus:bg-teal-700"
+                    className="relative p-1 rounded-full hover:bg-teal-900 transition-colors"
+                    // className="relative p-1 rounded-full hover:bg-teal-800 transition-colors focus:outline-none focus:ring-2 focus:ring-teal-300"
                     aria-label="Notifications"
                     aria-expanded={notificationOpen}
                   >
-                    <Bell className="h-5 w-5 md:h-6 md:w-6" />
+                    <Bell className="h-6 w-6" />
                     {totalNotifications > 0 && (
                       <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                         {formatNotificationCount(totalNotifications)}
@@ -224,7 +231,7 @@ const Navbar = () => {
                   }}
                 />
               )}
-              <span className="hidden lg:block lg:text-lg">
+              <span className="hidden lg:block">
                 {user?.first_name} {user?.last_name}
               </span>
             </div>
@@ -234,7 +241,7 @@ const Navbar = () => {
                 to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block md:text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
                 }
               >
                 Login
@@ -243,7 +250,7 @@ const Navbar = () => {
                 to="/register"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block md:text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
                 }
               >
                 Register
@@ -276,7 +283,8 @@ const Navbar = () => {
             <p className="text-lg font-semibold">Smart Mentoring System</p>
             <button
               onClick={closeMenu}
-              className="text-white hover:bg-teal-900 transition-colors focus:bg-teal-800 rounded p-0.5 md:p-1"
+              className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
+              // className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
               aria-label="Close menu"
             >
               <X size={24} />
