@@ -33,6 +33,7 @@ import AnnounceForm from "../Components/ComComponents/Dashboard/Others/Announcem
 import AnnouncementDetails from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementDetails";
 import AnnouncementsList from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementsList";
 import AnnouncementEdit from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementEdit";
+import RoleRouter from "./RoleRouter";
 
 const router = createBrowserRouter([
   {
@@ -81,7 +82,7 @@ const router = createBrowserRouter([
       // Others Officials
       {
         path: "dashboard",
-        element: <PrivateRoute><TeacherRoute><Dashboard /></TeacherRoute></PrivateRoute>
+        element: <PrivateRoute><RoleRouter><Dashboard /></RoleRouter></PrivateRoute>
       },
       {
         path: "announcement",

@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
-// import { useNavigate } from "react-router-dom";
 import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate, FaCalendarAlt, FaBook, FaQuestionCircle, FaBolt, FaArrowRight } from "react-icons/fa";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
-// import { HiArrowLongRight } from "react-icons/hi2";
 import NewsMarquee from "./Others/Announcement/NewsMarquee";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
   window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-  // const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
@@ -32,24 +29,29 @@ const Dashboard = () => {
   const isTeacher = user?.role === 'teacher';
   const isStudent = user?.role === 'student';
 
+  // Prepare stats based on user role
   const stats = {
+    // Teacher-specific stats
     ...(isTeacher && {
       totalStudents: totalStudentsCount,
       studentsUnderMentor: underMentorshipCount,
+      lastMonthCounselledStudents: lastMonthCounselledCount,
+      lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
+      lastMonthRequestsToMentor: lastMonthRequestsCount,
+      lastMonthRequestsFromMentor: lastMonthMentorResponsesCount,
     }),
-    lastMonthCounselledStudents: lastMonthCounselledCount,
-    lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
-    lastMonthMessagesSent: lastMonthSentMessagesCount,
-    lastMonthMessagesReceived: lastMonthReceivedMessagesCount,
-    lastMonthSentCounselingSms: lastMonthSentCounselingCount,
-    lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount,
-    lastMonthRequestsToMentor: lastMonthRequestsCount,
-    lastMonthRequestsFromMentor: lastMonthMentorResponsesCount,
+    // Student-specific stats
+    ...(isStudent && {
+      lastMonthMessagesSent: lastMonthSentMessagesCount,
+      lastMonthMessagesReceived: lastMonthReceivedMessagesCount,
+      lastMonthSentCounselingSms: lastMonthSentCounselingCount,
+      lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount,
+    }),
   };
 
-  // Prepare counseling data for chart
+  // Prepare counseling data for chart based on user role
   const counselingData = {
-    labels: [
+    labels: isTeacher ? [
       'Counseling Sessions', ' ',
       'Course Advising', ' ',
       'Guardian Meetings', ' ',
@@ -59,11 +61,16 @@ const Dashboard = () => {
       'Messages Received', ' ',
       'Request To Mentor', ' ',
       'Request From Mentor',
+    ] : [
+      'Messages Sent', ' ',
+      'Messages Received', ' ',
+      'Counseling Sent', ' ',
+      'Counseling Received',
     ],
     datasets: [
       {
         label: 'Monthly Activities',
-        data: [
+        data: isTeacher ? [
           lastMonthCounselledCount || 0, ' ',
           lastMonthCounselledCount || 0, ' ',
           lastMonthGuardianMeetingsCount || 0, ' ',
@@ -73,15 +80,24 @@ const Dashboard = () => {
           lastMonthReceivedMessagesCount || 0, ' ',
           lastMonthRequestsCount || 0, ' ',
           lastMonthMentorResponsesCount || 0,
+        ] : [
+          lastMonthSentMessagesCount || 0, ' ',
+          lastMonthReceivedMessagesCount || 0, ' ',
+          lastMonthSentCounselingCount || 0, ' ',
+          lastMonthReceivedCounselingCount || 0, ' ',
         ],
-        backgroundColor: ['#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)', ' '],
+        backgroundColor: isTeacher ? [
+          '#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)', ' ',
+        ] : [
+          '#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042'
+        ],
         borderRadius: 6
       }
     ]
   };
 
-  // Line chart data
-  const lineChartData = [
+  // Line chart data based on user role
+  const lineChartData = isTeacher ? [
     { name: '', sessions: 0 },
     { name: 'Counseling', sessions: [lastMonthCounselledCount || 0] },
     { name: 'Course Advising', sessions: [lastMonthCounselledCount || 0] },
@@ -92,33 +108,13 @@ const Dashboard = () => {
     { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
     { name: 'Request To Mentor', sessions: [lastMonthRequestsCount || 0] },
     { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount || 0] },
+  ] : [
+    { name: '', sessions: 0 },
+    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount || 0] },
+    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
+    { name: 'Counseling Sent', sessions: [lastMonthSentCounselingCount || 0] },
+    { name: 'Counseling Received', sessions: [lastMonthReceivedCounselingCount || 0] },
   ];
-
-  // Quick access links with navigation
-  const quickLinks = [
-    {
-      title: "Course Counselling History",
-      icon: <FaCalendarAlt className="w-4 h-4" />,
-      path: "/courseCounselling/counselingHistory",
-      color: "bg-blue-100 border-blue-100 text-blue-600"
-    },
-    {
-      title: "Request To Mentor",
-      icon: <FaBook className="w-4 h-4" />,
-      path: "/courseCounselling/requestToMentor",
-      color: "bg-purple-100 border-purple-100 text-purple-600"
-    },
-    {
-      title: "Request From Mentor",
-      icon: <FaHandshake className="w-4 h-4" />,
-      path: "/courseCounselling/requestFromMentor",
-      color: "bg-teal-100 border-teal-100 text-teal-600"
-    }
-  ];
-
-  // const handleQuickLinkClick = (path) => {
-  //   navigate(path);
-  // };
 
   useEffect(() => {
     setIsVisible(true);
@@ -132,50 +128,84 @@ const Dashboard = () => {
       </div>
 
       <div className="px-3 lg:px-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-5 mb-8">
-          {/* Common stats for all roles */}
-          <StatCard
-            title="Total Students"
-            value={stats.totalStudents}
-            icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Under Mentorship"
-            value={stats.studentsUnderMentor}
-            icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Counselled (30d)"
-            value={stats.lastMonthCounselledStudents}
-            icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Course Advising (30d)"
-            value={stats.lastMonthCounselledStudents}
-            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Guardian Meeting (30d)"
-            value={stats.lastMonthGuardianMeetings}
-            icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Request To Mentor (30d)"
-            value={stats.lastMonthRequestsToMentor}
-            icon={<FaComments className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-          />
-          <StatCard
-            title="Request From Mentor (30d)"
-            value={stats.lastMonthRequestsFromMentor}
-            icon={<FaComments className="w-5 h-5 text-teal-300" />}
-            isVisible={isVisible}
-          />
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-8`}>
+          {/* Teacher-specific stats */}
+          {isTeacher && (
+            <>
+              <StatCard
+                title="Total Students"
+                value={stats.totalStudents}
+                icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Under Mentorship"
+                value={stats.studentsUnderMentor}
+                icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Counselled (30d)"
+                value={stats.lastMonthCounselledStudents}
+                icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Course Advising (30d)"
+                value={stats.lastMonthCounselledStudents}
+                icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Guardian Meeting (30d)"
+                value={stats.lastMonthGuardianMeetings}
+                icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Request To Mentor (30d)"
+                value={stats.lastMonthRequestsToMentor}
+                icon={<FaComments className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Request From Mentor (30d)"
+                value={stats.lastMonthRequestsFromMentor}
+                icon={<FaComments className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+            </>
+          )}
+
+          {/* Student-specific stats */}
+          {isStudent && (
+            <>
+              <StatCard
+                title="Messages Sent (30d)"
+                value={stats.lastMonthMessagesSent}
+                icon={<FaComments className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Messages Received (30d)"
+                value={stats.lastMonthMessagesReceived}
+                icon={<FaComments className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Counseling Sent (30d)"
+                value={stats.lastMonthSentCounselingSms}
+                icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Counseling Received (30d)"
+                value={stats.lastMonthReceivedCounselingSms}
+                icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+            </>
+          )}
         </div>
 
         {/* Charts Section */}
@@ -186,32 +216,6 @@ const Dashboard = () => {
           />
           <TinyLineChart data={lineChartData} />
         </div>
-
-        {/* Quick Access Section */}
-        {/* <div className="mt-8">
-          <div className="flex flex-col lg:items-end">
-            <div className="w-full md:w-96 bg-white rounded-lg shadow-md p-5 border border-gray-100">
-              <h2 className="text-lg font-semibold text-gray-800 mb-3 flex items-center">
-                <span className="mr-2">Quick Actions</span>
-              </h2>
-              <div className="space-y-3">
-                {quickLinks.map((link, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleQuickLinkClick(link.path)}
-                    className={`group flex items-center px-3 py-2 rounded-md cursor-pointer transition-all duration-200 ${link.color} hover:shadow-xs border-l-4 ${link.color.replace('bg-', 'border-')}`}
-                  >
-                    <div className={`p-2 rounded-full ${link.color.replace('100', '50')} mr-3`}>
-                      {link.icon}
-                    </div>
-                    <span className="font-medium text-gray-700 flex-grow">{link.title}</span>
-                    <HiArrowLongRight className="text-3xl transition-transform duration-300 transform group-hover:translate-x-1" />
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div> */}
       </div>
     </div>
   );

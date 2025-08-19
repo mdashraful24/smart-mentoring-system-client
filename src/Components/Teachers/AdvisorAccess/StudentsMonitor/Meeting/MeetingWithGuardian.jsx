@@ -708,13 +708,13 @@ const MeetingWithGuardian = () => {
                         {/* Search Box */}
                         <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
-                                <div className="absolute right-3 top-3 flex items-center hover:cursor-pointer">
+                                <div className="absolute left-3 top-3 flex items-center cursor-pointer">
                                     <FaSearch className="text-gray-500" />
                                 </div>
                                 <input
                                     type="text"
                                     placeholder="Search by semester or reason..."
-                                    className="w-full pl-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                    className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
