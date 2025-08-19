@@ -72,6 +72,10 @@ const router = createBrowserRouter([
         path: "open-discussion",
         element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
       },
+      {
+        path: "dashboard",
+        element: <PrivateRoute><RoleRouter><Dashboard /></RoleRouter></PrivateRoute>
+      },
 
       // Student routes
       {
@@ -80,10 +84,6 @@ const router = createBrowserRouter([
       },
 
       // Others Officials
-      {
-        path: "dashboard",
-        element: <PrivateRoute><RoleRouter><Dashboard /></RoleRouter></PrivateRoute>
-      },
       {
         path: "announcement",
         element: <PrivateRoute><TeacherRoute><AnnounceForm /></TeacherRoute></PrivateRoute>

@@ -7,6 +7,7 @@ import UsersLayout from "../../Layouts/UsersLayout";
 import useDataFetch from "../../Hooks/useDataFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import avatar from "../../assets/Users/default-avatar.jpg"
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -112,7 +113,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 lg:px-3 text-white z-50">
+    <nav className="navbar fixed top-0 left-0 w-full bg-gradient-to-br from-teal-900 to-gray-950 md:px-2 lg:px-3 text-white z-50">
       <div className="flex justify-between items-center w-full mx-auto">
         {/* Left Contents */}
         <div className="flex items-center gap-1.5 md:gap-3">
@@ -136,12 +137,12 @@ const Navbar = () => {
           ) : (
             <>
               <a
-                href={user.role === "teacher" ? "/dashboard" : "/"}
-                className="text-xl font-semibold hover:text-teal-300 transition-colors"
+                href="/dashboard"
+                className="text-xl font-medium hover:text-teal-300 transition-colors"
               >
                 <span className="hidden md:inline">Smart Monitoring System</span>
               </a>
-              <span className="block md:hidden text-lg font-semibold">SMS</span>
+              <span className="block md:hidden text-lg font-medium">SMS</span>
             </>
           )}
         </div>
@@ -222,7 +223,7 @@ const Navbar = () => {
                 </div>
               ) : (
                 <img
-                  src={user?.image_url || "/default-avatar.png"}
+                  src={user?.image_url || avatar}
                   alt={`${user?.first_name}'s profile`}
                   className="w-8 h-8 rounded-full object-cover border-2 border-white"
                   onError={(e) => {
@@ -231,7 +232,7 @@ const Navbar = () => {
                   }}
                 />
               )}
-              <span className="hidden lg:block">
+              <span className="hidden lg:block text-lg font-medium">
                 {user?.first_name} {user?.last_name}
               </span>
             </div>
@@ -241,7 +242,7 @@ const Navbar = () => {
                 to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block hover:text-teal-300 text-lg md:text-xl ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
                 }
               >
                 Login
@@ -250,7 +251,7 @@ const Navbar = () => {
                 to="/register"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "font-medium"}`
+                  `block hover:text-teal-300 text-lg md:text-xl ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
                 }
               >
                 Register
