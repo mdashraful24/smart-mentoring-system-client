@@ -36,7 +36,7 @@ A modern web application designed to streamline mentoring and communication betw
 
 ## 📦 Project Structure
 
-# File Tree: smart-mentoring-system
+## 🗃️ File Tree: smart-mentoring-system
 ```bash
 ├── .firebase/
 │   └── hosting.ZGlzdA.cache 🚫 (auto-hidden)
