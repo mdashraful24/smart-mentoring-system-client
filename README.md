@@ -36,24 +36,159 @@ A modern web application designed to streamline mentoring and communication betw
 
 ## 📦 Project Structure
 
+# File Tree: smart-mentoring-system
 ```bash
-smart-mentoring-system/
+├── .firebase/
+│   └── hosting.ZGlzdA.cache 🚫 (auto-hidden)
+├── .git/ 🚫 (auto-hidden)
+├── .vscode/ 🚫 (auto-hidden)
+├── dist/ 🚫 (auto-hidden)
+├── node_modules/ 🚫 (auto-hidden)
 ├── public/
+│   ├── _redirects
+│   ├── index.html
+│   └── vite.svg
 ├── src/
+│   ├── Components/
+│   │   ├── ComComponents/
+│   │   │   ├── Dashboard/
+│   │   │   │   ├── Others/
+│   │   │   │   │   ├── Announcement/
+│   │   │   │   │   │   ├── AnnounceForm.jsx
+│   │   │   │   │   │   ├── AnnouncementDetails.jsx
+│   │   │   │   │   │   ├── AnnouncementEdit.jsx
+│   │   │   │   │   │   ├── AnnouncementsList.jsx
+│   │   │   │   │   │   └── NewsMarquee.jsx
+│   │   │   │   │   ├── ChartCard.jsx
+│   │   │   │   │   ├── StatCard.jsx
+│   │   │   │   │   └── TinyLineChart.jsx
+│   │   │   │   └── Dashboard.jsx
+│   │   │   ├── OpenDiscussion/
+│   │   │   │   ├── MessageSkeleton.jsx
+│   │   │   │   └── OpenDiscussion.jsx
+│   │   │   └── ProfileRelatedCom/
+│   │   │       ├── CustomSelect/
+│   │   │       │   └── CustomSelect.jsx
+│   │   │       ├── EditMyProfile/
+│   │   │       │   ├── EditUserInfo/
+│   │   │       │   │   ├── EditStudentInfo.jsx
+│   │   │       │   │   └── TeacherInfoEdit.jsx
+│   │   │       │   └── MyProfileEdit.jsx
+│   │   │       ├── MyProfile/
+│   │   │       │   ├── UserRole/
+│   │   │       │   │   ├── StudentProfile.jsx
+│   │   │       │   │   └── TeachersProfile.jsx
+│   │   │       │   └── MyProfile.jsx
+│   │   │       └── MyProfileForm/
+│   │   │           ├── UserInfoForm/
+│   │   │           │   ├── StudentForm.jsx
+│   │   │           │   └── TeacherForm.jsx
+│   │   │           └── MyProfileForm.jsx
+│   │   ├── Students/
+│   │   │   └── CounsellingReports/
+│   │   │       └── CounsellingReports.jsx
+│   │   └── Teachers/
+│   │       ├── AdvisorAccess/
+│   │       │   ├── CourseTeacher/
+│   │       │   │   └── CourseTeacher.jsx
+│   │       │   ├── NextMeetings/
+│   │       │   │   └── NextMeetings.jsx
+│   │       │   ├── ProctorOffice/
+│   │       │   │   ├── SendRequest/
+│   │       │   │   │   ├── DeptHead.jsx
+│   │       │   │   │   └── Mentor.jsx
+│   │       │   │   └── ProctorOffice.jsx
+│   │       │   ├── StudentsMonitor/
+│   │       │   │   ├── Meeting/
+│   │       │   │   │   ├── MeetingWithCourseTeacher.jsx
+│   │       │   │   │   ├── MeetingWithGuardian.jsx
+│   │       │   │   │   └── MeetingWithStudent.jsx
+│   │       │   │   └── StudentMonitoring.jsx
+│   │       │   ├── AdvisorAccess.jsx
+│   │       │   └── SummaryDropdown.jsx
+│   │       ├── AssociateHeadAccess/
+│   │       │   └── AssociateHeadAccess.jsx
+│   │       ├── Counselling/
+│   │       │   ├── RequestMentor/
+│   │       │   │   ├── FromMentor/
+│   │       │   │   │   └── CounsellingRequestFromMentor.jsx
+│   │       │   │   └── ToMentor/
+│   │       │   │       ├── CounsellingRequestToMentor.jsx
+│   │       │   │       └── HistoryToMentor.jsx
+│   │       │   ├── CounselingHistory.jsx
+│   │       │   ├── CourseCounselling.jsx
+│   │       │   ├── DropdownButton.jsx
+│   │       │   └── DropdownList.jsx
+│   │       └── HeadAccess/
+│   │           └── HeadAccess.jsx
+│   ├── Hooks/
+│   │   ├── useAuth.jsx
+│   │   ├── useAxiosPublic.jsx
+│   │   ├── useAxiosSecure.jsx
+│   │   ├── useDataFetch.jsx
+│   │   ├── useStudent.jsx
+│   │   └── useTeacher.jsx
+│   ├── Layouts/
+│   │   ├── MainLayout.jsx
+│   │   └── UsersLayout.jsx
+│   ├── Pages/
+│   │   ├── Login.jsx
+│   │   ├── Register.jsx
+│   │   └── ResetPassword.jsx
+│   ├── Providers/
+│   │   └── AuthProviders.jsx
+│   ├── Routers/
+│   │   ├── LoginRouter.jsx
+│   │   ├── PrivateRoute.jsx
+│   │   ├── RegisterRoute.jsx
+│   │   ├── StudentRoute.jsx
+│   │   ├── TeacherRoute.jsx
+│   │   └── router.jsx
+│   ├── Shared/
+│   │   ├── ErrorPage/
+│   │   │   └── ErrorPage.jsx
+│   │   ├── Footer/
+│   │   │   └── Footer.jsx
+│   │   ├── Loading/
+│   │   │   └── Loading.jsx
+│   │   ├── MessageCom/
+│   │   │   └── MessageComponent.jsx
+│   │   └── Navbar/
+│   │       └── Navbar.jsx
+│   ├── WorkNeeds/
+│   │   ├── CounsellingMessage.jsx
+│   │   └── DemoForm.jsx
 │   ├── assets/
-│   ├── components/
-│   ├── pages/
-│   ├── routes/
-│   ├── hooks/
-│   ├── services/
-│   ├── utils/
+│   │   ├── Others/
+│   │   │   ├── 2.jpg
+│   │   │   ├── Screenshot (91).png
+│   │   │   ├── Screenshot 2025-05-03 214005.png
+│   │   │   └── blood.png
+│   │   ├── Users/
+│   │   │   └── default-avatar.jpg
+│   │   └── diuLogo/
+│   │       └── diuLogo.png
+│   ├── data/
+│   │   ├── departments.json
+│   │   ├── fromDepartment.json
+│   │   └── tfDepart.json
+│   ├── App.css
+│   ├── App.jsx
+│   ├── index.css
 │   └── main.jsx
-├── .eslintrc.cjs
-├── tailwind.config.js
-├── vite.config.js
+├── .env.local 🚫 (auto-hidden)
+├── .firebaserc
+├── .gitignore
+├── README.md
+├── eslint.config.js
+├── firebase.json
+├── index.html
+├── package-lock.json
 ├── package.json
-└── README.md
-````
+├── postcss.config.js
+├── tailwind.config.js
+└── vite.config.js
+```
 
 ## 🔧 Installation & Setup
 
