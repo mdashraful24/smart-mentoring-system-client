@@ -37,12 +37,10 @@ A modern web application designed to streamline mentoring and communication betw
 ## 🗃️ Project Structure: smart-mentoring-system
 
    ```bash
-   ├── .firebase/
-   │   └── hosting.ZGlzdA.cache 🚫 (auto-hidden)
-   ├── .git/ 🚫 (auto-hidden)
-   ├── .vscode/ 🚫 (auto-hidden)
-   ├── dist/ 🚫 (auto-hidden)
-   ├── node_modules/ 🚫 (auto-hidden)
+   ├── .git/
+   ├── .vscode/
+   ├── dist/
+   ├── node_modules/
    ├── public/
    │   ├── _redirects
    │   ├── index.html
@@ -175,12 +173,9 @@ A modern web application designed to streamline mentoring and communication betw
    │   ├── App.jsx
    │   ├── index.css
    │   └── main.jsx
-   ├── .env.local 🚫 (auto-hidden)
-   ├── .firebaserc
    ├── .gitignore
    ├── README.md
    ├── eslint.config.js
-   ├── firebase.json
    ├── index.html
    ├── package-lock.json
    ├── package.json
