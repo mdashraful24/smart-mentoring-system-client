@@ -214,7 +214,7 @@ const Navbar = () => {
 
               {/* User Profile */}
               {isLoading ? (
-                <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
@@ -242,7 +242,7 @@ const Navbar = () => {
                 to="/login"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block hover:text-teal-300 text-lg md:text-xl ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
+                  `block hover:text-teal-300 text-lg ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
                 }
               >
                 Login
@@ -251,7 +251,7 @@ const Navbar = () => {
                 to="/register"
                 onClick={closeMenu}
                 className={({ isActive }) =>
-                  `block hover:text-teal-300 text-lg md:text-xl ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
+                  `block hover:text-teal-300 text-lg ${isActive ? "text-teal-300 font-semibold" : "font-medium"}`
                 }
               >
                 Register
