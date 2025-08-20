@@ -34,6 +34,7 @@ import AnnouncementDetails from "../Components/ComComponents/Dashboard/Others/An
 import AnnouncementsList from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementsList";
 import AnnouncementEdit from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementEdit";
 import RoleRouter from "./RoleRouter";
+import ResetPassRouter from "./ResetPassRouter";
 
 const router = createBrowserRouter([
   {
@@ -58,7 +59,7 @@ const router = createBrowserRouter([
       },
       {
         path: "reset-password",
-        element: <ResetPassword />
+        element: <ResetPassRouter><ResetPassword /></ResetPassRouter>
       },
       {
         path: "userInfoForm",
