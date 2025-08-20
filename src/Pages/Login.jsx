@@ -370,7 +370,7 @@ const Login = () => {
               <div className="mb-6 text-right">
                 <button
                   type="button"
-                  className="text-sm font-medium text-teal-800 hover:text-blue-800 hover:underline transition-all duration-300 mt-2"
+                  className="text-sm font-medium text-teal-800 hover:underline transition-all duration-300 mt-2"
                   onClick={() => setShowForgotPassword(true)}
                 >
                   Forgot Password
@@ -379,7 +379,7 @@ const Login = () => {
 
               {/* Submit */}
               <button
-                className={`w-full font-bold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
+                className={`w-full py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
                   ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed"
                   : "bg-gradient-to-b from-teal-800 to-gray-900 hover:shadow-lg"
                   } text-white`}
@@ -399,7 +399,7 @@ const Login = () => {
               <span>Don't have an account? Go to </span>
               <Link
                 to="/register"
-                className="text-red-600 hover:text-blue-800 hover:underline transition-colors duration-300"
+                className="text-red-600 hover:underline transition-colors duration-300"
               >
                 Register
               </Link>

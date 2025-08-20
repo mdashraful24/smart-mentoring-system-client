@@ -384,7 +384,7 @@ const Register = () => {
         </div>
 
         {/* Right Side */}
-        <div className="bg-white/30 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
+        <div className="bg-white/50 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
           <div className="lg:hidden flex justify-center">
             <img src={diuLogo} alt="Daffodil International University" className="h-10 drop-shadow mb-4" />
           </div>
