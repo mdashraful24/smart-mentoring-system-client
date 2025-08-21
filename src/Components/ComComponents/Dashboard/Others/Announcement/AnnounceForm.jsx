@@ -155,8 +155,16 @@ const AnnounceForm = () => {
         announcer_role: yup.string(),
         announcer_department: yup.string(),
         announcer_image: yup.string(),
-        announcement_title: yup.string().required('Title is required'),
-        announcement_text: yup.string().required('Announcement text is required'),
+        announcement_title: yup
+            .string()
+            .required('Announcement title is required')
+            .min(5, 'Minimum 5 characters')
+            .max(100, 'Maximum 100 characters'),
+        announcement_text: yup
+            .string()
+            .required('Announcement details is required')
+            .min(10, "Minimum 10 characters")
+            .max(2000, "Maximum 2000 characters"),
         priority: yup.string().required('Priority level is required')
     });
 
@@ -427,12 +435,12 @@ const AnnounceForm = () => {
                                 {/* Announcement Text */}
                                 <div>
                                     <label className="block font-medium mb-2 ml-1">
-                                        Announcement Text <span className="text-red-500">*</span>
+                                        Announcement Details <span className="text-red-500">*</span>
                                     </label>
                                     <div className="relative">
                                         <textarea
                                             {...register("announcement_text")}
-                                            rows="8"
+                                            rows="6"
                                             className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                             placeholder="Write your announcement details here..."
                                         ></textarea>
