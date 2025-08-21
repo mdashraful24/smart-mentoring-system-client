@@ -244,7 +244,7 @@ const Login = () => {
               <div className="flex flex-row justify-between gap-5 text-sm md:text-base">
                 <button
                   type="button"
-                  className="text-teal-900 hover:text-teal-700 font-bold py-1.5 px-3 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                  className="text-teal-900 hover:text-teal-700 font-semibold py-1.5 px-3 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
                   onClick={() => {
                     setShowForgotPassword(false);
                     setError("");
@@ -255,7 +255,7 @@ const Login = () => {
 
                 <button
                   type="button"
-                  className="bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 font-bold text-white py-1.5 px-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
+                  className="bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 font-semibold text-white py-1.5 px-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg"
                   onClick={handlePasswordRecovery}
                   disabled={loading}
                 >
@@ -379,7 +379,7 @@ const Login = () => {
 
               {/* Submit */}
               <button
-                className={`w-full py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
+                className={`w-full font-semibold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
                   ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed"
                   : "bg-gradient-to-b from-teal-800 to-gray-900 hover:shadow-lg"
                   } text-white`}
