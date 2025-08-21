@@ -168,7 +168,7 @@ const Login = () => {
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-3 lg:px-0">
+      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-3 pt-20 pb-4 lg:px-0">
         {/* Left / Branding Panel */}
         <div className="hidden md:flex flex-col items-center md:items-start text-center md:text-left gap-4">
           <img
