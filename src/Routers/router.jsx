@@ -91,7 +91,7 @@ const router = createBrowserRouter([
       },
       {
         path: "dashboard/announcements/:id",
-        element: <PrivateRoute><TeacherRoute><AnnouncementDetails /></TeacherRoute></PrivateRoute>
+        element: <PrivateRoute><AnnouncementDetails /></PrivateRoute>
       },
       {
         path: "announcements-list",

@@ -23,25 +23,9 @@ const NewsMarquee = () => {
         retry: 2
     });
 
-    // Filter announcements based on user role and sort by most recent timestamp (created_at or updated_at)
+    // Filter announcements based on user's department matching announcer_department
     const announcements = Array.isArray(data)
-        ? (user?.role === 'teacher'
-            ? data.filter(ann => ann.announcer_role === 'teacher')
-            : data.filter(ann => ann.announcer_role !== 'teacher')
-        ).sort((a, b) => {
-            // Get the most recent timestamp for each announcement
-            const aRecent = new Date(Math.max(
-                new Date(a.created_at).getTime(),
-                new Date(a.updated_at || 0).getTime()
-            ));
-            const bRecent = new Date(Math.max(
-                new Date(b.created_at).getTime(),
-                new Date(b.updated_at || 0).getTime()
-            ));
-
-            // Sort in descending order (newest first)
-            return bRecent - aRecent;
-        })
+        ? data.filter(ann => ann.announcer_department === user?.department)
         : [];
 
     const handleAnnouncementClick = (announcementId) => {
@@ -67,7 +51,7 @@ const NewsMarquee = () => {
     if (!announcements || announcements.length === 0) {
         return (
             <div className="py-2 text-center font-semibold">
-                No announcements available
+                No announcements available for your department
             </div>
         );
     }
@@ -87,6 +71,11 @@ const NewsMarquee = () => {
                                 }`}
                         >
                             {announcement.announcement_title}
+                            {announcement.created_at && (
+                                <span className="text-xs text-black ml-2">
+                                    ({new Date(announcement.created_at).toLocaleDateString()})
+                                </span>
+                            )}
                         </span>
                         {index < announcements.length - 1 && (
                             <span>•</span>
@@ -105,6 +94,7 @@ export default NewsMarquee;
 
 
 
+// import { useNavigate } from 'react-router-dom';
 // import { useQuery } from '@tanstack/react-query';
 // import useAuth from '../../../../../Hooks/useAuth';
 // import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
@@ -113,8 +103,9 @@ export default NewsMarquee;
 // const NewsMarquee = () => {
 //     const { user } = useAuth();
 //     const axiosSecure = useAxiosSecure();
+//     const navigate = useNavigate();
 
-//     const { data = [], isLoading, isError, error } = useQuery({
+//     const { data, isLoading, isError, error } = useQuery({
 //         queryKey: ['announcements'],
 //         queryFn: async () => {
 //             try {
@@ -128,13 +119,30 @@ export default NewsMarquee;
 //         retry: 2
 //     });
 
-//     // Filter and sort announcements based on user role
+//     // Filter announcements based on user role and sort by most recent timestamp (created_at or updated_at)
 //     const announcements = Array.isArray(data)
 //         ? (user?.role === 'teacher'
 //             ? data.filter(ann => ann.announcer_role === 'teacher')
 //             : data.filter(ann => ann.announcer_role !== 'teacher')
-//         ).sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+//         ).sort((a, b) => {
+//             // Get the most recent timestamp for each announcement
+//             const aRecent = new Date(Math.max(
+//                 new Date(a.created_at).getTime(),
+//                 new Date(a.updated_at || 0).getTime()
+//             ));
+//             const bRecent = new Date(Math.max(
+//                 new Date(b.created_at).getTime(),
+//                 new Date(b.updated_at || 0).getTime()
+//             ));
+
+//             // Sort in descending order (newest first)
+//             return bRecent - aRecent;
+//         })
 //         : [];
+
+//     const handleAnnouncementClick = (announcementId) => {
+//         navigate(`/dashboard/announcements/${announcementId}`);
+//     };
 
 //     if (isLoading) {
 //         return (
@@ -152,7 +160,7 @@ export default NewsMarquee;
 //         );
 //     }
 
-//     if (announcements.length === 0) {
+//     if (!announcements || announcements.length === 0) {
 //         return (
 //             <div className="py-2 text-center font-semibold">
 //                 No announcements available
@@ -163,26 +171,29 @@ export default NewsMarquee;
 //     return (
 //         <div>
 //             <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-semibold">
+//                 <span>•</span>
 //                 {announcements.map((announcement, index) => (
 //                     <span key={announcement.id || index}>
-//                         <span className={`mx-8 ${announcement.priority === 'urgent' ? 'text-teal-700' :
-//                             announcement.priority === 'high' ? 'text-blue-600' : ''
-//                             }`}>
+//                         <span
+//                             onClick={() => handleAnnouncementClick(announcement.id)}
+//                             className={`mx-5 cursor-pointer hover:underline
+//                                 ${announcement.priority === 'urgent' ? 'text-red-600' :
+//                                     announcement.priority === 'high' ? 'text-blue-600' :
+//                                         'text-green-600'
+//                                 }`}
+//                         >
 //                             {announcement.announcement_title}
-//                             {announcement.created_at && (
-//                                 <span className="text-xs ml-2">
-//                                     ({new Date(announcement.created_at).toLocaleDateString()})
-//                                 </span>
-//                             )}
 //                         </span>
 //                         {index < announcements.length - 1 && (
-//                             <span className="mx-8">•</span>
+//                             <span>•</span>
 //                         )}
 //                     </span>
 //                 ))}
+//                 {/* <span>•</span> */}
 //             </Marquee>
 //         </div>
 //     );
 // };
 
 // export default NewsMarquee;
+
