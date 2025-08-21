@@ -326,9 +326,9 @@ const AnnouncementEdit = () => {
                                                 type="text"
                                                 placeholder="Edit your title"
                                                 {...register("announcement_title", {
-                                                    required: "Title is required",
-                                                    minLength: { value: 5, message: "Minimum 5 characters" },
-                                                    maxLength: { value: 100, message: "Maximum 100 characters" }
+                                                    required: "Announcement title is required",
+                                                    // minLength: { value: 5, message: "Minimum 5 characters" },
+                                                    // maxLength: { value: 100, message: "Maximum 100 characters" }
                                                 })}
                                                 className="block w-full pl-3 pr-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                             />
@@ -342,15 +342,15 @@ const AnnouncementEdit = () => {
                                 {/* Content Textarea */}
                                 <div>
                                     <label className="block font-medium mb-2">
-                                        Announcement Content <span className="text-red-500">*</span>
+                                        Announcement Details <span className="text-red-500">*</span>
                                     </label>
                                     <textarea
-                                        rows="12"
+                                        rows="8"
                                         placeholder="Update your announcement..."
                                         {...register("announcement_text", {
-                                            required: "Content is required",
-                                            minLength: { value: 10, message: "Minimum 10 characters" },
-                                            maxLength: { value: 2000, message: "Maximum 2000 characters" }
+                                            required: "Announcement details is required",
+                                            // minLength: { value: 10, message: "Minimum 10 characters" },
+                                            // maxLength: { value: 2000, message: "Maximum 2000 characters" }
                                         })}
                                         className="block w-full px-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                     ></textarea>
