@@ -10,6 +10,7 @@ import { FaPenToSquare } from "react-icons/fa6";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
 import ThoughtSkeleton from "./ThoughtSkeleton";
+import { format } from "date-fns";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -326,17 +327,17 @@ const ThoughtShare = () => {
         }
     });
 
-    // Format date function
-    const formatDate = (dateString) => {
-        const options = {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit'
-        };
-        return new Date(dateString).toLocaleDateString('en-US', options);
-    };
+    // // Format date function
+    // const formatDate = (dateString) => {
+    //     const options = {
+    //         year: 'numeric',
+    //         month: 'short',
+    //         day: 'numeric',
+    //         hour: '2-digit',
+    //         minute: '2-digit'
+    //     };
+    //     return new Date(dateString).toLocaleDateString('en-US', options);
+    // };
 
     // Toggle comment section visibility - show only input field when clicking Comment button
     const toggleCommentInput = (thoughtId) => {
@@ -495,7 +496,7 @@ const ThoughtShare = () => {
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
                         <Link
-                            to="/post-thought"
+                            to="/thought-share/post-thought"
                             className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
                         >
                             <FaPenToSquare />
@@ -605,12 +606,12 @@ const ThoughtShare = () => {
                                                 </div>
                                                 <div className="flex items-center gap-2">
                                                     <div className="text-sm whitespace-nowrap sm:text-right sm:pl-2">
-                                                        {formatDate(thought.created_at)}
+                                                        {format(new Date(thought.updated_at), 'MMMM d, yyyy, h:mm a')}
                                                     </div>
                                                     {isThoughtAuthor && (
                                                         <div className="flex gap-1">
                                                             <Link
-                                                                to={`/edit-thought/${thought.id}`}
+                                                                to={`/thought-share/edit-thought/${thought.id}`}
                                                                 className="p-1.5 hover:text-blue-600 transition-colors rounded-md hover:bg-blue-50"
                                                                 title="Edit thought"
                                                             >
@@ -830,7 +831,8 @@ const ThoughtShare = () => {
                                                                     <div className="flex-1 bg-gray-50 p-3 rounded-lg">
                                                                         <div className="flex justify-between items-start mb-1">
                                                                             <span className="font-medium text-sm">{comment.user_name}</span>
-                                                                            <span className="text-xs">{formatDate(comment.created_at)}</span>
+                                                                            <span className="text-xs">{format(new Date(comment.updated_at), 'MMMM d, yyyy, h:mm a')}</span>
+                                                                            {/* <span className="text-xs">{formatDate(comment.created_at)}</span> */}
                                                                         </div>
                                                                         <p className="text-gray-700 text-sm">{comment.comment}</p>
                                                                     </div>

@@ -81,11 +81,11 @@ const router = createBrowserRouter([
         element: <PrivateRoute><ThoughtShare /></PrivateRoute>
       },
       {
-        path: "post-thought",
+        path: "thought-share/post-thought",
         element: <PrivateRoute><TeacherRoute><PostThought /></TeacherRoute></PrivateRoute>
       },
       {
-        path: "edit-thought/:id",
+        path: "thought-share/edit-thought/:id",
         element: <PrivateRoute><TeacherRoute><EditThought /></TeacherRoute></PrivateRoute>
       },
       {
