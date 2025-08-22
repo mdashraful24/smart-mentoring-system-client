@@ -35,6 +35,7 @@ import AnnouncementsList from "../Components/ComComponents/Dashboard/Others/Anno
 import AnnouncementEdit from "../Components/ComComponents/Dashboard/Others/Announcement/AnnouncementEdit";
 import RoleRouter from "./RoleRouter";
 import ResetPassRouter from "./ResetPassRouter";
+import ThoughtShare from "../Components/ComComponents/ThoughtShare/ThoughtShare";
 
 const router = createBrowserRouter([
   {
@@ -72,6 +73,10 @@ const router = createBrowserRouter([
       {
         path: "open-discussion",
         element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
+      },
+      {
+        path: "thought-share",
+        element: <PrivateRoute><TeacherRoute><ThoughtShare /></TeacherRoute></PrivateRoute>
       },
       {
         path: "dashboard",

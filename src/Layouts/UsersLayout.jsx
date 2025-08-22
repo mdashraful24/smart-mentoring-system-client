@@ -1,7 +1,8 @@
 import { NavLink } from "react-router-dom";
 // import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaSignOutAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
+import { FaSignInAlt, FaSignOutAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaBrain } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
+import { LuBrain } from "react-icons/lu";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     // const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
@@ -176,6 +177,17 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     }
                                 >
                                     <MdEditDocument /> Announcement List
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink
+                                    to="/thought-share"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    <LuBrain /> Thought Share
                                 </NavLink>
                             </li>
                         </>
