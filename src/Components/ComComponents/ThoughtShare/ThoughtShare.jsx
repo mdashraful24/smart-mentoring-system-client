@@ -1,5 +1,5 @@
 import { Helmet } from "react-helmet-async";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState, useCallback, useEffect } from "react";
 import useAuth from "../../../Hooks/useAuth";
@@ -131,7 +131,6 @@ const ThoughtShare = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
-    const navigate = useNavigate();
     const [commentText, setCommentText] = useState("");
     const [activeCommentSections, setActiveCommentSections] = useState({});
     const [commentLoading, setCommentLoading] = useState({});
@@ -391,11 +390,6 @@ const ThoughtShare = () => {
         setShowReactionPicker(prev => ({ ...prev, [thoughtId]: false }));
     };
 
-    // Navigate to edit page
-    const handleEdit = (thoughtId) => {
-        navigate(`/edit-thought/${thoughtId}`);
-    };
-
     // Confirm delete
     const confirmDelete = (thoughtId) => {
         Swal.fire({
@@ -615,13 +609,13 @@ const ThoughtShare = () => {
                                                     </div>
                                                     {isThoughtAuthor && (
                                                         <div className="flex gap-1">
-                                                            <button
-                                                                onClick={() => handleEdit(thought.id)}
+                                                            <Link
+                                                                to={`/edit-thought/${thought.id}`}
                                                                 className="p-1.5 hover:text-blue-600 transition-colors rounded-md hover:bg-blue-50"
                                                                 title="Edit thought"
                                                             >
                                                                 <FaEdit />
-                                                            </button>
+                                                            </Link>
                                                             <button
                                                                 onClick={() => confirmDelete(thought.id)}
                                                                 className="p-1.5 hover:text-red-600 transition-colors rounded-md hover:bg-red-50"

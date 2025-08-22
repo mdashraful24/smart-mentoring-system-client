@@ -37,6 +37,7 @@ import RoleRouter from "./RoleRouter";
 import ResetPassRouter from "./ResetPassRouter";
 import ThoughtShare from "../Components/ComComponents/ThoughtShare/ThoughtShare";
 import PostThought from "../Components/ComComponents/ThoughtShare/PostThought";
+import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
 
 const router = createBrowserRouter([
   {
@@ -82,6 +83,10 @@ const router = createBrowserRouter([
       {
         path: "post-thought",
         element: <PrivateRoute><TeacherRoute><PostThought /></TeacherRoute></PrivateRoute>
+      },
+      {
+        path: "edit-thought/:id",
+        element: <PrivateRoute><TeacherRoute><EditThought /></TeacherRoute></PrivateRoute>
       },
       {
         path: "dashboard",
