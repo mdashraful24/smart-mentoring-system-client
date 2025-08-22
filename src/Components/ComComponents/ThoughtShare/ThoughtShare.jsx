@@ -1,11 +1,12 @@
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion } from "framer-motion";
-import { FaPenToSquare, FaRegComment, FaPaperPlane } from "react-icons/fa6";
-import { useState } from "react";
+import { FaPenToSquare, FaRegComment, FaPaperPlane, FaThumbsUp, FaHeart } from "react-icons/fa6";
+import { FaAngry, FaLaugh, FaSadTear, FaSurprise } from "react-icons/fa";
 
 const ThoughtShare = () => {
     const { user } = useAuth();
@@ -13,8 +14,10 @@ const ThoughtShare = () => {
     const queryClient = useQueryClient();
     const [commentText, setCommentText] = useState("");
     const [activeCommentSections, setActiveCommentSections] = useState({});
+    const [commentLoading, setCommentLoading] = useState({});
+    const [showReactionPicker, setShowReactionPicker] = useState({});
 
-    // Fetch thoughts filtered by department using React Query
+    // Fetch thoughts with comments and reactions filtered by department
     const {
         data: thoughts = [],
         isLoading,
@@ -42,16 +45,33 @@ const ThoughtShare = () => {
                 userImage: user.image_url,
                 comment: comment
             };
+
             const response = await axiosSecure.post(`/thoughts/${thoughtId}/comment`, requestData);
             return response.data;
         },
         onSuccess: () => {
-            // Invalidate and refetch thoughts to get updated comments
             queryClient.invalidateQueries(['thoughts', user?.department]);
             setCommentText("");
         },
         onError: (error) => {
             console.error("Error adding comment:", error);
+        }
+    });
+
+    // Mutation for adding/updating a reaction
+    const addReactionMutation = useMutation({
+        mutationFn: async ({ thoughtId, reaction }) => {
+            const response = await axiosSecure.post(`/thoughts/${thoughtId}/react`, {
+                userId: user.user_id,
+                reaction: reaction
+            });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['thoughts', user?.department]);
+        },
+        onError: (error) => {
+            console.error("Error adding reaction:", error);
         }
     });
 
@@ -75,12 +95,62 @@ const ThoughtShare = () => {
         }));
     };
 
+    // Toggle reaction picker visibility
+    const toggleReactionPicker = (thoughtId) => {
+        setShowReactionPicker(prev => ({
+            ...prev,
+            [thoughtId]: !prev[thoughtId]
+        }));
+    };
+
     // Handle comment submission
     const handleCommentSubmit = (thoughtId, e) => {
         e.preventDefault();
         if (commentText.trim()) {
-            addCommentMutation.mutate({ thoughtId, comment: commentText.trim() });
+            setCommentLoading(prev => ({ ...prev, [thoughtId]: true }));
+            addCommentMutation.mutate(
+                { thoughtId, comment: commentText.trim() },
+                {
+                    onSettled: () => {
+                        setCommentLoading(prev => ({ ...prev, [thoughtId]: false }));
+                    }
+                }
+            );
         }
+    };
+
+    // Handle reaction selection
+    const handleReaction = (thoughtId, reaction) => {
+        addReactionMutation.mutate({ thoughtId, reaction });
+        setShowReactionPicker(prev => ({ ...prev, [thoughtId]: false }));
+    };
+
+    // Get user's reaction for a thought
+    const getUserReaction = (thought) => {
+        if (!thought.reactions || !user) return null;
+        return thought.reactions.find(r => r.user_id === user.user_id);
+    };
+
+    // Get reaction icon based on type
+    const getReactionIcon = (reactionType) => {
+        switch (reactionType) {
+            case 'like': return <FaThumbsUp className="text-blue-600" />;
+            case 'love': return <FaHeart className="text-red-600" />;
+            case 'haha': return <FaLaugh className="text-yellow-600" />;
+            case 'wow': return <FaSurprise className="text-yellow-600" />;
+            case 'sad': return <FaSadTear className="text-yellow-600" />;
+            case 'angry': return <FaAngry className="text-red-600" />;
+            default: return <FaThumbsUp />;
+        }
+    };
+
+    // Get reaction count text
+    const getReactionCountText = (thought) => {
+        if (!thought.reactions || thought.reactions.length === 0) return null;
+
+        const count = thought.reactions.length;
+        if (count === 1) return "1 reaction";
+        return `${count} reactions`;
     };
 
     return (
@@ -99,6 +169,7 @@ const ThoughtShare = () => {
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
+                        <p className="hidden md:block text-sm text-gray-600">Share and discuss ideas with everyone in your department.</p>
                     </div>
                     <div className="flex flex-row justify-between items-stretch sm:items-center gap-3">
                         <button
@@ -121,7 +192,7 @@ const ThoughtShare = () => {
                             className="px-3 py-1.5 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg"
                         >
                             <FaPenToSquare />
-                            <span className="hidden md:block whitespace-nowrap">Post</span>
+                            <span className="hidden md:block whitespace-nowrap">Post Thought</span>
                         </Link>
                     </div>
                 </motion.div>
@@ -207,110 +278,187 @@ const ThoughtShare = () => {
                 {/* Thoughts List */}
                 {!isLoading && !isError && !isFetching && thoughts.length > 0 && (
                     <div className="grid gap-6">
-                        {thoughts.map((thought, index) => (
-                            <motion.div
-                                key={thought.id}
-                                initial={{ opacity: 0, y: 5 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                                className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 hover:shadow-lg transition-all duration-300"
-                            >
-                                <div className="p-6">
-                                    {/* Author Info */}
-                                    <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
-                                        <div className="flex items-center gap-4 flex-1">
-                                            <img
-                                                src={thought.author_image || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
-                                                alt={thought.author_name}
-                                                className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
-                                            />
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex flex-wrap items-center gap-2">
-                                                    <h3 className="font-semibold text-gray-800 truncate">{thought.author_name}</h3>
-                                                    {thought.author_designation && (
-                                                        <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full whitespace-nowrap">
-                                                            {thought.author_designation}
-                                                        </span>
-                                                    )}
+                        {thoughts.map((thought, index) => {
+                            const userReaction = getUserReaction(thought);
+                            return (
+                                <motion.div
+                                    key={thought.id}
+                                    initial={{ opacity: 0, y: 5 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                    className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 hover:shadow-lg transition-all duration-300"
+                                >
+                                    <div className="p-6">
+                                        {/* Author Info */}
+                                        <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
+                                            <div className="flex items-center gap-4 flex-1">
+                                                <img
+                                                    src={thought.author_image || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
+                                                    alt={thought.author_name}
+                                                    className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+                                                />
+                                                <div className="flex-1 min-w-0">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <h3 className="font-semibold text-gray-800 truncate">{thought.author_name}</h3>
+                                                        {thought.author_designation && (
+                                                            <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full whitespace-nowrap">
+                                                                {thought.author_designation}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-sm text-gray-500 truncate">{thought.author_department}</p>
                                                 </div>
-                                                <p className="text-sm text-gray-500 truncate">{thought.author_department}</p>
+                                            </div>
+                                            <div className="text-sm text-gray-500 whitespace-nowrap sm:text-right sm:pl-2">
+                                                {formatDate(thought.created_at)}
                                             </div>
                                         </div>
-                                        <div className="text-sm whitespace-nowrap sm:text-right sm:pl-2">
-                                            {formatDate(thought.created_at)}
+
+                                        {/* Thought Content */}
+                                        <div className="text-gray-700 whitespace-pre-line bg-gray-50 p-4 rounded-xl mt-2">
+                                            {thought.content}
                                         </div>
-                                    </div>
 
-                                    {/* Thought Content */}
-                                    <div className="text-gray-700 whitespace-pre-line bg-gray-50 p-4 rounded-xl mt-2">
-                                        {thought.content}
-                                    </div>
-
-                                    {/* Comment Section Toggle */}
-                                    <div className="mt-4 flex items-center justify-between">
-                                        <button
-                                            onClick={() => toggleCommentSection(thought.id)}
-                                            className="flex items-center gap-2 text-gray-500 hover:text-teal-600 transition-colors"
-                                        >
-                                            <FaRegComment />
-                                            <span>
-                                                {thought.comments_count || 0} Comments
-                                            </span>
-                                        </button>
-                                    </div>
-
-                                    {/* Comments Section */}
-                                    {activeCommentSections[thought.id] && (
-                                        <div className="mt-4 border-t pt-4">
-                                            <h4 className="font-medium text-gray-700 mb-3">Comments</h4>
-
-                                            {/* Comments List */}
-                                            {thought.comments && thought.comments.length > 0 ? (
-                                                <div className="space-y-4 mb-4">
-                                                    {thought.comments.map(comment => (
-                                                        <div key={comment.id} className="flex gap-3">
-                                                            <img
-                                                                src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
-                                                                alt={comment.user_name}
-                                                                className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                                                            />
-                                                            <div className="flex-1 bg-gray-50 p-3 rounded-lg">
-                                                                <div className="flex justify-between items-start mb-1">
-                                                                    <span className="font-medium text-sm">{comment.user_name}</span>
-                                                                    <span className="text-xs text-gray-500">{formatDate(comment.created_at)}</span>
+                                        {/* Reactions and Comments Count */}
+                                        <div className="mt-4 flex justify-between items-center text-sm text-gray-500 border-b border-gray-100 pb-3">
+                                            <div className="flex items-center">
+                                                {thought.reactions && thought.reactions.length > 0 && (
+                                                    <>
+                                                        <div className="flex -space-x-2">
+                                                            {thought.reactions.slice(0, 3).map((reaction, idx) => (
+                                                                <div key={idx} className="w-5 h-5 rounded-full bg-white border border-white shadow-sm flex items-center justify-center">
+                                                                    {getReactionIcon(reaction.reaction)}
                                                                 </div>
-                                                                <p className="text-gray-700 text-sm">{comment.comment}</p>
-                                                            </div>
+                                                            ))}
                                                         </div>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <p className="text-gray-500 text-sm italic mb-4">No comments yet.</p>
-                                            )}
-
-                                            {/* Add Comment Form */}
-                                            <form onSubmit={(e) => handleCommentSubmit(thought.id, e)} className="flex gap-2">
-                                                <input
-                                                    type="text"
-                                                    value={commentText}
-                                                    onChange={(e) => setCommentText(e.target.value)}
-                                                    placeholder="Write a comment..."
-                                                    className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-                                                    disabled={addCommentMutation.isLoading}
-                                                />
+                                                        <span className="ml-2">{getReactionCountText(thought)}</span>
+                                                    </>
+                                                )}
+                                            </div>
+                                            {thought.comments_count > 0 && (
                                                 <button
-                                                    type="submit"
-                                                    disabled={!commentText.trim() || addCommentMutation.isLoading}
-                                                    className="px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                    onClick={() => toggleCommentSection(thought.id)}
+                                                    className="hover:text-teal-600 transition-colors"
                                                 >
-                                                    <FaPaperPlane className="text-sm" />
+                                                    {thought.comments_count} comments
                                                 </button>
-                                            </form>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
-                            </motion.div>
-                        ))}
+
+                                        {/* Action Buttons */}
+                                        <div className="flex justify-between md:justify-around mt-3">
+                                            <div className="relative">
+                                                <button
+                                                    onClick={() => toggleReactionPicker(thought.id)}
+                                                    onMouseEnter={() => setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }))}
+                                                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${userReaction
+                                                        ? userReaction.reaction === 'like' ? 'text-blue-600 bg-blue-50'
+                                                            : userReaction.reaction === 'love' ? 'text-red-600 bg-red-50'
+                                                                : userReaction.reaction === 'haha' ? 'text-yellow-600 bg-yellow-50'
+                                                                    : userReaction.reaction === 'wow' ? 'text-yellow-600 bg-yellow-50'
+                                                                        : userReaction.reaction === 'sad' ? 'text-yellow-600 bg-yellow-50'
+                                                                            : userReaction.reaction === 'angry' ? 'text-red-600 bg-red-50'
+                                                                                : 'text-gray-500 hover:bg-gray-100'
+                                                        : 'text-gray-500 hover:bg-gray-100'
+                                                        }`}
+                                                >
+                                                    {userReaction ? getReactionIcon(userReaction.reaction) : <FaThumbsUp />}
+                                                    <span>Like</span>
+                                                </button>
+
+                                                {showReactionPicker[thought.id] && (
+                                                    <div
+                                                        className="absolute bottom-full left-0 mb-2 bg-white rounded-full shadow-lg p-2 flex items-center gap-1 z-10"
+                                                        onMouseLeave={() => setShowReactionPicker(prev => ({ ...prev, [thought.id]: false }))}
+                                                    >
+                                                        <button onClick={() => handleReaction(thought.id, 'like')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaThumbsUp className="text-blue-600 text-lg" />
+                                                        </button>
+                                                        <button onClick={() => handleReaction(thought.id, 'love')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaHeart className="text-red-600 text-lg" />
+                                                        </button>
+                                                        <button onClick={() => handleReaction(thought.id, 'haha')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaLaugh className="text-yellow-600 text-lg" />
+                                                        </button>
+                                                        <button onClick={() => handleReaction(thought.id, 'wow')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaSurprise className="text-yellow-600 text-lg" />
+                                                        </button>
+                                                        <button onClick={() => handleReaction(thought.id, 'sad')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaSadTear className="text-yellow-600 text-lg" />
+                                                        </button>
+                                                        <button onClick={() => handleReaction(thought.id, 'angry')} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                                                            <FaAngry className="text-red-600 text-lg" />
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <button
+                                                onClick={() => toggleCommentSection(thought.id)}
+                                                className="flex items-center gap-2 px-4 py-2 text-gray-500 hover:bg-gray-100 rounded-lg transition-colors"
+                                            >
+                                                <FaRegComment />
+                                                <span>Comment</span>
+                                            </button>
+                                        </div>
+
+                                        {/* Comments Section */}
+                                        {activeCommentSections[thought.id] && (
+                                            <div className="mt-4 border-t pt-4">
+                                                <h4 className="font-medium text-gray-700 mb-3">Comments</h4>
+
+                                                {/* Comments List */}
+                                                {thought.comments && thought.comments.length > 0 ? (
+                                                    <div className="space-y-4 mb-4">
+                                                        {thought.comments.map(comment => (
+                                                            <div key={comment.id} className="flex gap-3">
+                                                                <img
+                                                                    src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
+                                                                    alt={comment.user_name}
+                                                                    className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                                />
+                                                                <div className="flex-1 bg-gray-50 p-3 rounded-lg">
+                                                                    <div className="flex justify-between items-start mb-1">
+                                                                        <span className="font-medium text-sm">{comment.user_name}</span>
+                                                                        <span className="text-xs text-gray-500">{formatDate(comment.created_at)}</span>
+                                                                    </div>
+                                                                    <p className="text-gray-700 text-sm">{comment.comment}</p>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <p className="text-gray-500 text-sm italic mb-4">No comments yet. Be the first to comment!</p>
+                                                )}
+
+                                                {/* Add Comment Form */}
+                                                <form onSubmit={(e) => handleCommentSubmit(thought.id, e)} className="flex gap-2">
+                                                    <input
+                                                        type="text"
+                                                        value={commentText}
+                                                        onChange={(e) => setCommentText(e.target.value)}
+                                                        placeholder="Write a comment..."
+                                                        className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                                        disabled={addCommentMutation.isLoading}
+                                                    />
+                                                    <button
+                                                        type="submit"
+                                                        disabled={!commentText.trim() || addCommentMutation.isLoading || commentLoading[thought.id]}
+                                                        className="px-3 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                    >
+                                                        {commentLoading[thought.id] ? (
+                                                            <FaSpinner className="animate-spin" />
+                                                        ) : (
+                                                            <FaPaperPlane className="text-sm" />
+                                                        )}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        )}
+                                    </div>
+                                </motion.div>
+                            );
+                        })}
                     </div>
                 )}
             </div>
