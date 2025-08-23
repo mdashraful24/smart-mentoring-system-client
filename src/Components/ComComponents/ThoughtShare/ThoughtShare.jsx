@@ -83,8 +83,10 @@ const ThoughtShare = () => {
     const [reactionPickerTimeout, setReactionPickerTimeout] = useState({});
     const [showReactionDetails, setShowReactionDetails] = useState({});
     const [expandedComments, setExpandedComments] = useState({});
+    const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false); // New state for filter
 
     const isTeacher = user?.role === 'teacher';
+
 
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
@@ -121,6 +123,11 @@ const ThoughtShare = () => {
         refetchOnMount: true,
         refetchOnWindowFocus: true,
     });
+
+    // Filter thoughts to show only user's posts if filter is enabled
+    const filteredThoughts = showOnlyMyPosts
+        ? thoughts.filter(thought => isAuthor(thought))
+        : thoughts;
 
     // Initialize active comment sections when thoughts load
     useEffect(() => {
@@ -197,6 +204,11 @@ const ThoughtShare = () => {
         if (!isManualRefreshing) {
             debouncedRefresh();
         }
+    };
+
+    // Toggle show only my posts filter
+    const toggleShowOnlyMyPosts = () => {
+        setShowOnlyMyPosts(prev => !prev);
     };
 
     // Mutation for adding a comment with optimistic updates
@@ -437,10 +449,10 @@ const ThoughtShare = () => {
         });
     };
 
-    // Check if user is the author of a thought
-    const isAuthor = (thought) => {
+    // Using function declaration (gets hoisted)
+    function isAuthor(thought) {
         return user && (thought.author_id === user.user_id || thought.author_email === user.email);
-    };
+    }
 
     // Get user's reaction for a thought
     const getUserReaction = (thought) => {
@@ -498,7 +510,7 @@ const ThoughtShare = () => {
                 <title>Thought Share | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="max-w-6xl mx-auto">
+            <div className="max-w-5xl w-full mx-auto">
                 {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
@@ -508,13 +520,16 @@ const ThoughtShare = () => {
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
-                        <p className="hidden md:block text-sm mt-1">Share and discuss ideas with everyone in your department.</p>
+                        <p className="hidden lg:block text-sm mt-1">Share ideas with everyone in your department.</p>
                     </div>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-row flex-wrap items-center gap-3 lg:gap-5">
                         <button
                             onClick={handleRefresh}
                             disabled={isLoading || isManualRefreshing}
-                            className="px-3 py-2 bg-gray-200 hover:bg-gray-300 border font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 shadow-sm"
+                            className={`px-3 py-2 font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-sm ${isManualRefreshing
+                                ? 'bg-teal-100 text-teal-800 border-b border-teal-700'
+                                : 'bg-gray-300 hover:bg-gray-200'
+                                }`}
                         >
                             <svg
                                 className={`w-4 h-4 ${isManualRefreshing ? 'animate-spin' : ''}`}
@@ -526,17 +541,56 @@ const ThoughtShare = () => {
                             </svg>
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
+
+                        {/* Only allow Teacher */}
                         {isTeacher &&
-                            <Link
-                                to="/thought-share/post-thought"
-                                className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
-                            >
-                                <FaPenToSquare />
-                                <span className="hidden md:block">Post Thought</span>
-                            </Link>
+                            <>
+                                <button
+                                    onClick={toggleShowOnlyMyPosts}
+                                    className={`px-3 py-2 font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
+                                        ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
+                                        : 'bg-gray-300 hover:bg-gray-200'
+                                        }`}
+                                >
+                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                    </svg>
+                                    <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
+                                </button>
+
+                                <Link
+                                    to="/thought-share/post-thought"
+                                    className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
+                                >
+                                    <FaPenToSquare />
+                                    <span className="hidden md:block">Post Thought</span>
+                                </Link>
+                            </>
                         }
                     </div>
                 </motion.div>
+
+                {/* Filter Status Message */}
+                {showOnlyMyPosts && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-gradient-to-r from-teal-100/80 to-teal-50/80 border-l-4 border-teal-700 text-teal-800 p-4 mb-6 rounded-lg flex items-center justify-between"
+                    >
+                        <div className="flex items-center gap-2">
+                            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                            </svg>
+                            <p>Showing only your posts</p>
+                        </div>
+                        <button
+                            onClick={toggleShowOnlyMyPosts}
+                            className="text-teal-700 hover:text-teal-900 text-sm font-medium underline"
+                        >
+                            Show all posts
+                        </button>
+                    </motion.div>
+                )}
 
                 {/* Error Message */}
                 {isError && (
@@ -574,31 +628,47 @@ const ThoughtShare = () => {
                 )}
 
                 {/* Empty State - Only show when not loading and not refreshing */}
-                {!isLoading && !isError && !showSkeletonOnRefresh && !isManualRefreshing && thoughts.length === 0 && (
+                {!isLoading && !isError && !showSkeletonOnRefresh && !isManualRefreshing && filteredThoughts.length === 0 && (
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="bg-white rounded-xl shadow-sm p-8 text-center"
                     >
-                        <div className="max-w-md mx-auto">
-                            <div className="w-20 h-20 mx-auto mb-6 bg-teal-100 rounded-full flex items-center justify-center">
-                                <svg className="w-10 h-10 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="max-w-lg mx-auto">
+                            <div className="w-14 h-14 mx-auto mb-6 bg-gradient-to-r from-teal-100/80 to-teal-300/80 shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)] rounded-full flex items-center justify-center">
+                                <svg className="w-8 h-8 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
                                 </svg>
                             </div>
-                            <h3 className="text-xl font-semibold mb-2">No thoughts yet in your department</h3>
+                            <h3 className="text-lg md:text-xl font-semibold mb-2">
+                                {showOnlyMyPosts
+                                    ? "You haven't posted any thoughts yet"
+                                    : "No thoughts yet in your department"
+                                }
+                            </h3>
                             <p className="text-gray-600 mb-6">
-                                Be the first to share a thought with your colleagues.
+                                {showOnlyMyPosts
+                                    ? "Share your first thoughts with everyone in your department."
+                                    : "Share your initial thoughts with everyone in your department."
+                                }
                             </p>
+                            {showOnlyMyPosts && (
+                                <button
+                                    onClick={toggleShowOnlyMyPosts}
+                                    className="px-4 py-2 bg-gradient-to-l hover:bg-gradient-to-r from-teal-100/80 to-teal-300/80 text-teal-800 font-medium rounded-lg transition-colors"
+                                >
+                                    View all posts
+                                </button>
+                            )}
                         </div>
                     </motion.div>
                 )}
 
                 {/* Thoughts List - Only show when not loading and not refreshing */}
-                {!isLoading && !isError && !showSkeletonOnRefresh && !isManualRefreshing && thoughts.length > 0 && (
+                {!isLoading && !isError && !showSkeletonOnRefresh && !isManualRefreshing && filteredThoughts.length > 0 && (
                     <div className="grid gap-6">
                         <AnimatePresence>
-                            {thoughts.map((thought, index) => {
+                            {filteredThoughts.map((thought, index) => {
                                 const userReaction = getUserReaction(thought);
                                 const isThoughtAuthor = isAuthor(thought);
                                 const isReactionLoading = reactionLoading[thought.id];
@@ -616,7 +686,7 @@ const ThoughtShare = () => {
                                         <div className="p-4 md:p-6">
                                             {/* Author Info and Actions */}
                                             <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
-                                                <div className="flex items-center gap-4 flex-1">
+                                                <div className="flex items-center gap-2 md:gap-4 flex-1">
                                                     <img
                                                         src={thought.author_image || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
                                                         alt={thought.author_name}
@@ -688,11 +758,6 @@ const ThoughtShare = () => {
                                                                             title={`${count} ${reactionType} reaction${count > 1 ? 's' : ''}`}
                                                                         >
                                                                             {getReactionIcon(reactionType)}
-                                                                            {/* {count > 1 && (
-                                                                                <span className="absolute -bottom-1 -right-1 bg-blue-500 text-white text-xs rounded-full w-3 h-3 flex items-center justify-center">
-                                                                                    {count}
-                                                                                </span>
-                                                                            )} */}
                                                                         </div>
                                                                     ))}
                                                                 {Object.entries(
@@ -724,14 +789,12 @@ const ThoughtShare = () => {
                                                                     ref={el => reactionDetailsRefs.current[thought.id] = el}
                                                                     className="absolute bottom-full left-0 mb-2 bg-white rounded-lg shadow-lg p-2 z-10 border border-gray-200 min-w-[115px]"
                                                                 >
-                                                                    {/* <div className="text-xs font-semibold text-gray-700 mb-2">Reactions</div> */}
                                                                     <div className="space-y-2">
                                                                         {Object.entries(getIndividualReactionCounts(thought) || {}).map(([reaction, count]) => (
                                                                             count > 0 && (
                                                                                 <div key={reaction} className="flex items-center justify-between">
                                                                                     <span className="flex items-center gap-2">
                                                                                         {getReactionIcon(reaction)}
-                                                                                        {/* <span className="capitalize">{reaction}</span> */}
                                                                                     </span>
                                                                                     <span className="font-medium">{count}</span>
                                                                                 </div>
@@ -754,7 +817,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Action Buttons */}
-                                            <div className="flex justify-between md:justify-around mt-3">
+                                            <div className="flex justify-between lg:justify-around mt-3">
                                                 <div className="relative">
                                                     <button
                                                         onClick={() => toggleReactionPicker(thought.id)}
@@ -769,7 +832,7 @@ const ThoughtShare = () => {
                                                                             : userReaction.reaction === 'sad' ? 'text-yellow-600 bg-yellow-50'
                                                                                 : userReaction.reaction === 'angry' ? 'text-red-600 bg-red-50'
                                                                                     : 'text-gray-500 hover:bg-gray-100'
-                                                            : 'text-gray-500 hover:bg-gray-100'
+                                                            : 'hover:bg-gray-100'
                                                             } disabled:opacity-50`}
                                                     >
                                                         {isReactionLoading ? (
@@ -921,7 +984,7 @@ const ThoughtShare = () => {
                                                     {/* Comments List */}
                                                     {thought.comments && thought.comments.length > 0 ? (
                                                         <div className="space-y-4 mb-4">
-                                                            
+
                                                             {(expandedComments[thought.id]
                                                                 ? thought.comments
                                                                 : thought.comments.slice(0, 3)
@@ -973,7 +1036,7 @@ const ThoughtShare = () => {
                                                                     See more ({thought.comments.length - 3})
                                                                 </button>
                                                             )}
-                                                            
+
                                                             {expandedComments[thought.id] && thought.comments.length > 3 && (
                                                                 <button
                                                                     onClick={() => toggleCommentsExpansion(thought.id)}
