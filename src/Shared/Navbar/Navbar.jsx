@@ -13,7 +13,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const { user, logOut } = useContext(AuthContext);
-  const { profileImage, isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest } = useDataFetch();
+  const { isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest } = useDataFetch();
   const navigate = useNavigate();
   const notificationRef = useRef(null);
 
@@ -23,16 +23,6 @@ const Navbar = () => {
 
   // Base quick links configuration
   const baseQuickLinks = [
-    // Show for all users
-    {
-      title: "Open Discussions",
-      icon: <FaComments className="w-4 h-4" />,
-      path: "/open-discussion",
-      color: "bg-blue-100 border-blue-100 text-blue-600",
-      count: totalUnreadMessagesCount,
-      showForRoles: ['teacher', 'student']
-    },
-
     // Only show for teachers
     {
       title: "Course Counselling Message",
@@ -59,6 +49,16 @@ const Navbar = () => {
       color: "bg-purple-100 border-purple-100 text-purple-600",
       count: unreadMessageCount,
       showForRoles: ['student']
+    },
+
+    // Show for all users
+    {
+      title: "Open Discussions",
+      icon: <FaComments className="w-4 h-4" />,
+      path: "/open-discussion",
+      color: "bg-blue-100 border-blue-100 text-blue-600",
+      count: totalUnreadMessagesCount,
+      showForRoles: ['teacher', 'student']
     }
   ];
 
