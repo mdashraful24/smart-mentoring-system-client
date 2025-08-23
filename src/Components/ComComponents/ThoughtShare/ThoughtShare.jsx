@@ -5,7 +5,7 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaAngry, FaEdit, FaHeart, FaLaugh, FaPaperPlane, FaRegComment, FaSadTear, FaSpinner, FaSurprise, FaThumbsUp, FaTrash } from "react-icons/fa";
+import { FaEdit, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
 import { FaPenToSquare } from "react-icons/fa6";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
@@ -82,6 +82,7 @@ const ThoughtShare = () => {
     const [showSkeletonOnRefresh, setShowSkeletonOnRefresh] = useState(false);
     const [reactionPickerTimeout, setReactionPickerTimeout] = useState({});
     const [showReactionDetails, setShowReactionDetails] = useState({});
+    const [expandedComments, setExpandedComments] = useState({});
 
     const isTeacher = user?.role === 'teacher';
 
@@ -363,6 +364,14 @@ const ThoughtShare = () => {
     // Toggle reaction details
     const toggleReactionDetails = (thoughtId) => {
         setShowReactionDetails(prev => ({
+            ...prev,
+            [thoughtId]: !prev[thoughtId]
+        }));
+    };
+
+    // Toggle comments expansion
+    const toggleCommentsExpansion = (thoughtId) => {
+        setExpandedComments(prev => ({
             ...prev,
             [thoughtId]: !prev[thoughtId]
         }));
@@ -886,7 +895,7 @@ const ThoughtShare = () => {
                                                             value={commentText}
                                                             onChange={(e) => setCommentText(e.target.value)}
                                                             placeholder="Write a comment..."
-                                                            className="block w-full pl-3 pr-3 py-2.5 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                            className="block w-full pl-3 pr-3 py-2 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                             disabled={addCommentMutation.isLoading}
                                                         />
                                                         <button
@@ -897,10 +906,7 @@ const ThoughtShare = () => {
                                                             {commentLoading[thought.id] ? (
                                                                 <FaSpinner className="animate-spin" />
                                                             ) : (
-                                                                <span className="flex items-center gap-2">
-                                                                    <span className="hidden sm:inline">Post</span>
-                                                                    <FaPaperPlane className="text-sm" />
-                                                                </span>
+                                                                <FaPaperPlane className="text-sm" />
                                                             )}
                                                         </button>
                                                     </form>
@@ -915,7 +921,11 @@ const ThoughtShare = () => {
                                                     {/* Comments List */}
                                                     {thought.comments && thought.comments.length > 0 ? (
                                                         <div className="space-y-4 mb-4">
-                                                            {thought.comments.map(comment => (
+                                                            
+                                                            {(expandedComments[thought.id]
+                                                                ? thought.comments
+                                                                : thought.comments.slice(0, 3)
+                                                            ).map(comment => (
                                                                 <div key={comment.id} className="flex gap-3 transition-shadow duration-300 rounded-b-md p-1 hover:border-b hover:border-teal-500 hover:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]">
                                                                     <img
                                                                         src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
@@ -940,14 +950,40 @@ const ThoughtShare = () => {
                                                         <p className="text-sm italic mb-4">No comments yet. Be the first to comment!</p>
                                                     )}
 
-                                                    {/* Add Comment Button */}
-                                                    <button
-                                                        onClick={() => setActiveCommentSections(prev => ({ ...prev, [thought.id]: "input" }))}
-                                                        className="text-sm text-teal-600 hover:text-teal-700 font-medium flex items-center gap-1"
-                                                    >
-                                                        <FaRegComment className="text-xs" />
-                                                        Add a comment
-                                                    </button>
+                                                    <div className="flex items-center justify-between">
+                                                        {/* Add Comment Button */}
+                                                        <div>
+                                                            <button
+                                                                onClick={() => setActiveCommentSections(prev => ({ ...prev, [thought.id]: "input" }))}
+                                                                className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
+                                                            >
+                                                                <FaRegComment className="text-xs" />
+                                                                Add a comment
+                                                            </button>
+                                                        </div>
+
+
+                                                        {/* Comments expanded */}
+                                                        <div>
+                                                            {thought.comments.length > 3 && !expandedComments[thought.id] && (
+                                                                <button
+                                                                    onClick={() => toggleCommentsExpansion(thought.id)}
+                                                                    className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
+                                                                >
+                                                                    See more ({thought.comments.length - 3})
+                                                                </button>
+                                                            )}
+                                                            
+                                                            {expandedComments[thought.id] && thought.comments.length > 3 && (
+                                                                <button
+                                                                    onClick={() => toggleCommentsExpansion(thought.id)}
+                                                                    className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
+                                                                >
+                                                                    See less
+                                                                </button>
+                                                            )}
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             )}
                                         </div>
@@ -963,6 +999,3 @@ const ThoughtShare = () => {
 };
 
 export default ThoughtShare;
-
-
-
