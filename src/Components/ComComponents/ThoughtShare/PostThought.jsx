@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { useForm } from "react-hook-form";
 import { FaTrash } from "react-icons/fa";
@@ -45,7 +45,7 @@ const showAlert = {
         });
     },
     success: (title, text) => {
-        Swal.fire({
+        return Swal.fire({
             title: title,
             text: text,
             icon: "success",
@@ -175,9 +175,11 @@ const PostThought = () => {
             const res = await axiosSecure.post('/thoughts', data);
 
             if (res.data?.insertedId || res.data?.id || res.data?._id) {
-                showAlert.success("Success!", "Your thought was shared successfully!");
-                reset();
-                navigate('/thought-share');
+                showAlert.success("Success!", "Your thought was shared successfully!")
+                    .then(() => {
+                        reset();
+                        navigate('/thought-share');
+                    });
             } else {
                 setError("Failed to share your thought");
                 showAlert.error("Error", "Failed to share your thought with unexpected response");
@@ -200,7 +202,7 @@ const PostThought = () => {
     };
 
     return (
-        <div className='pt-20 pb-8 px-3 min-h-screen'>
+        <div className='container mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
                 <title>Post Thought | Smart Mentoring System</title>
             </Helmet>
@@ -351,7 +353,7 @@ const PostThought = () => {
                         </div>
                     </div>
 
-                    <div className="bg-white p-4 rounded-lg border border-gray-300 shadow-sm">
+                    <div className="bg-white p-3 rounded-lg border border-gray-300 shadow-sm">
                         <div className="flex justify-between items-start">
                             <div className="flex items-start">
                                 {user?.image_url && (
@@ -365,7 +367,7 @@ const PostThought = () => {
                                     <div className="flex flex-wrap items-center gap-2">
                                         <h3 className="font-semibold">{formData.author_name}</h3>
                                         {formData.author_designation && (
-                                            <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
+                                            <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full">
                                                 {formData.author_designation}
                                             </span>
                                         )}
@@ -384,7 +386,7 @@ const PostThought = () => {
                             </div>
                         </div>
 
-                        <div className="whitespace-pre-line pt-3">
+                        <div className="text-sm whitespace-pre-line pt-3">
                             {formData.content ? (
                                 formData.content
                             ) : (
@@ -423,7 +425,7 @@ const PostThought = () => {
                                     className="flex items-center justify-center"
                                 >
 
-                                    <span className="text-teal-700 font-medium">
+                                    <span className="text-sm text-teal-700 font-medium">
                                         Waiting for input...
                                     </span>
                                 </motion.div>
