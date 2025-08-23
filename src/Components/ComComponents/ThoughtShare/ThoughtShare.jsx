@@ -56,6 +56,31 @@ const showAlert = {
     }
 };
 
+// Custom hook for screen size detection
+const useScreenSize = () => {
+    const [screenSize, setScreenSize] = useState({
+        width: window.innerWidth,
+        height: window.innerHeight,
+    });
+
+    useEffect(() => {
+        const handleResize = () => {
+            setScreenSize({
+                width: window.innerWidth,
+                height: window.innerHeight,
+            });
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    return {
+        isLargeScreen: screenSize.width >= 1024,
+        screenSize
+    };
+};
+
 // Safe date formatting function
 const formatDateSafely = (dateString, fallback = 'Recently') => {
     if (!dateString) return fallback;
@@ -72,6 +97,7 @@ const ThoughtShare = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
+    const { isLargeScreen } = useScreenSize();
     const [commentText, setCommentText] = useState("");
     const [activeCommentSections, setActiveCommentSections] = useState({});
     const [commentLoading, setCommentLoading] = useState({});
@@ -83,10 +109,9 @@ const ThoughtShare = () => {
     const [reactionPickerTimeout, setReactionPickerTimeout] = useState({});
     const [showReactionDetails, setShowReactionDetails] = useState({});
     const [expandedComments, setExpandedComments] = useState({});
-    const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false); // New state for filter
+    const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false);
 
     const isTeacher = user?.role === 'teacher';
-
 
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
@@ -469,7 +494,7 @@ const ThoughtShare = () => {
             case 'wow': return '😲';
             case 'sad': return '😢';
             case 'angry': return '😡';
-            default: return '👍';
+            default: return <FaThumbsUp className="text-blue-600" />;
         }
     };
 
@@ -820,8 +845,18 @@ const ThoughtShare = () => {
                                             <div className="flex justify-between lg:justify-around mt-3">
                                                 <div className="relative">
                                                     <button
-                                                        onClick={() => toggleReactionPicker(thought.id)}
-                                                        onMouseEnter={() => setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }))}
+                                                        onClick={() => {
+                                                            // On small/medium screens, toggle on click
+                                                            if (!isLargeScreen) {
+                                                                toggleReactionPicker(thought.id);
+                                                            }
+                                                        }}
+                                                        onMouseEnter={() => {
+                                                            // On large screens, show on hover
+                                                            if (isLargeScreen) {
+                                                                setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }));
+                                                            }
+                                                        }}
                                                         disabled={isReactionLoading}
                                                         data-thought-id={thought.id}
                                                         className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${userReaction
