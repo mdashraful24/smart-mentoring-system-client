@@ -83,6 +83,8 @@ const ThoughtShare = () => {
     const [reactionPickerTimeout, setReactionPickerTimeout] = useState({});
     const [showReactionDetails, setShowReactionDetails] = useState({});
 
+    const isTeacher = user?.role === 'teacher';
+
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
     const reactionDetailsRefs = useRef({});
@@ -515,13 +517,15 @@ const ThoughtShare = () => {
                             </svg>
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
-                        <Link
-                            to="/thought-share/post-thought"
-                            className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
-                        >
-                            <FaPenToSquare />
-                            <span className="hidden md:block">Post Thought</span>
-                        </Link>
+                        {isTeacher &&
+                            <Link
+                                to="/thought-share/post-thought"
+                                className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
+                            >
+                                <FaPenToSquare />
+                                <span className="hidden md:block">Post Thought</span>
+                            </Link>
+                        }
                     </div>
                 </motion.div>
 

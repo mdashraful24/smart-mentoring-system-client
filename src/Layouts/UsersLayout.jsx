@@ -179,21 +179,21 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     <MdEditDocument /> Announcement List
                                 </NavLink>
                             </li>
-                            <li>
-                                <NavLink
-                                    to="/thought-share"
-                                    onClick={closeMenu}
-                                    className={({ isActive }) =>
-                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                    }
-                                >
-                                    <LuBrain /> Thought Share
-                                </NavLink>
-                            </li>
                         </>
                     )}
 
                     {/* Common links for all roles */}
+                    <li>
+                        <NavLink
+                            to="/thought-share"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            <LuBrain /> Thought Share
+                        </NavLink>
+                    </li>
                     <li className="relative">
                         <NavLink
                             to="/open-discussion"
