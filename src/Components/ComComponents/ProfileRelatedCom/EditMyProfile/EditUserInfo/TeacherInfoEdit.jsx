@@ -453,6 +453,10 @@ const TeacherInfoEdit = () => {
                 htmlContainer: 'text-base',
             },
             didOpen: () => {
+                // scroll to top-left
+                window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+
+                // animate dots
                 const dotSpan = document.querySelector('.dot-animate');
                 if (!dotSpan) return;
                 let dots = 1;

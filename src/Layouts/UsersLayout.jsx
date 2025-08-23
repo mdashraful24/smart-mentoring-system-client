@@ -9,6 +9,8 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
 
     const isTeacher = user?.role === 'teacher';
     const isStudent = user?.role === 'student';
+    // const isHead = user?.designation?.trim().toLowerCase() === "head";
+    // const isAssociateHead = user?.designation?.trim().toLowerCase() === "associate head";
 
     // Check if any of the required profile fields are missing
     const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.id_card_issue_date;
