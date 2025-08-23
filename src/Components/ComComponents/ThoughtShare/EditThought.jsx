@@ -45,13 +45,13 @@ const showAlert = {
         });
     },
     success: (title, text) => {
-        Swal.fire({
+        return Swal.fire({
             title: title,
             text: text,
             icon: "success",
             iconColor: '#0d9488',
             showConfirmButton: false,
-            timer: 2500,
+            timer: 2000,
             backdrop: `
                 rgba(16,185,129,0.1)
                 no-repeat
@@ -124,6 +124,7 @@ const showAlert = {
 };
 
 const EditThought = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
     const { id } = useParams();
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -182,10 +183,13 @@ const EditThought = () => {
         onSuccess: () => {
             // Close any open loading alerts
             Swal.close();
-            showAlert.success("Success", "Thought updated successfully!");
-            queryClient.invalidateQueries(['thoughts', user?.department]);
-            queryClient.invalidateQueries(['thought', id]);
-            navigate('/thought-share');
+            showAlert
+                .success("Success", "Thought updated successfully!")
+                .then(() => {
+                    queryClient.invalidateQueries(['thoughts', user?.department]);
+                    queryClient.invalidateQueries(['thought', id]);
+                    navigate('/thought-share');
+                });
         },
         onError: (err) => {
             // Close any open loading alerts
@@ -249,7 +253,7 @@ const EditThought = () => {
                     <title>Edit Thought | Smart Mentoring System</title>
                 </Helmet>
 
-                <div className="max-w-6xl mx-auto">
+                <div className="container mx-auto">
                     <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
                         <div className="lg:col-span-3">
                             <div className="bg-white/90 backdrop-blur-sm p-4 rounded-xl shadow-[-1px_2px_6px_-1px_rgba(0,0,0,0.2)] border border-white/30">
@@ -366,7 +370,7 @@ const EditThought = () => {
     }
 
     return (
-        <div className='pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100'>
+        <div className='pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 container mx-auto'>
             <Helmet>
                 <title>Edit Thought | Smart Mentoring System</title>
             </Helmet>
@@ -452,8 +456,8 @@ const EditThought = () => {
                                         <div className="relative">
                                             <textarea
                                                 {...register("content")}
-                                                rows="6"
-                                                className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgable-0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                rows="5"
+                                                className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Share your thoughts, ideas, or experiences..."
                                             ></textarea>
                                             {errors.content && (
@@ -495,7 +499,7 @@ const EditThought = () => {
                                             </>
                                         ) : (
                                             <>
-                                                <FaSave className="mr-2" />
+                                                <FaSave className="hidden md:block mr-2" />
                                                 Update Thought
                                             </>
                                         )}
@@ -516,7 +520,7 @@ const EditThought = () => {
                             </div>
                         </div>
 
-                        <div className="bg-white p-4 rounded-lg border border-gray-300 shadow-sm">
+                        <div className="bg-white p-4 md:p-6 rounded-lg border border-gray-300 shadow-sm">
                             <div className="flex justify-between items-start">
                                 <div className="flex items-start">
                                     {thought.author_image && (
@@ -549,7 +553,7 @@ const EditThought = () => {
                                 </div>
                             </div>
 
-                            <div className="whitespace-pre-line pt-3">
+                            <div className="text-sm whitespace-pre-line pt-3">
                                 {formData.content ? (
                                     formData.content
                                 ) : (
