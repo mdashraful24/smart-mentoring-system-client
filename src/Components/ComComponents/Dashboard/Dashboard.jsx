@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate, FaCalendarAlt, FaBook, FaQuestionCircle, FaBolt, FaArrowRight } from "react-icons/fa";
+import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate } from "react-icons/fa";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
@@ -10,7 +10,7 @@ import NewsMarquee from "./Others/Announcement/NewsMarquee";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
-  window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  // window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
