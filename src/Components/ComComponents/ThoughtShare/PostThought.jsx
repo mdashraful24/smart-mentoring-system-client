@@ -202,7 +202,7 @@ const PostThought = () => {
     };
 
     return (
-        <div className='container mx-auto pt-20 pb-8 px-3 min-h-screen'>
+        <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
                 <title>Post Thought | Smart Mentoring System</title>
             </Helmet>

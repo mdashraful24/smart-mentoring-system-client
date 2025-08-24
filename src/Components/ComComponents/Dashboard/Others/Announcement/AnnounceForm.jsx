@@ -234,7 +234,7 @@ const AnnounceForm = () => {
     };
 
     return (
-        <div className='pt-20 pb-8 px-3 min-h-screen'>
+        <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
                 <title>Announcement Form | Smart Mentoring System</title>
             </Helmet>
@@ -269,7 +269,7 @@ const AnnounceForm = () => {
                             <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                                 <FiBook className="text-teal-600" />
                             </span>
-                            Create New Announcement
+                            Create a New Announcement
                         </h3>
 
                         <form onSubmit={handleSubmit(onSubmit)}>

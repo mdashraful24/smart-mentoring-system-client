@@ -6,7 +6,7 @@ import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaEdit, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
-import { FaPenToSquare } from "react-icons/fa6";
+import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
 import ThoughtSkeleton from "./ThoughtSkeleton";
@@ -535,7 +535,7 @@ const ThoughtShare = () => {
                 <title>Thought Share | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="max-w-5xl w-full mx-auto">
+            <div className="max-w-6xl w-full mx-auto">
                 {/* Header */}
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
@@ -551,19 +551,12 @@ const ThoughtShare = () => {
                         <button
                             onClick={handleRefresh}
                             disabled={isLoading || isManualRefreshing}
-                            className={`px-3 py-2 font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-sm ${isManualRefreshing
-                                ? 'bg-teal-100 text-teal-800 border-b border-teal-700'
+                            className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex flex-wrap items-center justify-center gap-2 shadow-sm ${isManualRefreshing
+                                ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
                                 : 'bg-gray-300 hover:bg-gray-200'
                                 }`}
                         >
-                            <svg
-                                className={`w-4 h-4 ${isManualRefreshing ? 'animate-spin' : ''}`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                            >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                            </svg>
+                            <span className={`${isManualRefreshing ? 'animate-spin' : ''}`}><RefreshCw className="w-4 h-4" /></span>
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
 
@@ -572,14 +565,12 @@ const ThoughtShare = () => {
                             <>
                                 <button
                                     onClick={toggleShowOnlyMyPosts}
-                                    className={`px-3 py-2 font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
+                                    className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
                                         ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
                                         : 'bg-gray-300 hover:bg-gray-200'
                                         }`}
                                 >
-                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                                    </svg>
+                                    <ShieldCheck className="w-4 h-4" />
                                     <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
                                 </button>
 
@@ -587,7 +578,7 @@ const ThoughtShare = () => {
                                     to="/thought-share/post-thought"
                                     className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
                                 >
-                                    <FaPenToSquare />
+                                    <SquarePen className="w-4 h-4" />
                                     <span className="hidden md:block">Post Thought</span>
                                 </Link>
                             </>
@@ -706,7 +697,7 @@ const ThoughtShare = () => {
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -20 }}
                                         transition={{ duration: 0.3, delay: index * 0.05 }}
-                                        className="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition-all duration-300"
+                                        className="bg-white rounded-xl shadow-md overflow-hidden hover:border-b hover:border-teal-500 hover:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-all duration-0"
                                     >
                                         <div className="p-4 md:p-6">
                                             {/* Author Info and Actions */}
@@ -759,12 +750,12 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="whitespace-pre-line bg-gray-50 p-4 rounded-lg mt-2">
+                                            <div className="whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2">
                                                 {thought.content}
                                             </div>
 
                                             {/* Reactions and Comments Count */}
-                                            <div className="mt-4 flex justify-between items-center text-sm font-medium border-b border-gray-100 pb-3">
+                                            <div className="mt-4 flex justify-between items-center text-sm font-medium">
                                                 <div className="flex items-center relative">
                                                     {thought.reactions && thought.reactions.length > 0 && (
                                                         <>
@@ -842,7 +833,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Action Buttons */}
-                                            <div className="flex justify-between lg:justify-around mt-3">
+                                            <div className="flex justify-between lg:justify-around mt-3 border-y border-gray-100 py-4">
                                                 <div className="relative">
                                                     <button
                                                         onClick={() => {
@@ -856,6 +847,21 @@ const ThoughtShare = () => {
                                                             if (isLargeScreen) {
                                                                 setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }));
                                                             }
+
+                                                            // // Show on hover for all screens
+                                                            // setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }));
+
+                                                            // Clear any existing timeout
+                                                            if (reactionPickerTimeout[thought.id]) {
+                                                                clearTimeout(reactionPickerTimeout[thought.id]);
+                                                            }
+                                                        }}
+                                                        onMouseLeave={() => {
+                                                            // Set timeout to hide after a delay
+                                                            const timeoutId = setTimeout(() => {
+                                                                setShowReactionPicker(prev => ({ ...prev, [thought.id]: false }));
+                                                            }, 300);
+                                                            setReactionPickerTimeout(prev => ({ ...prev, [thought.id]: timeoutId }));
                                                         }}
                                                         disabled={isReactionLoading}
                                                         data-thought-id={thought.id}
@@ -885,11 +891,13 @@ const ThoughtShare = () => {
                                                             ref={el => reactionPickerRefs.current[thought.id] = el}
                                                             className="absolute bottom-full left-0 mb-2 bg-white rounded-full shadow-lg p-2 flex items-center gap-1 z-10 border border-gray-200"
                                                             onMouseEnter={() => {
+                                                                // Clear timeout when entering the picker
                                                                 if (reactionPickerTimeout[thought.id]) {
                                                                     clearTimeout(reactionPickerTimeout[thought.id]);
                                                                 }
                                                             }}
                                                             onMouseLeave={() => {
+                                                                // Hide the picker when leaving
                                                                 const timeoutId = setTimeout(() => {
                                                                     setShowReactionPicker(prev => ({ ...prev, [thought.id]: false }));
                                                                 }, 300);
@@ -898,68 +906,68 @@ const ThoughtShare = () => {
                                                         >
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'like')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-blue-600 text-lg" />
                                                                 ) : (
-                                                                    <FaThumbsUp className="text-blue-600 text-lg" />
+                                                                    <FaThumbsUp className="text-blue-600 text-lg transition-transform duration-300 hover:scale-125" />
                                                                 )}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'love')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-red-600 text-lg" />
                                                                 ) : (
-                                                                    '❤️'
+                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">❤️</span>
                                                                 )}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'haha')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
                                                                 ) : (
-                                                                    '😂'
+                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😂</span>
                                                                 )}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'sad')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
                                                                 ) : (
-                                                                    '😢'
+                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😢</span>
                                                                 )}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'wow')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
                                                                 ) : (
-                                                                    '😲'
+                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😲</span>
                                                                 )}
                                                             </button>
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'angry')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-red-600 text-lg" />
                                                                 ) : (
-                                                                    '😡'
+                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😡</span>
                                                                 )}
                                                             </button>
                                                         </div>
@@ -986,7 +994,7 @@ const ThoughtShare = () => {
 
                                             {/* Comment Input Field (shown when clicking Comment button) */}
                                             {activeCommentSections[thought.id] === "input" && (
-                                                <div className="mt-4 border-t pt-4">
+                                                <div className="my-4">
                                                     <form onSubmit={(e) => handleCommentSubmit(thought.id, e)} className="flex gap-2">
                                                         <input
                                                             type="text"
@@ -1013,7 +1021,7 @@ const ThoughtShare = () => {
 
                                             {/* Comments List (shown automatically when comments exist or when clicking comments count) */}
                                             {(activeCommentSections[thought.id] === "list" || hasComments) && (
-                                                <div className="mt-4 pt-4">
+                                                <div className="pt-4">
                                                     <h4 className="font-bold mb-4">All Comments</h4>
 
                                                     {/* Comments List */}
@@ -1024,7 +1032,7 @@ const ThoughtShare = () => {
                                                                 ? thought.comments
                                                                 : thought.comments.slice(0, 3)
                                                             ).map(comment => (
-                                                                <div key={comment.id} className="flex gap-3 transition-shadow duration-300 rounded-b-md p-1 hover:border-b hover:border-teal-500 hover:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]">
+                                                                <div key={comment.id} className="flex gap-3 md:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
                                                                     <img
                                                                         src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
                                                                         alt={comment.user_name}
