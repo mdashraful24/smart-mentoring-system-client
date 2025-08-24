@@ -443,7 +443,7 @@ const HeadAccess = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Associate Head Access | Smart Mentoring System</title>
+                <title>Associate Head Access | Smart Monitoring System</title>
             </Helmet>
 
             <h2 className="text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">

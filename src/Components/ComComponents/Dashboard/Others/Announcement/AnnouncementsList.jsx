@@ -241,7 +241,7 @@ const AnnouncementsList = () => {
     return (
         <div className='pt-20 pb-8 min-h-screen'>
             <Helmet>
-                <title>List of Announcement | Smart Mentoring System</title>
+                <title>List of Announcement | Smart Monitoring System</title>
             </Helmet>
 
             <div className="px-3 lg:px-4">

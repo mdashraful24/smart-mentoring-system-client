@@ -133,10 +133,6 @@ const StudentProfile = () => {
 
     return (
         <div className='pt-16 pb-8 min-h-screen'>
-            <Helmet>
-                <title>{`${profileData.first_name || 'Student'} Profile | Academic Portal`}</title>
-            </Helmet>
-
             {/* Profile Header */}
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-1 shadow-md">
                 Student Profile {/* Profile of {`${(profileData.first_name)} ${(profileData.last_name)}`} */}

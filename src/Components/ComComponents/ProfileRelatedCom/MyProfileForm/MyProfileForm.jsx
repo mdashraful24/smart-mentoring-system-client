@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../Hooks/useAuth";
 import StudentForm from "./UserInfoForm/StudentForm";
 import TeacherForm from "./UserInfoForm/TeacherForm";
@@ -10,6 +11,10 @@ const MyProfileForm = () => {
 
     return (
         <>
+            <Helmet>
+                <title>User Update Profile | Smart Monitoring System</title>
+            </Helmet>
+
             {isStudent && <StudentForm />}
             {isTeacher && <TeacherForm />}
             {!isStudent && !isTeacher && (

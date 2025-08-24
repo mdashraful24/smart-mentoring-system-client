@@ -5,7 +5,7 @@ const ErrorPage = () => {
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F3F4F6] to-[#E0F2F1]">
             <Helmet>
-                <title>Error Page | Smart Mentoring System</title>
+                <title>Error Page | Smart Monitoring System</title>
             </Helmet>
             <div className="bg-white p-10 rounded-xl shadow-lg text-center animate-fadeIn">
                 <h1 className="text-6xl font-bold text-teal-700 mb-4">404</h1>

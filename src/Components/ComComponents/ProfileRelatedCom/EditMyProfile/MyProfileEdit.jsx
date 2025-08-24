@@ -1,3 +1,4 @@
+import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../Hooks/useAuth";
 import EditStudentInfo from "./EditUserInfo/EditStudentInfo";
 import TeacherInfoEdit from "./EditUserInfo/TeacherInfoEdit";
@@ -10,6 +11,10 @@ const MyProfileEdit = () => {
 
     return (
         <>
+            <Helmet>
+                <title>User Edit Information | Smart Monitoring System</title>
+            </Helmet>
+
             {isStudent && <EditStudentInfo />}
             {isTeacher && <TeacherInfoEdit />}
             {!isStudent && !isTeacher && (

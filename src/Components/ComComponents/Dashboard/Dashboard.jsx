@@ -6,6 +6,7 @@ import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
 import NewsMarquee from "./Others/Announcement/NewsMarquee";
+import { Helmet } from "react-helmet-async";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -123,6 +124,10 @@ const Dashboard = () => {
 
   return (
     <div className="min-h-screen pt-16 pb-8">
+      <Helmet>
+        <title>Dashboard | Smart Monitoring System</title>
+      </Helmet>
+
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
         <NewsMarquee />
       </div>

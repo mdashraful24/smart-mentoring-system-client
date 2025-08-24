@@ -1,4 +1,4 @@
-# Smart Mentoring System
+# Smart Monitoring System
 
 <div align="center">
   <img height="500" src="https://drive.google.com/uc?export=view&id=1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe" />
@@ -37,14 +37,6 @@ A modern web application designed to streamline mentoring and communication betw
 ## 🗃️ Project Structure: smart-mentoring-system
 
    ```bash
-   ├── .git/
-   ├── .vscode/
-   ├── dist/
-   ├── node_modules/
-   ├── public/
-   │   ├── _redirects
-   │   ├── index.html
-   │   └── vite.svg
    ├── src/
    │   ├── Components/
    │   │   ├── ComComponents/
@@ -63,24 +55,29 @@ A modern web application designed to streamline mentoring and communication betw
    │   │   │   ├── OpenDiscussion/
    │   │   │   │   ├── MessageSkeleton.jsx
    │   │   │   │   └── OpenDiscussion.jsx
-   │   │   │   └── ProfileRelatedCom/
-   │   │   │       ├── CustomSelect/
-   │   │   │       │   └── CustomSelect.jsx
-   │   │   │       ├── EditMyProfile/
-   │   │   │       │   ├── EditUserInfo/
-   │   │   │       │   │   ├── EditStudentInfo.jsx
-   │   │   │       │   │   └── TeacherInfoEdit.jsx
-   │   │   │       │   └── MyProfileEdit.jsx
-   │   │   │       ├── MyProfile/
-   │   │   │       │   ├── UserRole/
-   │   │   │       │   │   ├── StudentProfile.jsx
-   │   │   │       │   │   └── TeachersProfile.jsx
-   │   │   │       │   └── MyProfile.jsx
-   │   │   │       └── MyProfileForm/
-   │   │   │           ├── UserInfoForm/
-   │   │   │           │   ├── StudentForm.jsx
-   │   │   │           │   └── TeacherForm.jsx
-   │   │   │           └── MyProfileForm.jsx
+   │   │   │   ├── ProfileRelatedCom/
+   │   │   │   │   ├── CustomSelect/
+   │   │   │   │   │   └── CustomSelect.jsx
+   │   │   │   │   ├── EditMyProfile/
+   │   │   │   │   │   ├── EditUserInfo/
+   │   │   │   │   │   │   ├── EditStudentInfo.jsx
+   │   │   │   │   │   │   └── TeacherInfoEdit.jsx
+   │   │   │   │   │   └── MyProfileEdit.jsx
+   │   │   │   │   ├── MyProfile/
+   │   │   │   │   │   ├── UserRole/
+   │   │   │   │   │   │   ├── StudentProfile.jsx
+   │   │   │   │   │   │   └── TeachersProfile.jsx
+   │   │   │   │   │   └── MyProfile.jsx
+   │   │   │   │   └── MyProfileForm/
+   │   │   │   │       ├── UserInfoForm/
+   │   │   │   │       │   ├── StudentForm.jsx
+   │   │   │   │       │   └── TeacherForm.jsx
+   │   │   │   │       └── MyProfileForm.jsx
+   │   │   │   └── ThoughtShare/
+   │   │   │       ├── EditThought.jsx
+   │   │   │       ├── PostThought.jsx
+   │   │   │       ├── ThoughtShare.jsx
+   │   │   │       └── ThoughtSkeleton.jsx
    │   │   ├── Students/
    │   │   │   └── CounsellingReports/
    │   │   │       └── CounsellingReports.jsx
@@ -118,29 +115,9 @@ A modern web application designed to streamline mentoring and communication betw
    │   │       │   └── DropdownList.jsx
    │   │       └── HeadAccess/
    │   │           └── HeadAccess.jsx
-   │   ├── Hooks/
-   │   │   ├── useAuth.jsx
-   │   │   ├── useAxiosPublic.jsx
-   │   │   ├── useAxiosSecure.jsx
-   │   │   ├── useDataFetch.jsx
-   │   │   ├── useStudent.jsx
-   │   │   └── useTeacher.jsx
    │   ├── Layouts/
    │   │   ├── MainLayout.jsx
    │   │   └── UsersLayout.jsx
-   │   ├── Pages/
-   │   │   ├── Login.jsx
-   │   │   ├── Register.jsx
-   │   │   └── ResetPassword.jsx
-   │   ├── Providers/
-   │   │   └── AuthProviders.jsx
-   │   ├── Routers/
-   │   │   ├── LoginRouter.jsx
-   │   │   ├── PrivateRoute.jsx
-   │   │   ├── RegisterRoute.jsx
-   │   │   ├── StudentRoute.jsx
-   │   │   ├── TeacherRoute.jsx
-   │   │   └── router.jsx
    │   ├── Shared/
    │   │   ├── ErrorPage/
    │   │   │   └── ErrorPage.jsx
@@ -150,38 +127,11 @@ A modern web application designed to streamline mentoring and communication betw
    │   │   │   └── Loading.jsx
    │   │   ├── MessageCom/
    │   │   │   └── MessageComponent.jsx
-   │   │   └── Navbar/
-   │   │       └── Navbar.jsx
-   │   ├── WorkNeeds/
-   │   │   ├── CounsellingMessage.jsx
-   │   │   └── DemoForm.jsx
-   │   ├── assets/
-   │   │   ├── Others/
-   │   │   │   ├── 2.jpg
-   │   │   │   ├── Screenshot (91).png
-   │   │   │   ├── Screenshot 2025-05-03 214005.png
-   │   │   │   └── blood.png
-   │   │   ├── Users/
-   │   │   │   └── default-avatar.jpg
-   │   │   └── diuLogo/
-   │   │       └── diuLogo.png
-   │   ├── data/
-   │   │   ├── departments.json
-   │   │   ├── fromDepartment.json
-   │   │   └── tfDepart.json
-   │   ├── App.css
-   │   ├── App.jsx
-   │   ├── index.css
-   │   └── main.jsx
-   ├── .gitignore
+   │   │   ├── Navbar/
+   │   │   │   └── Navbar.jsx
+   │   │   └── ScrollToTop/
+   │   │       └── ScrollToTop.jsx
    ├── README.md
-   ├── eslint.config.js
-   ├── index.html
-   ├── package-lock.json
-   ├── package.json
-   ├── postcss.config.js
-   ├── tailwind.config.js
-   └── vite.config.js
    ```
 
 ## 🔧 Installation & Setup

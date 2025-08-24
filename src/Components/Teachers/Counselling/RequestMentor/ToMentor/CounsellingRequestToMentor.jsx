@@ -373,7 +373,7 @@ const CounsellingRequestToMentor = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Counselling Request To Mentor | Smart Mentoring System</title>
+                <title>Counselling Request To Mentor | Smart Monitoring System</title>
             </Helmet>
 
             {/* Top Title and Instruction Button */}

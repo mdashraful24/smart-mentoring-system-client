@@ -239,7 +239,7 @@ const AnnounceForm = () => {
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
-                <title>Announcement Form | Smart Mentoring System</title>
+                <title>Announcement Form | Smart Monitoring System</title>
             </Helmet>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">

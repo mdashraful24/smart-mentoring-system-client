@@ -123,7 +123,7 @@ const AdvisorAccess = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Advisor Access | Smart Mentoring System</title>
+                <title>Advisor Access | Smart Monitoring System</title>
             </Helmet>
 
             {/* Title - Always visible */}
@@ -395,7 +395,7 @@ export default AdvisorAccess;
 //     return (
 //         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
 //             <Helmet>
-//                 <title>Advisor Access | Smart Mentoring System</title>
+//                 <title>Advisor Access | Smart Monitoring System</title>
 //             </Helmet>
 
 //             {/* Title - Always visible */}

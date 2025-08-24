@@ -283,7 +283,7 @@ const NextMeetings = () => {
     return (
         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
             <Helmet>
-                <title>Student Next Meeting | Smart Mentoring System</title>
+                <title>Student Next Meeting | Smart Monitoring System</title>
             </Helmet>
 
             {/* Form Section */}
@@ -959,7 +959,7 @@ export default NextMeetings;
 //     return (
 //         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
 //             <Helmet>
-//                 <title>Student Next Meeting | Smart Mentoring System</title>
+//                 <title>Student Next Meeting | Smart Monitoring System</title>
 //             </Helmet>
 
 //             {/* Form Section */}

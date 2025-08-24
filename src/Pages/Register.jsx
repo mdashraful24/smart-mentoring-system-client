@@ -6,6 +6,7 @@ import { AuthContext } from "../Providers/AuthProviders";
 import { IoIosArrowDown } from "react-icons/io";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 import toast from "react-hot-toast";
+import { Helmet } from "react-helmet-async";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -371,6 +372,10 @@ const Register = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+      <Helmet>
+        <title>Register | Smart Monitoring System</title>
+      </Helmet>
+
       {/* Decorative blurred circles */}
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>

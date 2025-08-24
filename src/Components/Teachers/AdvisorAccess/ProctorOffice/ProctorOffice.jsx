@@ -11,7 +11,7 @@ const ProctorOffice = () => {
     return (
         <div>
             <Helmet>
-                <title>Request From Proctor Office | Smart Mentoring System</title>
+                <title>Request From Proctor Office | Smart Monitoring System</title>
             </Helmet>
 
             <div className="flex justify-start lg:max-w-md gap-4 mb-6">

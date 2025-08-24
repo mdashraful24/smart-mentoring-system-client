@@ -206,7 +206,7 @@ const PostThought = () => {
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
-                <title>Post Thought | Smart Mentoring System</title>
+                <title>Post Thought | Smart Monitoring System</title>
             </Helmet>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">

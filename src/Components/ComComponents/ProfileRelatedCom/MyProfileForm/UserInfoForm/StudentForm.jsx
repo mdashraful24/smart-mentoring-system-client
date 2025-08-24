@@ -7,7 +7,6 @@ import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart
 import { toast } from "react-toastify";
 import { IoIosArrowDown } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import { Helmet } from "react-helmet-async";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -403,10 +402,6 @@ const StudentForm = () => {
 
     return (
         <div className="pt-16 pb-8 min-h-screen">
-            <Helmet>
-                <title>Student Information Form | Smart Mentoring System</title>
-            </Helmet>
-
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-6 text-center bg-teal-50 p-1 shadow-md">
                 Student Information Form
             </h2>

@@ -601,9 +601,9 @@ const EditStudentInfo = () => {
 
     return (
         <div className='pt-20 pb-10 px-3 lg:px-0 min-h-screen'>
-            <Helmet>
-                <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
-            </Helmet>
+            {/* <Helmet>
+                <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Monitoring System</title>
+            </Helmet> */}
 
             <div className="max-w-7xl mx-auto">
                 <form onSubmit={handleSubmit} className="bg-white/30 md:bg-white/90 backdrop-blur-sm rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] overflow-hidden">

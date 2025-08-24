@@ -90,7 +90,7 @@ const CounsellingReports = () => {
     return (
         <div className="pt-16 pb-8 min-h-screen">
             <Helmet>
-                <title>Counseling Report | Smart Mentoring System</title>
+                <title>Counseling Report | Smart Monitoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">

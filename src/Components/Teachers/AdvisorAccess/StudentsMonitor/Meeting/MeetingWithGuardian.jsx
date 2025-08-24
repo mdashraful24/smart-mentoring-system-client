@@ -353,7 +353,7 @@ const MeetingWithGuardian = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Meeting With Guardian | Smart Mentoring System</title>
+                <title>Meeting With Guardian | Smart Monitoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
@@ -1226,7 +1226,7 @@ export default MeetingWithGuardian;
 //     return (
 //         <div className='pt-16 pb-8 bg-gray-50 min-h-screen'>
 //             <Helmet>
-//                 <title>Meeting With Guardian | Smart Mentoring System</title>
+//                 <title>Meeting With Guardian | Smart Monitoring System</title>
 //             </Helmet>
 
 //             {/* Title */}

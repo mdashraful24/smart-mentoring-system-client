@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 import useAxiosPublic from "../Hooks/useAxiosPublic";
 import Swal from "sweetalert2";
+import { Helmet } from "react-helmet-async";
 
 const Login = () => {
   const { login } = useContext(AuthContext);
@@ -164,11 +165,15 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+      <Helmet>
+        <title>Login | Smart Monitoring System</title>
+      </Helmet>
+
       {/* Decorative blurred circles */}
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-3 pt-20 pb-4 lg:px-0">
+      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-3 md:pt-20 pb-4 lg:px-0">
         {/* Left / Branding Panel */}
         <div className="hidden md:flex flex-col items-center md:items-start text-center md:text-left gap-4">
           <img
