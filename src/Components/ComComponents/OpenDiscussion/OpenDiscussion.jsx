@@ -32,6 +32,8 @@ const OpenDiscussion = () => {
     const [isInitialLoad, setIsInitialLoad] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
+    const isTeacher = user?.role === 'teacher';
+
     // Generate conversation ID
     const generateConversationId = (email1, email2) => {
         const emails = [email1, email2].sort();
@@ -427,7 +429,7 @@ const OpenDiscussion = () => {
                                 <div className="flex items-center">
                                     <motion.img
                                         whileHover={{ scale: 1.1 }}
-                                        src={selectedUser.image_url || '/default-avatar.png'}
+                                        src={selectedUser.image_url || avatar}
                                         alt={selectedUser.first_name}
                                         className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-md"
                                     />
@@ -436,7 +438,7 @@ const OpenDiscussion = () => {
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
                                         <p className="text-xs capitalize">
-                                            {selectedUser.role || 'User'} • ID: {selectedUser.user_id}
+                                            {selectedUser.role || 'User'} {isTeacher && ` • ID: ${selectedUser.user_id}`}
                                         </p>
                                     </div>
                                 </div>

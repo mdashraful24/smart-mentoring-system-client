@@ -545,7 +545,9 @@ const ThoughtShare = () => {
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
-                        <p className="hidden lg:block text-sm mt-1">Share ideas with everyone in your department.</p>
+                        {isTeacher ?
+                            <p className="hidden lg:block text-sm mt-1">Share ideas with everyone in your department.</p>
+                            : ""}
                     </div>
                     <div className="flex flex-row flex-wrap items-center gap-3 lg:gap-5">
                         <button
@@ -662,12 +664,14 @@ const ThoughtShare = () => {
                                     : "No thoughts yet in your department"
                                 }
                             </h3>
-                            <p className="text-gray-600 mb-6">
-                                {showOnlyMyPosts
-                                    ? "Share your first thoughts with everyone in your department."
-                                    : "Share your initial thoughts with everyone in your department."
-                                }
-                            </p>
+                            {isTeacher &&
+                                <p className="text-gray-600 mb-6">
+                                    {showOnlyMyPosts
+                                        ? "Share your first thoughts with everyone in your department."
+                                        : "Share your initial thoughts with everyone in your department."
+                                    }
+                                </p>
+                            }
                             {showOnlyMyPosts && (
                                 <button
                                     onClick={toggleShowOnlyMyPosts}
