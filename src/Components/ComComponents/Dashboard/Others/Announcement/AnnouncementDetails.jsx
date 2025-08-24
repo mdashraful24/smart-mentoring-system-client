@@ -121,10 +121,10 @@ const AnnouncementDetails = () => {
                             {announcement.announcement_title}
                         </h1>
                         <div className="flex flex-wrap items-center text-sm md:text-[15px] capitalize">
-                            <span className="font-semibold mr-2">Posted by:</span>
+                            <span className="font-semibold mr-2">Announced:</span>
                             <span className='font-medium'>{announcement.announcer_name}</span>
                             <span className="font-semibold mx-2">·</span>
-                            <span className='font-medium'>{announcement.announcer_role}</span>
+                            <span className='font-medium'>{announcement.announcer_designation}</span>
                             <span className="font-semibold mx-2">·</span>
                             <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>

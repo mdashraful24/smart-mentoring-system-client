@@ -175,6 +175,7 @@ const AnnounceForm = () => {
             announcer_email: user?.email,
             announcer_phone: user?.phone_number,
             announcer_role: user?.role,
+            announcer_designation: user?.designation,
             announcer_department: user?.department,
             announcer_image: user?.image_url,
             announcement_title: '',
