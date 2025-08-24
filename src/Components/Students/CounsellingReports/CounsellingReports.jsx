@@ -8,7 +8,6 @@ import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { format } from "date-fns";
 
 const CounsellingReports = () => {
-    // window.scrollTo(0, 0);
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
     const [selectedConversation, setSelectedConversation] = useState(null);
@@ -16,19 +15,19 @@ const CounsellingReports = () => {
     const [expandedRow, setExpandedRow] = useState(null);
     const tableRef = useRef(null);
 
-    // Close expanded row when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
-                setExpandedRow(null);
-            }
-        };
+    // // Close expanded row when clicking outside
+    // useEffect(() => {
+    //     const handleClickOutside = (event) => {
+    //         if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
+    //             setExpandedRow(null);
+    //         }
+    //     };
 
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [expandedRow]);
+    //     document.addEventListener('mousedown', handleClickOutside);
+    //     return () => {
+    //         document.removeEventListener('mousedown', handleClickOutside);
+    //     };
+    // }, [expandedRow]);
 
     const { data: histories = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['studentCounselingHistory', user?.email],
@@ -102,7 +101,7 @@ const CounsellingReports = () => {
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-teal-800 text-white">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">
                             <tr>
                                 <th className="px-3 py-3 border">Mentor Name</th>
                                 <th className="px-3 py-3 border">Mentor Email</th>
@@ -140,7 +139,7 @@ const CounsellingReports = () => {
                                             <td className="px-3 py-2 border">{history.reason}</td>
                                             <td className="px-3 py-2 border">{history.counselling_title}</td>
                                             <td className="px-3 py-2 border">
-                                                {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}
+                                                {format(new Date(history.created_at), "MMMM d, yyyy")}
                                             </td>
                                             <td className="px-3 py-2 border">
                                                 <div className="relative inline-block message-button">
@@ -149,7 +148,7 @@ const CounsellingReports = () => {
                                                             e.stopPropagation();
                                                             openMessageModal(history.mentor_email, history.id);
                                                         }}
-                                                        className="px-2 py-1 bg-teal-700 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
+                                                        className="px-2 py-1 bg-teal-800 hover:bg-teal-700 text-white font-medium message-button rounded-md transition-colors duration-200"
                                                     >
                                                         Message
                                                     </button>
@@ -179,7 +178,6 @@ const CounsellingReports = () => {
                                                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
@@ -193,7 +191,7 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -214,7 +212,6 @@ const CounsellingReports = () => {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
@@ -228,7 +225,7 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
