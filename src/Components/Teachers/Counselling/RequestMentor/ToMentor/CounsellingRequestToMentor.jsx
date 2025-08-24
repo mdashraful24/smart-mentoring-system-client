@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useState, useEffect, useContext } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock } from "react-icons/fi";
+import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock, FiAlertTriangle } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { useNavigate, useLocation } from "react-router-dom";
 import DropdownButton from "../../DropdownButton";
@@ -217,6 +217,7 @@ const CounsellingRequestToMentor = () => {
 
     const fetchStudents = async (semester = "") => {
         try {
+            setError(null); // Clear previous errors
             const response = await axiosSecure.get("/users");
             const studentUsers = response.data.filter(user =>
                 user.role === "student" &&
@@ -225,8 +226,9 @@ const CounsellingRequestToMentor = () => {
             setStudents(studentUsers);
         } catch (err) {
             console.error("Error fetching students:", err);
-            setError("Failed to load student data");
-            showAlert.error("Error", "Failed to load student data");
+            const errorMsg = "Failed to load student data. Please try again later.";
+            setError(errorMsg);
+            showAlert.error("Error", errorMsg);
         }
     };
 
@@ -281,13 +283,16 @@ const CounsellingRequestToMentor = () => {
         e.preventDefault();
 
         if (!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails) {
-            showAlert.warning("Incomplete Form", "Please fill all required fields");
+            const errorMsg = "Please fill all required fields";
+            setError(errorMsg);
+            showAlert.warning("Incomplete Form", errorMsg);
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
         }
 
         try {
             setSubmitting(true);
+            setError(null); // Clear previous errors
             showAlert.loading();
 
             const requestData = {
@@ -325,11 +330,14 @@ const CounsellingRequestToMentor = () => {
             setCounsellingDetails("");
             setIsTitleFocused(false);
             setIsDetailsFocused(false);
+            setError(null); // Clear any errors
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error("Error submitting request:", err);
-            showAlert.error("Error", "Failed to submit request. Please try again.");
+            const errorMsg = "Failed to submit request. Please try again.";
+            setError(errorMsg);
+            showAlert.error("Error", errorMsg);
         } finally {
             setSubmitting(false);
         }
@@ -394,11 +402,11 @@ const CounsellingRequestToMentor = () => {
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm"
+                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-2 md:p-4 mb-6 rounded-l-lg shadow"
                         role="alert"
                     >
                         <div className="flex items-center">
-                            <FiX className="h-5 w-5 mr-2" />
+                            <FiAlertTriangle className="hidden md:block h-5 w-5 mr-2" />
                             <p className="font-medium">{error}</p>
                         </div>
                     </motion.div>
@@ -593,13 +601,13 @@ const CounsellingRequestToMentor = () => {
                     </div>
 
                     {/* Submit Button */}
-                    <div className="flex justify-between gap-3 mt-3">
+                    <div className="flex justify-between lg:justify-end gap-5 mt-3">
                         {hasContent && (
                             <motion.button
                                 type="button"
                                 onClick={handleCancel}
                                 whileTap={{ scale: 0.98 }}
-                                className="px-6 py-3 bg-gray-200 text-gray-700 font-medium rounded-lg shadow-md hover:bg-gray-300 transition-all duration-300"
+                                className="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-md shadow-md hover:bg-gray-300 transition-all duration-300"
                             >
                                 Cancel
                             </motion.button>
@@ -608,7 +616,7 @@ const CounsellingRequestToMentor = () => {
                         <motion.button
                             onClick={handleSubmit}
                             whileTap={{ scale: 0.99 }}
-                            className="px-6 py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                             disabled={
                                 !selectedSemester ||
                                 !studentId ||

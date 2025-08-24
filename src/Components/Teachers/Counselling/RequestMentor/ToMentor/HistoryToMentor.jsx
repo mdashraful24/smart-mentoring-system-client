@@ -416,7 +416,7 @@ const HistoryToMentor = () => {
                                                     }}
                                                     className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${history.status === 'approved'
                                                         ? 'bg-gray-400 cursor-not-allowed'
-                                                        : 'bg-teal-600 hover:bg-teal-500'
+                                                        : 'bg-teal-800 hover:bg-teal-700'
                                                         }`}
                                                     disabled={history.status === 'approved'}
                                                 >

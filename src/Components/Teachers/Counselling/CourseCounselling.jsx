@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock } from "react-icons/fi";
+import { FiX, FiCalendar, FiUser, FiBook, FiMessageSquare, FiSend, FiClock, FiAlertTriangle } from "react-icons/fi";
 import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
 import Swal from "sweetalert2";
@@ -318,6 +318,7 @@ const CourseCounselling = () => {
         e.preventDefault();
 
         if (!selectedSemester || !studentId || !selectedReason || !counsellingTitle || !counsellingDetails) {
+            setError("Please fill all required fields");
             showAlert.warning("Incomplete Form", "Please fill all required fields");
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
@@ -325,7 +326,7 @@ const CourseCounselling = () => {
 
         try {
             setSubmitting(true);
-            showAlert.loading();
+            setError(null); // Clear any previous errors
 
             const requestData = {
                 student_user_id: studentData?.user_id,
@@ -360,7 +361,8 @@ const CourseCounselling = () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         } catch (err) {
             console.error("Error submitting request:", err);
-            showAlert.error("Error", "Failed to submit request. Please try again.");
+            setError(err.response?.data?.message || "Failed to submit request. Please try again.");
+            showAlert.error("Error", err.response?.data?.message || "Failed to submit request. Please try again.");
         } finally {
             setSubmitting(false);
         }
@@ -447,12 +449,22 @@ const CourseCounselling = () => {
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-r-lg shadow-sm"
+                        exit={{ opacity: 0, y: -10 }}
+                        className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-2 md:p-4 mb-5 rounded-lg shadow"
                         role="alert"
                     >
-                        <div className="flex items-center">
-                            <FiX className="h-5 w-5 mr-2" />
-                            <p className="font-medium">{error}</p>
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center">
+                                <FiAlertTriangle className="hidden md:block h-5 w-5 mr-2" />
+                                <p className="font-medium">{error}</p>
+                            </div>
+                            <button
+                                onClick={() => setError(null)}
+                                className="text-red-700 hover:text-red-900"
+                                aria-label="Dismiss error"
+                            >
+                                <FiX className="h-5 w-5" />
+                            </button>
                         </div>
                     </motion.div>
                 )}
@@ -634,13 +646,13 @@ const CourseCounselling = () => {
                     </div>
 
                     {/* Submit Button */}
-                    <div className="flex justify-between gap-3 mt-3">
+                    <div className="flex justify-between lg:justify-end gap-5 mt-3">
                         {hasContent && (
                             <motion.button
                                 type="button"
                                 onClick={handleCancel}
                                 whileTap={{ scale: 0.98 }}
-                                className="px-5 py-2.5 bg-gray-200 text-gray-700 font-medium rounded-lg shadow-md hover:bg-gray-300 transition-all duration-300"
+                                className="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-md shadow-md hover:bg-gray-300 transition-all duration-300"
                             >
                                 Cancel
                             </motion.button>
@@ -649,7 +661,7 @@ const CourseCounselling = () => {
                         <motion.button
                             onClick={handleSubmit}
                             whileTap={{ scale: 0.99 }}
-                            className="px-6 py-3 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                             disabled={
                                 !selectedSemester ||
                                 !studentId ||
@@ -674,8 +686,6 @@ const CourseCounselling = () => {
                                     Submit Request
                                 </>
                             )}
-                            {/* <FiSend className="mr-2" />
-                        Submit Request */}
                         </motion.button>
                     </div>
                 </motion.div>
