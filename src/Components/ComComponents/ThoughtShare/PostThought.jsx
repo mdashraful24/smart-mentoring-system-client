@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Helmet } from "react-helmet-async";
 import { useForm } from "react-hook-form";
 import { FaTrash } from "react-icons/fa";
-import { FiUser, FiSend, FiAlertTriangle } from "react-icons/fi";
+import { FiUser, FiSend, FiAlertTriangle, FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -170,6 +170,7 @@ const PostThought = () => {
     const onSubmit = async (data) => {
         try {
             setIsSubmitting(true);
+            setError(null); // Clear any previous errors
             showAlert.loading();
 
             const res = await axiosSecure.post('/thoughts', data);
@@ -195,6 +196,7 @@ const PostThought = () => {
 
     const onCancel = () => {
         reset();
+        setError(null); // Clear error when canceling
         toast.success("Post discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
@@ -215,12 +217,22 @@ const PostThought = () => {
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-2 mb-4 rounded-r-lg shadow-sm"
+                            exit={{ opacity: 0, y: -10 }}
+                            className="bg-red-50/80 backdrop-blur-sm border-l-4 border-red-500 text-red-700 p-2 md:p-4 mb-4 rounded-l-lg shadow"
                             role="alert"
                         >
-                            <div className="flex items-center gap-1.5">
-                                <FiAlertTriangle />
-                                <p className="font-medium">{error}</p>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-1.5">
+                                    <FiAlertTriangle />
+                                    <p className="font-medium">{error}</p>
+                                </div>
+                                <button
+                                    onClick={() => setError(null)}
+                                    className="text-red-700 hover:text-red-900"
+                                    aria-label="Dismiss error"
+                                >
+                                    <FiX className="h-5 w-5" />
+                                </button>
                             </div>
                         </motion.div>
                     )}
