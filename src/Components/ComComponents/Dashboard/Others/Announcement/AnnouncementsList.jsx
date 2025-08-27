@@ -352,7 +352,7 @@ const AnnouncementsList = () => {
                                             onClick={() => setSearchTerm("")}
                                             className="absolute inset-y-0 right-0 pr-3 flex items-center"
                                         >
-                                            <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                            <FaTimes className="text-gray-500 hover:text-gray-600" />
                                         </button>
                                     )}
                                 </div>
@@ -420,9 +420,9 @@ const AnnouncementsList = () => {
                                                     }`}
                                                 onClick={() => toggleRowExpansion(announcement.id)}
                                             >
-                                                <td className={`px-6 py-2 whitespace-nowrap ${expandedRow === announcement.id ? 'border-l-4 border-teal-500' : ''
+                                                <td className={`px-6 py-2 whitespace-nowrap ${expandedRow === announcement.id ? 'border-l-4 border-teal-700' : ''
                                                     }`}>{index + 1}</td>
-                                                <td className="px-6 py-2 font-medium whitespace-nowrap">{announcement.announcement_title}</td>
+                                                <td className="px-6 py-2 font-medium whitespace-nowrap truncate">{announcement.announcement_title}</td>
                                                 <td className="px-6 py-2 whitespace-nowrap">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
                                                         ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :

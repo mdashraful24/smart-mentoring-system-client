@@ -241,7 +241,7 @@ const AnnouncementEdit = () => {
                         </h3>
 
                         <form onSubmit={handleSubmit(onSubmit)}>
-                            <div className="space-y-6">
+                            <div className="space-y-6 text-sm lg:text-base">
                                 <div className="flex flex-col md:flex-row lg:items-center justify-between gap-6">
                                     {/* Priority Dropdown */}
                                     <div className="md:w-4/12">
@@ -255,10 +255,10 @@ const AnnouncementEdit = () => {
                                                 className="w-full flex justify-between items-center pl-3 pr-2 py-3 bg-white rounded-lg focus:border-b focus:border-teal-500 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] transition-shadow duration-300 text-left"
                                             >
                                                 <div className="flex items-center">
-                                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                         <FiAlertCircle className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                     </div>
-                                                    <span className="truncate capitalize pl-12">
+                                                    <span className="truncate capitalize pl-10">
                                                         {watch('priority') ? `${watch('priority')} priority` : "Select priority"}
                                                     </span>
                                                 </div>
@@ -341,11 +341,11 @@ const AnnouncementEdit = () => {
 
                                 {/* Content Textarea */}
                                 <div>
-                                    <label className="block font-medium mb-2">
+                                    <label className="block font-medium mb-3">
                                         Announcement Details <span className="text-red-500">*</span>
                                     </label>
                                     <textarea
-                                        rows="8"
+                                        rows="12"
                                         placeholder="Update your announcement..."
                                         {...register("announcement_text", {
                                             required: "Announcement details is required",
@@ -366,7 +366,7 @@ const AnnouncementEdit = () => {
                                     type="button"
                                     onClick={onCancel}
                                     whileTap={{ scale: 0.98 }}
-                                    className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                    className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-md shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
                                 >
                                     Cancel
                                 </motion.button>
@@ -374,7 +374,7 @@ const AnnouncementEdit = () => {
                                 <motion.button
                                     type="submit"
                                     whileTap={{ scale: 0.98 }}
-                                    className="px-4 py-2 md:px-6 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="px-4 py-2 md:px-6 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                                     disabled={
                                         isSubmitting || (
                                             watch('announcement_title') === announcement.announcement_title &&

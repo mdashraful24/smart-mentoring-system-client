@@ -418,14 +418,14 @@ const EditThought = () => {
                                                 Your Name
                                             </label>
                                             <div className="relative">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
                                                     type="text"
                                                     value={thought.author_name}
                                                     readOnly
-                                                    className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
+                                                    className="block w-full pl-[3.3rem] pr-3 py-3 text-sm lg:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
                                                 />
                                             </div>
                                         </div>
@@ -435,14 +435,14 @@ const EditThought = () => {
                                                 Department
                                             </label>
                                             <div className="relative">
-                                                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
                                                     type="text"
                                                     value={thought.author_department}
                                                     readOnly
-                                                    className="block w-full pl-[60px] pr-3 py-3 text-sm md:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
+                                                    className="block w-full pl-[3.3rem] pr-3 py-3 text-sm lg:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
                                                 />
                                             </div>
                                         </div>
@@ -456,8 +456,8 @@ const EditThought = () => {
                                         <div className="relative">
                                             <textarea
                                                 {...register("content")}
-                                                rows="5"
-                                                className="block w-full pl-3 pr-3 py-3 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                rows="10"
+                                                className="block w-full pl-3 pr-3 py-3 text-sm lg:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Share your thoughts, ideas, or experiences..."
                                             ></textarea>
                                             {errors.content && (
