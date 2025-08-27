@@ -40,14 +40,14 @@ A modern web application designed to streamline mentoring and communication betw
    ├── src/
    │   ├── Components/
    │   │   ├── ComComponents/
+   │   │   │   ├── Announcement/
+   │   │   │   │   ├── AnnounceForm.jsx
+   │   │   │   │   ├── AnnouncementDetails.jsx
+   │   │   │   │   ├── AnnouncementEdit.jsx
+   │   │   │   │   ├── AnnouncementsList.jsx
+   │   │   │   │   └── NewsMarquee.jsx
    │   │   │   ├── Dashboard/
    │   │   │   │   ├── Others/
-   │   │   │   │   │   ├── Announcement/
-   │   │   │   │   │   │   ├── AnnounceForm.jsx
-   │   │   │   │   │   │   ├── AnnouncementDetails.jsx
-   │   │   │   │   │   │   ├── AnnouncementEdit.jsx
-   │   │   │   │   │   │   ├── AnnouncementsList.jsx
-   │   │   │   │   │   │   └── NewsMarquee.jsx
    │   │   │   │   │   ├── ChartCard.jsx
    │   │   │   │   │   ├── StatCard.jsx
    │   │   │   │   │   └── TinyLineChart.jsx
@@ -118,6 +118,14 @@ A modern web application designed to streamline mentoring and communication betw
    │   ├── Layouts/
    │   │   ├── MainLayout.jsx
    │   │   └── UsersLayout.jsx
+   │   ├── Pages/
+   │   │   ├── Login.jsx
+   │   │   ├── Register.jsx
+   │   │   └── ResetPassword.jsx
+   │   ├── Providers/
+   │   │   └── AuthProviders.jsx
+   │   ├── Routers/
+   │   │   └── router.jsx
    │   ├── Shared/
    │   │   ├── ErrorPage/
    │   │   │   └── ErrorPage.jsx
@@ -129,9 +137,10 @@ A modern web application designed to streamline mentoring and communication betw
    │   │   │   └── MessageComponent.jsx
    │   │   ├── Navbar/
    │   │   │   └── Navbar.jsx
-   │   │   └── ScrollToTop/
-   │   │       └── ScrollToTop.jsx
-   ├── README.md
+   │   ├── App.css
+   │   ├── App.jsx
+   │   ├── index.css
+   │   └── main.jsx
    ```
 
 ## 🔧 Installation & Setup
