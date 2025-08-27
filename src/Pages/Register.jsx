@@ -373,7 +373,7 @@ const Register = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
       <Helmet>
-        <title>Register | Smart Monitoring System</title>
+        <title>Register | Smart Mentoring System</title>
       </Helmet>
 
       {/* Decorative blurred circles */}
@@ -385,7 +385,7 @@ const Register = () => {
         <div className="hidden lg:block">
           <img src={diuLogo} alt="Daffodil International University" className="h-12 md:h-14 drop-shadow mb-4" />
           <h3 className="text-2xl md:text-3xl font-bold mb-4">Welcome to SMS</h3>
-          <p className="max-w-xs lg:max-w-sm">Join our <strong>Smart Monitoring System</strong> of students and teachers</p>
+          <p className="max-w-xs lg:max-w-sm">Join our <strong>Smart Mentoring System</strong> of students and teachers</p>
         </div>
 
         {/* Right Side */}

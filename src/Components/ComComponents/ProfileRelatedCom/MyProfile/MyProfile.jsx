@@ -12,7 +12,7 @@ const MyProfile = () => {
     return (
         <>
             <Helmet>
-                <title>{user.first_name} {user.last_name} | Smart Monitoring System</title>
+                <title>{user.first_name} {user.last_name} | Smart Mentoring System</title>
             </Helmet>
 
             {isStudent && <StudentProfile />}

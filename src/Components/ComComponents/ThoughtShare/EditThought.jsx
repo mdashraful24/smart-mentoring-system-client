@@ -250,7 +250,7 @@ const EditThought = () => {
         return (
             <div className="pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
                 <Helmet>
-                    <title>Edit Thought | Smart Monitoring System</title>
+                    <title>Edit Thought | Smart Mentoring System</title>
                 </Helmet>
 
                 <div className="container mx-auto">
@@ -372,7 +372,7 @@ const EditThought = () => {
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100'>
             <Helmet>
-                <title>Edit Thought | Smart Monitoring System</title>
+                <title>Edit Thought | Smart Mentoring System</title>
             </Helmet>
 
             <div>

@@ -166,7 +166,7 @@ const Login = () => {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
       <Helmet>
-        <title>Login | Smart Monitoring System</title>
+        <title>Login | Smart Mentoring System</title>
       </Helmet>
 
       {/* Decorative blurred circles */}

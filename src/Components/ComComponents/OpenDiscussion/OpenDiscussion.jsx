@@ -295,7 +295,7 @@ const OpenDiscussion = () => {
     return (
         <div className='pt-16 min-h-screen'>
             <Helmet>
-                <title>Open Discussion | Smart Monitoring System</title>
+                <title>Open Discussion | Smart Mentoring System</title>
             </Helmet>
 
             <div className="flex h-[calc(100vh-64px)]">

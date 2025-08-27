@@ -12,7 +12,7 @@ const MyProfileEdit = () => {
     return (
         <>
             <Helmet>
-                <title>User Edit Information | Smart Monitoring System</title>
+                <title>User Edit Information | Smart Mentoring System</title>
             </Helmet>
 
             {isStudent && <EditStudentInfo />}

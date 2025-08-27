@@ -532,7 +532,7 @@ const ThoughtShare = () => {
     return (
         <div className='pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100'>
             <Helmet>
-                <title>Thought Share | Smart Monitoring System</title>
+                <title>Thought Share | Smart Mentoring System</title>
             </Helmet>
 
             <div className="max-w-6xl w-full mx-auto">

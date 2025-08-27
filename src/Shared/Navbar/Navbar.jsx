@@ -131,7 +131,7 @@ const Navbar = () => {
 
           {!user ? (
             <>
-              <span className="hidden md:block text-xl font-semibold">Smart Monitoring System</span>
+              <span className="hidden md:block text-xl font-semibold">Smart Mentoring System</span>
               <span className="md:hidden block text-lg font-semibold">SMS</span>
             </>
           ) : (
@@ -140,7 +140,7 @@ const Navbar = () => {
                 href="/dashboard"
                 className="text-xl font-medium hover:text-teal-300 transition-colors"
               >
-                <span className="hidden md:inline">Smart Monitoring System</span>
+                <span className="hidden md:inline">Smart Mentoring System</span>
               </a>
               <span className="block md:hidden text-lg font-medium">SMS</span>
             </>

@@ -220,7 +220,7 @@ const AnnouncementEdit = () => {
     return (
         <div className="container w-full mx-auto pt-20 pb-8 min-h-screen px-3">
             <Helmet>
-                <title>Edit Announcement | Smart Monitoring System</title>
+                <title>Edit Announcement | Smart Mentoring System</title>
             </Helmet>
 
             <div className="grid lg:grid-cols-3 gap-6">

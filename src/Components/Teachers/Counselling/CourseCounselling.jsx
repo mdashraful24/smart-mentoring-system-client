@@ -399,7 +399,7 @@ const CourseCounselling = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Course Counselling | Smart Monitoring System</title>
+                <title>Course Counselling | Smart Mentoring System</title>
             </Helmet>
 
             {/* Top Title and Instruction Button */}

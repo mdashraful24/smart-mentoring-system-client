@@ -106,7 +106,7 @@ const AnnouncementDetails = () => {
     return (
         <div className="min-h-screen pt-20 pb-8">
             <Helmet>
-                <title>Announcement Details | Smart Monitoring System</title>
+                <title>Announcement Details | Smart Mentoring System</title>
             </Helmet>
             {/* 
             <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-8 text-center ${priorityBadge.bg} p-1 shadow-md`}>

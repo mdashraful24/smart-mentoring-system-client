@@ -125,7 +125,7 @@ const Dashboard = () => {
   return (
     <div className="min-h-screen pt-16 pb-8">
       <Helmet>
-        <title>Dashboard | Smart Monitoring System</title>
+        <title>Dashboard | Smart Mentoring System</title>
       </Helmet>
 
       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">

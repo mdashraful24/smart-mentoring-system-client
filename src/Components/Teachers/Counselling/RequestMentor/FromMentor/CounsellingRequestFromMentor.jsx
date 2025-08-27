@@ -410,7 +410,7 @@ const CounsellingRequestFromMentor = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Counselling Request From Mentor | Smart Monitoring System</title>
+                <title>Counselling Request From Mentor | Smart Mentoring System</title>
             </Helmet>
 
             <h2 className="text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">

@@ -12,7 +12,7 @@ const MyProfileForm = () => {
     return (
         <>
             <Helmet>
-                <title>User Update Profile | Smart Monitoring System</title>
+                <title>User Update Profile | Smart Mentoring System</title>
             </Helmet>
 
             {isStudent && <StudentForm />}

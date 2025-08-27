@@ -1,4 +1,4 @@
-# Smart Monitoring System
+# Smart Mentoring System
 
 <div align="center">
   <img height="500" src="https://drive.google.com/uc?export=view&id=1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe" />

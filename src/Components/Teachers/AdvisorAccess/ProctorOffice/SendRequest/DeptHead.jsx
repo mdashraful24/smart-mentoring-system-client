@@ -304,7 +304,7 @@ const DeptHead = () => {
     return (
         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
             {/* <Helmet>
-                <title>Department Head | Smart Monitoring System</title>
+                <title>Department Head | Smart Mentoring System</title>
             </Helmet> */}
 
             <div className="container mx-auto">
