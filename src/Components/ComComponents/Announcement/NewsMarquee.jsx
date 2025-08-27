@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import useAuth from '../../../../../Hooks/useAuth';
-import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
+import useAuth from '../../../Hooks/useAuth';
+import useAxiosSecure from '../../../Hooks/useAxiosSecure';
 import Marquee from 'react-fast-marquee';
 
 const NewsMarquee = () => {

@@ -5,8 +5,8 @@ import useDataFetch from "../../../Hooks/useDataFetch";
 import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
-import NewsMarquee from "./Others/Announcement/NewsMarquee";
 import { Helmet } from "react-helmet-async";
+import NewsMarquee from "../Announcement/NewsMarquee";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
