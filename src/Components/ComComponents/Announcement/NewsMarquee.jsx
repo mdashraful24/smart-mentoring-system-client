@@ -64,13 +64,13 @@ const NewsMarquee = () => {
                     <span key={announcement.id || index}>
                         <span
                             onClick={() => handleAnnouncementClick(announcement.id)}
-                            className={`mx-5 cursor-pointer hover:underline 
+                            className={`mx-5 cursor-pointer 
                                 ${announcement.priority === 'urgent' ? 'text-red-600' :
                                     announcement.priority === 'high' ? 'text-blue-600' :
                                         'text-green-600'
                                 }`}
                         >
-                            {announcement.announcement_title}
+                            <span className='hover:underline'>{announcement.announcement_title}</span>
                             {announcement.created_at && (
                                 <span className="text-xs text-black ml-2">
                                     ({new Date(announcement.created_at).toLocaleDateString()})

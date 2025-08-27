@@ -117,10 +117,10 @@ const AnnouncementDetails = () => {
                 <div className="bg-white rounded-xl shadow-lg overflow-hidden">
                     {/* Header Section */}
                     <div className={`p-5 border-b ${priorityBadge.bg}`}>
-                        <h1 className="text-xl md:text-2xl font-bold mb-4 leading-tight">
+                        <h1 className="text-lg lg:text-2xl font-bold mb-3 leading-tight">
                             {announcement.announcement_title}
                         </h1>
-                        <div className="flex flex-wrap items-center text-sm md:text-[15px] capitalize">
+                        <div className="flex flex-wrap items-center text-sm capitalize">
                             <span className="font-semibold mr-2">Announced:</span>
                             <span className='font-medium'>{announcement.announcer_name}</span>
                             <span className="font-semibold mx-2">·</span>
@@ -128,7 +128,7 @@ const AnnouncementDetails = () => {
                             <span className="font-semibold mx-2">·</span>
                             <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>
-                        <div className="flex flex-row justify-between items-center gap-3 mt-3 text-xs md:text-[13px]">
+                        <div className="flex flex-row justify-between items-center gap-3 mt-3 text-xs">
                             {announcement.priority && (
                                 <div>
                                     <span className={`inline-flex items-center px-1 md:px-3 py-1 font-semibold rounded-full capitalize 
@@ -151,7 +151,7 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5 md:p-7">
-                        <div className="prose max-w-none text-gray-950">
+                        <div className="prose max-w-none text-gray-950 text-sm lg:text-base">
                             <h4>Announcement Details:</h4>
                             <div className="whitespace-pre-line leading-relaxed">
                                 {announcement.announcement_text}

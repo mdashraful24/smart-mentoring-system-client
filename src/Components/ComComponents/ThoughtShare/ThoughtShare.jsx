@@ -725,10 +725,10 @@ const ThoughtShare = () => {
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <p className="text-sm truncate">{thought.author_department}</p>
+                                                        <p className="text-sm truncate mt-0.5">{thought.author_department}</p>
                                                     </div>
                                                 </div>
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex justify-between items-center gap-2">
                                                     <div className="text-sm whitespace-nowrap sm:text-right sm:pl-2">
                                                         {formatDateSafely(thought.updated_at)}
                                                     </div>
@@ -754,7 +754,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2">
+                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2">
                                                 {thought.content}
                                             </div>
 
@@ -763,7 +763,7 @@ const ThoughtShare = () => {
                                                 <div className="flex items-center relative">
                                                     {thought.reactions && thought.reactions.length > 0 && (
                                                         <>
-                                                            <div className="flex -space-x-1">
+                                                            <div className="flex -space-x-1.5">
                                                                 {Object.entries(
                                                                     thought.reactions.reduce((acc, reaction) => {
                                                                         acc[reaction.reaction] = (acc[reaction.reaction] || 0) + 1;
@@ -774,7 +774,7 @@ const ThoughtShare = () => {
                                                                     .map(([reactionType, count], idx) => (
                                                                         <div
                                                                             key={idx}
-                                                                            className="w-5 h-5 rounded-full bg-white border border-white shadow-sm flex items-center justify-center relative group"
+                                                                            className="w-5 h-5 rounded-full bg-gray-100 shadow-md flex items-center justify-center relative group"
                                                                             title={`${count} ${reactionType} reaction${count > 1 ? 's' : ''}`}
                                                                         >
                                                                             {getReactionIcon(reactionType)}
@@ -807,7 +807,7 @@ const ThoughtShare = () => {
                                                             {showReactionDetails[thought.id] && (
                                                                 <div
                                                                     ref={el => reactionDetailsRefs.current[thought.id] = el}
-                                                                    className="absolute bottom-full left-0 mb-2 bg-white rounded-lg shadow-lg p-2 z-10 border border-gray-200 min-w-[115px]"
+                                                                    className="absolute bottom-full left-0 mb-2 bg-white rounded-lg shadow-lg px-3 py-2 z-10 border border-gray-200 min-w-[115px]"
                                                                 >
                                                                     <div className="space-y-2">
                                                                         {Object.entries(getIndividualReactionCounts(thought) || {}).map(([reaction, count]) => (
@@ -829,7 +829,7 @@ const ThoughtShare = () => {
                                                 {thought.comments_count > 0 && (
                                                     <button
                                                         onClick={() => toggleCommentsList(thought.id)}
-                                                        className="hover:text-teal-800 transition-colors"
+                                                        className="transition-colors"
                                                     >
                                                         {thought.comments_count} comments
                                                     </button>
@@ -869,7 +869,7 @@ const ThoughtShare = () => {
                                                         }}
                                                         disabled={isReactionLoading}
                                                         data-thought-id={thought.id}
-                                                        className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${userReaction
+                                                        className={`flex items-center gap-2 text-sm lg:text-base font-medium px-4 py-2 rounded-lg transition-colors ${userReaction
                                                             ? userReaction.reaction === 'like' ? 'text-blue-600 bg-blue-50'
                                                                 : userReaction.reaction === 'love' ? 'text-red-600 bg-red-50'
                                                                     : userReaction.reaction === 'haha' ? 'text-yellow-600 bg-yellow-50'
@@ -981,7 +981,7 @@ const ThoughtShare = () => {
                                                 {/* Comments Button */}
                                                 <button
                                                     onClick={() => toggleCommentInput(thought.id)}
-                                                    className="hidden md:flex items-center gap-2 px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                                    className="hidden md:flex items-center gap-2 text-sm lg:text-base px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors"
                                                 >
                                                     <FaRegComment />
                                                     <span>Comment</span>
@@ -989,7 +989,7 @@ const ThoughtShare = () => {
 
                                                 <button
                                                     onClick={() => toggleCommentInput(thought.id)}
-                                                    className="md:hidden hover:text-teal-700 font-medium flex items-center gap-1"
+                                                    className="md:hidden hover:text-teal-700 text-sm lg:text-base font-medium flex items-center gap-1"
                                                 >
                                                     <FaRegComment />
                                                     <span>Comment</span>
@@ -1026,7 +1026,7 @@ const ThoughtShare = () => {
                                             {/* Comments List (shown automatically when comments exist or when clicking comments count) */}
                                             {(activeCommentSections[thought.id] === "list" || hasComments) && (
                                                 <div className="pt-4">
-                                                    <h4 className="font-bold mb-4">All Comments</h4>
+                                                    <h4 className="text-sm lg:text-base font-bold mb-4">All Comments</h4>
 
                                                     {/* Comments List */}
                                                     {thought.comments && thought.comments.length > 0 ? (
@@ -1036,7 +1036,7 @@ const ThoughtShare = () => {
                                                                 ? thought.comments
                                                                 : thought.comments.slice(0, 3)
                                                             ).map(comment => (
-                                                                <div key={comment.id} className="flex gap-3 md:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
+                                                                <div key={comment.id} className="flex gap-3 lg:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
                                                                     <img
                                                                         src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
                                                                         alt={comment.user_name}
@@ -1048,10 +1048,10 @@ const ThoughtShare = () => {
                                                                     />
                                                                     <div className="flex-1">
                                                                         <div className="flex justify-between items-start mb-1">
-                                                                            <span className="font-semibold text-sm">{comment.user_name}</span>
+                                                                            <span className="text-xs lg:text-sm font-semibold">{comment.user_name}</span>
                                                                             <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
                                                                         </div>
-                                                                        <p className="text-sm font-medium">{comment.comment}</p>
+                                                                        <p className="text-xs lg:text-sm font-medium">{comment.comment}</p>
                                                                     </div>
                                                                 </div>
                                                             ))}
