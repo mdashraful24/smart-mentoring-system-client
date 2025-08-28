@@ -79,8 +79,8 @@ const Register = () => {
   });
 
   const roleOptions = [
+    { value: "teacher", label: "Teacher" },
     { value: "student", label: "Student" },
-    // { value: "teacher", label: "Teacher" },
     // { value: "admin", label: "Admin" },
   ];
 
@@ -531,11 +531,11 @@ const Register = () => {
                       <IoIosArrowDown className="ml-1 text-gray-500" />
                     </div>
                     {isCountryCodeOpen && (
-                      <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-400 rounded-md shadow-lg max-h-48 overflow-auto">
+                      <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-600 rounded-md shadow-lg max-h-48 overflow-auto">
                         {countryCodes.map((country) => (
                           <div
                             key={country.code}
-                            className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-medium cursor-pointer flex justify-between items-center ${countryCode === country.code ? 'bg-teal-100' : ''}`}
+                            className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center ${countryCode === country.code ? 'bg-teal-100' : ''}`}
                             onClick={() => {
                               setCountryCode(country.code);
                               setIsCountryCodeOpen(false);
@@ -592,7 +592,7 @@ const Register = () => {
                     <IoIosArrowDown className={`text-gray-500 transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
                   </div>
                   {isRoleDropdownOpen && (
-                    <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-400 rounded-md shadow-lg max-h-60 overflow-y-auto">
+                    <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
                       {roleOptions.map((option) => (
                         <li
                           key={option.value}
@@ -601,7 +601,7 @@ const Register = () => {
                             setIsRoleDropdownOpen(false);
                             setRoleError("");
                           }}
-                          className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-medium cursor-pointer flex justify-between items-center ${role === option.value ? 'bg-teal-100' : ''
+                          className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center ${role === option.value ? 'bg-teal-100' : ''
                             }`}
                         >
                           <span className="capitalize">{option.label}</span>

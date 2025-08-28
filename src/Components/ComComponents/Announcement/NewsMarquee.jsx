@@ -58,16 +58,16 @@ const NewsMarquee = () => {
 
     return (
         <div>
-            <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-semibold">
+            <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium">
                 <span>•</span>
                 {announcements.map((announcement, index) => (
                     <span key={announcement.id || index}>
                         <span
                             onClick={() => handleAnnouncementClick(announcement.id)}
                             className={`mx-5 cursor-pointer 
-                                ${announcement.priority === 'urgent' ? 'text-red-600' :
-                                    announcement.priority === 'high' ? 'text-blue-600' :
-                                        'text-green-600'
+                                ${announcement.priority === 'urgent' ? 'text-red-700' :
+                                    announcement.priority === 'high' ? 'text-blue-700' :
+                                        'text-green-700'
                                 }`}
                         >
                             <span className='hover:underline'>{announcement.announcement_title}</span>
