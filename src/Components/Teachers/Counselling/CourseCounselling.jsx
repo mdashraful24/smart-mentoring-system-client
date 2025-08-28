@@ -326,6 +326,7 @@ const CourseCounselling = () => {
 
         try {
             setSubmitting(true);
+            showAlert.loading();
             setError(null); // Clear any previous errors
 
             const requestData = {
@@ -486,91 +487,94 @@ const CourseCounselling = () => {
 
                     <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-8">
                         <div>
-                            {/* Student ID */}
-                            <div className="mb-6">
-                                <label className="block font-medium mb-2">
-                                    Student ID <span className="text-red-500">*</span>
-                                </label>
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                                {/* Student ID */}
+                                <div>
+                                    <label className="block font-medium mb-2">
+                                        Student ID <span className="text-red-500">*</span>
+                                    </label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            value={studentId}
+                                            onChange={(e) => setStudentId(e.target.value)}
+                                            onFocus={() => setIsStudentIdFocused(true)}
+                                            onBlur={() => setIsStudentIdFocused(false)}
+                                            className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
+                                        />
                                     </div>
-                                    <input
-                                        type="text"
-                                        value={studentId}
-                                        onChange={(e) => setStudentId(e.target.value)}
-                                        onFocus={() => setIsStudentIdFocused(true)}
-                                        onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
-                                    />
                                 </div>
-                                {searchingStudent ? (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: "auto" }}
-                                        transition={{ duration: 0.3 }}
-                                        className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-md"
-                                    >
-                                        <div className="flex justify-center items-center text-teal-700">
-                                            <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                            </svg>
-                                            <span>Searching for student...</span>
-                                        </div>
-                                    </motion.div>
-                                ) : studentName && (
-                                    <motion.div
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: "auto" }}
-                                        transition={{ duration: 0.3 }}
-                                        className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-200 customized-shadow"
-                                    >
-                                        <div className="flex flex-col md:flex-row md:justify-between gap-3 text-sm font-medium italic">
-                                            <div>
-                                                <p className="text-sm pb-0.5">Student Name</p>
-                                                <p className="text-teal-800 truncate">{studentName}</p>
-                                            </div>
-                                            <div>
-                                                <p className="text-sm pb-0.5">Assigned Mentor</p>
-                                                <p className="text-teal-800">
-                                                    {studentData?.mentor_name || "Not assigned"}
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="text-sm pb-0.5">Department</p>
-                                                <p className="text-teal-800 whitespace-normal truncate">{studentData?.department || "-"}</p>
-                                            </div>
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </div>
 
-                            {/* Select Semester */}
-                            <div className="mb-6">
-                                <label className="block font-medium mb-2 ml-1">
-                                    Select Semester <span className="text-red-500">*</span>
-                                </label>
-                                <div onClick={() => setShowSemesterDropdown(true)}>
-                                    <DropdownButton
-                                        isOpen={showSemesterDropdown}
-                                        onClick={() => { }}
+                                {/* Select Semester */}
+                                <div>
+                                    <label className="block font-medium mb-2 ml-1">
+                                        Select Semester <span className="text-red-500">*</span>
+                                    </label>
+                                    <div onClick={() => setShowSemesterDropdown(true)}>
+                                        <DropdownButton
+                                            isOpen={showSemesterDropdown}
+                                            onClick={() => { }}
+                                            selectedValue={selectedSemester}
+                                            placeholder="Select Semester"
+                                            icon={<FiCalendar />}
+                                        />
+                                    </div>
+
+                                    <DropdownList
+                                        items={semesters.map(sem => sem.value)}
+                                        isVisible={showSemesterDropdown}
+                                        onSelect={handleSemesterSelect}
+                                        onClose={() => setShowSemesterDropdown(false)}
                                         selectedValue={selectedSemester}
-                                        placeholder="Select Semester"
-                                        icon={<FiCalendar />}
+                                        title="Select Semester"
                                     />
                                 </div>
-
-                                <DropdownList
-                                    items={semesters.map(sem => sem.value)}
-                                    isVisible={showSemesterDropdown}
-                                    onSelect={handleSemesterSelect}
-                                    onClose={() => setShowSemesterDropdown(false)}
-                                    selectedValue={selectedSemester}
-                                    title="Select Semester"
-                                />
                             </div>
+
+                            {searchingStudent ? (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    transition={{ duration: 0.3 }}
+                                    className="mb-6 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-md"
+                                >
+                                    <div className="flex justify-center items-center text-teal-700">
+                                        <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                        </svg>
+                                        <span>Searching for student...</span>
+                                    </div>
+                                </motion.div>
+                            ) : studentName && (
+                                <motion.div
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: "auto" }}
+                                    transition={{ duration: 0.3 }}
+                                    className="mb-6 bg-teal-50 p-4 rounded-xl border border-teal-200 customized-shadow"
+                                >
+                                    <div className="flex flex-col md:flex-row md:justify-between gap-3 text-sm font-medium italic">
+                                        <div>
+                                            <p className="text-sm pb-0.5">Student Name</p>
+                                            <p className="text-teal-800 truncate">{studentName}</p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm pb-0.5">Assigned Mentor</p>
+                                            <p className="text-teal-800">
+                                                {studentData?.mentor_name || "Not assigned"}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="text-sm pb-0.5">Department</p>
+                                            <p className="text-teal-800 whitespace-normal truncate">{studentData?.department || "-"}</p>
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
 
                             {/* Counselling Reason */}
                             <div className="mb-6">
@@ -632,7 +636,7 @@ const CourseCounselling = () => {
                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
-                                        rows={8}
+                                        rows={6}
                                         value={counsellingDetails}
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}

@@ -6,7 +6,7 @@ const DropdownButton = ({ isOpen, onClick, selectedValue, placeholder, icon }) =
     <motion.button
         onClick={onClick}
         whileTap={{ scale: 0.98 }}
-        className={`w-full px-4 py-2 md:py-3 text-left rounded-xl transition-all duration-300 flex items-center justify-between bg-white/80 backdrop-blur-sm border border-white/30
+        className={`w-full px-3 py-2 text-left rounded-lg transition-all duration-300 flex items-center justify-between bg-white/80 backdrop-blur-sm border border-white/30
             ${isOpen ? "ring-2 ring-teal-400/20 shadow-xl" : "shadow-lg hover:shadow-xl"}`}
         style={{
             boxShadow: isOpen
