@@ -332,7 +332,7 @@ const HistoryToMentor = () => {
                 Counseling Request History
             </h2>
 
-            <div className="px-3 lg:px-4">
+            <div className="px-3">
                 {/* Search Box */}
                 <div className="flex justify-end mb-3">
                     <div className="relative w-full md:max-w-xs">

@@ -9,7 +9,6 @@ import { format } from "date-fns";
 import { FaSearch } from "react-icons/fa";
 
 const CounselingHistory = () => {
-  // window.scrollTo(0, 0);
   const { user } = useContext(AuthContext);
   const axiosSecure = useAxiosSecure();
   const [searchText, setSearchText] = useState("");
@@ -145,7 +144,7 @@ const CounselingHistory = () => {
         Counseling History
       </h2>
 
-      <div className="px-3 lg:px-4">
+      <div className="px-3">
         {/* Search Box */}
         <div className="flex justify-end mb-3">
           <div className="relative w-full md:max-w-xs">

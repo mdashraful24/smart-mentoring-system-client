@@ -417,7 +417,7 @@ const CounsellingRequestFromMentor = () => {
                 Counselling Request From Mentor
             </h2>
 
-            <div className="px-3 lg:px-4">
+            <div className="px-3">
                 <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">

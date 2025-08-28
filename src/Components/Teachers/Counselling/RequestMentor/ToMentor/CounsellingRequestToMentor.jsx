@@ -396,7 +396,7 @@ const CounsellingRequestToMentor = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-3 lg:px-0">
+            <div className="container mx-auto px-3">
                 {/* Error */}
                 {error && (
                     <motion.div
