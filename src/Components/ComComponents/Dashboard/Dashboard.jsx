@@ -132,7 +132,7 @@ const Dashboard = () => {
         <NewsMarquee />
       </div>
 
-      <div className="px-3 lg:px-4">
+      <div className="px-3">
         <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-8`}>
           {/* Teacher-specific stats */}
           {isTeacher && (

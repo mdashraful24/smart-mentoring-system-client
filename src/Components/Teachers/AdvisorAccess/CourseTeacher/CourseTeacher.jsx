@@ -669,6 +669,13 @@ const CourseTeacher = () => {
                         </div>
                     </div>
                 </div>
+
+                <div class="flex flex-col items-center justify-center text-center px-6 py-10">
+                    <h2 class="text-2xl font-semibold">The table on this page is under maintenance</h2>
+                    <p class="mt-2">
+                        We’re currently working to improve this table. Please check back later.
+                    </p>
+                </div>
             </div>
         </div>
     );
