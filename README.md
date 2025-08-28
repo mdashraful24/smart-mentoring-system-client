@@ -184,6 +184,11 @@ Run ESLint to check for lint errors:
 npm run lint
 ```
 
+## Screenshots
+
+![Login Page](https://drive.google.com/uc?export=view&id=1hje1Pp4IMCOWFKprT-F4kwOEEgKtmsQw)
+![Register Page](https://drive.google.com/uc?export=view&id=1Ab1MkeLhqmk-JPW9IzbShqpPLWbZbPnW)
+
 ## 📫 Contact
 
 For suggestions or feedback, feel free to reach out:
