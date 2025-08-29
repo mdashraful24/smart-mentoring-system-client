@@ -540,7 +540,7 @@ const CourseCounselling = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mb-6 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-md"
+                                    className="mb-6 bg-teal-50 p-4 rounded-lg border border-teal-100 shadow-md"
                                 >
                                     <div className="flex justify-center items-center text-teal-700">
                                         <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -555,7 +555,7 @@ const CourseCounselling = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mb-6 bg-teal-50 p-4 rounded-xl border border-teal-200 customized-shadow"
+                                    className="mb-6 bg-teal-50 p-4 rounded-lg border border-teal-200 customized-shadow"
                                 >
                                     <div className="flex flex-col md:flex-row md:justify-between gap-3 text-sm font-medium italic">
                                         <div>

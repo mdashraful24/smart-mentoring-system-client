@@ -11,7 +11,6 @@ import NewsMarquee from "../Announcement/NewsMarquee";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
-  // window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
@@ -150,7 +149,7 @@ const Dashboard = () => {
                 isVisible={isVisible}
               />
               <StatCard
-                title="Counselled (30d)"
+                title="Counseling (30d)"
                 value={stats.lastMonthCounselledStudents}
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}

@@ -11,17 +11,17 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
         {
             title: "Total Assigned Students:",
             count: allStudents.length,
-            icon: <FaUserGraduate className="mr-3" />
-        },
-        {
-            title: "Total Mentoring Students:",
-            count: allStudents.length,
             icon: <FaUserShield className="mr-3" />
         },
+        // {
+        //     title: "Total Mentoring Students:",
+        //     count: allStudents.length,
+        //     icon: <FaChalkboardTeacher className="mr-3" />
+        // },
         {
             title: "Total Pass Out / Completed:",
             count: "N/A",
-            icon: <FaChalkboardTeacher className="mr-3" />
+            icon: <FaUserGraduate className="mr-3" />
         }
     ];
 
@@ -42,7 +42,7 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
         <div className="relative" ref={dropdownRef}>
             <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex justify-center items-center p-3 bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-md shadow"
+                className="w-full flex justify-center items-center p-2 bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-md shadow"
             >
                 <span className="font-medium flex items-center gap-3">
                     {summaryItems.find(item => item.tab === activeTab)?.title || (
