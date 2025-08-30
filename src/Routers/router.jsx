@@ -33,11 +33,11 @@ import AnnounceForm from "../Components/ComComponents/Announcement/AnnounceForm"
 import AnnouncementDetails from "../Components/ComComponents/Announcement/AnnouncementDetails";
 import AnnouncementsList from "../Components/ComComponents/Announcement/AnnouncementsList";
 import AnnouncementEdit from "../Components/ComComponents/Announcement/AnnouncementEdit";
-import RoleRouter from "./RoleRouter";
 import ResetPassRouter from "./ResetPassRouter";
 import ThoughtShare from "../Components/ComComponents/ThoughtShare/ThoughtShare";
 import PostThought from "../Components/ComComponents/ThoughtShare/PostThought";
 import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
+import RoleBasedRoute from "./RoleBasedRoute";
 
 const router = createBrowserRouter([
   {
@@ -65,6 +65,10 @@ const router = createBrowserRouter([
         element: <ResetPassRouter><ResetPassword /></ResetPassRouter>
       },
       {
+        path: "dashboard",
+        element: <PrivateRoute><RoleBasedRoute><Dashboard /></RoleBasedRoute></PrivateRoute>
+      },
+      {
         path: "userInfoForm",
         element: <PrivateRoute><MyProfileForm /></PrivateRoute>
       },
@@ -74,23 +78,19 @@ const router = createBrowserRouter([
       },
       {
         path: "open-discussion",
-        element: <PrivateRoute><OpenDiscussion /></PrivateRoute>
+        element: <PrivateRoute><RoleBasedRoute><OpenDiscussion /></RoleBasedRoute></PrivateRoute>
       },
       {
         path: "thought-share",
-        element: <PrivateRoute><ThoughtShare /></PrivateRoute>
+        element: <PrivateRoute><RoleBasedRoute><ThoughtShare /></RoleBasedRoute></PrivateRoute>
       },
       {
         path: "thought-share/post-thought",
-        element: <PrivateRoute><TeacherRoute><PostThought /></TeacherRoute></PrivateRoute>
+        element: <PrivateRoute><RoleBasedRoute><PostThought /></RoleBasedRoute></PrivateRoute>
       },
       {
         path: "thought-share/edit-thought/:id",
-        element: <PrivateRoute><TeacherRoute><EditThought /></TeacherRoute></PrivateRoute>
-      },
-      {
-        path: "dashboard",
-        element: <PrivateRoute><RoleRouter><Dashboard /></RoleRouter></PrivateRoute>
+        element: <PrivateRoute><RoleBasedRoute><EditThought /></RoleBasedRoute></PrivateRoute>
       },
 
       // Student routes
@@ -106,7 +106,7 @@ const router = createBrowserRouter([
       },
       {
         path: "dashboard/announcements/:id",
-        element: <PrivateRoute><AnnouncementDetails /></PrivateRoute>
+        element: <PrivateRoute><RoleBasedRoute><AnnouncementDetails /></RoleBasedRoute></PrivateRoute>
       },
       {
         path: "announcements-list",
