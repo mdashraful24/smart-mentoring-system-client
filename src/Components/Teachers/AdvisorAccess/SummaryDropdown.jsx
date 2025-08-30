@@ -13,13 +13,13 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
             count: allStudents.length,
             icon: <FaUserShield className="mr-3" />
         },
-        // {
-        //     title: "Total Mentoring Students:",
-        //     count: allStudents.length,
-        //     icon: <FaChalkboardTeacher className="mr-3" />
-        // },
         {
-            title: "Total Pass Out / Completed:",
+            title: "Total Mentoring Students:",
+            count: allStudents.length,
+            icon: <FaChalkboardTeacher className="mr-3" />
+        },
+        {
+            title: "Total Passes/Graduates:",
             count: "N/A",
             icon: <FaUserGraduate className="mr-3" />
         }

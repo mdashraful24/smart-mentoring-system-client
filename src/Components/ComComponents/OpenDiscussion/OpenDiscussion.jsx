@@ -576,7 +576,7 @@ const OpenDiscussion = () => {
                                         <input
                                             type="text"
                                             placeholder="Type your message..."
-                                            className="w-full p-3 pl-5 border border-gray-400 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all placeholder:text-gray-600"
+                                            className="w-full p-3 pl-5 border border-gray-500 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all placeholder:text-gray-600"
                                             value={newMessage}
                                             onChange={(e) => setNewMessage(e.target.value)}
                                             onKeyPress={handleKeyPress}
@@ -588,7 +588,7 @@ const OpenDiscussion = () => {
                                         whileHover={{ scale: 1.05 }}
                                         whileTap={{ scale: 0.95 }}
                                         className={`p-3 rounded-full ${newMessage.trim() && !isSending
-                                            ? 'bg-teal-500 text-white hover:bg-teal-600'
+                                            ? 'bg-gradient-to-b from-teal-700 to-gray-800 text-white'
                                             : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                             } transition-colors shadow-md`}
                                     >
