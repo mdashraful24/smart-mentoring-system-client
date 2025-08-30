@@ -155,7 +155,7 @@ const PostThought = () => {
             author_id: user?.user_id,
             author_email: user?.email,
             author_role: user?.role,
-            author_designation: user?.designation,
+            author_designation: user?.designation ?? 'Student',
             author_department: user?.department,
             author_image: user?.image_url,
             content: '',

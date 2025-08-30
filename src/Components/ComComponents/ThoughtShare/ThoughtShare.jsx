@@ -111,8 +111,6 @@ const ThoughtShare = () => {
     const [expandedComments, setExpandedComments] = useState({});
     const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false);
 
-    const isTeacher = user?.role === 'teacher';
-
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
     const reactionDetailsRefs = useRef({});
@@ -545,9 +543,6 @@ const ThoughtShare = () => {
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
-                        {isTeacher ?
-                            <p className="hidden lg:block text-sm mt-1">Share ideas with everyone in your department.</p>
-                            : ""}
                     </div>
                     <div className="flex flex-row flex-wrap items-center gap-3 lg:gap-5">
                         <button
@@ -562,29 +557,24 @@ const ThoughtShare = () => {
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
 
-                        {/* Only allow Teacher */}
-                        {isTeacher &&
-                            <>
-                                <button
-                                    onClick={toggleShowOnlyMyPosts}
-                                    className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
-                                        ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
-                                        : 'bg-gray-300 hover:bg-gray-200'
-                                        }`}
-                                >
-                                    <ShieldCheck className="w-4 h-4" />
-                                    <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
-                                </button>
+                        <button
+                            onClick={toggleShowOnlyMyPosts}
+                            className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
+                                ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
+                                : 'bg-gray-300 hover:bg-gray-200'
+                                }`}
+                        >
+                            <ShieldCheck className="w-4 h-4" />
+                            <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
+                        </button>
 
-                                <Link
-                                    to="/thought-share/post-thought"
-                                    className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
-                                >
-                                    <SquarePen className="w-4 h-4" />
-                                    <span className="hidden md:block">Post Thought</span>
-                                </Link>
-                            </>
-                        }
+                        <Link
+                            to="/thought-share/post-thought"
+                            className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
+                        >
+                            <SquarePen className="w-4 h-4" />
+                            <span className="hidden md:block">Post Thought</span>
+                        </Link>
                     </div>
                 </motion.div>
 
@@ -664,14 +654,12 @@ const ThoughtShare = () => {
                                     : "No thoughts yet in your department"
                                 }
                             </h3>
-                            {isTeacher &&
-                                <p className="text-gray-600 mb-6">
-                                    {showOnlyMyPosts
-                                        ? "Share your first thoughts with everyone in your department."
-                                        : "Share your initial thoughts with everyone in your department."
-                                    }
-                                </p>
-                            }
+                            <p className="text-gray-600 mb-6">
+                                {showOnlyMyPosts
+                                    ? "Share your first thoughts with everyone in your department."
+                                    : "Share your initial thoughts with everyone in your department."
+                                }
+                            </p>
                             {showOnlyMyPosts && (
                                 <button
                                     onClick={toggleShowOnlyMyPosts}
