@@ -32,7 +32,7 @@ A modern web application designed to streamline mentoring and communication betw
 - **Routing**: React Router DOM v7
 - **Styling**: Tailwind CSS, DaisyUI, SCSS
 - **Auth/Storage**: JWT, LocalStorage, Cookies
-- **Other Utilities**: EmailJS, Axios, Lodash, Match Sorter
+- **Other Utilities**: Axios, Lodash, Match Sorter
 
 ## 🗃️ Project Structure: smart-mentoring-system
 
