@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 // import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaSignOutAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaBrain } from "react-icons/fa";
+import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 
@@ -9,8 +9,8 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
 
     const isTeacher = user?.role === 'teacher';
     const isStudent = user?.role === 'student';
-    const isHead = user?.designation?.trim().toLowerCase() === "head";
-    const isAssociateHead = user?.designation?.trim().toLowerCase() === "associate head";
+    const isHead = user?.designation?.toLowerCase().includes("head");
+    const isAssociateHead = user?.designation?.toLowerCase().includes("associate head");
 
     // Check if any of the required profile fields are missing
     const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.id_card_issue_date;
@@ -110,28 +110,32 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     {/* Show teacher layout items if user role is "teacher" */}
                     {user?.role === "teacher" && (
                         <>
-                            <li>
-                                <NavLink
-                                    to="/headAccess"
-                                    onClick={closeMenu}
-                                    className={({ isActive }) =>
-                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                    }
-                                >
-                                    <FaUserShield /> Head Access
-                                </NavLink>
-                            </li>
-                            <li>
-                                <NavLink
-                                    to="/associateHeadAccess"
-                                    onClick={closeMenu}
-                                    className={({ isActive }) =>
-                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                    }
-                                >
-                                    <FaUserTie /> Associate Head Access
-                                </NavLink>
-                            </li>
+                            {isTeacher && isHead &&
+                                <li>
+                                    <NavLink
+                                        to="/headAccess"
+                                        onClick={closeMenu}
+                                        className={({ isActive }) =>
+                                            `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        }
+                                    >
+                                        <FaUserShield /> Head Access
+                                    </NavLink>
+                                </li>
+                            }
+                            {isTeacher && isAssociateHead &&
+                                <li>
+                                    <NavLink
+                                        to="/associateHeadAccess"
+                                        onClick={closeMenu}
+                                        className={({ isActive }) =>
+                                            `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        }
+                                    >
+                                        <FaUserTie /> Associate Head Access
+                                    </NavLink>
+                                </li>
+                            }
                             <li>
                                 <NavLink
                                     to="/advisorAccess"
@@ -214,14 +218,14 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     </li>
 
                     {/* Logout */}
-                    <li>
+                    {/* <li>
                         <button
                             onClick={handleLogout}
                             className="flex items-center gap-2 text-lg hover:text-red-500 font-medium w-full text-left"
                         >
                             <FaSignOutAlt /> Logout
                         </button>
-                    </li>
+                    </li> */}
                 </>
             )}
         </>

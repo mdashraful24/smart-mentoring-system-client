@@ -37,6 +37,7 @@ const TeacherInfoEdit = () => {
         { value: "Professor", label: "Professor" },
         { value: "Associate Professor", label: "Associate Professor" },
         { value: "Assistant Professor", label: "Assistant Professor" },
+        { value: "Associate Professor and Head", label: "Associate Professor and Head" },
         { value: "Lecturer", label: "Lecturer" },
         { value: "Lecturer (Senior Scale)", label: "Lecturer (Senior Scale)" },
         { value: "Visiting Faculty", label: "Visiting Faculty" },

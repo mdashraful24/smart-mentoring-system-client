@@ -1,6 +1,6 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { X, Menu, Bell } from "react-feather";
-import { FaCalendarAlt, FaHandshake, FaComments } from "react-icons/fa";
+import { FaCalendarAlt, FaHandshake, FaComments, FaSignOutAlt } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
@@ -8,6 +8,7 @@ import useDataFetch from "../../Hooks/useDataFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import avatar from "../../assets/Users/default-avatar.jpg"
+import { MdLogout } from "react-icons/md";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -276,7 +277,7 @@ const Navbar = () => {
           initial={{ x: '-100%' }}
           animate={{ x: isOpen ? 0 : '-100%' }}
           transition={{ type: 'tween', ease: 'easeInOut' }}
-          className="fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50"
+          className="fixed top-0 left-0 h-screen w-72 bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
           aria-modal="true"
           role="dialog"
         >
@@ -285,20 +286,31 @@ const Navbar = () => {
             <button
               onClick={closeMenu}
               className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
-              // className="text-white hover:bg-teal-800 focus:outline-none focus:text-teal-300 focus:ring-2 focus:ring-teal-300 rounded p-0.5 md:p-1"
               aria-label="Close menu"
             >
               <X size={24} />
             </button>
           </div>
 
-          <ul className="space-y-4 p-4">
-            <UsersLayout
-              user={user}
-              handleLogout={handleLogout}
-              closeMenu={closeMenu}
-            />
-          </ul>
+          <div className="flex-1 overflow-y-auto">
+            <ul className="space-y-4 p-4">
+              <UsersLayout
+                user={user}
+                handleLogout={handleLogout}
+                closeMenu={closeMenu}
+              />
+            </ul>
+          </div>
+
+          {/* Logout button at the bottom */}
+          <div className="mt-auto p-4 border-t border-teal-700">
+            <button
+              onClick={handleLogout}
+              className="flex items-center justify-center gap-2 w-full p-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
+            >
+              <MdLogout className="text-lg"/> Logout
+            </button>
+          </div>
         </motion.div>
       )}
     </nav>

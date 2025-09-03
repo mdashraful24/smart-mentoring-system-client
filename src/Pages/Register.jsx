@@ -79,7 +79,7 @@ const Register = () => {
   });
 
   const roleOptions = [
-    { value: "teacher", label: "Teacher" },
+    // { value: "teacher", label: "Teacher" },
     { value: "student", label: "Student" },
     // { value: "admin", label: "Admin" },
   ];
@@ -106,6 +106,71 @@ const Register = () => {
       { key: 'lowercase', message: 'At least one lowercase' },
       { key: 'uppercase', message: 'At least one uppercase' },
       { key: 'minLength', message: 'At least more 7 characters' }
+    ],
+
+    // New unique sequences
+    [
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'specialChar', message: 'At least one special character' }
+    ],
+    [
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'lowercase', message: 'At least one lowercase' }
+    ],
+    [
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'number', message: 'At least two numbers' }
+    ],
+    [
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'uppercase', message: 'At least one uppercase' }
+    ],
+    [
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'minLength', message: 'At least more 7 characters' }
+    ],
+    [
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'lowercase', message: 'At least one lowercase' }
+    ],
+    [
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'number', message: 'At least two numbers' }
+    ],
+    [
+      { key: 'uppercase', message: 'At least one uppercase' },
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'specialChar', message: 'At least one special character' }
+    ],
+    [
+      { key: 'number', message: 'At least two numbers' },
+      { key: 'lowercase', message: 'At least one lowercase' },
+      { key: 'specialChar', message: 'At least one special character' },
+      { key: 'minLength', message: 'At least more 7 characters' },
+      { key: 'uppercase', message: 'At least one uppercase' }
     ]
   ];
 
@@ -385,7 +450,7 @@ const Register = () => {
         <div className="hidden lg:block">
           <img src={diuLogo} alt="Daffodil International University" className="h-12 md:h-14 drop-shadow mb-4" />
           <h3 className="text-2xl md:text-3xl font-bold mb-4">Welcome to SMS</h3>
-          <p className="max-w-xs lg:max-w-sm">Join our <strong>Smart Mentoring System</strong> of students and teachers</p>
+          <p className="max-w-xs lg:max-w-sm">Join our <span className="font-medium">Smart Mentoring System (SMS)</span> of students and teachers</p>
         </div>
 
         {/* Right Side */}
@@ -406,7 +471,7 @@ const Register = () => {
                 <label htmlFor="firstName" className="block text-sm font-medium mb-1">
                   First Name <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="firstName"
                     name="firstName"
@@ -433,7 +498,7 @@ const Register = () => {
                 <label htmlFor="lastName" className="block text-sm font-medium mb-1">
                   Last Name (Optional)
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="lastName"
                     name="lastName"
@@ -463,7 +528,7 @@ const Register = () => {
                 <label htmlFor="id" className="block text-sm font-medium mb-1">
                   Employee/Student ID <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="id"
                     name="id"
@@ -490,7 +555,7 @@ const Register = () => {
                 <label htmlFor="email" className="block text-sm font-medium mb-1">
                   Email <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="email"
                     name="email"
@@ -520,7 +585,7 @@ const Register = () => {
                 <label htmlFor="phone" className="block text-sm font-medium mb-1">
                   Phone Number <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <div className="relative">
                     <div
                       tabIndex={0}
@@ -586,7 +651,7 @@ const Register = () => {
                     id="role"
                     tabIndex={0}
                     onClick={() => setIsRoleDropdownOpen(!isRoleDropdownOpen)}
-                    className="flex items-center justify-between border-2 border-gray-300 rounded-lg px-3 py-2 cursor-pointer focus:border-teal-600 transition-colors"
+                    className="flex items-center justify-between border-2 border-gray-400 rounded-lg px-3 py-2 cursor-pointer focus:border-teal-600 transition-colors"
                   >
                     <span className="capitalize">{role || "Select Role"}</span>
                     <IoIosArrowDown className={`text-gray-500 transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
@@ -627,7 +692,7 @@ const Register = () => {
                 Profile Picture <span className="text-red-600">*</span>
               </label>
               <div className="flex items-center">
-                <label htmlFor="profileImage" className="flex flex-col items-center w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-teal-500 hover:bg-teal-50 transition-colors focus-within:border-teal-600">
+                <label htmlFor="profileImage" className="flex flex-col items-center w-full px-4 py-3 border-2 border-dashed border-gray-400 rounded-lg cursor-pointer hover:border-teal-500 hover:bg-teal-50 transition-colors focus-within:border-teal-600">
                   <div className="flex flex-col items-center justify-center">
                     <p className="text-sm text-center">
                       <span className="font-medium text-teal-800">Click to upload</span>
@@ -657,7 +722,7 @@ const Register = () => {
                 <label htmlFor="password" className="block text-sm font-medium mb-1">
                   Password <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="password"
                     name="password"
@@ -697,7 +762,7 @@ const Register = () => {
                 <label htmlFor="confirmPassword" className="block text-sm font-medium mb-1">
                   Confirm Password <span className="text-red-600">*</span>
                 </label>
-                <div className="flex items-center border-2 border-gray-300 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
+                <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
                     id="confirmPassword"
                     name="confirmPassword"

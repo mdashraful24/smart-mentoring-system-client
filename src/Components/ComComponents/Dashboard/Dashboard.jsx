@@ -28,6 +28,7 @@ const Dashboard = () => {
 
   const isTeacher = user?.role === 'teacher';
   const isStudent = user?.role === 'student';
+  const isHead = user?.designation?.toLowerCase().includes("head");
 
   // Prepare stats based on user role
   const stats = {
@@ -136,12 +137,14 @@ const Dashboard = () => {
           {/* Teacher-specific stats */}
           {isTeacher && (
             <>
-              <StatCard
-                title="Total Students"
-                value={stats.totalStudents}
-                icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-                isVisible={isVisible}
-              />
+              {isHead &&
+                <StatCard
+                  title="Total Students"
+                  value={stats.totalStudents}
+                  icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                  isVisible={isVisible}
+                />
+              }
               <StatCard
                 title="Under Mentorship"
                 value={stats.studentsUnderMentor}
