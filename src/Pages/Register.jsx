@@ -7,6 +7,7 @@ import { IoIosArrowDown } from "react-icons/io";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
+import passwordRequirementsData from "../data/possibleSequences.json";
 
 const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
 const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
@@ -84,100 +85,11 @@ const Register = () => {
     // { value: "admin", label: "Admin" },
   ];
 
-  // Password requirement sequences
-  const possibleSequences = [
-    [
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'minLength', message: 'At least more 7 characters' }
-    ],
-    [
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'minLength', message: 'At least more 7 characters' }
-    ],
-    [
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'minLength', message: 'At least more 7 characters' }
-    ],
-
-    // New unique sequences
-    [
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'specialChar', message: 'At least one special character' }
-    ],
-    [
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'lowercase', message: 'At least one lowercase' }
-    ],
-    [
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'number', message: 'At least two numbers' }
-    ],
-    [
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'uppercase', message: 'At least one uppercase' }
-    ],
-    [
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'minLength', message: 'At least more 7 characters' }
-    ],
-    [
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'lowercase', message: 'At least one lowercase' }
-    ],
-    [
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'number', message: 'At least two numbers' }
-    ],
-    [
-      { key: 'uppercase', message: 'At least one uppercase' },
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'specialChar', message: 'At least one special character' }
-    ],
-    [
-      { key: 'number', message: 'At least two numbers' },
-      { key: 'lowercase', message: 'At least one lowercase' },
-      { key: 'specialChar', message: 'At least one special character' },
-      { key: 'minLength', message: 'At least more 7 characters' },
-      { key: 'uppercase', message: 'At least one uppercase' }
-    ]
-  ];
-
-  const [requirementSequence, setRequirementSequence] = useState(possibleSequences[0]);
+  const [requirementSequence, setRequirementSequence] = useState([]);
 
   useEffect(() => {
-    setRequirementSequence(possibleSequences[Math.floor(Math.random() * 3)]);
+    const randomIndex = Math.floor(Math.random() * passwordRequirementsData.sequences.length);
+    setRequirementSequence(passwordRequirementsData.sequences[randomIndex]);
   }, []);
 
   const handleFocus = (field) => {
@@ -356,7 +268,7 @@ const Register = () => {
         isValid = false;
       }
       if (password.length < 12) {
-        setPasswordError("Password must be at least 10 characters long.");
+        setPasswordError("Password must be at least 12 characters long.");
         isValid = false;
       } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{12,}$/.test(password)) {
         setPasswordError(

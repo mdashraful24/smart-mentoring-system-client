@@ -1,0 +1,268 @@
+{
+    "sequences": [
+        [
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ],
+        [
+            {
+                "key": "number",
+                "message": "At least two numbers"
+            },
+            {
+                "key": "lowercase",
+                "message": "At least one lowercase"
+            },
+            {
+                "key": "specialChar",
+                "message": "At least one special character"
+            },
+            {
+                "key": "uppercase",
+                "message": "At least one uppercase"
+            },
+            {
+                "key": "minLength",
+                "message": "At least more 7 characters"
+            }
+        ]
+    ]
+}

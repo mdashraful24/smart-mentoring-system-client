@@ -8,6 +8,7 @@ import { FaEnvelope, FaPhone, FaIdCard, FaBook, FaVenusMars, FaBirthdayCake, FaG
 import { MdBloodtype, MdDriveFileRenameOutline, MdQuickreply, MdVerified } from "react-icons/md";
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
+import avatar from "../../../../../assets/Users/default-avatar.jpg"
 
 // Helper function to get social network name from URL
 const getSocialNetworkName = (url) => {
@@ -151,7 +152,7 @@ const StudentProfile = () => {
                                 >
                                     <img
                                         className="w-40 h-40 rounded-full object-cover border-4 border-white customized-shadow"
-                                        src={profileData.image_url || '/default-avatar.png'}
+                                        src={profileData.image_url || avatar}
                                         alt={`${profileData.first_name} ${profileData.last_name}`}
                                     />
                                     <div className="absolute inset-0 rounded-full bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
@@ -554,7 +555,7 @@ const StudentProfile = () => {
                         <div className="mb-2">
                             <img
                                 className="w-full h-auto max-h-[40vh] object-contain rounded"
-                                src={profileData.image_url || '/default-avatar.png'}
+                                src={profileData.image_url || avatar}
                                 alt={`${profileData.first_name} ${profileData.last_name}`}
                             />
                         </div>
