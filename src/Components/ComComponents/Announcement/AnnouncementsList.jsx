@@ -397,9 +397,9 @@ const AnnouncementsList = () => {
                             )}
                         </div>
                     ) : (
-                        <div className="max-h-[500px] md:max-h-[560px] lg:max-h-[700px] overflow-y-auto">
+                        <div className="max-h-[500px] md:max-h-[550px] lg:max-h-[700px] overflow-y-auto relative">
                             <table className="min-w-full divide-y divide-gray-200">
-                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider sticky top-0 z-10">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Title</th>

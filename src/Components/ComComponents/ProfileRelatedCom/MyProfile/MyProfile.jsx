@@ -1,18 +1,15 @@
 import { Helmet } from "react-helmet-async";
-import useAuth from "../../../../Hooks/useAuth";
 import StudentProfile from "./UserRole/StudentProfile";
 import TeachersProfile from "./UserRole/TeachersProfile";
+import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
 
 const MyProfile = () => {
-    const { user } = useAuth();
-
-    const isTeacher = user?.role === 'teacher';
-    const isStudent = user?.role === 'student';
+    const { isTeacher, isStudent } = useHiddenFeatures();
 
     return (
         <>
             <Helmet>
-                <title>{user.first_name} {user.last_name} | Smart Mentoring System</title>
+                <title>User Profile | Smart Mentoring System</title>
             </Helmet>
 
             {isStudent && <StudentProfile />}

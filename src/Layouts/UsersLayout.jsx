@@ -1,19 +1,13 @@
 import { NavLink } from "react-router-dom";
 // import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie } from "react-icons/fa";
+import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
+import useHiddenFeatures from "../Hooks/useHiddenFeatures";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     // const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
-
-    const isTeacher = user?.role === 'teacher';
-    const isStudent = user?.role === 'student';
-    const isHead = user?.designation?.toLowerCase().includes("head");
-    const isAssociateHead = user?.designation?.toLowerCase().includes("associate head");
-
-    // Check if any of the required profile fields are missing
-    const isProfileIncomplete = !user?.date_of_birth && !user?.fathers_number && !user?.mothers_number && !user?.local_guardian_number && !user?.department && !user?.id_card_issue_date;
+    const { isTeacher, isStudent, isHead, isAssociateHead, isProfileIncomplete } = useHiddenFeatures();
 
     return (
         <>
@@ -218,14 +212,14 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     </li>
 
                     {/* Logout */}
-                    {/* <li>
+                    <li>
                         <button
                             onClick={handleLogout}
-                            className="flex items-center gap-2 text-lg hover:text-red-500 font-medium w-full text-left"
+                            className="md:hidden flex items-center gap-2 text-lg hover:text-red-500 font-medium w-full text-left"
                         >
                             <FaSignOutAlt /> Logout
                         </button>
-                    </li> */}
+                    </li>
                 </>
             )}
         </>

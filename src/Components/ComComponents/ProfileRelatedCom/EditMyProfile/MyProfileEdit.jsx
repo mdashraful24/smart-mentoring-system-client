@@ -2,12 +2,10 @@ import { Helmet } from "react-helmet-async";
 import useAuth from "../../../../Hooks/useAuth";
 import EditStudentInfo from "./EditUserInfo/EditStudentInfo";
 import TeacherInfoEdit from "./EditUserInfo/TeacherInfoEdit";
+import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
 
 const MyProfileEdit = () => {
-    const { user } = useAuth();
-
-    const isTeacher = user?.role === 'teacher';
-    const isStudent = user?.role === 'student';
+    const { isTeacher, isStudent } = useHiddenFeatures();
 
     return (
         <>

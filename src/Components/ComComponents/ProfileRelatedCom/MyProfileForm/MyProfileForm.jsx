@@ -1,13 +1,10 @@
 import { Helmet } from "react-helmet-async";
-import useAuth from "../../../../Hooks/useAuth";
 import StudentForm from "./UserInfoForm/StudentForm";
 import TeacherForm from "./UserInfoForm/TeacherForm";
+import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
 
 const MyProfileForm = () => {
-    const { user } = useAuth();
-
-    const isTeacher = user?.role === 'teacher';
-    const isStudent = user?.role === 'student';
+    const { isTeacher, isStudent } = useHiddenFeatures();
 
     return (
         <>

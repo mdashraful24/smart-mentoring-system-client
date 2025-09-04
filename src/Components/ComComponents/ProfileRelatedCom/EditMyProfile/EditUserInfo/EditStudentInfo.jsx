@@ -1059,25 +1059,55 @@ const EditStudentInfo = () => {
                                     </div>
                                 </div>
 
-                                {/* Semester */}
                                 <div>
+                                    <label className="block font-medium mb-1">Semester</label>
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
+                                            <FaIdCard className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            value={student.semester || ''}
+                                            readOnly
+                                            className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 cursor-none"
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Semester */}
+                                {/* <div>
                                     <label className="block font-medium">Semester</label>
                                     <CustomSelect
                                         options={semesterOptions}
                                         value={student.semester || ''}
                                         onChange={(value) => handleSelectChange('semester', value)}
                                     />
-                                </div>
+                                </div> */}
                             </div>
 
                             {/* Department */}
-                            <div className='w-full md:w-8/12 lg:w-5/12 mt-6'>
+                            {/* <div className='w-full md:w-8/12 lg:w-5/12 mt-6'>
                                 <label className="block font-medium mb-1">Department</label>
                                 <CustomSelect
                                     options={departmentOptions}
                                     value={student.department || ''}
                                     onChange={(value) => handleSelectChange('department', value)}
+                                    readOnly
                                 />
+                            </div> */}
+                            <div className='w-full md:w-7/12 lg:w-5/12 mt-6'>
+                                <label className="block font-medium mb-1">Department</label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
+                                        <FaChalkboardTeacher className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                    </div>
+                                    <input
+                                        type="text"
+                                        value={student.department || ''}
+                                        readOnly
+                                        className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 cursor-none"
+                                    />
+                                </div>
                             </div>
                         </div>
 

@@ -418,9 +418,9 @@ const CounsellingRequestFromMentor = () => {
             </h2>
 
             <div className="px-3">
-                <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+                <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
                             <tr>
                                 <th className="px-3 py-3 border-b">Student Id</th>
                                 <th className="px-3 py-3 border-b">Student Name</th>
@@ -436,7 +436,7 @@ const CounsellingRequestFromMentor = () => {
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={9} className="py-8 text-center">
+                                    <td colSpan={10} className="py-8 text-center">
                                         <div className="flex justify-center items-center">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                         </div>
@@ -444,7 +444,7 @@ const CounsellingRequestFromMentor = () => {
                                 </tr>
                             ) : requests.length === 0 ? (
                                 <tr>
-                                    <td colSpan={9} className="py-8 text-center text-gray-500">
+                                    <td colSpan={10} className="py-8 text-center text-base">
                                         <p>No counselling requests found.</p>
                                     </td>
                                 </tr>

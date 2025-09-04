@@ -13,7 +13,7 @@ const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_ke
 
 // Country code data
 const countryCodes = [
-  { code: '+880', flag: '🇧🇩' },
+  { code: '+88', flag: '🇧🇩' },
   // { code: '+1', flag: '🇺🇸' },
   // { code: '+44', flag: '🇬🇧' },
   // { code: '+91', flag: '🇮🇳' },
@@ -35,7 +35,7 @@ const Register = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [countryCode, setCountryCode] = useState('+880');
+  const [countryCode, setCountryCode] = useState('+88');
   const [isCountryCodeOpen, setIsCountryCodeOpen] = useState(false);
 
   // Form validation errors
@@ -391,7 +391,9 @@ const Register = () => {
         phone: fullPhoneNumber,
         role,
         password,
-        imageUrl
+        imageUrl,
+        semester: "Fall 2025",
+        department: "Information and Communication Engineering"
       };
 
       // Call register function from AuthContext

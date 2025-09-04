@@ -10,6 +10,7 @@ import { FiChevronLeft, FiMenu, FiSearch } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 import { format } from "date-fns";
 import avatar from "../../../assets/Users/default-avatar.jpg"
+import useHiddenFeatures from '../../../Hooks/useHiddenFeatures';
 
 // Breakpoint constants
 const LG_BREAKPOINT = 1024; // Large screens
@@ -17,6 +18,7 @@ const MD_BREAKPOINT = 768;   // Medium screens
 
 const OpenDiscussion = () => {
     const { user } = useContext(AuthContext);
+    const { isTeacher } = useHiddenFeatures();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
@@ -31,8 +33,6 @@ const OpenDiscussion = () => {
     const [unreadCounts, setUnreadCounts] = useState({});
     const [isInitialLoad, setIsInitialLoad] = useState(true);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-
-    const isTeacher = user?.role === 'teacher';
 
     // Generate conversation ID
     const generateConversationId = (email1, email2) => {

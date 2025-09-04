@@ -7,10 +7,12 @@ import StatCard from "./Others/StatCard";
 import TinyLineChart from "./Others/TinyLineChart";
 import { Helmet } from "react-helmet-async";
 import NewsMarquee from "../Announcement/NewsMarquee";
+import useHiddenFeatures from "../../../Hooks/useHiddenFeatures";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
+  const { isTeacher, isStudent, isHead, isNotShow } = useHiddenFeatures();
   const [isVisible, setIsVisible] = useState(false);
   const {
     user,
@@ -25,10 +27,6 @@ const Dashboard = () => {
     lastMonthRequestsCount,
     lastMonthMentorResponsesCount,
   } = useDataFetch();
-
-  const isTeacher = user?.role === 'teacher';
-  const isStudent = user?.role === 'student';
-  const isHead = user?.designation?.toLowerCase().includes("head");
 
   // Prepare stats based on user role
   const stats = {
@@ -145,12 +143,14 @@ const Dashboard = () => {
                   isVisible={isVisible}
                 />
               }
-              <StatCard
-                title="Under Mentorship"
-                value={stats.studentsUnderMentor}
-                icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
-                isVisible={isVisible}
-              />
+              {!isHead && !isNotShow &&
+                <StatCard
+                  title="Under Mentorship"
+                  value={stats.studentsUnderMentor}
+                  icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
+                  isVisible={isVisible}
+                />
+              }
               <StatCard
                 title="Counseling (30d)"
                 value={stats.lastMonthCounselledStudents}

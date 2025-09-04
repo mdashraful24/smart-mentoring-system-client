@@ -99,9 +99,9 @@ const CounsellingReports = () => {
 
             <div className="px-3">
                 {/* Table */}
-                <div className="w-full mx-auto overflow-x-auto" ref={tableRef}>
+                <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
                             <tr>
                                 <th className="px-3 py-3 border">Mentor Name</th>
                                 <th className="px-3 py-3 border">Mentor Email</th>
@@ -238,7 +238,7 @@ const CounsellingReports = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="10" className="text-center py-8">
+                                    <td colSpan="10" className="text-base text-center py-8">
                                         No counseling history found.
                                     </td>
                                 </tr>

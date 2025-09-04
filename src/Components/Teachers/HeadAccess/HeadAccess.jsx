@@ -512,7 +512,7 @@ const HeadAccess = () => {
                                     <h3>Total Available Teachers:</h3>
                                     <span>{unassignedTeachersCount}</span>
                                 </div>
-                                <div className="relative w-full md:w-auto shadow-md">
+                                <div className="relative w-full md:w-auto">
                                     <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                     <input
                                         type="text"
@@ -526,9 +526,9 @@ const HeadAccess = () => {
                             </div>
 
                             <div className="overflow-x-auto">
-                                <div className="max-h-[575px] overflow-y-auto">
+                                <div className="max-h-[550px] overflow-y-auto relative">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider">
+                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider sticky top-0 z-10">
                                             <tr>
                                                 <th className="px-3 py-3">
                                                     <input
@@ -597,21 +597,21 @@ const HeadAccess = () => {
 
                             {/* Stats Cards */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
-                                <div className="flex items-center gap-2 bg-blue-100 p-2 rounded-md shadow-md border border-blue-100">
+                                <div className="flex items-center gap-2 bg-blue-100 text-blue-800 p-2 rounded-md shadow-md border border-blue-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUsers />
                                         <h4 className="font-medium">Total Assigned Teachers:</h4>
                                     </div>
                                     <p className="font-bold">{stats.assignedTeachersCount || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-green-100 p-2 rounded-md shadow-md border border-green-100">
+                                <div className="flex items-center gap-2 bg-green-100 text-green-800 p-2 rounded-md shadow-md border border-green-100">
                                     <div className="flex items-center gap-1.5">
                                         <FaUserCheck />
                                         <h4 className="font-medium">Total Mentoring Students:</h4>
                                     </div>
                                     <p className="font-bold">{totalMentorsAssigned || "N/A"}</p>
                                 </div>
-                                <div className="flex items-center gap-2 bg-purple-100 p-2 rounded-md shadow-md border border-purple-100">
+                                <div className="flex items-center gap-2 bg-purple-100 text-purple-800 p-2 rounded-md shadow-md border border-purple-100">
                                     <div className="flex items-center gap-1.5">
                                         <GiGraduateCap />
                                         <h3 className="hidden md:block font-medium">Total Pass Out/Completed:</h3>
@@ -631,7 +631,7 @@ const HeadAccess = () => {
                                     {/* Semester Selector Button */}
                                     <button
                                         onClick={() => setShowSemesterModal(true)}
-                                        className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors shadow-md"
+                                        className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-md flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
                                         disabled={totalAvailableStudents === 0}
                                     >
                                         <span className="truncate font-medium">{selectedSemester}</span>
@@ -641,7 +641,7 @@ const HeadAccess = () => {
                                     </button>
 
                                     {/* Search Input */}
-                                    <div className="relative w-full md:w-80 shadow-md">
+                                    <div className="relative w-full md:w-80">
                                         <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 hover:cursor-pointer" />
                                         <input
                                             type="text"
@@ -724,9 +724,9 @@ const HeadAccess = () => {
 
                             {/* Students Table */}
                             <div className="overflow-x-auto">
-                                <div className="max-h-[575px] overflow-y-auto">
+                                <div className="max-h-[550px] overflow-y-auto relative">
                                     <table className="min-w-full divide-y divide-gray-200">
-                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-medium uppercase tracking-wider">
+                                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-medium uppercase tracking-wider sticky top-0 z-10">
                                             <tr>
                                                 <th className="px-3 py-3">
                                                     <input
@@ -741,13 +741,7 @@ const HeadAccess = () => {
                                                 <th className="px-6 py-3">Student ID</th>
                                                 <th className="px-6 py-3">Name</th>
                                                 <th className="px-6 py-3">Semester</th>
-                                                <th className="px-6 py-3">CGPA</th>
-                                                <th className="px-6 py-3">Last Meeting</th>
-                                                {/* <th className="px-6 py-3">
-                                                    <div className="flex items-center gap-1">
-                                                        <MdDateRange /> Last Meeting
-                                                    </div>
-                                                </th> */}
+                                                <th className="px-6 py-3">Role</th>
                                             </tr>
                                         </thead>
                                         <tbody className="bg-white divide-y divide-gray-200">
@@ -774,11 +768,10 @@ const HeadAccess = () => {
                                                         <td className="px-6 py-3 whitespace-nowrap text-sm">
                                                             {student.semester || "N/A"}
                                                         </td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                            {student.cgpa || "N/A"}
-                                                        </td>
-                                                        <td className="px-6 py-3 whitespace-nowrap text-sm">
-                                                            {student.last_meeting_date || "Not recorded"}
+                                                        <td className="px-6 py-3 whitespace-nowrap">
+                                                            <span className="px-2 py-1 text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 capitalize">
+                                                                {student.role}
+                                                            </span>
                                                         </td>
                                                     </tr>
                                                 ))

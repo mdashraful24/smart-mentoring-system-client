@@ -20,7 +20,7 @@ const ProctorOffice = () => {
                     onClick={() => { setActiveTab('monitoringStudents') }}
                     className={`flex w-full items-center justify-center py-2 font-medium rounded-md shadow transition-all duration-300 
                     ${activeTab === 'monitoringStudents'
-                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                 >
                     <FaCalendarAlt className="mr-2 md:text-xl" />
@@ -32,7 +32,7 @@ const ProctorOffice = () => {
                     onClick={() => setActiveTab('requestsFromTeacher')}
                     className={`flex w-full items-center justify-center py-2 font-medium rounded-md shadow transition-all duration-300 
                     ${activeTab === 'requestsFromTeacher'
-                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                 >
                     <FaUserShield className="mr-2 md:text-xl" />

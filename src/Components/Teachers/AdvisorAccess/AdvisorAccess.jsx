@@ -151,7 +151,7 @@ const AdvisorAccess = () => {
                                 }}
                                 className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'mentoring'
-                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
@@ -165,7 +165,7 @@ const AdvisorAccess = () => {
                                 }}
                                 className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
-                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaUserShield className="mr-2 text-xl" />
@@ -179,7 +179,7 @@ const AdvisorAccess = () => {
                                 }}
                                 className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'proctorOffice'
-                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaChalkboardTeacher className="mr-2 text-xl" />
@@ -193,7 +193,7 @@ const AdvisorAccess = () => {
                                 }}
                                 className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'nextMeeting'
-                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2 text-xl" />
@@ -233,9 +233,9 @@ const AdvisorAccess = () => {
                                     </div>
                                 ) : (
                                     <div className="overflow-x-auto">
-                                        <div className="max-h-[500px] overflow-y-auto">
+                                        <div className="max-h-[500px] overflow-y-auto relative">
                                             <table className="min-w-full divide-y divide-gray-200">
-                                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase">
+                                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                                     <tr>
                                                         <th className="px-6 py-3">SL</th>
                                                         <th className="px-6 py-3">Student ID</th>
