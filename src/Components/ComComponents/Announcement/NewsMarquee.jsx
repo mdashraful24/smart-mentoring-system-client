@@ -65,8 +65,8 @@ const NewsMarquee = () => {
                         <span
                             onClick={() => handleAnnouncementClick(announcement.id)}
                             className={`mx-5 cursor-pointer 
-                                ${announcement.priority === 'urgent' ? 'text-red-700' :
-                                    announcement.priority === 'high' ? 'text-blue-700' :
+                                ${announcement.priority === 'urgent' ? 'text-red-600' :
+                                    announcement.priority === 'high' ? 'text-blue-600' :
                                         'text-green-700'
                                 }`}
                         >
