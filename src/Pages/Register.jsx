@@ -240,6 +240,9 @@ const Register = () => {
       if (!email) {
         setEmailError("Email is required.");
         isValid = false;
+      } else if (!/^[A-Za-z0-9._%+-]+@diu\.edu\.bd$/.test(email)) {
+        setEmailError("Only @diu.edu.bd emails are allowed.");
+        isValid = false;
       }
       if (!role) {
         setRoleError("Role is required.");
@@ -330,7 +333,7 @@ const Register = () => {
 
   useEffect(() => {
     const checkFormValidity = () => {
-      const basicFieldsValid = firstName && id && email && role && phone && password && confirmPassword;
+      const basicFieldsValid = firstName && id && role && phone && password && confirmPassword && /^[A-Za-z0-9._%+-]+@diu\.edu\.bd$/.test(email);
 
       const passwordValid =
         password.length >= 12 &&
@@ -448,7 +451,7 @@ const Register = () => {
                     name="id"
                     type="text"
                     className="w-full focus:outline-none bg-transparent"
-                    placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
+                    placeholder={shouldShowPlaceholder('id') ? 'Enter ID' : ''}
                     value={id}
                     onChange={(e) => {
                       setIdError("");
@@ -467,7 +470,7 @@ const Register = () => {
               {/* Email */}
               <div className="form-control">
                 <label htmlFor="email" className="block text-sm font-medium mb-1">
-                  Email <span className="text-red-600">*</span>
+                  Employee/Student Email <span className="text-red-600">*</span>
                 </label>
                 <div className="flex items-center border-2 border-gray-400 rounded-lg px-3 py-2 focus-within:border-teal-600 transition-colors">
                   <input
@@ -475,7 +478,7 @@ const Register = () => {
                     name="email"
                     type="email"
                     className="w-full focus:outline-none bg-transparent"
-                    placeholder={shouldShowPlaceholder('email') ? 'Email' : ''}
+                    placeholder={shouldShowPlaceholder('email') ? 'Enter Email' : ''}
                     value={email}
                     onChange={(e) => {
                       setEmailError("");
