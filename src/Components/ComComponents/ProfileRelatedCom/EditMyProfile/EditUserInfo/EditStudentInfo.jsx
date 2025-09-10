@@ -8,13 +8,8 @@ import { FiUser, FiMail, FiPhone, FiCalendar, FiUpload } from 'react-icons/fi';
 import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt, FaUser, FaChalkboardTeacher } from 'react-icons/fa';
 import { MdMapsHomeWork, MdOutlineWorkHistory } from 'react-icons/md';
 import { HiHomeModern } from "react-icons/hi2";
-import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-
-// ImageBB
-const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
 // Start Component
 const EditStudentInfo = () => {
@@ -36,14 +31,6 @@ const EditStudentInfo = () => {
         value: dept.value,
         label: dept.label
     }));
-
-    // const departmentOptions = [
-    //     { value: "Computer Science", label: "Computer Science" },
-    //     { value: "Electrical Engineering", label: "Electrical Engineering" },
-    //     { value: "Mechanical Engineering", label: "Mechanical Engineering" },
-    //     { value: "Business Administration", label: "Business Administration" },
-    //     { value: "Information and Communication Engineering", label: "Information and Communication Engineering" },
-    // ];
 
     // Generate Automatically Semester
     const generateSeasonalSemesters = () => {
@@ -135,8 +122,10 @@ const EditStudentInfo = () => {
         local_guardian_occupation: '',
         present_address: '',
         permanent_address: '',
-        image_url: '',
-        nid_image_url: '',
+        image_data: '',
+        image_mimetype: '',
+        nid_image_data: '',
+        nid_image_mimetype: '',
         religion: '',
         nationality: '',
         social_network_id: '',
@@ -153,6 +142,13 @@ const EditStudentInfo = () => {
     const [errors, setErrors] = useState({});
     const [isHoveringProfile, setIsHoveringProfile] = useState(false);
     const [isUploading, setIsUploading] = useState(false);
+    const [profileImageFile, setProfileImageFile] = useState(null);
+    const [nidFile, setNidFile] = useState(null);
+
+    // Helper function to create data URL from base64 and mimetype
+    const createDataUrl = (base64Data, mimeType) => {
+        return base64Data ? `data:${mimeType};base64,${base64Data}` : '';
+    };
 
     // Birth date related effect
     useEffect(() => {
@@ -164,16 +160,26 @@ const EditStudentInfo = () => {
                     : ''
             };
             setStudent(formattedData);
-            setImagePreview(initialStudentData.image_url || '');
-            setNidPreview(initialStudentData.nid_image_url || '');
+
+            // Set image previews from base64 data
+            if (initialStudentData.image_data && initialStudentData.image_mimetype) {
+                setImagePreview(createDataUrl(initialStudentData.image_data, initialStudentData.image_mimetype));
+            }
+
+            if (initialStudentData.nid_image_data && initialStudentData.nid_image_mimetype) {
+                setNidPreview(createDataUrl(initialStudentData.nid_image_data, initialStudentData.nid_image_mimetype));
+            }
         }
     }, [initialStudentData]);
 
     // Patch user info
     const mutation = useMutation({
-        mutationFn: (updatedStudent) => {
-            // console.log(updatedStudent)
-            return axiosSecure.patch(`/users/${updatedStudent.user_id}`, updatedStudent);
+        mutationFn: async (formData) => {
+            return axiosSecure.patch(`/users/${student.user_id}`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
+            });
         },
         onSuccess: () => {
             queryClient.invalidateQueries(['student', user?.email]);
@@ -236,8 +242,6 @@ const EditStudentInfo = () => {
     const validate = () => {
         const newErrors = {};
         if (!student.first_name?.trim()) newErrors.firstName = 'First name is required';
-        // if (!student.last_name?.trim()) newErrors.lastName = 'Last name is required';
-        // if (!student.nick_name?.trim()) newErrors.nickName = 'Nick name is required';
         if (!student.email?.trim()) {
             newErrors.email = 'Email is required';
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email)) {
@@ -275,42 +279,19 @@ const EditStudentInfo = () => {
         }));
     };
 
-    // Uploading Image
-    const uploadImage = async (file) => {
-        const formData = new FormData();
-        formData.append('image', file);
-
-        try {
-            const response = await fetch(image_hosting_api, {
-                method: 'POST',
-                body: formData
-            });
-
-            if (!response.ok) {
-                throw new Error('Image upload failed');
-            }
-
-            const data = await response.json();
-            return data.data.url;
-        } catch (error) {
-            console.error('Error uploading image:', error);
-            throw error;
-        }
-    };
-
     // Handle File Change
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        if (file.size > 2 * 1024 * 1024) {
+        if (file.size > 5 * 1024 * 1024) {
             setErrors(prev => ({
                 ...prev,
                 imageUrl: 'Image must be less than 2MB'
             }));
             Swal.fire({
                 title: 'Warning',
-                text: "Please document must be less than 5MB.",
+                text: "Please select an image smaller than 5MB",
                 icon: 'warning',
                 color: '#78350f',
                 iconColor: '#d97706',
@@ -325,7 +306,7 @@ const EditStudentInfo = () => {
                                 focus:ring-red-600 focus:ring-opacity-50
                             `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-[#d97706]',
                     htmlContainer: 'text-base',
                 },
@@ -347,12 +328,8 @@ const EditStudentInfo = () => {
             };
             reader.readAsDataURL(file);
 
-            const imageUrl = await uploadImage(file);
-
-            setStudent(prev => ({
-                ...prev,
-                image_url: imageUrl
-            }));
+            // Store the file for submission
+            setProfileImageFile(file);
 
             setErrors(prev => {
                 const newErrors = { ...prev };
@@ -379,6 +356,34 @@ const EditStudentInfo = () => {
                 ...prev,
                 nidImage: 'Document must be less than 5MB'
             }));
+            Swal.fire({
+                title: 'Warning',
+                text: "Please document must be less than 5MB.",
+                icon: 'warning',
+                color: '#78350f',
+                iconColor: '#d97706',
+                confirmButtonText: 'Got it!',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                                bg-gradient-to-r from-amber-500 to-amber-600
+                                text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                                transition-all duration-300 focus:outline-none focus:ring-2
+                                focus:ring-red-600 focus:ring-opacity-50
+                            `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                    htmlContainer: 'text-base',
+                },
+                backdrop: `
+                        rgba(251,191,36,0.1)
+                        center top
+                        no-repeat
+                    `,
+                buttonsStyling: false
+            });
             return;
         }
 
@@ -390,12 +395,8 @@ const EditStudentInfo = () => {
             };
             reader.readAsDataURL(file);
 
-            const nidImage = await uploadImage(file);
-
-            setStudent(prev => ({
-                ...prev,
-                nid_image_url: nidImage
-            }));
+            // Store the file for submission
+            setNidFile(file);
 
             setErrors(prev => {
                 const newErrors = { ...prev };
@@ -423,8 +424,8 @@ const EditStudentInfo = () => {
             'fathers_occupation', 'mothers_name', 'mothers_number',
             'mothers_occupation', 'local_guardian_name', 'local_guardian_number',
             'local_guardian_occupation', 'present_address', 'permanent_address',
-            'image_url', 'nid_image_url', 'religion', 'nationality',
-            'social_network_id', 'student_level', 'mentor_name'
+            'religion', 'nationality', 'social_network_id', 'student_level',
+            'mentor_name'
         ];
 
         return fieldsToCompare.some(field => {
@@ -435,7 +436,7 @@ const EditStudentInfo = () => {
                 return student[field] !== formattedInitialDate;
             }
             return student[field] !== initialStudentData[field];
-        });
+        }) || profileImageFile || nidFile;
     };
 
     // Handle Submit
@@ -464,7 +465,7 @@ const EditStudentInfo = () => {
                                 focus:ring-red-600 focus:ring-opacity-50
                             `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-[#d97706]',
                     htmlContainer: 'text-base',
                 },
@@ -480,7 +481,7 @@ const EditStudentInfo = () => {
 
         setIsSubmitting(true);
         Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Updating<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Updating<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -494,7 +495,7 @@ const EditStudentInfo = () => {
                 `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 htmlContainer: 'text-base',
             },
             didOpen: () => {
@@ -513,7 +514,27 @@ const EditStudentInfo = () => {
         });
 
         try {
-            await mutation.mutateAsync(student);
+            // Create FormData for submission
+            const formData = new FormData();
+
+            // Append all student data as JSON string
+            const studentData = { ...student };
+            // Remove any file references from the data object
+            delete studentData.profileImage;
+            delete studentData.nidImage;
+
+            formData.append('data', JSON.stringify(studentData));
+
+            // Append files if they exist
+            if (profileImageFile) {
+                formData.append('profileImage', profileImageFile);
+            }
+
+            if (nidFile) {
+                formData.append('nidImage', nidFile);
+            }
+
+            await mutation.mutateAsync(formData);
         } catch (error) {
             console.error('Error updating profile:', error);
             Swal.fire({
@@ -533,7 +554,7 @@ const EditStudentInfo = () => {
                                 focus:ring-red-600 focus:ring-opacity-50
                             `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
                     htmlContainer: 'text-base',
                 },
@@ -558,8 +579,24 @@ const EditStudentInfo = () => {
                 : ''
         };
         setStudent(formattedData);
-        setImagePreview(initialStudentData?.reg_image_url || '');
-        setNidPreview(initialStudentData?.nid_image_url || '');
+
+        // Reset image previews
+        if (initialStudentData.image_data && initialStudentData.image_mimetype) {
+            setImagePreview(createDataUrl(initialStudentData.image_data, initialStudentData.image_mimetype));
+        } else {
+            setImagePreview('');
+        }
+
+        if (initialStudentData.nid_image_data && initialStudentData.nid_image_mimetype) {
+            setNidPreview(createDataUrl(initialStudentData.nid_image_data, initialStudentData.nid_image_mimetype));
+        } else {
+            setNidPreview('');
+        }
+
+        // Reset file states
+        setProfileImageFile(null);
+        setNidFile(null);
+
         setErrors({});
     };
 
@@ -601,19 +638,14 @@ const EditStudentInfo = () => {
 
     return (
         <div className='pt-20 pb-10 px-3 lg:px-0 min-h-screen'>
-            {/* <Helmet>
-                <title>Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile | Smart Mentoring System</title>
-            </Helmet> */}
-
             <div className="max-w-7xl mx-auto">
                 <form onSubmit={handleSubmit} className="bg-white/30 md:bg-white/90 backdrop-blur-sm rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] overflow-hidden">
                     <div className="bg-gradient-to-b from-teal-800 to-gray-950 text-white px-3 py-2">
                         <h1 className="text-xl font-bold flex items-center">
                             <FiUser className="mr-2" />
-                            {/* Edit Student Profile */}
                             Edit {`${student.first_name || ''} ${student.last_name || ''}`}'s Profile
                         </h1>
-                        <p className="text-sm text-teal-100 mt-1">Update your personal and academic information</p>
+                        {/* <p className="text-sm text-teal-100 mt-1">Update your information</p> */}
                     </div>
 
                     <div className="p-4 md:p-6 lg:p-10">
@@ -634,10 +666,10 @@ const EditStudentInfo = () => {
                                             </div>
                                         ) : (
                                             <>
-                                                {imagePreview || student.reg_image_url || user?.image_url ? (
+                                                {imagePreview ? (
                                                     <img
                                                         className="w-full h-full object-cover"
-                                                        src={imagePreview || student.reg_image_url || user?.image_url}
+                                                        src={imagePreview}
                                                         alt={`${student.first_name} ${student.last_name}`}
                                                         onError={(e) => {
                                                             e.target.onerror = null;
@@ -649,6 +681,31 @@ const EditStudentInfo = () => {
                                                         <FiUser className="text-gray-400 text-6xl" />
                                                     </div>
                                                 )}
+
+                                                {/* {imagePreview ? (
+                                                    <img
+                                                        className="w-full h-full object-cover"
+                                                        src={imagePreview}
+                                                        alt={`${student.first_name} ${student.last_name}`}
+                                                        loading="lazy"
+                                                        onError={(e) => {
+                                                            e.target.onerror = null;
+                                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                                                                `${student.first_name} ${student.last_name}` || "Student"
+                                                            )}&background=0D8ABC&color=fff`;
+                                                        }}
+                                                    />
+                                                ) : (
+                                                    <img
+                                                        className="w-full h-full object-cover"
+                                                        src={`https://ui-avatars.com/api/?name=${encodeURIComponent(
+                                                            `${student.first_name} ${student.last_name}` || "Student"
+                                                        )}&background=0D8ABC&color=fff`}
+                                                        alt={`${student.first_name} ${student.last_name}`}
+                                                        loading="lazy"
+                                                    />
+                                                )} */}
+
                                                 {isHoveringProfile && (
                                                     <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center rounded-full transition-opacity duration-300">
                                                         <span className="text-white font-medium">Change Photo</span>
@@ -857,7 +914,7 @@ const EditStudentInfo = () => {
                                     </div>
                                 </div>
 
-                                {/* Father's Phone */}
+                                {/* Father's Occupation */}
                                 <div>
                                     <label className="block font-medium mb-1">Father's Occupation</label>
                                     <div className="relative">
@@ -865,7 +922,7 @@ const EditStudentInfo = () => {
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
-                                            type="tel"
+                                            type="text"
                                             name="fathers_occupation"
                                             value={student.fathers_occupation || ''}
                                             onChange={handleChange}
@@ -908,7 +965,7 @@ const EditStudentInfo = () => {
                                     </div>
                                 </div>
 
-                                {/* Mother's Phone */}
+                                {/* Mother's Occupation */}
                                 <div>
                                     <label className="block font-medium mb-1">Mother's Occupation</label>
                                     <div className="relative">
@@ -916,7 +973,7 @@ const EditStudentInfo = () => {
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
-                                            type="tel"
+                                            type="text"
                                             name="mothers_occupation"
                                             value={student.mothers_occupation || ''}
                                             onChange={handleChange}
@@ -959,7 +1016,7 @@ const EditStudentInfo = () => {
                                     </div>
                                 </div>
 
-                                {/* Guardian's Phone */}
+                                {/* Guardian's Occupation */}
                                 <div>
                                     <label className="block font-medium mb-1">Local Guardian Occupation</label>
                                     <div className="relative">
@@ -967,7 +1024,7 @@ const EditStudentInfo = () => {
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
-                                            type="tel"
+                                            type="text"
                                             name="local_guardian_occupation"
                                             value={student.local_guardian_occupation || ''}
                                             onChange={handleChange}
@@ -1020,13 +1077,13 @@ const EditStudentInfo = () => {
                         </div>
 
                         {/* Academic Info */}
-                        <div className="mb-10">
+                        {/* <div className="mb-10">
                             <h2 className="text-xl font-semibold text-gray-800 mb-4 flex items-center">
                                 <FaUniversity className="mr-2 text-teal-700" />
                                 Academic Information
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                                {/* Role */}
+                                Role
                                 <div>
                                     <label className="block font-medium mb-1">Academic Role</label>
                                     <div className='relative'>
@@ -1043,7 +1100,7 @@ const EditStudentInfo = () => {
                                     </div>
                                 </div>
 
-                                {/* Student ID */}
+                                Student ID
                                 <div>
                                     <label className="block font-medium mb-1">Student ID</label>
                                     <div className="relative">
@@ -1073,29 +1130,9 @@ const EditStudentInfo = () => {
                                         />
                                     </div>
                                 </div>
-
-                                {/* Semester */}
-                                {/* <div>
-                                    <label className="block font-medium">Semester</label>
-                                    <CustomSelect
-                                        options={semesterOptions}
-                                        value={student.semester || ''}
-                                        onChange={(value) => handleSelectChange('semester', value)}
-                                    />
-                                </div> */}
                             </div>
 
-                            {/* Department */}
-                            {/* <div className='w-full md:w-8/12 lg:w-5/12 mt-6'>
-                                <label className="block font-medium mb-1">Department</label>
-                                <CustomSelect
-                                    options={departmentOptions}
-                                    value={student.department || ''}
-                                    onChange={(value) => handleSelectChange('department', value)}
-                                    readOnly
-                                />
-                            </div> */}
-                            <div className='w-full md:w-7/12 lg:w-5/12 mt-6'>
+                            <div className='w-full mt-6'>
                                 <label className="block font-medium mb-1">Department</label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
@@ -1109,7 +1146,7 @@ const EditStudentInfo = () => {
                                     />
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Documentation */}
                         <div>
@@ -1127,9 +1164,9 @@ const EditStudentInfo = () => {
                                                 <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-teal-500 mr-2"></div>
                                                 <span>Uploading...</span>
                                             </div>
-                                        ) : student.nid_image_url ? (
+                                        ) : nidPreview ? (
                                             <a
-                                                href={student.nid_image_url}
+                                                href={nidPreview}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 className="text-teal-700 font-medium hover:text-teal-900 hover:underline mr-4"
@@ -1141,10 +1178,10 @@ const EditStudentInfo = () => {
                                         )}
                                         <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                             <FiUpload className="inline mr-1" />
-                                            {student.nid_image_url ? 'Change' : 'Upload'}
+                                            {nidPreview ? 'Change' : 'Upload'}
                                             <input
                                                 type="file"
-                                                accept="image/*,.pdf"
+                                                accept="image/*"
                                                 className="hidden"
                                                 onChange={handleNidFileChange}
                                                 disabled={isUploading}
@@ -1164,7 +1201,7 @@ const EditStudentInfo = () => {
                         <button
                             type="button"
                             onClick={handleReset}
-                            className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-400 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                            className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-400 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
                             disabled={isUploading}
                         >
                             Reset
@@ -1174,7 +1211,7 @@ const EditStudentInfo = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate('/')}
-                                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-400 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                                className="px-4 py-2 text-sm font-semibold text-gray-700 bg-white border border-gray-400 rounded-md shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-600"
                                 disabled={isUploading}
                             >
                                 Cancel
@@ -1183,7 +1220,7 @@ const EditStudentInfo = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting || isUploading}
-                                className={`px-4 py-2 text-sm font-medium text-white bg-teal-800 border border-transparent rounded-md shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 ${(isSubmitting || isUploading) ? 'opacity-70 cursor-not-allowed' : ''}`}
+                                className={`px-4 py-2 text-sm bg-gradient-to-l from-teal-800 to-teal-950 hover:bg-gradient-to-r text-white font-bold border border-transparent rounded-md shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 ${(isSubmitting || isUploading) ? 'opacity-70 cursor-not-allowed' : ''}`}
                             >
                                 {isSubmitting ? (
                                     <span className="flex items-center">

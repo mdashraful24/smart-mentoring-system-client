@@ -2,14 +2,17 @@ import { Helmet } from "react-helmet-async";
 import StudentProfile from "./UserRole/StudentProfile";
 import TeachersProfile from "./UserRole/TeachersProfile";
 import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
+import useDataFetch from "../../../../Hooks/useDataFetch";
 
 const MyProfile = () => {
     const { isTeacher, isStudent } = useHiddenFeatures();
+    const { profileName } = useDataFetch();
 
     return (
         <>
             <Helmet>
-                <title>User Profile | Smart Mentoring System</title>
+                <title>{profileName}'s Profile | Smart Mentoring System</title>
+                <meta name="description" content={`Update details for ${profileName}.`} />
             </Helmet>
 
             {isStudent && <StudentProfile />}

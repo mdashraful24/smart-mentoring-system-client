@@ -93,6 +93,12 @@ const formatDateSafely = (dateString, fallback = 'Recently') => {
     }
 };
 
+// Helper function to generate base64 image URL
+const getBase64ImageUrl = (imageData, mimetype) => {
+    if (!imageData || !mimetype) return null;
+    return `data:${mimetype};base64,${imageData}`;
+};
+
 const ThoughtShare = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
@@ -240,7 +246,8 @@ const ThoughtShare = () => {
             const requestData = {
                 userId: user.user_id,
                 userName: `${user.first_name} ${user.last_name}`,
-                userImage: user.image_url,
+                userImageData: user.image_data,
+                userImageMimetype: user.image_mimetype,
                 comment: comment
             };
 
@@ -262,7 +269,8 @@ const ThoughtShare = () => {
                                     id: `temp-${Date.now()}`,
                                     user_id: user.user_id,
                                     user_name: `${user.first_name} ${user.last_name}`,
-                                    user_image: user.image_url,
+                                    user_image_data: user.image_data,
+                                    user_image_mimetype: user.image_mimetype,
                                     comment: variables.comment,
                                     created_at: new Date().toISOString(),
                                     updated_at: new Date().toISOString()
@@ -681,6 +689,7 @@ const ThoughtShare = () => {
                                 const isThoughtAuthor = isAuthor(thought);
                                 const isReactionLoading = reactionLoading[thought.id];
                                 const hasComments = thought.comments && thought.comments.length > 0;
+                                const authorImageUrl = getBase64ImageUrl(thought.author_image_data, thought.author_image_mimetype);
 
                                 return (
                                     <motion.div
@@ -696,7 +705,7 @@ const ThoughtShare = () => {
                                             <div className="flex flex-col sm:flex-row sm:items-start gap-4 mb-4">
                                                 <div className="flex items-center gap-2 md:gap-4 flex-1">
                                                     <img
-                                                        src={thought.author_image || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
+                                                        src={authorImageUrl || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
                                                         alt={thought.author_name}
                                                         className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
                                                         loading="lazy"
@@ -1019,30 +1028,33 @@ const ThoughtShare = () => {
                                                     {/* Comments List */}
                                                     {thought.comments && thought.comments.length > 0 ? (
                                                         <div className="space-y-4 mb-4">
-
                                                             {(expandedComments[thought.id]
                                                                 ? thought.comments
                                                                 : thought.comments.slice(0, 3)
-                                                            ).map(comment => (
-                                                                <div key={comment.id} className="flex gap-3 lg:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
-                                                                    <img
-                                                                        src={comment.user_image || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
-                                                                        alt={comment.user_name}
-                                                                        className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                                                                        loading="lazy"
-                                                                        onError={(e) => {
-                                                                            e.target.src = `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`;
-                                                                        }}
-                                                                    />
-                                                                    <div className="flex-1">
-                                                                        <div className="flex justify-between items-start mb-1">
-                                                                            <span className="text-xs lg:text-sm font-semibold">{comment.user_name}</span>
-                                                                            <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
+                                                            ).map(comment => {
+                                                                const commentImageUrl = getBase64ImageUrl(comment.user_image_data, comment.user_image_mimetype);
+
+                                                                return (
+                                                                    <div key={comment.id} className="flex gap-3 lg:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
+                                                                        <img
+                                                                            src={commentImageUrl || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
+                                                                            alt={comment.user_name}
+                                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                                            loading="lazy"
+                                                                            onError={(e) => {
+                                                                                e.target.src = `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`;
+                                                                            }}
+                                                                        />
+                                                                        <div className="flex-1">
+                                                                            <div className="flex justify-between items-start mb-1">
+                                                                                <span className="text-xs lg:text-sm font-semibold">{comment.user_name}</span>
+                                                                                <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
+                                                                            </div>
+                                                                            <p className="text-xs lg:text-sm font-medium">{comment.comment}</p>
                                                                         </div>
-                                                                        <p className="text-xs lg:text-sm font-medium">{comment.comment}</p>
                                                                     </div>
-                                                                </div>
-                                                            ))}
+                                                                );
+                                                            })}
                                                         </div>
                                                     ) : (
                                                         <p className="text-sm italic mb-4">No comments yet. Be the first to comment!</p>
@@ -1059,7 +1071,6 @@ const ThoughtShare = () => {
                                                                 Add a comment
                                                             </button>
                                                         </div>
-
 
                                                         {/* Comments expanded */}
                                                         <div>

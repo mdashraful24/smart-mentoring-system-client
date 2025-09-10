@@ -2,20 +2,34 @@ import { useQuery } from "@tanstack/react-query";
 import { useContext } from "react";
 import { AuthContext } from "../Providers/AuthProviders";
 import useAxiosSecure from "./useAxiosSecure";
+import avatar from "../assets/Users/default-avatar.jpg"
 
 const useDataFetch = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
 
-    // // User profile fetch
-    // const { data: studentData, isLoading: studentLoading, error: studentError, isError: studentIsError } = useQuery({
-    //     queryKey: ['user', user?.email],
-    //     queryFn: async () => {
-    //         const res = await axiosSecure.get(`/users/${user?.email}`);
-    //         return res.data;
-    //     },
-    //     enabled: !!user?.email,
-    // });
+    // User profile fetch
+    const { data: studentData, isLoading: studentLoading, error: studentError, isError: studentIsError } = useQuery({
+        queryKey: ['user', user?.email],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/users/${user?.email}`);
+            return res.data;
+        },
+        enabled: !!user?.email,
+    });
+
+    // After Login User
+    const userProfileImage =
+        studentData?.image_mimetype?.startsWith("image/")
+            ? `data:${studentData.image_mimetype};base64,${studentData.image_data}`
+            : null;
+
+    const profileName = `${studentData?.first_name || ""} ${studentData?.last_name || ""}`.trim() || "";
+
+    // If user name not available
+    const firstInitial = studentData?.first_name?.[0] || "";
+    const lastInitial = studentData?.last_name?.[0] || "";
+    const profileInitials = (firstInitial + lastInitial).toUpperCase() || "U";
 
     // // Total user count
     // const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
@@ -368,7 +382,9 @@ const useDataFetch = () => {
     return {
         user,
         // student: studentData,
-        // profileImage: studentData?.reg_image_url || user?.image_url || "/default-avatar.png",
+        profileName,
+        profileInitials,
+        profileImage: userProfileImage || avatar,
         totalStudentsCount: totalStudentsCount || 0,
         underMentorshipCount: underMentorshipData || 0,
         lastMonthCounselledCount: lastMonthCounselledCount || 0,
@@ -393,17 +409,17 @@ const useDataFetch = () => {
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
-            mentorResponsesLoading || pendingRequestsLoading,
+            mentorResponsesLoading || pendingRequestsLoading || studentLoading,
 
         error: unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
             guardianMeetingsError || requestsError || mentorResponsesError ||
-            pendingRequestsError,
+            pendingRequestsError || studentError,
 
         isError: unreadIsError || unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
-            pendingRequestsIsError,
+            pendingRequestsIsError || studentIsError,
     };
 };
 

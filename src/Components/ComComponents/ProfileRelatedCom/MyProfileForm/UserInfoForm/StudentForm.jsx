@@ -3,15 +3,12 @@ import { useForm } from "react-hook-form";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import departments from '../../../../../data/fromDepartment.json';
-import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool } from "react-icons/fa";
+import { FaCloudUploadAlt, FaPhone, FaUser, FaMapMarkerAlt, FaVenusMars, FaHeart, FaGlobe, FaLink, FaChevronDown, FaChevronUp, FaGraduationCap, FaSchool, FaExclamationCircle } from "react-icons/fa";
 import { IoIosArrowDown } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
-
-const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
 
 const StudentForm = () => {
     const { user } = useContext(AuthContext);
@@ -58,7 +55,7 @@ const StudentForm = () => {
             'semester',
             'id_card_issue_date',
             'id_card_expiry_date',
-            'nid_image_url'
+            'nid_image_data'
         ];
 
         return requiredFields.every(field => {
@@ -121,7 +118,6 @@ const StudentForm = () => {
             email: "",
             phoneNumber: "",
             role: "",
-            imageUrl: "",
             fathersName: "",
             fathersNumber: "",
             mothersName: "",
@@ -162,7 +158,6 @@ const StudentForm = () => {
             setValue("phoneNumber", user.phone_number || "");
             setValue("role", user.role || "");
             setValue("mentorName", user.mentor_name || "");
-            setValue("imageUrl", user.image_url || "");
         }
     }, [user, setValue]);
 
@@ -243,7 +238,7 @@ const StudentForm = () => {
     const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
     const genders = ["Male", "Female"];
     const maritalStatuses = ["Single", "Married"];
-    const religions = ["Islam", "Hinduism", "Other"];
+    const religions = ["Islam", "Hinduism", "Christianity", "Buddhism", "Other"];
     const nationalities = ["Bangladeshi", "Other"];
     const studentLevels = ["Undergraduate", "Graduate", "Diploma"];
 
@@ -362,7 +357,7 @@ const StudentForm = () => {
 
         // Show loading notification
         const loadingSwal = Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Updating<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -391,28 +386,24 @@ const StudentForm = () => {
         });
 
         try {
-            let imageUrl = "";
-            if (data.nidImage) {
-                const imageFormData = new FormData();
-                imageFormData.append("image", data.nidImage);
+            const formData = new FormData();
 
-                const imgResponse = await fetch(image_hosting_api, {
-                    method: "POST",
-                    body: imageFormData
-                });
-
-                const imgData = await imgResponse.json();
-
-                if (!imgData.success) {
-                    throw new Error("Image upload failed");
+            // Append all form data
+            Object.keys(data).forEach(key => {
+                if (key !== 'nidImage') {
+                    formData.append(key, data[key]);
                 }
+            });
 
-                imageUrl = imgData.data.url;
+            // Append the file separately
+            if (data.nidImage) {
+                formData.append('nidImage', data.nidImage);
             }
 
-            const response = await axiosSecure.put(`/users/${user.email}`, {
-                ...data,
-                nidImage: imageUrl
+            const response = await axiosSecure.put(`/users/${user.email}`, formData, {
+                headers: {
+                    'Content-Type': 'multipart/form-data'
+                }
             });
 
             // Close loading notification
@@ -449,17 +440,107 @@ const StudentForm = () => {
             Swal.fire({
                 title: "Error!",
                 text: "Failed to save profile information. Please try again.",
-                icon: "error",
-                confirmButtonColor: '#0d9488',
+                icon: 'error',
+                color: '#9f1d24',
+                iconColor: '#dc2626',
+                confirmButtonText: 'Try again',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                    htmlContainer: 'text-base',
+                },
+                backdrop: `
+                rgba(226, 55, 68, 0.1)
+                center top
+                no-repeat
+            `,
+                buttonsStyling: false
             });
         }
     };
 
     const handleFileChange = async (e) => {
         const file = e.target.files[0];
-        if (file) {
-            setValue("nidImage", file);
+        if (!file) return;
+
+        // Check file type
+        const validImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/jpg'];
+        if (!validImageTypes.includes(file.type)) {
+            // Show error toast
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'Invalid file type',
+                text: 'Please select an image file (JPG, PNG, or WEBP)',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true,
+                background: '#fef2f2',
+                iconColor: '#dc2626',
+                customClass: {
+                    title: 'text-red-700 font-medium',
+                    popup: 'rounded-lg shadow-lg border border-red-200',
+                    htmlContainer: 'text-black',
+                }
+            });
+            e.target.value = ''; // Clear the file input
+            return;
         }
+
+        // Check file size (5MB max)
+        const maxSize = 5 * 1024 * 1024;
+        if (file.size > maxSize) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'File too large',
+                text: 'Please select an image smaller than 5MB',
+                showConfirmButton: false,
+                timer: 2000,
+                // timerProgressBar: true,
+                background: '#fef2f2',
+                iconColor: '#dc2626',
+                customClass: {
+                    title: 'text-red-700 font-medium',
+                    popup: 'rounded-lg shadow-lg border border-red-200',
+                    htmlContainer: 'text-black',
+                }
+            });
+            e.target.value = ''; // Clear the file input
+            return;
+        }
+
+        // If validation passes, set the file
+        setValue("nidImage", file);
+
+        Swal.fire({
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: 'File selected',
+            // text: `${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`,
+            showConfirmButton: false,
+            timer: 2000,
+            // timerProgressBar: true,
+            background: '#f0fdfa',
+            iconColor: '#0d9488',
+            customClass: {
+                title: 'text-teal-700 font-medium',
+                popup: 'rounded-lg shadow-lg border border-teal-200',
+                htmlContainer: 'text-black',
+            }
+        });
     };
 
     const nidImage = watch("nidImage");
@@ -642,34 +723,63 @@ const StudentForm = () => {
                                         </div>
                                     </div>
 
-                                    {/* Blood Group */}
-                                    <div>
-                                        <div className="flex items-center mb-3">
-                                            <label className="block font-medium">Blood Group <span className="text-red-500">*</span></label>
-                                        </div>
-                                        <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
-                                            {bloodGroups.map((group) => (
-                                                <div key={group} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`blood-${group}`}
-                                                        {...register("bloodGroup", { required: "Blood group is required" })}
-                                                        value={group}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`blood-${group}`}
-                                                        className="w-full py-2 px-2 text-center border border-teal-800 rounded-lg cursor-pointer 
+                                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:space-x-6">
+                                        {/* Religion */}
+                                        <div>
+                                            <label className="block font-medium">Religion <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-3 md:grid-cols-5 gap-3 mt-2">
+                                                {religions.map((religion) => (
+                                                    <div key={religion} className="flex items-center">
+                                                        <input
+                                                            type="radio"
+                                                            id={`religion-${religion}`}
+                                                            {...register("religion", { required: "Religion is required" })}
+                                                            value={religion}
+                                                            className="hidden peer"
+                                                        />
+                                                        <label
+                                                            htmlFor={`religion-${religion}`}
+                                                            className="w-full py-2 px-2 text-center border border-teal-800 rounded-lg cursor-pointer 
                                                     peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
-                                                    >
-                                                        {group}
-                                                    </label>
-                                                </div>
-                                            ))}
+                                                        >
+                                                            {religion}
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {errors.religion && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.religion.message}</p>
+                                            )}
                                         </div>
-                                        {errors.bloodGroup && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.bloodGroup.message}</p>
-                                        )}
+
+                                        {/* Blood Group */}
+                                        <div>
+                                            <div className="flex items-center">
+                                                <label className="block font-medium">Blood Group <span className="text-red-500">*</span></label>
+                                            </div>
+                                            <div className="grid grid-cols-4 md:grid-cols-8 gap-3 mt-2">
+                                                {bloodGroups.map((group) => (
+                                                    <div key={group} className="flex items-center">
+                                                        <input
+                                                            type="radio"
+                                                            id={`blood-${group}`}
+                                                            {...register("bloodGroup", { required: "Blood group is required" })}
+                                                            value={group}
+                                                            className="hidden peer"
+                                                        />
+                                                        <label
+                                                            htmlFor={`blood-${group}`}
+                                                            className="w-full py-2 px-2 text-center border border-teal-800 rounded-lg cursor-pointer peer-checked:bg-red-700 peer-checked:text-white peer-checked:border-red-700 hover:bg-red-200 hover:border-red-200 transition-colors"
+                                                        >
+                                                            {group}
+                                                        </label>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            {errors.bloodGroup && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.bloodGroup.message}</p>
+                                            )}
+                                        </div>
                                     </div>
 
                                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:space-x-6">
@@ -691,7 +801,6 @@ const StudentForm = () => {
                                                             className="w-full py-2 px-2 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
                                                     peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
-                                                            {/* <FaVenusMars className="mr-2 hidden md:block" /> */}
                                                             {gender}
                                                         </label>
                                                     </div>
@@ -720,7 +829,6 @@ const StudentForm = () => {
                                                             className="w-full py-2 px-2 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
                                                     peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
-                                                            {/* <FaHeart className="mr-2 hidden md:block" /> */}
                                                             {status}
                                                         </label>
                                                     </div>
@@ -731,62 +839,34 @@ const StudentForm = () => {
                                             )}
                                         </div>
 
-                                        {/* Religion */}
+                                        {/* Nationality */}
                                         <div>
-                                            <label className="block font-medium">Religion <span className="text-red-500">*</span></label>
-                                            <div className="grid grid-cols-3 gap-3 mt-2">
-                                                {religions.map((religion) => (
-                                                    <div key={religion} className="flex items-center">
+                                            <label className="block font-medium">Nationality <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-2 gap-3 mt-2">
+                                                {nationalities.map((nationality) => (
+                                                    <div key={nationality} className="flex items-center">
                                                         <input
                                                             type="radio"
-                                                            id={`religion-${religion}`}
-                                                            {...register("religion", { required: "Religion is required" })}
-                                                            value={religion}
+                                                            id={`nationality-${nationality}`}
+                                                            {...register("nationality", { required: "Nationality is required" })}
+                                                            value={nationality}
                                                             className="hidden peer"
                                                         />
                                                         <label
-                                                            htmlFor={`religion-${religion}`}
-                                                            className="w-full py-2 px-2 text-center border border-teal-800 rounded-lg cursor-pointer 
+                                                            htmlFor={`nationality-${nationality}`}
+                                                            className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
                                                     peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
-                                                            {religion}
+                                                            <FaGlobe className="mr-2 hidden md:block" />
+                                                            {nationality}
                                                         </label>
                                                     </div>
                                                 ))}
                                             </div>
-                                            {errors.religion && (
-                                                <p className="text-red-500 text-sm mt-1">{errors.religion.message}</p>
+                                            {errors.nationality && (
+                                                <p className="text-red-500 text-sm mt-1">{errors.nationality.message}</p>
                                             )}
                                         </div>
-                                    </div>
-
-                                    {/* Nationality */}
-                                    <div>
-                                        <label className="block font-medium">Nationality <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-2 gap-3 mt-2">
-                                            {nationalities.map((nationality) => (
-                                                <div key={nationality} className="flex items-center">
-                                                    <input
-                                                        type="radio"
-                                                        id={`nationality-${nationality}`}
-                                                        {...register("nationality", { required: "Nationality is required" })}
-                                                        value={nationality}
-                                                        className="hidden peer"
-                                                    />
-                                                    <label
-                                                        htmlFor={`nationality-${nationality}`}
-                                                        className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
-                                                    >
-                                                        <FaGlobe className="mr-2 hidden md:block" />
-                                                        {nationality}
-                                                    </label>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        {errors.nationality && (
-                                            <p className="text-red-500 text-sm mt-1">{errors.nationality.message}</p>
-                                        )}
                                     </div>
 
                                     {/* Social Network ID (Optional) */}
@@ -1038,7 +1118,9 @@ const StudentForm = () => {
                                                     )}
                                                 </AnimatePresence>
                                                 {errors.semester && (
-                                                    <p className="text-red-500 text-sm mt-1">{errors.semester.message}</p>
+                                                    <p className="text-red-500 text-sm mt-1 flex items-center">
+                                                        <FaExclamationCircle className="mr-1" /> {errors.semester.message}
+                                                    </p>
                                                 )}
                                             </div>
                                         )}
@@ -1271,23 +1353,23 @@ const StudentForm = () => {
                                         <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-600 rounded-lg cursor-pointer bg-gray-50 hover:bg-teal-50">
                                             <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                                 <FaCloudUploadAlt className="w-8 h-8 mb-3 text-teal-800" />
-                                                <p className="mb-2 text-sm">
+                                                <p className="text-sm text-center space-y-2">
                                                     {nidImage ? (
                                                         <span className="font-semibold">{nidImage.name}</span>
                                                     ) : (
                                                         <>
                                                             <span className="font-semibold">Click to upload document</span>
+                                                            <p className="text-xs font-medium">JPG, JPEG, PNG, WEBP (MAX. 5MB)</p>
                                                         </>
                                                     )}
                                                 </p>
-                                                <p className="text-xs font-medium">JPG, PNG (MAX. 5MB)</p>
                                             </div>
                                             <input
                                                 type="file"
                                                 id="nidImage"
                                                 onChange={handleFileChange}
                                                 className="hidden"
-                                                accept="image/*,.pdf"
+                                                accept="image/*"
                                             />
                                             <input
                                                 type="hidden"
@@ -1321,9 +1403,14 @@ const StudentForm = () => {
                         </div>
                     </form>
                 </div>
-            </div>
-        </div>
+            </div >
+        </div >
     );
 };
 
 export default StudentForm;
+
+
+
+
+

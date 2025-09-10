@@ -11,6 +11,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import avatar from "../../../assets/Users/default-avatar.jpg";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -141,7 +142,8 @@ const PostThought = () => {
         author_email: yup.string(),
         author_role: yup.string(),
         author_department: yup.string(),
-        author_image: yup.string(),
+        author_image_data: yup.string(),
+        author_image_mimetype: yup.string(),
         content: yup
             .string()
             .required('Post content is required')
@@ -157,7 +159,8 @@ const PostThought = () => {
             author_role: user?.role,
             author_designation: user?.designation ?? 'Student',
             author_department: user?.department,
-            author_image: user?.image_url,
+            author_image_data: user?.image_data,
+            author_image_mimetype: user?.image_mimetype,
             content: '',
         },
         resolver: yupResolver(schema)
@@ -202,6 +205,12 @@ const PostThought = () => {
         });
         navigate('/thought-share');
     };
+
+    // Create data URL for preview if image data is available
+    const authorImageUrl =
+        formData.author_image_data && formData.author_image_mimetype
+            ? `data:${formData.author_image_mimetype};base64,${formData.author_image_data}`
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.author_name || "User")}&background=0D8ABC&color=fff`;
 
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
@@ -322,7 +331,7 @@ const PostThought = () => {
                                         type="button"
                                         onClick={onCancel}
                                         whileTap={{ scale: 0.98 }}
-                                        className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                        className="neomorphs-btn-cancel px-4 py-2 font-medium rounded-lg flex items-center justify-center"
                                     >
                                         Cancel
                                     </motion.button>
@@ -368,11 +377,15 @@ const PostThought = () => {
                     <div className="bg-white p-3 rounded-lg border border-gray-300 shadow-sm">
                         <div className="flex justify-between items-start">
                             <div className="flex items-start">
-                                {user?.image_url && (
+                                {authorImageUrl && (
                                     <img
-                                        src={user.image_url}
+                                        src={authorImageUrl}
                                         alt={formData.author_name}
                                         className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-gray-300"
+                                        loading="lazy"
+                                        onError={(e) => {
+                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(formData.author_name || "User")}&background=0D8ABC&color=fff`;
+                                        }}
                                     />
                                 )}
                                 <div className="flex-1">

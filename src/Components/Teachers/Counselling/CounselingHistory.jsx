@@ -216,7 +216,7 @@ const CounselingHistory = () => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-2 py-1 bg-teal-700 hover:bg-teal-600 text-white font-medium message-button rounded-md transition-colors duration-200"
+                            className="px-2 py-1 bg-teal-800 hover:bg-teal-900 text-white font-medium message-button rounded-md transition-colors duration-200"
                           >
                             Message
                           </button>
@@ -262,7 +262,7 @@ const CounselingHistory = () => {
                               </div>
 
                               <div className="mt-5">
-                                <h4 className="font-bold text-teal-800 mb-1">Date & Time:</h4>
+                                <h4 className="font-bold text-teal-800 mb-1">Requested Timestamp:</h4>
                               </div>
                             </div>
                           </motion.div>
@@ -309,7 +309,7 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
                               </div>
@@ -354,7 +354,7 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
                                   </div>
                                 </div>
                               </div>
@@ -367,7 +367,7 @@ const CounselingHistory = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan="10" className="text-center py-8 text-gray-500">
+                  <td colSpan="10" className="text-base text-center py-8">
                     No counseling history found.
                   </td>
                 </tr>

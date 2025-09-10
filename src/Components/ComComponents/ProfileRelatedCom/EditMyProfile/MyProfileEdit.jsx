@@ -3,14 +3,17 @@ import useAuth from "../../../../Hooks/useAuth";
 import EditStudentInfo from "./EditUserInfo/EditStudentInfo";
 import TeacherInfoEdit from "./EditUserInfo/TeacherInfoEdit";
 import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
+import useDataFetch from "../../../../Hooks/useDataFetch";
 
 const MyProfileEdit = () => {
     const { isTeacher, isStudent } = useHiddenFeatures();
+    const { profileName } = useDataFetch();
 
     return (
         <>
             <Helmet>
-                <title>User Edit Information | Smart Mentoring System</title>
+                <title>Edit {profileName}'s Profile | Smart Mentoring System</title>
+                <meta name="description" content={`Update details for ${profileName}.`} />
             </Helmet>
 
             {isStudent && <EditStudentInfo />}

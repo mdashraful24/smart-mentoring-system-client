@@ -62,19 +62,33 @@ const AuthProvider = ({ children }) => {
   }, [axiosSecure]);
 
 
-  // Register user
-  const register = async (userData) => {
+  // Update the register function in your AuthContext
+  const register = async (formData) => {
     try {
-      const res = await axiosSecure.post("/register", userData);
-      // Don't automatically login after registration. Just return success and let user login manually
+      const res = await axiosSecure.post("/register", formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+
       return {
         success: true,
         message: "Registration successful. Please login."
       };
     } catch (error) {
+      console.error("Registration error:", error);
+
+      // Handle specific error cases
+      let errorMessage = "Registration failed";
+      if (error.response?.data?.error) {
+        errorMessage = error.response.data.error;
+      } else if (error.code === 'ERR_NETWORK') {
+        errorMessage = "Network error. Please check your connection.";
+      }
+
       return {
         success: false,
-        error: error.response?.data?.error || "Registration failed"
+        error: errorMessage
       };
     }
   };

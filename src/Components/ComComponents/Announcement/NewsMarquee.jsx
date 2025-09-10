@@ -58,7 +58,7 @@ const NewsMarquee = () => {
 
     return (
         <div>
-            <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-medium">
+            <Marquee speed={80} gradient={false} pauseOnHover className="py-2 font-semibold">
                 <span>•</span>
                 {announcements.map((announcement, index) => (
                     <span key={announcement.id || index}>
@@ -70,7 +70,7 @@ const NewsMarquee = () => {
                                         'text-green-700'
                                 }`}
                         >
-                            <span className='hover:underline'>{announcement.announcement_title}</span>
+                            <span className='hover:underline md:text-lg'>{announcement.announcement_title}</span>
                             {announcement.created_at && (
                                 <span className="text-xs text-black ml-2">
                                     ({new Date(announcement.created_at).toLocaleDateString()})

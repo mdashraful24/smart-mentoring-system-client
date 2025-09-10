@@ -478,7 +478,7 @@ const EditThought = () => {
                                         type="button"
                                         onClick={onCancel}
                                         whileTap={{ scale: 0.98 }}
-                                        className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                        className="neomorphs-btn-cancel px-4 py-2 font-semibold rounded-lg shadow transition-all duration-300 flex items-center justify-center"
                                     >
                                         Cancel
                                     </motion.button>

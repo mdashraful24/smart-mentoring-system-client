@@ -5,7 +5,7 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { AnimatePresence, motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { FaTrash } from "react-icons/fa";
-import { FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck, FiX, FiAlertTriangle } from "react-icons/fi";
+import { FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiX, FiAlertTriangle } from "react-icons/fi";
 import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 const showAlert = {
     loading: () => {
         return Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Processing<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -31,7 +31,7 @@ const showAlert = {
             `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 htmlContainer: 'text-base',
             },
             didOpen: () => {
@@ -61,7 +61,7 @@ const showAlert = {
                 `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
                 htmlContainer: 'text-base',
             }
@@ -85,7 +85,7 @@ const showAlert = {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#d97706]',
                 htmlContainer: 'text-base',
             },
@@ -115,7 +115,7 @@ const showAlert = {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
                 htmlContainer: 'text-base',
             },
@@ -154,7 +154,8 @@ const AnnounceForm = () => {
         announcer_phone: yup.string(),
         announcer_role: yup.string(),
         announcer_department: yup.string(),
-        announcer_image: yup.string(),
+        announcer_image_data: yup.string(),
+        announcer_image_mimetype: yup.string(),
         announcement_title: yup
             .string()
             .required('Announcement title is required')
@@ -177,7 +178,8 @@ const AnnounceForm = () => {
             announcer_role: user?.role,
             announcer_designation: user?.designation,
             announcer_department: user?.department,
-            announcer_image: user?.image_url,
+            // announcer_image_data: user?.image_data || '',
+            // announcer_image_mimetype: user?.image_mimetype || '',
             announcement_title: '',
             announcement_text: '',
             priority: ''
@@ -202,10 +204,18 @@ const AnnounceForm = () => {
         }
     };
 
+    // Get image source based on image_data and image_mimetype
+    const getImageSrc = () => {
+        if (user?.image_data && user?.image_mimetype) {
+            return `data:${user.image_mimetype};base64,${user.image_data}`;
+        }
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent((`${user?.first_name} ${user?.last_name}` || formData.announcer_name || "User"))}&background=0D8ABC&color=fff`;
+    };
+
     const onSubmit = async (data) => {
         try {
             setIsSubmitting(true);
-            setError(null); // Clear any previous errors
+            setError(null);
             showAlert.loading();
 
             const res = await axiosSecure.post('/announcements', data);
@@ -213,7 +223,7 @@ const AnnounceForm = () => {
             if (res.data?.insertedId || res.data?.id || res.data?._id) {
                 showAlert.success("Success!", "Announcement posted successfully!");
                 reset();
-                // navigate('/dashboard/announcements');
+                navigate('/dashboard');
             } else {
                 setError("Failed to post announcement");
                 showAlert.error("Error", "Failed to post announcement with unexpected response");
@@ -229,7 +239,7 @@ const AnnounceForm = () => {
 
     const onCancel = () => {
         reset();
-        setError(null); // Clear error when canceling
+        setError(null);
         toast.success("Announcement discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
@@ -476,7 +486,7 @@ const AnnounceForm = () => {
                                         type="button"
                                         onClick={onCancel}
                                         whileTap={{ scale: 0.98 }}
-                                        className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                        className="neomorphs-btn-cancel px-4 py-2 font-semibold rounded-lg shadow transition-all duration-300 flex items-center justify-center"
                                     >
                                         Cancel
                                     </motion.button>
@@ -521,12 +531,16 @@ const AnnounceForm = () => {
 
                     <div className="bg-gray-50 p-4 rounded-lg border border-gray-300">
                         <div className="flex justify-between items-start mb-3">
-                            <div className="flex items-center">
-                                {user?.image_url && (
+                            <div className="flex md:items-center">
+                                {getImageSrc() && (
                                     <img
-                                        src={user.image_url}
+                                        src={getImageSrc()}
                                         alt={formData.announcer_name}
                                         className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-gray-300"
+                                        loading="lazy"
+                                        onError={(e) => {
+                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent((`${user?.first_name} ${user?.last_name}` || formData.announcer_name || "User"))}&background=0D8ABC&color=fff`;
+                                        }}
                                     />
                                 )}
                                 <div>

@@ -4,6 +4,7 @@ import useAxiosSecure from '../../../Hooks/useAxiosSecure';
 import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Helmet } from 'react-helmet-async';
+import { Dot } from 'lucide-react';
 
 const AnnouncementDetails = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -93,7 +94,7 @@ const AnnouncementDetails = () => {
         return (
             <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
                 <div className="max-w-md p-8 bg-white rounded-xl shadow-lg text-center">
-                    <h3 className="text-xl font-semibold text-gray-800 mb-2">Announcement Not Found</h3>
+                    <h3 className="text-xl font-semibold mb-2">Announcement Not Found</h3>
                     <p className="text-gray-600 mb-6">The requested announcement could not be found.</p>
                 </div>
             </div>
@@ -104,17 +105,17 @@ const AnnouncementDetails = () => {
     const recentTime = getMostRecentTime();
 
     return (
-        <div className="min-h-screen pt-20 pb-8">
+        <div className="min-h-screen pt-16 pb-8">
             <Helmet>
                 <title>Announcement Details | Smart Mentoring System</title>
             </Helmet>
-            {/* 
+            
             <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-8 text-center ${priorityBadge.bg} p-1 shadow-md`}>
                 Details of this Announcement
-            </h2> */}
+            </h2>
 
             <div className="max-w-6xl mx-auto px-3">
-                <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div className="bg-white rounded-xl shadow-[4px_4px_4px_4px_#bebebe,-8px_-8px_8px_8px_#ffffff] overflow-hidden">
                     {/* Header Section */}
                     <div className={`p-5 border-b ${priorityBadge.bg}`}>
                         <h1 className="text-lg lg:text-2xl font-bold mb-3 leading-tight">
@@ -123,15 +124,15 @@ const AnnouncementDetails = () => {
                         <div className="flex flex-wrap items-center text-sm capitalize">
                             <span className="font-semibold mr-2">Announced:</span>
                             <span className='font-medium'>{announcement.announcer_name}</span>
-                            <span className="font-semibold mx-2">·</span>
+                            <span ><Dot /></span>
                             <span className='font-medium'>{announcement.announcer_designation}</span>
-                            <span className="font-semibold mx-2">·</span>
+                            <span ><Dot /></span>
                             <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>
-                        <div className="flex flex-row justify-between items-center gap-3 mt-3 text-xs">
+                        <div className="flex flex-row justify-between items-center gap-3 mt-3">
                             {announcement.priority && (
                                 <div>
-                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 font-semibold rounded-full capitalize 
+                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-semibold rounded-full capitalize 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
                                                 'bg-green-100 text-green-700'
@@ -141,7 +142,7 @@ const AnnouncementDetails = () => {
                                     </span>
                                 </div>
                             )}
-                            <span className="inline-flex items-center font-medium">
+                            <span className="inline-flex items-center text-sm font-medium">
                                 <FiClock className="mr-1" />
                                 {recentTime.value}
                                 {/* {recentTime.label}: {recentTime.value} */}

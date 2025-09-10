@@ -366,7 +366,7 @@ const AnnouncementEdit = () => {
                                     type="button"
                                     onClick={onCancel}
                                     whileTap={{ scale: 0.98 }}
-                                    className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-md shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                    className="neomorphs-btn-cancel px-4 py-2 font-semibold rounded-lg shadow transition-all duration-300 flex items-center justify-center"
                                 >
                                     Cancel
                                 </motion.button>
@@ -374,7 +374,7 @@ const AnnouncementEdit = () => {
                                 <motion.button
                                     type="submit"
                                     whileTap={{ scale: 0.98 }}
-                                    className="px-4 py-2 md:px-6 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                                    className="px-4 py-2 md:px-6 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                                     disabled={
                                         isSubmitting || (
                                             watch('announcement_title') === announcement.announcement_title &&

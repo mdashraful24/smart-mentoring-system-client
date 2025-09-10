@@ -9,12 +9,9 @@ import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
 import passwordRequirementsData from "../data/possibleSequences.json";
 
-const image_hosting_key = import.meta.env.VITE_IMAGE_HOSTING_KEY;
-const image_hosting_api = `https://api.imgbb.com/1/upload?key=${image_hosting_key}`;
-
 // Country code data
 const countryCodes = [
-  { code: '+88', flag: '🇧🇩' },
+  { code: '+880', flag: '🇧🇩' },
   // { code: '+1', flag: '🇺🇸' },
   // { code: '+44', flag: '🇬🇧' },
   // { code: '+91', flag: '🇮🇳' },
@@ -36,7 +33,7 @@ const Register = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [countryCode, setCountryCode] = useState('+88');
+  const [countryCode, setCountryCode] = useState("+880");
   const [isCountryCodeOpen, setIsCountryCodeOpen] = useState(false);
 
   // Form validation errors
@@ -80,9 +77,8 @@ const Register = () => {
   });
 
   const roleOptions = [
-    // { value: "teacher", label: "Teacher" },
     { value: "student", label: "Student" },
-    // { value: "admin", label: "Admin" },
+    // { value: "teacher", label: "Teacher" },
   ];
 
   const [requirementSequence, setRequirementSequence] = useState([]);
@@ -143,27 +139,33 @@ const Register = () => {
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
     if (file) {
-      setImageFile(file);
-      setImageError("");
+      // Check if file is an image
+      if (!file.type.startsWith('image/')) {
+        setImageError("Please select an image file (JPEG, PNG, etc.)");
+        setImageFile(null);
+        toast.error("Please select a valid image file (JPEG, PNG, etc.)");
+        // Clear the file input
+        event.target.value = "";
+        return;
+      }
+
+      // Check file size (5MB = 5 * 1024 * 1024 bytes)
+      if (file.size > 1 * 1024 * 1024) {
+        setImageError("File size must be less than 5MB");
+        setImageFile(null);
+        toast("File size exceeds 5MB. Please choose a smaller file.",
+          {
+            duration: 5000,
+            position: "top-center"
+          }
+        )
+        // Clear the file input
+        event.target.value = "";
+      } else {
+        setImageFile(file);
+        setImageError("");
+      }
     }
-  };
-
-  const uploadImage = async (file) => {
-    const formData = new FormData();
-    formData.append("image", file);
-
-    const response = await fetch(image_hosting_api, {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-      throw new Error("Failed to upload image.");
-    }
-
-    return data.data.url;
   };
 
   // Password relate functions
@@ -279,40 +281,35 @@ const Register = () => {
         );
         isValid = false;
       }
+      if (!imageFile) {
+        setImageError("Profile picture is required.");
+        isValid = false;
+      }
 
       if (!isValid) {
         setLoading(false);
         return;
       }
 
-      // Upload image if exists
-      let imageUrl = "";
+      // Prepare form data to send the file
+      const formData = new FormData();
+      formData.append('firstName', firstName);
+      formData.append('lastName', lastName || '');
+      formData.append('id', id);
+      formData.append('email', email);
+      formData.append('phone', `${countryCode}${phone}`);
+      formData.append('role', role);
+      formData.append('password', password);
+      formData.append('semester', "Fall 2025");
+      formData.append('department', "Information and Communication Engineering");
+
+      // Append the image file
       if (imageFile) {
-        imageUrl = await uploadImage(imageFile);
-        if (!imageUrl) {
-          setImageError("Failed to upload profile image");
-          setLoading(false);
-          return;
-        }
+        formData.append('profileImage', imageFile);
       }
 
-      // Prepare user data with full phone number including country code
-      const fullPhoneNumber = `${countryCode}${phone}`;
-      const userData = {
-        firstName,
-        lastName: lastName || null,
-        id,
-        email,
-        phone: fullPhoneNumber,
-        role,
-        password,
-        imageUrl,
-        semester: "Fall 2025",
-        department: "Information and Communication Engineering"
-      };
-
-      // Call register function from AuthContext
-      const result = await register(userData);
+      // Call register function from AuthContext with formData
+      const result = await register(formData);
 
       if (result.success) {
         toast.success("Registration successful! You can now login.");
@@ -451,7 +448,7 @@ const Register = () => {
                     name="id"
                     type="text"
                     className="w-full focus:outline-none bg-transparent"
-                    placeholder={shouldShowPlaceholder('id') ? 'Enter ID' : ''}
+                    placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
                     value={id}
                     onChange={(e) => {
                       setIdError("");
@@ -478,7 +475,7 @@ const Register = () => {
                     name="email"
                     type="email"
                     className="w-full focus:outline-none bg-transparent"
-                    placeholder={shouldShowPlaceholder('email') ? 'Enter Email' : ''}
+                    placeholder={shouldShowPlaceholder('email') ? 'Email' : ''}
                     value={email}
                     onChange={(e) => {
                       setEmailError("");
@@ -510,7 +507,7 @@ const Register = () => {
                       onClick={() => setIsCountryCodeOpen(!isCountryCodeOpen)}
                     >
                       <span>{countryCode}</span>
-                      <IoIosArrowDown className="ml-1 text-gray-500" />
+                      <IoIosArrowDown className="ml-1 h-5 w-5" />
                     </div>
                     {isCountryCodeOpen && (
                       <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-600 rounded-md shadow-lg max-h-48 overflow-auto">
@@ -571,7 +568,7 @@ const Register = () => {
                     className="flex items-center justify-between border-2 border-gray-400 rounded-lg px-3 py-2 cursor-pointer focus:border-teal-600 transition-colors"
                   >
                     <span className="capitalize">{role || "Select Role"}</span>
-                    <IoIosArrowDown className={`text-gray-500 transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
+                    <IoIosArrowDown className={`transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
                   </div>
                   {isRoleDropdownOpen && (
                     <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
@@ -614,8 +611,8 @@ const Register = () => {
                     <p className="text-sm text-center">
                       <span className="font-medium text-teal-800">Click to upload</span>
                     </p>
-                    <p className="text-xs mt-1">
-                      {imageFile ? imageFile.name : 'PNG, JPG, GIF up to 5MB'}
+                    <p className="text-sm mt-1">
+                      {imageFile ? imageFile.name : 'PNG, JPG up to 5MB'}
                     </p>
                   </div>
                   <input
@@ -744,7 +741,6 @@ const Register = () => {
           </p>
         </div>
       </div>
-
     </div>
   );
 };

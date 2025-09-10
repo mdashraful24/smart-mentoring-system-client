@@ -191,7 +191,7 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -225,7 +225,7 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Date & Time:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                     </div>
                                                                 </div>
                                                             </div>

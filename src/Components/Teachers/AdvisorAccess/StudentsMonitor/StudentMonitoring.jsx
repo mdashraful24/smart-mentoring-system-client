@@ -101,6 +101,19 @@ const StudentMonitoring = () => {
         );
     }
 
+    // Generate data URLs for images if available
+    const profileImageDataUrl =
+        combinedData.image_data && combinedData.image_mimetype
+            ? `data:${combinedData.image_mimetype};base64,${combinedData.image_data}`
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                `${combinedData.first_name || ""} ${combinedData.last_name || ""}`.trim() || "Student"
+            )}&background=0D8ABC&color=fff`;
+
+    const nidImageDataUrl =
+        combinedData.nid_image_data && combinedData.nid_image_mimetype
+            ? `data:${combinedData.nid_image_mimetype};base64,${combinedData.nid_image_data}`
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent("NID Document")}&background=0D8ABC&color=fff`;
+
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
@@ -134,11 +147,17 @@ const StudentMonitoring = () => {
                         <div className='flex flex-col sm:flex-row md:items-center gap-0.5 md:gap-5'>
                             <div className="flex justify-center items-center gap-5">
                                 <div className="flex-shrink-0 h-16 w-16 md:h-20 md:w-20 rounded-full bg-gray-200 flex items-center justify-center border-2 border-gray-300">
-                                    {combinedData.image_url ? (
-                                        <img src={combinedData.image_url} alt="Student" className="h-full w-full rounded-full object-cover" />
-                                    ) : (
-                                        <div className="h-10 w-10 text-gray-400" />
-                                    )}
+                                    <img
+                                        src={profileImageDataUrl}
+                                        alt={`${combinedData.first_name} ${combinedData.last_name}`}
+                                        className="h-full w-full rounded-full object-cover"
+                                        loading="lazy"
+                                        onError={(e) => {
+                                            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                                                `${combinedData.first_name || ""} ${combinedData.last_name || ""}`.trim() || "Student"
+                                            )}&background=0D8ABC&color=fff`;
+                                        }}
+                                    />
                                 </div>
                                 <div className="sm:hidden">
                                     <h1 className="text-xl md:text-2xl font-semibold mb-1">
@@ -217,7 +236,7 @@ const StudentMonitoring = () => {
                 {/* Main Content */}
                 <div className='grid grid-cols-1 gap-6'>
                     {/* Personal Information */}
-                    <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                    <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                         <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                             <h3 className="font-semibold text-white">
                                 Personal Information
@@ -304,12 +323,17 @@ const StudentMonitoring = () => {
                                         <dd className="text-sm font-semibold">{displayData(combinedData.nationality)}</dd>
                                     </div>
                                 )}
-                                {combinedData.nid_image_url && (
-                                    <div className='grid grid-cols-2 gap-3'>
+                                {nidImageDataUrl && (
+                                    <div className="grid grid-cols-2 gap-3">
                                         <dt className="text-sm">NID/Birth Certificate</dt>
                                         <dd className="text-sm font-semibold">
-                                            <a href={combinedData.nid_image_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                                                Documents
+                                            <a
+                                                href={nidImageDataUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="text-blue-600 hover:underline"
+                                            >
+                                                View Document
                                             </a>
                                         </dd>
                                     </div>
@@ -394,7 +418,7 @@ const StudentMonitoring = () => {
                     {/* Academic & Financial */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Summery of Academic info */}
-                        <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                        <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Summery of Academic Info
@@ -419,7 +443,7 @@ const StudentMonitoring = () => {
                                         <dd className="text-sm font-semibold">{displayData(combinedData.mentor_name || 'Not assigned')}</dd>
                                     </div>
                                     <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Mentor Name</dt>
+                                        <dt className="text-sm">Mentor Email</dt>
                                         <dd className="text-sm font-semibold">
                                             <a href={`mailto:${displayData(combinedData.mentor_email)}`} className="text-blue-600 hover:underline">
                                                 {displayData(combinedData.mentor_email)}
@@ -435,7 +459,7 @@ const StudentMonitoring = () => {
                         </div>
 
                         {/* Summery of Financial Info */}
-                        <div className="bg-white overflow-hidden customized-shadow rounded-lg border border-gray-200">
+                        <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Financial Information

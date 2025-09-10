@@ -254,110 +254,112 @@ const AnnouncementsList = () => {
                             </h3>
                         </div>
 
-                        <div className="flex flex-col md:flex-row justify-end items-center gap-5 w-full lg:w-5/12">
-                            <div className="w-full md:w-4/12 lg:max-w-56">
-                                <div className="relative">
-                                    <button
-                                        onClick={() => setDropdownOpen(!dropdownOpen)}
-                                        className={`w-full flex items-center justify-between px-4 py-2 rounded-md text-left border 
+                        {allAnnouncements.length > 0 && (
+                            <div className="flex flex-col md:flex-row justify-end items-center gap-5 w-full lg:w-5/12">
+                                <div className="w-full md:w-4/12 lg:max-w-56">
+                                    <div className="relative">
+                                        <button
+                                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                                            className={`w-full flex items-center justify-between px-4 py-2 rounded-md text-left border 
                                             ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-500'
-                                                : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
-                                                    : 'bg-white'} transition-all duration-200 
+                                                    : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
+                                                        : 'bg-white'} transition-all duration-200 
                                                 `}
-                                    >
-                                        {priorityFilter ? (
-                                            <span className="capitalize">{priorityFilter} Priority</span>
-                                        ) : (
-                                            <span>Filter by priority</span>
-                                        )}
-                                        <FaChevronDown className={`ml-2 text-gray-600 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
-                                    </button>
-                                    {/* Dropdown */}
-                                    <AnimatePresence>
-                                        {dropdownOpen && (
-                                            <motion.div
-                                                initial={{ opacity: 0, y: -10 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: -10 }}
-                                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                                className="absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] overflow-hidden">
-                                                <div
-                                                    className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!priorityFilter ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold" : "text-gray-800"}`}
-                                                    onClick={() => {
-                                                        setPriorityFilter("");
-                                                        setDropdownOpen(false);
-                                                    }}
-                                                >
-                                                    <span className="flex items-center">
-                                                        <span className="w-2 h-2 rounded-full mr-3 bg-gray-700 animate-pulse"></span>
-                                                        All Priorities
-                                                    </span>
-                                                    {!priorityFilter && (
-                                                        <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
-                                                            <GiCheckMark className="h-4 w-4 text-teal-600" />
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                {priorityOptions.map((option) => (
-                                                    <motion.div
-                                                        key={option}
-                                                        className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${priorityFilter === option ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold" : "text-gray-800"}`}
+                                        >
+                                            {priorityFilter ? (
+                                                <span className="capitalize">{priorityFilter} Priority</span>
+                                            ) : (
+                                                <span>Filter by priority</span>
+                                            )}
+                                            <FaChevronDown className={`ml-2 text-gray-600 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
+                                        </button>
+                                        {/* Dropdown */}
+                                        <AnimatePresence>
+                                            {dropdownOpen && (
+                                                <motion.div
+                                                    initial={{ opacity: 0, y: -10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -10 }}
+                                                    transition={{ duration: 0.2, ease: "easeOut" }}
+                                                    className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] overflow-hidden">
+                                                    <div
+                                                        className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!priorityFilter ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold" : "text-gray-800"}`}
                                                         onClick={() => {
-                                                            setPriorityFilter(option);
+                                                            setPriorityFilter("");
                                                             setDropdownOpen(false);
                                                         }}
                                                     >
-                                                        <div className="flex items-center">
-                                                            <span
-                                                                className={`w-2 h-2 rounded-full mr-3 ${option === 'urgent'
-                                                                    ? 'bg-red-600 animate-pulse'
-                                                                    : option === 'high'
-                                                                        ? 'bg-blue-600 animate-pulse'
-                                                                        : option === 'normal'
-                                                                            ? 'bg-green-600 animate-pulse'
-                                                                            : ''
-                                                                    }`}
-                                                            ></span>
-                                                            <span className="capitalize">
-                                                                {option} priority
-                                                            </span>
-                                                        </div>
-                                                        {priorityFilter === option && (
-                                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                        <span className="flex items-center">
+                                                            <span className="w-2 h-2 rounded-full mr-3 bg-gray-700 animate-pulse"></span>
+                                                            All Priorities
+                                                        </span>
+                                                        {!priorityFilter && (
+                                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
                                                                 <GiCheckMark className="h-4 w-4 text-teal-600" />
                                                             </span>
                                                         )}
-                                                    </motion.div>
-                                                ))}
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-                                </div>
-                            </div>
-
-                            <div className="w-full md:w-8/12 lg:w-6/12">
-                                <div className="relative">
-                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FaSearch className="text-gray-500" />
+                                                    </div>
+                                                    {priorityOptions.map((option) => (
+                                                        <motion.div
+                                                            key={option}
+                                                            className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${priorityFilter === option ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold" : "text-gray-800"}`}
+                                                            onClick={() => {
+                                                                setPriorityFilter(option);
+                                                                setDropdownOpen(false);
+                                                            }}
+                                                        >
+                                                            <div className="flex items-center">
+                                                                <span
+                                                                    className={`w-2 h-2 rounded-full mr-3 ${option === 'urgent'
+                                                                        ? 'bg-red-600 animate-pulse'
+                                                                        : option === 'high'
+                                                                            ? 'bg-blue-600 animate-pulse'
+                                                                            : option === 'normal'
+                                                                                ? 'bg-green-600 animate-pulse'
+                                                                                : ''
+                                                                        }`}
+                                                                ></span>
+                                                                <span className="capitalize">
+                                                                    {option} priority
+                                                                </span>
+                                                            </div>
+                                                            {priorityFilter === option && (
+                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                </span>
+                                                            )}
+                                                        </motion.div>
+                                                    ))}
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
                                     </div>
-                                    <input
-                                        type="text"
-                                        placeholder="Search by announcements title or priority"
-                                        className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-600"
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                    />
-                                    {searchTerm && (
-                                        <button
-                                            onClick={() => setSearchTerm("")}
-                                            className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                                        >
-                                            <FaTimes className="text-gray-500 hover:text-gray-600" />
-                                        </button>
-                                    )}
+                                </div>
+
+                                <div className="w-full md:w-8/12 lg:w-6/12">
+                                    <div className="relative">
+                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <FaSearch className="text-gray-500" />
+                                        </div>
+                                        <input
+                                            type="text"
+                                            placeholder="Search by announcements title or priority"
+                                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-600"
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
+                                        {searchTerm && (
+                                            <button
+                                                onClick={() => setSearchTerm("")}
+                                                className="absolute inset-y-0 right-0 pr-3 flex items-center"
+                                            >
+                                                <FaTimes className="text-gray-500 hover:text-gray-600" />
+                                            </button>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+                        )}
                     </div>
 
                     {isLoading ? (
@@ -474,10 +476,11 @@ const AnnouncementsList = () => {
                                                             className="overflow-hidden"
                                                         >
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <h4 className="font-bold text-teal-800 mb-2">Announcement Details:</h4>
+                                                                <h4 className="font-bold text-teal-800 mb-2">Announcement Creation Details:</h4>
                                                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                                                     <div className="space-y-1.5">
-                                                                        <p><span className="font-semibold">Created By:</span> {announcement.announcer_name}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {announcement.announcer_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {announcement.announcer_designation}</p>
                                                                         <p><span className="font-semibold">Department:</span> {announcement.announcer_department}</p>
                                                                         <p><span className="font-semibold">Priority:</span>
                                                                             <span className={`ml-2 px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 

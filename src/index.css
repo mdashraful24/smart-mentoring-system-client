@@ -17,3 +17,18 @@
 .frosted-card {
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
+
+.neomorphs-btn-cancel {
+    background: #ffffff;
+    box-shadow: 3px 3px 10px #b5b3b3,
+        -3px -3px 10px #ffffff;
+    color: #555;
+    transition: all 0.3s ease;
+}
+
+.neomorphs-btn-cancel:hover {
+    box-shadow: 2px 2px 5px #d9d9d9,
+        -2px -2px 5px #ffffff,
+        inset 3px 3px 7px #d9d9d9,
+        inset -3px -3px 7px #ffffff;
+}

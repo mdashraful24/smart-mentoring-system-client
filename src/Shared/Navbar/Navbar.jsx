@@ -14,12 +14,20 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const { user, logOut } = useContext(AuthContext);
-  const { isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest } = useDataFetch();
+  const { isLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest, profileImage, profileName, profileInitials } = useDataFetch();
   const navigate = useNavigate();
   const notificationRef = useRef(null);
 
   const formatNotificationCount = (count) => {
     return count > 9 ? "9+" : count;
+  };
+
+  // Get image source based on image_data and image_mimetype
+  const getImageSrc = () => {
+    if (user?.image_data && user?.image_mimetype) {
+      return `data:${user.image_mimetype};base64,${user.image_data}`;
+    }
+    return `https://ui-avatars.com/api/?name=${user.first_name}+${user.last_name}&background=0D8ABC&color=fff`;
   };
 
   // Base quick links configuration
@@ -224,17 +232,18 @@ const Navbar = () => {
                 </div>
               ) : (
                 <img
-                  src={user?.image_url || avatar}
-                  alt={`${user?.first_name}'s profile`}
+                  src={profileImage || getImageSrc()}
+                  alt={profileInitials}
+                  // alt={`${user?.first_name}'s profile`}
                   className="w-8 h-8 rounded-full object-cover border-2 border-white"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "/default-avatar.png";
+                    e.target.src = avatar;
                   }}
                 />
               )}
               <span className="hidden lg:block text-lg font-medium">
-                {user?.first_name} {user?.last_name}
+                {profileName}
               </span>
             </div>
           ) : (
@@ -308,7 +317,7 @@ const Navbar = () => {
               onClick={handleLogout}
               className="flex items-center justify-center gap-2 w-full p-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
             >
-              <MdLogout className="text-lg"/> Logout
+              <MdLogout className="text-lg" /> Logout
             </button>
           </div>
         </motion.div>
