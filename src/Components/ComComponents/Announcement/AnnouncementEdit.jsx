@@ -6,10 +6,11 @@ import { useForm } from "react-hook-form";
 import { format } from "date-fns";
 import Swal from "sweetalert2";
 import { useEffect, useState } from "react";
-import { FiCheck, FiChevronDown, FiX, FiSend, FiAlertCircle, FiEdit2 } from "react-icons/fi";
+import { FiChevronDown, FiX, FiSend, FiEdit2, FiCalendar } from "react-icons/fi";
 import { GiCheckMark } from "react-icons/gi";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
+import { FaTrash, FaFile } from "react-icons/fa";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -129,13 +130,14 @@ const AnnouncementEdit = () => {
     const queryClient = useQueryClient();
     const [isPriorityOpen, setIsPriorityOpen] = useState(false);
     const [isDetailsOpen, setIsDetailsOpen] = useState(true);
+    const [uploadedFile, setUploadedFile] = useState(null);
 
     const { data: announcement, isLoading, isError } = useQuery({
         queryKey: ['announcement', id],
         queryFn: () => axiosSecure.get(`/announcements/${id}`).then(res => res.data)
     });
 
-    const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm();
+    const { register, handleSubmit, reset, watch, setValue, formState: { errors, isSubmitting } } = useForm();
 
     useEffect(() => {
         if (announcement) {
@@ -144,6 +146,16 @@ const AnnouncementEdit = () => {
                 announcement_text: announcement.announcement_text,
                 priority: announcement.priority
             });
+
+            // Set file data if exists
+            if (announcement.file_name && announcement.file_data) {
+                setUploadedFile({
+                    name: announcement.file_name,
+                    type: announcement.file_type,
+                    size: announcement.file_size,
+                    data: announcement.file_data
+                });
+            }
         }
     }, [announcement, reset]);
 
@@ -156,15 +168,68 @@ const AnnouncementEdit = () => {
             setTimeout(() => navigate('/announcements-list'), 2000);
         },
         onError: error => {
-            showAlert.error("Error", error?.response?.data?.message || 'Failed to update announcement');
+            showAlert.error("Error", error?.response?.data?.error || error?.response?.data?.message || 'Failed to update announcement');
         }
     });
+
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Check file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert.error("Error", "File size exceeds 5MB limit");
+            return;
+        }
+
+        // Check file type
+        const allowedTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'image/jpeg',
+            'image/png'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            showAlert.error("Error", "Invalid file type. Allowed: PDF, DOC, DOCX, JPEG, PNG");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const base64 = event.target.result.split(',')[1];
+            setUploadedFile({
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                data: base64
+            });
+
+            // Set form values
+            setValue('file_name', file.name);
+            setValue('file_type', file.type);
+            setValue('file_size', file.size);
+            setValue('file_data', base64);
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const removeFile = () => {
+        setUploadedFile(null);
+        setValue('file_name', '');
+        setValue('file_type', '');
+        setValue('file_size', 0);
+        setValue('file_data', '');
+    };
 
     const onSubmit = async (data) => {
         const hasChanges =
             data.announcement_title !== announcement.announcement_title ||
             data.announcement_text !== announcement.announcement_text ||
-            data.priority !== announcement.priority;
+            data.priority !== announcement.priority ||
+            data.file_name !== (announcement.file_name || '') ||
+            data.file_data !== (announcement.file_data || '');
 
         if (!hasChanges) {
             showAlert.warning();
@@ -181,10 +246,24 @@ const AnnouncementEdit = () => {
 
     const onCancel = () => {
         reset();
+        setUploadedFile(null);
         toast.success("Edit announcement discarded", {
             icon: <FiX className="text-red-50 bg-red-600" />
         });
         setTimeout(() => navigate('/announcements-list'));
+    };
+
+    const getPriorityBadge = (priority) => {
+        switch (priority) {
+            case 'urgent':
+                return <span className="bg-red-100 text-red-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Urgent Priority</span>;
+            case 'high':
+                return <span className="bg-blue-100 text-blue-800 text-xs font-medium px-2.5 py-0.5 rounded-full">High Priority</span>;
+            case 'normal':
+                return <span className="bg-green-100 text-green-800 text-xs font-medium px-2.5 py-0.5 rounded-full">Normal Priority</span>;
+            default:
+                return null;
+        }
     };
 
     if (isLoading) return (
@@ -256,7 +335,7 @@ const AnnouncementEdit = () => {
                                             >
                                                 <div className="flex items-center">
                                                     <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
-                                                        <FiAlertCircle className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
+                                                        <FiCalendar className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                     </div>
                                                     <span className="truncate capitalize pl-10">
                                                         {watch('priority') ? `${watch('priority')} priority` : "Select priority"}
@@ -277,7 +356,7 @@ const AnnouncementEdit = () => {
                                                             <div
                                                                 key={option}
                                                                 onClick={() => {
-                                                                    reset({ ...watch(), priority: option });
+                                                                    setValue('priority', option);
                                                                     setIsPriorityOpen(false);
                                                                 }}
                                                                 className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer capitalize flex items-center justify-between ${watch('priority') === option
@@ -327,8 +406,8 @@ const AnnouncementEdit = () => {
                                                 placeholder="Edit your title"
                                                 {...register("announcement_title", {
                                                     required: "Announcement title is required",
-                                                    // minLength: { value: 5, message: "Minimum 5 characters" },
-                                                    // maxLength: { value: 100, message: "Maximum 100 characters" }
+                                                    minLength: { value: 5, message: "Minimum 5 characters" },
+                                                    maxLength: { value: 100, message: "Maximum 100 characters" }
                                                 })}
                                                 className="block w-full pl-3 pr-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                             />
@@ -345,18 +424,64 @@ const AnnouncementEdit = () => {
                                         Announcement Details <span className="text-red-500">*</span>
                                     </label>
                                     <textarea
-                                        rows="12"
+                                        rows="6"
                                         placeholder="Update your announcement..."
                                         {...register("announcement_text", {
                                             required: "Announcement details is required",
-                                            // minLength: { value: 10, message: "Minimum 10 characters" },
-                                            // maxLength: { value: 2000, message: "Maximum 2000 characters" }
+                                            minLength: { value: 10, message: "Minimum 10 characters" },
+                                            maxLength: { value: 2000, message: "Maximum 2000 characters" }
                                         })}
                                         className="block w-full px-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                     ></textarea>
                                     {errors.announcement_text && (
                                         <p className="text-red-600 text-sm mt-1">{errors.announcement_text.message}</p>
                                     )}
+                                </div>
+
+                                {/* File Upload */}
+                                <div>
+                                    <label className="block font-medium mb-2">
+                                        Attach File (Optional)
+                                    </label>
+                                    <div className="relative">
+                                        {!uploadedFile ? (
+                                            <div className="flex items-center justify-center w-full">
+                                                <label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full border-2 border-dashed border-gray-400 rounded-lg cursor-pointer hover:bg-teal-50 hover:border-teal-500">
+                                                    <div className="flex flex-col items-center justify-center p-3">
+                                                        <FiSend className="w-6 h-6 mb-3" />
+                                                        <p className="mb-2 text-sm"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                        <p className="text-xs">PDF, DOC, DOCX, JPEG, PNG <strong>(MAX. 5MB)</strong></p>
+                                                    </div>
+                                                    <input
+                                                        id="file-upload"
+                                                        type="file"
+                                                        className="hidden"
+                                                        onChange={handleFileUpload}
+                                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                                    />
+                                                </label>
+                                            </div>
+                                        ) : (
+                                            <div className="flex items-center justify-between px-3 py-2 bg-teal-50 rounded-lg border border-teal-400">
+                                                <div className="flex items-center">
+                                                    <FaFile className="w-5 h-5 text-teal-700 mr-3" />
+                                                    <div>
+                                                        <p className="text-sm text-teal-800 font-medium truncate max-w-xs">{uploadedFile.name}</p>
+                                                        <p className="text-xs">
+                                                            {Math.round(uploadedFile.size / 1024)} KB • {uploadedFile.type.split('/')[1].toUpperCase()}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={removeFile}
+                                                    className="text-red-500 hover:text-red-700 transition-colors duration-300"
+                                                >
+                                                    <FaTrash className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
                             </div>
 
@@ -379,7 +504,9 @@ const AnnouncementEdit = () => {
                                         isSubmitting || (
                                             watch('announcement_title') === announcement.announcement_title &&
                                             watch('announcement_text') === announcement.announcement_text &&
-                                            watch('priority') === announcement.priority
+                                            watch('priority') === announcement.priority &&
+                                            watch('file_name') === (announcement.file_name || '') &&
+                                            watch('file_data') === (announcement.file_data || '')
                                         )
                                     }
                                 >
@@ -456,15 +583,14 @@ const AnnouncementEdit = () => {
                                             <div className="whitespace-pre-line text-gray-900 mt-2">
                                                 {watch('announcement_text') || "Your announcement content will appear here..."}
                                             </div>
-                                            <div className="mt-4 capitalize">
-                                                <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${watch('priority') === 'urgent'
-                                                    ? 'bg-red-100 text-red-800'
-                                                    : watch('priority') === 'high'
-                                                        ? 'bg-blue-100 text-blue-800'
-                                                        : 'bg-green-100 text-green-800'
-                                                    }`}>
-                                                    {watch('priority') ? `${watch('priority')} priority` : "Priority"}
-                                                </span>
+                                            {uploadedFile && (
+                                                <div className="flex items-center my-4 rounded-lg">
+                                                    <FaFile className="w-4 h-4 text-teal-700 mr-2" />
+                                                    <span className="text-sm font-medium text-teal-800">{uploadedFile.name}</span>
+                                                </div>
+                                            )}
+                                            <div className="mt-4">
+                                                {getPriorityBadge(watch('priority'))}
                                             </div>
                                         </div>
                                     </motion.div>

@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../../Hooks/useAxiosSecure';
-import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown } from 'react-icons/fi';
+import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown, FiDownload, FiFile } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Helmet } from 'react-helmet-async';
 import { Dot } from 'lucide-react';
@@ -62,6 +62,50 @@ const AnnouncementDetails = () => {
         }
     };
 
+    const handleDownload = () => {
+        if (!announcement?.file_data) return;
+
+        try {
+            // Create a blob from the base64 data
+            const byteCharacters = atob(announcement.file_data);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: announcement.file_type });
+
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = announcement.file_name;
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(link);
+        } catch (err) {
+            console.error('Error downloading file:', err);
+            alert('Failed to download file. Please try again.');
+        }
+    };
+
+    const getFileIcon = (fileType) => {
+        if (fileType?.includes('pdf')) return '📄';
+        if (fileType?.includes('word')) return '📝';
+        if (fileType?.includes('image')) return '🖼️';
+        return '📎';
+    };
+
+    const formatFileSize = (bytes) => {
+        if (!bytes) return '0 KB';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
     if (isLoading) {
         return (
             <div className="flex justify-center items-center min-h-screen">
@@ -109,7 +153,7 @@ const AnnouncementDetails = () => {
             <Helmet>
                 <title>Announcement Details | Smart Mentoring System</title>
             </Helmet>
-            
+
             <h2 className={`text-xl md:text-2xl font-bold mb-4 md:mb-8 text-center ${priorityBadge.bg} p-1 shadow-md`}>
                 Details of this Announcement
             </h2>
@@ -154,9 +198,25 @@ const AnnouncementDetails = () => {
                     <div className="p-5 md:p-7">
                         <div className="prose max-w-none text-gray-950 text-sm lg:text-base">
                             <h4>Announcement Details:</h4>
-                            <div className="whitespace-pre-line leading-relaxed">
+                            <div className="whitespace-pre-line leading-relaxed mb-6">
                                 {announcement.announcement_text}
                             </div>
+
+                            {/* File Attachment Section */}
+                            {announcement.file_name && announcement.file_data && (
+                                <div className="mt-6 flex justify-end">
+                                    <div>
+                                        <button
+                                            onClick={handleDownload}
+                                            className="flex items-center px-3 py-2 bg-gradient-to-l hover:bg-gradient-to-r from-teal-800 to-teal-950  text-white rounded-md transition-colors duration-300 text-sm"
+                                            title={announcement.file_name}
+                                        >
+                                            <FiDownload className="mr-1" />
+                                            {formatFileSize(announcement.file_size)}
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>

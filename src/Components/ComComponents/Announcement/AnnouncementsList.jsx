@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { FaSearch, FaTimes, FaChevronDown, FaCheck } from "react-icons/fa";
+import { FaSearch, FaTimes, FaChevronDown, FaCheck, FaFile } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import React, { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -500,6 +500,14 @@ const AnnouncementsList = () => {
                                                                                 {announcement.announcement_text}
                                                                             </div>
                                                                         </div>
+                                                                        {announcement.file_name &&
+                                                                            <div>
+                                                                                <div className="flex items-center mt-4 rounded-lg">
+                                                                                    <FaFile className="w-4 h-4 text-teal-700 mr-2" />
+                                                                                    <span className="text-sm font-medium text-teal-800">{announcement.file_name}</span>
+                                                                                </div>
+                                                                            </div>
+                                                                        }
                                                                     </div>
                                                                 </div>
                                                             </div>

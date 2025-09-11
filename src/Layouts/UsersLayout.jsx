@@ -57,29 +57,31 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             </NavLink>
                         </li>
                     )}
-                    <li>
-                        {isProfileIncomplete ? (
-                            <NavLink
-                                to="/userInfoForm"
-                                onClick={closeMenu}
-                                className={({ isActive }) =>
-                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                }
-                            >
-                                <FaUserEdit /> Profile Update
-                            </NavLink>
-                        ) : (
-                            <NavLink
-                                to="/userProfileEdit"
-                                onClick={closeMenu}
-                                className={({ isActive }) =>
-                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                }
-                            >
-                                <FaUserEdit /> Profile Edit
-                            </NavLink>
-                        )}
-                    </li>
+                    {isStudent &&
+                        <li>
+                            {isProfileIncomplete ? (
+                                <NavLink
+                                    to="/userInfoForm"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    <FaUserEdit /> Profile Update
+                                </NavLink>
+                            ) : (
+                                <NavLink
+                                    to="/userProfileEdit"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    <FaUserEdit /> Profile Edit
+                                </NavLink>
+                            )}
+                        </li>
+                    }
 
                     {/* Show student layout items if user role is "student" */}
                     {user?.role === "student" && (
