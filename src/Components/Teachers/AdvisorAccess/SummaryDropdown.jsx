@@ -62,7 +62,7 @@ const SummaryDropdown = ({ allStudents, activeTab }) => {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 10 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="absolute z-10 w-full mt-1 bg-gradient-to-r from-teal-100 to-teal-50 rounded-md customized-shadow">
+                        className="absolute z-20 w-full mt-1 bg-gradient-to-r from-teal-100 to-teal-50 rounded-md customized-shadow">
                         {summaryItems.map((item, index) => (
                             <button
                                 key={index}
