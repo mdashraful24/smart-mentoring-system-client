@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useContext, useState, useMemo, useRef } from 'react';
-import { FaUserGraduate, FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch } from 'react-icons/fa';
+import { FaUserGraduate, FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../../Hooks/useAxiosPublic';
@@ -9,6 +9,7 @@ import NextMeetings from './NextMeetings/NextMeetings';
 import CourseTeacher from './CourseTeacher/CourseTeacher';
 import ProctorOffice from './ProctorOffice/ProctorOffice';
 import SummaryDropdown from './SummaryDropdown';
+import aiRecommendationsData from '../../../data/ai-recommendations.json';
 
 const AdvisorAccess = () => {
     const { user } = useContext(AuthContext);
@@ -20,12 +21,47 @@ const AdvisorAccess = () => {
         proctorOfficeRef: false,
         nextMeetingRef: false
     });
+    const [showAIRecommendations, setShowAIRecommendations] = useState(false);
+    const [expandedNotifications, setExpandedNotifications] = useState({});
+    const [readNotifications, setReadNotifications] = useState({});
     const navigate = useNavigate();
 
     // Refs for each section top scrolling
     const reqCourseTeacherRef = useRef(null);
     const reqProctorOfficeRef = useRef(null);
     const stuNextMeetRef = useRef(null);
+
+    // AI Recommendation notifications data
+    const [aiRecommendations, setAiRecommendations] = useState(aiRecommendationsData.recommendations);
+
+    // Count unread notifications
+    const unreadCount = aiRecommendations.filter(rec => !rec.isRead).length;
+
+    const toggleNotificationExpand = (id) => {
+        setExpandedNotifications(prev => ({
+            ...prev,
+            [id]: !prev[id]
+        }));
+        
+        // Mark as read when expanded
+        if (!expandedNotifications[id]) {
+            markAsRead(id);
+        }
+    };
+
+    const markAsRead = (id) => {
+        setAiRecommendations(prev => 
+            prev.map(rec => 
+                rec.id === id ? {...rec, isRead: true} : rec
+            )
+        );
+    };
+
+    const markAllAsRead = () => {
+        setAiRecommendations(prev => 
+            prev.map(rec => ({...rec, isRead: true}))
+        );
+    };
 
     const toggleSection = (section) => {
         setOpenSections(prev => ({
@@ -143,7 +179,7 @@ const AdvisorAccess = () => {
                 ) : (
                     <>
                         {/* Navigation Buttons */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 mb-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 mb-6">
                             <button
                                 onClick={() => {
                                     setActiveTab('mentoring');
@@ -200,12 +236,121 @@ const AdvisorAccess = () => {
                                 <span>Student Next Meetings</span>
                             </button>
 
+                            {/* AI Recommendation Button */}
+                            <button
+                                onClick={() => setShowAIRecommendations(true)}
+                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 relative
+                                    ${activeTab === 'aiRecommendation'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
+                                        : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
+                            >
+                                <FaRobot className="mr-2 text-xl" />
+                                <span>AI Recommendation</span>
+                                {unreadCount > 0 && (
+                                    <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-6 w-6 flex items-center justify-center">
+                                        {unreadCount}
+                                    </span>
+                                )}
+                            </button>
+
                             {/* Summary Cards */}
                             <SummaryDropdown
                                 allStudents={allStudents}
                                 activeTab={activeTab}
                             />
                         </div>
+
+                        {/* AI Recommendations Modal */}
+                        {showAIRecommendations && (
+                            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-end z-50 p-4 pt-20">
+                                <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[70vh] overflow-hidden">
+                                    <div className="flex justify-between items-center p-4 border-b border-gray-200">
+                                        <h3 className="text-lg font-semibold text-teal-800">AI Recommendations</h3>
+                                        <div className="flex items-center gap-2">
+                                            {unreadCount > 0 && (
+                                                <button 
+                                                    onClick={markAllAsRead}
+                                                    className="text-xs text-teal-600 hover:text-teal-800"
+                                                >
+                                                    Mark all as read
+                                                </button>
+                                            )}
+                                            <button 
+                                                onClick={() => setShowAIRecommendations(false)}
+                                                className="text-gray-500 hover:text-gray-700 ml-2"
+                                            >
+                                                <FaTimes className="text-lg" />
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div className="overflow-y-auto max-h-[60vh]">
+                                        {aiRecommendations.length === 0 ? (
+                                            <div className="p-4 text-center text-gray-500">
+                                                No recommendations at this time
+                                            </div>
+                                        ) : (
+                                            <div className="divide-y divide-gray-100">
+                                                {aiRecommendations.map((recommendation) => (
+                                                    <div 
+                                                        key={recommendation.id} 
+                                                        className={`p-3 transition-colors ${recommendation.isRead ? 'bg-white' : 'bg-blue-50'}`}
+                                                    >
+                                                        <div className="flex justify-between items-start mb-1">
+                                                            <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                                                                recommendation.priority === 'high' 
+                                                                    ? 'bg-red-100 text-red-800' 
+                                                                    : recommendation.priority === 'medium'
+                                                                    ? 'bg-yellow-100 text-yellow-800'
+                                                                    : 'bg-green-100 text-green-800'
+                                                            }`}>
+                                                                {recommendation.priority} priority
+                                                            </span>
+                                                            <span className="text-xs text-gray-500">
+                                                                {recommendation.date}
+                                                            </span>
+                                                        </div>
+                                                        
+                                                        <h4 className="font-semibold text-gray-800 text-sm">
+                                                            {recommendation.studentName} ({recommendation.studentId})
+                                                        </h4>
+                                                        
+                                                        <p className="text-sm text-gray-600 mt-1">
+                                                            {expandedNotifications[recommendation.id] 
+                                                                ? recommendation.fullMessage 
+                                                                : recommendation.shortMessage
+                                                            }
+                                                        </p>
+                                                        
+                                                        <div className="flex justify-between items-center mt-2">
+                                                            <button 
+                                                                className="text-xs text-teal-600 hover:text-teal-800 flex items-center"
+                                                                onClick={() => toggleNotificationExpand(recommendation.id)}
+                                                            >
+                                                                {expandedNotifications[recommendation.id] ? (
+                                                                    <>Show less <FaChevronUp className="ml-1" /></>
+                                                                ) : (
+                                                                    <>View more <FaChevronDown className="ml-1" /></>
+                                                                )}
+                                                            </button>
+                                                            
+                                                            <button 
+                                                                className="px-2 py-1 bg-teal-600 text-white text-xs rounded hover:bg-teal-700 transition-colors"
+                                                                onClick={() => {
+                                                                    setShowAIRecommendations(false);
+                                                                    navigate(`/advisorAccess/student-monitoring/${recommendation.studentId}`);
+                                                                }}
+                                                            >
+                                                                View Student
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Content based on active tab */}
                         {/* Monitoring Students */}
@@ -306,12 +451,6 @@ const AdvisorAccess = () => {
 };
 
 export default AdvisorAccess;
-
-
-
-
-
-
 
 
 

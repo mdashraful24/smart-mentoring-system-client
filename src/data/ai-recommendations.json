@@ -1,0 +1,54 @@
+{
+  "recommendations": [
+    {
+      "id": 1,
+      "studentId": "221-50-076",
+      "studentName": "Ashraful Islam Ratul",
+      "shortMessage": "ID: 221-50-076, Name: Ashraful Islam Ratul. AI thought that,,,,,",
+      "fullMessage": "ID: 221-50-076, Name: Ashraful Islam Ratul. AI thought that the student's attendance in Calculus has dropped significantly below the 75% requirement. This may impact their final grade and understanding of course material. Recommended action: Schedule a meeting to discuss attendance issues and provide resources for catching up.",
+      "priority": "high",
+      "date": "2025-09-13",
+      "isRead": false
+    },
+    {
+      "id": 2,
+      "studentId": "221-50-077",
+      "studentName": "Sabbir Ahmed",
+      "shortMessage": "ID: 221-50-077, Name: Sabbir Ahmed. AI thought that the,,,,",
+      "fullMessage": "ID: 221-50-077, Name: Sabbir Ahmed. AI thought that the significant drop in GPA indicates potential academic or personal challenges. This represents a 20% decrease from previous performance. Recommended action: Proactive outreach to identify underlying issues and connect with academic support services.",
+      "priority": "high",
+      "date": "2025-09-13",
+      "isRead": false
+    },
+    {
+      "id": 3,
+      "studentId": "221-50-109",
+      "studentName": "Md. Piash Islam",
+      "shortMessage": "ID: 221-50-109, Name: Md. Piash Islam. AI thought that the,,,",
+      "fullMessage": "ID: 221-50-109, Name: Md. Piash Islam. AI thought that the pattern of late submissions suggests time management challenges or possible overcommitment. 78% of assignments this semester have been submitted after the deadline. Recommended action: Discuss time management strategies and evaluate course load.",
+      "priority": "medium",
+      "date": "2025-09-13",
+      "isRead": false
+    },
+    {
+      "id": 4,
+      "studentId": "221-5-090",
+      "studentName": "Reduan Islam Sajid",
+      "shortMessage": "ID: 221-50-090, Name: Reduan Islam Sajid. AI thought that,,,",
+      "fullMessage": "ID: 221-50-090, Name: Reduan Islam Sajid. AI thought that withdrawing from multiple courses may indicate difficulty with course material, personal issues, or misalignment with academic goals. Recommended action: Comprehensive academic advising session to evaluate program fit and provide appropriate support.",
+      "priority": "medium",
+      "date": "2025-09-13",
+      "isRead": false
+    },
+    {
+      "id": 5,
+      "studentId": "221-50-108",
+      "studentName": "Md. Arnab Hossion Khan Miad",
+      "shortMessage": "ID: 221-50-108, Name: Md. Arnab Hossion Khan Miad. AI thought that the,,,,",
+      "fullMessage": "ID: 221-50-108, Name: Md. Arnab Hossion Khan Miad. AI thought that the student demonstrates strong aptitude and improvement in programming-related courses, with a 15% grade increase compared to last semester. Recommended action: Encourage specialization in CS fields and recommend advanced programming courses or projects.",
+      "priority": "low",
+      "date": "2025-09-13",
+      "isRead": false
+    }
+  ]
+}
