@@ -11,7 +11,7 @@ import passwordRequirementsData from "../data/possibleSequences.json";
 
 // Country code data
 const countryCodes = [
-  { code: '+880', flag: '🇧🇩' },
+  { code: '+88', flag: '🇧🇩' },
   // { code: '+1', flag: '🇺🇸' },
   // { code: '+44', flag: '🇬🇧' },
   // { code: '+91', flag: '🇮🇳' },
@@ -33,7 +33,7 @@ const Register = () => {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [countryCode, setCountryCode] = useState("+880");
+  const [countryCode, setCountryCode] = useState("+88");
   const [isCountryCodeOpen, setIsCountryCodeOpen] = useState(false);
 
   // Form validation errors
@@ -149,8 +149,8 @@ const Register = () => {
         return;
       }
 
-      // Check file size (5MB = 5 * 1024 * 1024 bytes)
-      if (file.size > 1 * 1024 * 1024) {
+      // Check file size (bytes)
+      if (file.size > 5 * 1024 * 1024) {
         setImageError("File size must be less than 5MB");
         setImageFile(null);
         toast("File size exceeds 5MB. Please choose a smaller file.",

@@ -5,7 +5,7 @@ import { useState, useEffect } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion } from "framer-motion";
-import { FaSave, FaTrash } from "react-icons/fa";
+import { FaSave, FaTrash, FaUpload, FaFile } from "react-icons/fa";
 import { FiUser, FiAlertTriangle } from "react-icons/fi";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
@@ -133,6 +133,8 @@ const EditThought = () => {
     const [error, setError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [originalContent, setOriginalContent] = useState("");
+    const [uploadedFile, setUploadedFile] = useState(null);
+    const [originalFile, setOriginalFile] = useState(null);
 
     // Form validation schema
     const schema = yup.object().shape({
@@ -141,6 +143,10 @@ const EditThought = () => {
             .required('Post content is required')
             .min(10, 'Minimum 10 characters')
             .max(2000, 'Maximum 2000 characters'),
+        file_name: yup.string().nullable(),
+        file_data: yup.string().nullable(),
+        file_size: yup.number().nullable(),
+        file_type: yup.string().nullable()
     });
 
     const { register, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm({
@@ -165,8 +171,79 @@ const EditThought = () => {
         if (thought) {
             setValue('content', thought.content || "");
             setOriginalContent(thought.content || "");
+
+            // Set file data if exists
+            if (thought.file_name && thought.file_data) {
+                setOriginalFile({
+                    name: thought.file_name,
+                    type: thought.file_type,
+                    size: thought.file_size,
+                    data: thought.file_data
+                });
+                setUploadedFile({
+                    name: thought.file_name,
+                    type: thought.file_type,
+                    size: thought.file_size
+                });
+                setValue('file_name', thought.file_name);
+                setValue('file_type', thought.file_type);
+                setValue('file_size', thought.file_size);
+                setValue('file_data', thought.file_data);
+            }
         }
     }, [thought, setValue]);
+
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Check file size (5MB limit)
+        if (file.size > 5 * 1024 * 1024) {
+            showAlert.error("Error", "File size exceeds 5MB limit");
+            return;
+        }
+
+        // Check file type
+        const allowedTypes = [
+            'application/pdf',
+            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'image/jpeg',
+            'image/png'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            showAlert.error("Error", "Invalid file type. Allowed: PDF, DOC, DOCX, JPEG, PNG");
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const base64 = event.target.result.split(',')[1];
+            setUploadedFile({
+                name: file.name,
+                type: file.type,
+                size: file.size,
+                data: base64
+            });
+
+            // Set form values
+            setValue('file_name', file.name);
+            setValue('file_type', file.type);
+            setValue('file_size', file.size);
+            setValue('file_data', base64);
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const removeFile = () => {
+        setUploadedFile(null);
+        
+        setValue('file_name', '');
+        setValue('file_type', '');
+        setValue('file_size', 0);
+        setValue('file_data', '');
+    };
 
     // Check if user is authorized to edit this thought
     const isAuthorized = thought && user &&
@@ -176,7 +253,11 @@ const EditThought = () => {
     const updateThoughtMutation = useMutation({
         mutationFn: async (data) => {
             const response = await axiosSecure.put(`/thoughts/${id}`, {
-                content: data.content.trim()
+                content: data.content.trim(),
+                file_name: data.file_name,
+                file_data: data.file_data,
+                file_size: data.file_size,
+                file_type: data.file_type
             });
             return response.data;
         },
@@ -218,7 +299,38 @@ const EditThought = () => {
     // Handle form submission
     const onSubmit = async (data) => {
         // Check if content has actually changed
-        if (data.content.trim() === originalContent.trim()) {
+        const contentChanged = data.content.trim() !== originalContent.trim();
+
+        // Improved file change detection
+        let fileChanged = false;
+
+        // Case 1: Both files exist - compare their properties
+        if (originalFile && uploadedFile) {
+            fileChanged = (
+                originalFile.name !== uploadedFile.name ||
+                originalFile.type !== uploadedFile.type ||
+                originalFile.size !== uploadedFile.size
+            );
+        }
+        // Case 2: Original file existed but was removed (user clicked remove)
+        else if (originalFile && !uploadedFile) {
+            fileChanged = true;
+        }
+        // Case 3: No original file but new file was uploaded
+        else if (!originalFile && uploadedFile) {
+            fileChanged = true;
+        }
+        // Case 4: Both files are null/undefined (no change)
+        else {
+            fileChanged = false;
+        }
+
+        // console.log("Content changed:", contentChanged);
+        // console.log("File changed:", fileChanged);
+        // console.log("Original file:", originalFile);
+        // console.log("Uploaded file:", uploadedFile);
+
+        if (!contentChanged && !fileChanged) {
             showAlert.info("No Changes", "You haven't made any changes to your thought.");
             return;
         }
@@ -239,6 +351,7 @@ const EditThought = () => {
     // Handle cancel
     const onCancel = () => {
         reset();
+        setUploadedFile(originalFile);
         toast.success("Changes discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
@@ -456,7 +569,7 @@ const EditThought = () => {
                                         <div className="relative">
                                             <textarea
                                                 {...register("content")}
-                                                rows="10"
+                                                rows="5"
                                                 className="block w-full pl-3 pr-3 py-3 text-sm lg:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Share your thoughts, ideas, or experiences..."
                                             ></textarea>
@@ -467,6 +580,52 @@ const EditThought = () => {
                                                     </svg>
                                                     {errors.content.message}
                                                 </p>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* File Upload */}
+                                    <div>
+                                        <label className="block font-medium mb-2">
+                                            Attach File (Optional)
+                                        </label>
+                                        <div className="relative">
+                                            {!uploadedFile ? (
+                                                <div className="flex items-center justify-center w-full">
+                                                    <label htmlFor="file-upload" className="flex flex-col items-center justify-center w-full border-2 border-dashed border-gray-400 rounded-lg cursor-pointer hover:bg-teal-50 hover:border-teal-500">
+                                                        <div className="flex flex-col items-center justify-center p-3">
+                                                            <FaUpload className="w-6 h-6 mb-3" />
+                                                            <p className="mb-2 text-sm"><span className="font-semibold">Click to upload</span> or drag and drop</p>
+                                                            <p className="text-xs">PDF, DOC, DOCX, JPEG, PNG <strong>(MAX. 5MB)</strong></p>
+                                                        </div>
+                                                        <input
+                                                            id="file-upload"
+                                                            type="file"
+                                                            className="hidden"
+                                                            onChange={handleFileUpload}
+                                                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                                        />
+                                                    </label>
+                                                </div>
+                                            ) : (
+                                                <div className="flex items-center justify-between px-3 py-2 bg-teal-50 rounded-lg border border-teal-400">
+                                                    <div className="flex items-center">
+                                                        <FaFile className="w-5 h-5 text-teal-700 mr-3" />
+                                                        <div>
+                                                            <p className="text-sm text-teal-800 font-medium truncate max-w-xs">{uploadedFile.name}</p>
+                                                            <p className="text-xs">
+                                                                {Math.round(uploadedFile.size / 1024)} KB • {uploadedFile.type.split('/')[1].toUpperCase()}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={removeFile}
+                                                        className="text-red-500 hover:text-red-700 transition-colors duration-300"
+                                                    >
+                                                        <FaTrash className="w-4 h-4" />
+                                                    </button>
+                                                </div>
                                             )}
                                         </div>
                                     </div>
@@ -561,7 +720,14 @@ const EditThought = () => {
                                 )}
                             </div>
 
-                            {!formData.content && (
+                            {uploadedFile && (
+                                <div className="flex items-center my-4 rounded-lg">
+                                    <FaFile className="w-4 h-4 text-teal-700 mr-2" />
+                                    <span className="text-sm font-medium text-teal-800">{uploadedFile.name}</span>
+                                </div>
+                            )}
+
+                            {!formData.content && !uploadedFile && (
                                 <motion.div
                                     initial={{ opacity: 0, y: 20 }}
                                     animate={{ opacity: 1, y: 0 }}

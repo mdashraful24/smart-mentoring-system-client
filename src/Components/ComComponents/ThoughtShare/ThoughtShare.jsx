@@ -6,6 +6,7 @@ import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaEdit, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
+import { MdOutlineFileDownload } from "react-icons/md";
 import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
@@ -116,6 +117,7 @@ const ThoughtShare = () => {
     const [showReactionDetails, setShowReactionDetails] = useState({});
     const [expandedComments, setExpandedComments] = useState({});
     const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false);
+    const [hasUserPosts, setHasUserPosts] = useState(false);
 
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
@@ -152,6 +154,18 @@ const ThoughtShare = () => {
         refetchOnMount: true,
         refetchOnWindowFocus: true,
     });
+
+    // Check if user has any posts
+    useEffect(() => {
+        if (thoughts.length > 0 && user) {
+            const userHasPosts = thoughts.some(thought =>
+                thought.author_id === user.user_id || thought.author_email === user.email
+            );
+            setHasUserPosts(userHasPosts);
+        } else {
+            setHasUserPosts(false);
+        }
+    }, [thoughts, user]);
 
     // Filter thoughts to show only user's posts if filter is enabled
     const filteredThoughts = showOnlyMyPosts
@@ -443,6 +457,40 @@ const ThoughtShare = () => {
         setShowReactionPicker(prev => ({ ...prev, [thoughtId]: false }));
     };
 
+    // Add this function inside the ThoughtShare component, before the return statement
+    const handleFileDownload = async (thought) => {
+        if (!thought.file_data || !thought.file_name) {
+            showAlert.error("Error", "File not available for download");
+            return;
+        }
+
+        try {
+            // Create a blob from base64 data
+            const byteCharacters = atob(thought.file_data);
+            const byteNumbers = new Array(byteCharacters.length);
+            for (let i = 0; i < byteCharacters.length; i++) {
+                byteNumbers[i] = byteCharacters.charCodeAt(i);
+            }
+            const byteArray = new Uint8Array(byteNumbers);
+            const blob = new Blob([byteArray], { type: thought.file_type });
+
+            // Create download link
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = thought.file_name;
+            document.body.appendChild(link);
+            link.click();
+
+            // Clean up
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error("Error downloading file:", error);
+            showAlert.error("Error", "Failed to download file");
+        }
+    };
+
     // Confirm delete
     const confirmDelete = (thoughtId) => {
         Swal.fire({
@@ -565,16 +613,18 @@ const ThoughtShare = () => {
                             <span className="hidden md:block">{isManualRefreshing ? 'Refreshing...' : 'Refresh'}</span>
                         </button>
 
-                        <button
-                            onClick={toggleShowOnlyMyPosts}
-                            className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
-                                ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
-                                : 'bg-gray-300 hover:bg-gray-200'
-                                }`}
-                        >
-                            <ShieldCheck className="w-4 h-4" />
-                            <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
-                        </button>
+                        {hasUserPosts && (
+                            <button
+                                onClick={toggleShowOnlyMyPosts}
+                                className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
+                                    ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
+                                    : 'bg-gray-300 hover:bg-gray-200'
+                                    }`}
+                            >
+                                <ShieldCheck className="w-4 h-4" />
+                                <span className="hidden md:block">{showOnlyMyPosts ? 'Showing Posts' : 'My Posts'}</span>
+                            </button>
+                        )}
 
                         <Link
                             to="/thought-share/post-thought"
@@ -751,8 +801,26 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2">
-                                                {thought.content}
+                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2 space-y-3">
+                                                <div>
+                                                    {thought.content}
+                                                </div>
+
+                                                {/* File Attachment - Add this section */}
+                                                <div className="flex justify-end">
+                                                    {thought.file_name && thought.file_data && (
+                                                        <button
+                                                            onClick={() => handleFileDownload(thought)}
+                                                            className="p-2 bg-gradient-to-b from-teal-700 to-gray-800 text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center"
+                                                            title="Download file"
+                                                        >
+                                                            <MdOutlineFileDownload className="w-4 h-4" />
+                                                            <span>
+                                                                {Math.round(thought.file_size / 1024)} kb
+                                                            </span>
+                                                        </button>
+                                                    )}
+                                                </div>
                                             </div>
 
                                             {/* Reactions and Comments Count */}
