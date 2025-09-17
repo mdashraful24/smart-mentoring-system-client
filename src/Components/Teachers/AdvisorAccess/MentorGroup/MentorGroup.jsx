@@ -6,7 +6,8 @@ import MessageSkeleton from '../../../ComComponents/OpenDiscussion/MessageSkelet
 import { Helmet } from 'react-helmet-async';
 import { FaUserFriends } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import { IoIosArrowBack, IoIosSend } from 'react-icons/io';
+import { IoIosSend } from 'react-icons/io';
+import { MdKeyboardArrowLeft } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
 
@@ -284,9 +285,9 @@ const MentorGroup = () => {
     // Loading skeleton
     if (groupLoading || !currentGroupId) {
         return (
-            <div className="pt-20 min-h-screen px-3">
+            <div className="pt-3 lg:pt-5 px-3 min-h-screen">
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
-                <div className="flex flex-col h-[calc(89vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+                <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
                     <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
                             <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
@@ -297,7 +298,7 @@ const MentorGroup = () => {
                         </div>
                         <div className="w-8 h-8 bg-gray-300 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8] space-y-4 py-4">
+                    <div className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8]">
                         {[...Array(3)].map((_, i) => (
                             <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                         ))}
@@ -314,35 +315,37 @@ const MentorGroup = () => {
     }
 
     return (
-        <div className='pt-20 min-h-screen px-3'>
+        <div className='pt-3 lg:pt-5 px-3 min-h-screen'>
             <Helmet>
                 <title>Mentor Group | Smart Mentoring System</title>
             </Helmet>
 
-            {sendNotice && (
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="fixed top-24 left-1/2 transform -translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
-                >
-                    {sendNotice}
-                </motion.div>
-            )}
+            <div className='hidden lg:block'>
+                {sendNotice && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="fixed top-8 left-1/2 transform -translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
+                    >
+                        {sendNotice}
+                    </motion.div>
+                )}
+            </div>
 
-            <div className="flex flex-col h-[calc(89vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+            <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
                 {/* Group header */}
                 <motion.div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                     <div className="flex items-center">
                         <div className="relative">
-                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-600 to-blue-800 flex items-center justify-center text-white font-bold">
-                                <FaUserFriends className="text-xl" />
+                            <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
+                                <FaUserFriends className="text-2xl text-teal-700" />
                             </div>
-                            <span className="absolute -bottom-1 -right-1 bg-green-600 rounded-full w-5 h-5 flex items-center justify-center">
+                            {/* <span className="absolute -bottom-1 -right-1 bg-green-600 rounded-full w-5 h-5 flex items-center justify-center">
                                 <span className="text-xs text-white font-bold">
                                     {allUsers.length > 9 ? '9+' : allUsers.length}
                                 </span>
-                            </span>
+                            </span> */}
                         </div>
                         <div className="ml-3">
                             <h3 className="font-semibold">
@@ -354,16 +357,17 @@ const MentorGroup = () => {
                                 }
                             </h3>
                             <p className="text-xs">
-                                {allUsers.length} members • {user?.role === 'teacher' ? 'Your Mentoring Group' : 'Your Mentor Group'}
+                                {user?.role === 'teacher' && (<span> {allUsers.length} members • </span>)}
+                                {user?.role === 'teacher' ? 'Your Mentoring Group' : 'Your Mentor Group'}
                             </p>
                         </div>
                     </div>
 
                     <button
                         onClick={() => window.history.back()}
-                        className="p-1 rounded-full hover:bg-teal-800 transition-colors"
+                        className="p-0.5 rounded-full hover:bg-teal-800 transition-colors"
                     >
-                        <IoIosArrowBack className="w-6 h-6" />
+                        <MdKeyboardArrowLeft className="text-3xl" />
                     </button>
                 </motion.div>
 
@@ -377,7 +381,7 @@ const MentorGroup = () => {
                 >
                     {messagesLoading && allMessages.length === 0 ? (
                         <div className="space-y-4">
-                            {[...Array(5)].map((_, i) => (
+                            {[...Array(3)].map((_, i) => (
                                 <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                             ))}
                         </div>
@@ -391,9 +395,9 @@ const MentorGroup = () => {
                                                 key={item.key}
                                                 initial={{ y: 20, opacity: 0 }}
                                                 animate={{ y: 0, opacity: 1 }}
-                                                className="flex justify-center my-4"
+                                                className="flex justify-center my-5"
                                             >
-                                                <div className="bg-gray-300 text-xs font-medium px-3 py-1 rounded-full shadow-sm">
+                                                <div className="bg-green-200 text-xs font-semibold px-3 py-1 rounded-full customized-shadow">
                                                     {item.date}
                                                 </div>
                                             </motion.div>
@@ -409,36 +413,41 @@ const MentorGroup = () => {
                                                 initial={{ y: 20, opacity: 0 }}
                                                 animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
                                                 transition={{ delay: 0.05 }}
-                                                className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
+                                                className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
                                             >
+                                                {/* Show avatar for incoming messages on the left */}
+                                                {!isCurrentUser && (
+                                                    <img
+                                                        src={message.sender_image || getImageSrc(message)}
+                                                        alt={message.sender_name}
+                                                        className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
+                                                        onError={(e) => {
+                                                            e.target.src = getImageSrc(message);
+                                                        }}
+                                                    />
+                                                )}
+
                                                 <motion.div
-                                                    className={`max-w-xs md:max-w-md lg:max-w-lg p-2 rounded-xl relative shadow-sm ${isCurrentUser
-                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-200 rounded-br-none'
+                                                    className={`max-w-xs md:max-w-md lg:max-w-lg p-2 rounded-lg relative shadow-sm ${isCurrentUser
+                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-300 rounded-br-none'
                                                         : isOptimistic ? 'bg-gray-100 rounded-bl-none border border-gray-200' : 'bg-white rounded-bl-none border border-gray-200'
                                                         } ${message.failed ? 'border border-red-300' : ''}`}
-                                                    style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.15)' }}
+                                                    style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.25)' }}
                                                 >
+                                                    {/* Show sender name for incoming messages inside the bubble */}
                                                     {!isCurrentUser && (
-                                                        <div className="flex items-center gap-2 mb-1">
-                                                            <img
-                                                                src={message.sender_image || getImageSrc(message)}
-                                                                alt={message.sender_name}
-                                                                className="w-6 h-6 rounded-full object-cover"
-                                                                onError={(e) => {
-                                                                    e.target.src = getImageSrc(message);
-                                                                }}
-                                                            />
-                                                            <span className="font-medium text-xs text-gray-600">
-                                                                {message.sender_name}
-                                                            </span>
-                                                        </div>
+                                                        <span className="font-medium text-xs text-teal-700 block">
+                                                            {message.sender_name}
+                                                        </span>
                                                     )}
+
                                                     <p className="text-sm whitespace-pre-wrap break-words">
-                                                        {message.message_content}
+                                                        <span className='font-medium'>{message.message_content}</span>
                                                         {message.failed && (
                                                             <span className="text-red-500 text-xs ml-1"> (failed)</span>
                                                         )}
                                                     </p>
+
                                                     <div className="flex justify-end items-center mt-1">
                                                         <p className="text-[11px] font-medium">
                                                             {format(new Date(message.created_at), 'h:mm a')}
@@ -446,6 +455,18 @@ const MentorGroup = () => {
                                                         </p>
                                                     </div>
                                                 </motion.div>
+
+                                                {/* Show avatar for current user on the right */}
+                                                {/* {isCurrentUser && (
+                                                        <img
+                                                            src={message.sender_image || getImageSrc(message)}
+                                                            alt={message.sender_name}
+                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                            onError={(e) => {
+                                                                e.target.src = getImageSrc(message);
+                                                            }}
+                                                        />
+                                                    )} */}
                                             </motion.div>
                                         );
                                     }
@@ -458,10 +479,10 @@ const MentorGroup = () => {
                             animate={{ opacity: 1 }}
                             className="flex flex-col items-center justify-center h-full text-center p-6"
                         >
-                            <div className="w-24 h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
+                            <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
                                 <FaUserFriends className="text-4xl text-teal-600" />
                             </div>
-                            <h3 className="text-xl font-medium mb-2 text-gray-800">
+                            <h3 className="text-lg md:text-xl font-medium mb-2">
                                 Welcome to Your Mentor Group
                             </h3>
                             <p className="text-gray-600 max-w-md">

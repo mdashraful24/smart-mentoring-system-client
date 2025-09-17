@@ -1,7 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { useContext, useState, useMemo, useRef } from 'react';
 import { FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
-import { LuMessagesSquare } from "react-icons/lu";
+import { MdMessage } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosPublic from '../../../Hooks/useAxiosPublic';
@@ -9,7 +9,6 @@ import { AuthContext } from '../../../Providers/AuthProviders';
 import NextMeetings from './NextMeetings/NextMeetings';
 import CourseTeacher from './CourseTeacher/CourseTeacher';
 import ProctorOffice from './ProctorOffice/ProctorOffice';
-import MentorGroup from './MentorGroup/MentorGroup';
 import SummaryDropdown from './SummaryDropdown';
 import aiRecommendationsData from '../../../data/ai-recommendations.json';
 import { X } from 'react-feather';
@@ -256,7 +255,7 @@ const AdvisorAccess = () => {
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
-                                <LuMessagesSquare className="mr-2" />
+                                        <MdMessage className="mr-2" />
                                 <span>Mentor Group</span>
                             </button>
 

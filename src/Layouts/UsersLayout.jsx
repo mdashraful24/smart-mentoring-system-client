@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 // import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt } from "react-icons/fa";
+import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 import useHiddenFeatures from "../Hooks/useHiddenFeatures";
@@ -111,7 +111,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                         }`
                                     }
                                 >
-                                    <FaUsers /> All Groups
+                                    <FaUserFriends /> All Groups
                                 </NavLink>
                             </li>
                         </>

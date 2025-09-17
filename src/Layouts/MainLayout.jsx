@@ -5,13 +5,15 @@ import ScrollToTop from "../Shared/ScrollToTop/ScrollToTop";
 
 const MainLayout = () => {
   const location = useLocation();
-  const noHeaderFooter = location.pathname.includes('login') || location.pathname.includes('register') || location.pathname.includes('open-discussion') || location.pathname.includes('reset-password');
+  const noHeaderFooter = location.pathname.includes('login') || location.pathname.includes('register') || location.pathname.includes('open-discussion') || location.pathname.includes('reset-password') || location.pathname.includes('allGroups' || 'advisorAccess/allGroups');
+
+  const noHeaderNavbar = location.pathname.includes('allGroups' || 'advisorAccess/allGroups');
 
   return (
     <>
       <ScrollToTop />
       <header>
-        <Navbar />
+        {noHeaderNavbar || <Navbar />}
       </header>
       <Outlet />
       <footer>

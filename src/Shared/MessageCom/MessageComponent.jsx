@@ -320,9 +320,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 {onClose && (
                     <button
                         onClick={onClose}
-                        className="text-white p-1 rounded-full hover:bg-[#075E54]"
+                        className="text-white rounded-full hover:bg-[#075E54]"
                     >
-                        <MdKeyboardArrowLeft className="text-2xl" />
+                        <MdKeyboardArrowLeft className="text-3xl" />
                     </button>
                 )}
             </div>
@@ -332,21 +332,34 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 {isLoading ? (
                     <div className="space-y-3">
                         {/* Date Separator Skeleton */}
-                        <div className="flex justify-center py-4">
+                        <div className="flex justify-center pt-4">
                             <div className="px-4 py-1 rounded-full bg-gray-300 animate-pulse w-24 h-5"></div>
                         </div>
-                        {[...Array(6)].map((_, i) => (
+                        {[...Array(5)].map((_, i) => (
                             <div
                                 key={i}
                                 className={`flex flex-col ${i % 2 === 0 ? "items-start" : "items-end"}`}
                             >
-                                <div
-                                    className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-200" : "bg-gray-200"} animate-pulse w-40 h-12`}
-                                ></div>
+                                <div className="flex justify-start">
+                                    <div className="max-w-xs lg:max-w-md p-2 rounded-lg bg-gray-200">
+                                        <div className="flex justify-between items-center mb-1">
+                                            <div className="h-4 w-36 rounded bg-gray-300 mr-2"></div>
+                                            <div className="h-4 w-24 bg-gray-300 rounded"></div>
+                                        </div>
+                                        <div className="h-10 w-64 bg-gray-300 rounded mb-1"></div>
+                                        <div className="flex justify-end">
+                                            <div className="h-3 w-16 bg-gray-300 rounded"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* <div
+                                    className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-300" : "bg-gray-300"} animate-pulse w-40 h-12`}
+                                ></div> */}
                                 {/* Date/Time Skeleton */}
-                                <div
+                                {/* <div
                                     className={`mt-1 h-3 w-16 rounded-full bg-gray-300 animate-pulse ${i % 2 === 0 ? "ml-0" : "mr-0"}`}
-                                ></div>
+                                ></div> */}
                             </div>
                         ))}
                     </div>
@@ -404,8 +417,8 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         // style={{
                                         //     boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
                                         // }}
-                                        className={`relative rounded-xl p-2 border ${message.sender_email === user.email
-                                            ? 'bg-gray-200 rounded-tr-none' // bg-[#DCF8C6]
+                                        className={`relative rounded-xl p-2 ${message.sender_email === user.email
+                                            ? 'bg-gray-300 rounded-tr-none' // bg-[#DCF8C6]
                                             : 'bg-white rounded-tl-none'
                                             }`}
                                         style={{
@@ -415,16 +428,16 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         {/* Message source indicator */}
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             {!isCurrentUser && (
-                                                <span className="font-medium text-xs text-gray-600">
+                                                <span className="font-medium text-xs text-gray-700">
                                                     {message.sender_name || receiverInfo?.first_name || "Sender"}
                                                 </span>
                                             )}
                                             {isCurrentUser && (
-                                                <span className="font-medium text-xs text-gray-600">
+                                                <span className="font-medium text-xs text-gray-700">
                                                     You
                                                 </span>
                                             )}
-                                            <span className={`text-xs px-2 py-0.5 rounded-full ${isFromCounseling ? 'bg-blue-200 text-blue-800' : 'bg-green-200 text-green-800'}`}>
+                                            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${isFromCounseling ? 'bg-blue-200 text-blue-700' : 'bg-green-200 text-green-800'}`}>
                                                 {isFromCounseling ? 'Counseling' : 'Open Discussion'}
                                             </span>
                                         </div>

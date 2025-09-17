@@ -757,7 +757,7 @@ const ThoughtShare = () => {
                                                     <img
                                                         src={authorImageUrl || `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`}
                                                         alt={thought.author_name}
-                                                        className="w-12 h-12 rounded-full object-cover border-2 border-white shadow-sm"
+                                                        className="w-12 h-12 rounded-full object-cover border-2 border-gray-300 customized-shadow"
                                                         loading="lazy"
                                                         onError={(e) => {
                                                             e.target.src = `https://ui-avatars.com/api/?name=${thought.author_name}&background=0D8ABC&color=fff`;
@@ -811,7 +811,7 @@ const ThoughtShare = () => {
                                                     {thought.file_name && thought.file_data && (
                                                         <button
                                                             onClick={() => handleFileDownload(thought)}
-                                                            className="p-2 bg-gradient-to-b from-teal-700 to-gray-800 text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-1"
+                                                            className="px-2 py-1.5 bg-gradient-to-l hover:bg-gradient-to-r from-teal-800 to-teal-950 text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center gap-1"
                                                             title="Download file"
                                                         >
                                                             <MdOutlineFileDownload className="w-4 h-4" />
@@ -1112,7 +1112,7 @@ const ThoughtShare = () => {
                                                                         <img
                                                                             src={commentImageUrl || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
                                                                             alt={comment.user_name}
-                                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
                                                                             loading="lazy"
                                                                             onError={(e) => {
                                                                                 e.target.src = `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`;
