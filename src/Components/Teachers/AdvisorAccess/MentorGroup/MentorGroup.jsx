@@ -22,6 +22,8 @@ const MentorGroup = () => {
     const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [currentGroupId, setCurrentGroupId] = useState(null);
+    const [optimisticMessages, setOptimisticMessages] = useState([]);
+    const [sendNotice, setSendNotice] = useState(null);
 
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
@@ -95,7 +97,6 @@ const MentorGroup = () => {
         queryFn: async () => {
             if (!user) return null;
 
-            // Determine which mentor ID to use
             const mentorId = user.role === 'teacher' ? user.user_id : user.mentor_id;
 
             if (!mentorId) {
@@ -116,7 +117,7 @@ const MentorGroup = () => {
         enabled: !!user
     });
 
-    // Fetch group members (mentors and their students)
+    // Fetch group members
     const { data: allUsers = [], isLoading: usersLoading } = useQuery({
         queryKey: ['mentor-group-members', user?.user_id, currentGroupId],
         queryFn: async () => {
@@ -126,18 +127,13 @@ const MentorGroup = () => {
                 let users = [];
 
                 if (user.role === 'teacher') {
-                    // If current user is a mentor, fetch their students
                     const res = await axiosSecure.get(`/mentor-student/${user.user_id}`);
                     users = res.data;
-
-                    // Add the mentor themselves to the list
                     users.push(user);
                 } else if (user.role === 'student' && user.mentor_id) {
-                    // If current user is a student, fetch students with the same mentor
                     const res = await axiosSecure.get(`/mentor-student/${user.mentor_id}`);
                     users = res.data;
 
-                    // Fetch the mentor details
                     try {
                         const mentorRes = await axiosSecure.get(`/users/${user.mentor_id}`);
                         if (mentorRes.data) {
@@ -157,7 +153,7 @@ const MentorGroup = () => {
         enabled: !!user && !!currentGroupId
     });
 
-    // Fetch group messages for the specific group
+    // Fetch group messages
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
         queryKey: ['mentor-group-messages', currentGroupId],
         queryFn: async () => {
@@ -165,6 +161,15 @@ const MentorGroup = () => {
 
             try {
                 const res = await axiosSecure.get(`/mentor-group-messages/${currentGroupId}`);
+
+                // Merge server messages with existing optimistic messages
+                setOptimisticMessages(prev =>
+                    prev.map(optMsg => {
+                        const realMsg = res.data.find(msg => msg.id === optMsg.id);
+                        return realMsg ? { ...realMsg, isOptimistic: false, sending: false } : optMsg;
+                    })
+                );
+
                 return res.data;
             } catch (error) {
                 console.error("Error fetching group messages:", error);
@@ -175,12 +180,32 @@ const MentorGroup = () => {
         enabled: !!currentGroupId
     });
 
-    // Send message to the specific group
+    // Send message
     const sendMessage = async (e) => {
         e?.preventDefault();
         if (!newMessage.trim() || !user || isSending || !currentGroupId) return;
 
         setIsSending(true);
+        setSendNotice("Sending message...");
+
+        const tempId = Date.now();
+        const optimisticMessage = {
+            id: tempId,
+            sender_id: user.user_id,
+            sender_email: user.email,
+            sender_role: user.role,
+            sender_image: getImageSrc(user),
+            sender_name: `${user.first_name} ${user.last_name}`,
+            message_content: newMessage.trim(),
+            group_id: currentGroupId,
+            created_at: new Date().toISOString(),
+            isOptimistic: true,
+            sending: true
+        };
+
+        setOptimisticMessages(prev => [...prev, optimisticMessage]);
+        setNewMessage('');
+        setIsAutoScrollEnabled(true);
 
         try {
             const messageData = {
@@ -189,30 +214,59 @@ const MentorGroup = () => {
                 sender_role: user.role,
                 sender_image: getImageSrc(user),
                 sender_name: `${user.first_name} ${user.last_name}`,
-                message_content: newMessage.trim(),
+                message_content: optimisticMessage.message_content,
                 group_id: currentGroupId
             };
 
-            await axiosSecure.post('/mentor-group-messages', messageData);
-            setNewMessage('');
-            setIsAutoScrollEnabled(true);
+            const res = await axiosSecure.post('/mentor-group-messages', messageData);
+
+            // Replace optimistic message with real message
+            setOptimisticMessages(prev =>
+                prev.map(msg =>
+                    msg.id === tempId
+                        ? { ...res.data, isOptimistic: false, sending: false }
+                        : msg
+                )
+            );
+
+            setSendNotice("Message sent!");
+            setTimeout(() => setSendNotice(null), 1200);
+
             queryClient.invalidateQueries(['mentor-group-messages', currentGroupId]);
         } catch (error) {
             console.error("Error sending message:", error);
             toast.error('Failed to send message');
+
+            setOptimisticMessages(prev =>
+                prev.map(msg =>
+                    msg.id === tempId
+                        ? { ...msg, failed: true, sending: false }
+                        : msg
+                )
+            );
+
+            setSendNotice("Failed to send message");
+            setTimeout(() => setSendNotice(null), 2000);
         } finally {
             setIsSending(false);
         }
     };
 
-    // Auto-scroll to bottom when new messages arrive
+    // Combine real and optimistic messages without duplicates
+    const allMessages = [
+        ...messages.map(msg => ({ ...msg, isOptimistic: false })),
+        ...optimisticMessages.filter(optMsg => !messages.some(msg => msg.id === optMsg.id))
+    ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    const groupedMessages = groupMessagesByDate(allMessages);
+
+    // Auto-scroll
     useEffect(() => {
-        if (isAutoScrollEnabled && messagesContainerRef.current && messages.length > 0) {
+        if (isAutoScrollEnabled && messagesContainerRef.current && allMessages.length > 0) {
             messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
         }
-    }, [messages, isAutoScrollEnabled]);
+    }, [allMessages, isAutoScrollEnabled]);
 
-    // Handle scroll events
     const handleScroll = () => {
         if (messagesContainerRef.current) {
             const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
@@ -227,12 +281,34 @@ const MentorGroup = () => {
         }
     };
 
-    const groupedMessages = groupMessagesByDate(messages);
-
-    if (groupLoading) {
+    // Loading skeleton
+    if (groupLoading || !currentGroupId) {
         return (
-            <div className="pt-20 min-h-screen flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-500"></div>
+            <div className="pt-20 min-h-screen px-3">
+                <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+                <div className="flex flex-col h-[calc(89vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+                    <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+                        <div className="flex items-center">
+                            <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                            <div className="ml-3">
+                                <div className="h-4 w-40 bg-gray-300 rounded animate-pulse mb-2"></div>
+                                <div className="h-3 w-32 bg-gray-400 rounded animate-pulse"></div>
+                            </div>
+                        </div>
+                        <div className="w-8 h-8 bg-gray-300 rounded-full animate-pulse"></div>
+                    </div>
+                    <div className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8] space-y-4 py-4">
+                        {[...Array(3)].map((_, i) => (
+                            <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
+                        ))}
+                    </div>
+                    <div className="p-3 border-t border-gray-300 shadow-md">
+                        <div className="flex items-center gap-2">
+                            <div className="flex-1 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                            <div className="w-12 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
             </div>
         );
     }
@@ -243,13 +319,20 @@ const MentorGroup = () => {
                 <title>Mentor Group | Smart Mentoring System</title>
             </Helmet>
 
+            {sendNotice && (
+                <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="fixed top-24 left-1/2 transform -translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
+                >
+                    {sendNotice}
+                </motion.div>
+            )}
+
             <div className="flex flex-col h-[calc(89vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
                 {/* Group header */}
-                <motion.div
-                    initial={{ y: -20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm"
-                >
+                <motion.div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                     <div className="flex items-center">
                         <div className="relative">
                             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-teal-600 to-blue-800 flex items-center justify-center text-white font-bold">
@@ -292,7 +375,7 @@ const MentorGroup = () => {
                     animate={{ opacity: 1 }}
                     className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8]"
                 >
-                    {messagesLoading ? (
+                    {messagesLoading && allMessages.length === 0 ? (
                         <div className="space-y-4">
                             {[...Array(5)].map((_, i) => (
                                 <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
@@ -318,25 +401,23 @@ const MentorGroup = () => {
                                     } else {
                                         const message = item;
                                         const isCurrentUser = message.sender_email === user.email;
+                                        const isOptimistic = message.isOptimistic;
 
                                         return (
                                             <motion.div
-                                                key={message.key}
+                                                key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
                                                 initial={{ y: 20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: 1 }}
+                                                animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
                                                 transition={{ delay: 0.05 }}
                                                 className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                                             >
                                                 <motion.div
-                                                    className={`max-w-xs md:max-w-md p-2 rounded-xl relative shadow-sm ${isCurrentUser
-                                                        ? 'bg-gray-200 rounded-br-none'
-                                                        : 'bg-white rounded-bl-none border border-gray-200'
-                                                        }`}
-                                                    style={{
-                                                        boxShadow: '0 1px 1px rgba(0,0,0,0.15)'
-                                                    }}
+                                                    className={`max-w-xs md:max-w-md lg:max-w-lg p-2 rounded-xl relative shadow-sm ${isCurrentUser
+                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-200 rounded-br-none'
+                                                        : isOptimistic ? 'bg-gray-100 rounded-bl-none border border-gray-200' : 'bg-white rounded-bl-none border border-gray-200'
+                                                        } ${message.failed ? 'border border-red-300' : ''}`}
+                                                    style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.15)' }}
                                                 >
-                                                    {/* Sender info for others' messages */}
                                                     {!isCurrentUser && (
                                                         <div className="flex items-center gap-2 mb-1">
                                                             <img
@@ -352,16 +433,16 @@ const MentorGroup = () => {
                                                             </span>
                                                         </div>
                                                     )}
-
-                                                    {/* Message content */}
                                                     <p className="text-sm whitespace-pre-wrap break-words">
                                                         {message.message_content}
+                                                        {message.failed && (
+                                                            <span className="text-red-500 text-xs ml-1"> (failed)</span>
+                                                        )}
                                                     </p>
-
-                                                    {/* Message timestamp */}
-                                                    <div className={`flex justify-end items-center mt-1 ${isCurrentUser ? '' : ''}`}>
+                                                    <div className="flex justify-end items-center mt-1">
                                                         <p className="text-[11px] font-medium">
                                                             {format(new Date(message.created_at), 'h:mm a')}
+                                                            {message.sending && ' (sending...)'}
                                                         </p>
                                                     </div>
                                                 </motion.div>
@@ -440,5 +521,3 @@ const MentorGroup = () => {
 };
 
 export default MentorGroup;
-
-
