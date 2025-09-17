@@ -801,7 +801,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg mt-2 space-y-3">
+                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-3">
                                                 <div>
                                                     {thought.content}
                                                 </div>
@@ -811,7 +811,7 @@ const ThoughtShare = () => {
                                                     {thought.file_name && thought.file_data && (
                                                         <button
                                                             onClick={() => handleFileDownload(thought)}
-                                                            className="p-2 bg-gradient-to-b from-teal-700 to-gray-800 text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center"
+                                                            className="p-2 bg-gradient-to-b from-teal-700 to-gray-800 text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-1"
                                                             title="Download file"
                                                         >
                                                             <MdOutlineFileDownload className="w-4 h-4" />
@@ -892,13 +892,18 @@ const ThoughtShare = () => {
                                                     )}
                                                 </div>
                                                 {thought.comments_count > 0 && (
+                                                    <div>
+                                                        {thought.comments_count} comments
+                                                    </div>
+                                                )}
+                                                {/* {thought.comments_count > 0 && (
                                                     <button
                                                         onClick={() => toggleCommentsList(thought.id)}
                                                         className="transition-colors"
                                                     >
                                                         {thought.comments_count} comments
                                                     </button>
-                                                )}
+                                                )} */}
                                             </div>
 
                                             {/* Action Buttons */}

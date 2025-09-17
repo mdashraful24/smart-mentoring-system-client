@@ -341,7 +341,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 className={`flex flex-col ${i % 2 === 0 ? "items-start" : "items-end"}`}
                             >
                                 <div
-                                    className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-200" : "bg-[#DCF8C6]"} animate-pulse w-40 h-12`}
+                                    className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-200" : "bg-gray-200"} animate-pulse w-40 h-12`}
                                 ></div>
                                 {/* Date/Time Skeleton */}
                                 <div

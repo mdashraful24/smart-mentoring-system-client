@@ -1,6 +1,7 @@
 import { useState, useContext, useEffect, useRef } from "react";
 import { X, Menu, Bell } from "react-feather";
-import { FaCalendarAlt, FaHandshake, FaComments, FaSignOutAlt } from "react-icons/fa";
+import { FaCalendarAlt, FaHandshake, FaComments } from "react-icons/fa";
+import { FiLogOut } from "react-icons/fi";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
@@ -8,7 +9,6 @@ import useDataFetch from "../../Hooks/useDataFetch";
 import { motion, AnimatePresence } from "framer-motion";
 import toast from "react-hot-toast";
 import avatar from "../../assets/Users/default-avatar.jpg"
-import { MdLogout } from "react-icons/md";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -399,7 +399,7 @@ const Navbar = () => {
               onClick={handleLogout}
               className="flex items-center justify-center gap-2 w-full p-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
             >
-              <MdLogout className="text-lg" /> Logout
+              <FiLogOut /> Logout
             </button>
           </div>
         </motion.div>

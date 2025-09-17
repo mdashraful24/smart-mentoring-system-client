@@ -85,22 +85,36 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
 
                     {/* Show student layout items if user role is "student" */}
                     {user?.role === "student" && (
-                        <li className="relative">
-                            <NavLink
-                                to="/counsellingReports"
-                                onClick={closeMenu}
-                                className={({ isActive }) =>
-                                    `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                }
-                            >
-                                <FaFileAlt /> Counselling Reports
-                                {/* {unreadMessageCount > 0 && (
+                        <>
+                            <li className="relative">
+                                <NavLink
+                                    to="/counsellingReports"
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                    }
+                                >
+                                    <FaFileAlt /> Counselling Reports
+                                    {/* {unreadMessageCount > 0 && (
                                     <span className="absolute -top-0 left-[12.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
                                         {unreadMessageCount}
                                     </span>
                                 )} */}
-                            </NavLink>
-                        </li>
+                                </NavLink>
+                            </li>
+                            <li>
+                                <NavLink
+                                    to={isTeacher ? "/advisorAccess/allGroups" : "/allGroups"}
+                                    onClick={closeMenu}
+                                    className={({ isActive }) =>
+                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
+                                        }`
+                                    }
+                                >
+                                    <FaUsers /> All Groups
+                                </NavLink>
+                            </li>
+                        </>
                     )}
 
                     {/* Show teacher layout items if user role is "teacher" */}
