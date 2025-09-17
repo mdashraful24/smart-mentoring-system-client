@@ -25,6 +25,7 @@ const MentorGroup = () => {
     const [currentGroupId, setCurrentGroupId] = useState(null);
     const [optimisticMessages, setOptimisticMessages] = useState([]);
     const [sendNotice, setSendNotice] = useState(null);
+    const [hasShownNoMentorToast, setHasShownNoMentorToast] = useState(false);
 
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
@@ -100,8 +101,12 @@ const MentorGroup = () => {
 
             const mentorId = user.role === 'teacher' ? user.user_id : user.mentor_id;
 
+            // Check if student has no mentor assigned
             if (!mentorId) {
-                toast.error('No mentor assigned');
+                if (!hasShownNoMentorToast) {
+                    toast.error('No mentor assigned');
+                    setHasShownNoMentorToast(true);
+                }
                 return null;
             }
 
@@ -177,7 +182,7 @@ const MentorGroup = () => {
                 return [];
             }
         },
-        refetchInterval: 3000,
+        refetchInterval: currentGroupId ? 3000 : false,
         enabled: !!currentGroupId
     });
 
@@ -282,8 +287,11 @@ const MentorGroup = () => {
         }
     };
 
+    // Check if user is a student without a mentor
+    const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
+
     // Loading skeleton
-    if (groupLoading || !currentGroupId) {
+    if (groupLoading) {
         return (
             <div className="pt-3 lg:pt-5 px-3 min-h-screen">
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
@@ -308,6 +316,50 @@ const MentorGroup = () => {
                             <div className="flex-1 h-10 bg-gray-200 rounded-full animate-pulse"></div>
                             <div className="w-12 h-10 bg-gray-200 rounded-full animate-pulse"></div>
                         </div>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    // Show no mentor assigned message
+    if (isStudentWithoutMentor) {
+        return (
+            <div className="pt-3 lg:pt-5 px-3 min-h-screen">
+                <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+                <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+                    <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+                        <div className="flex items-center">
+                            <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
+                                <FaUserFriends className="text-2xl text-teal-700" />
+                            </div>
+                            <div className="ml-3">
+                                <h3 className="font-semibold">Mentor Group</h3>
+                                <p className="text-xs">No Mentor Assigned</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={() => window.history.back()}
+                            className="p-0.5 rounded-full hover:bg-teal-800 transition-colors"
+                        >
+                            <MdKeyboardArrowLeft className="text-3xl" />
+                        </button>
+                    </div>
+                    <div className="flex-1 flex items-center justify-center bg-[#f8f8f8] p-6">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-center"
+                        >
+                            <div className="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                                <FaUserFriends className="text-4xl" />
+                            </div>
+                            <h3 className="text-lg md:text-xl font-medium mb-2">No Mentor Assigned</h3>
+                            <p className="text-gray-700 max-w-md">
+                                You don't have a mentor assigned yet. Please contact your administrator
+                                or wait until a mentor is assigned to you to access the mentor group.
+                            </p>
+                        </motion.div>
                     </div>
                 </div>
             </div>
