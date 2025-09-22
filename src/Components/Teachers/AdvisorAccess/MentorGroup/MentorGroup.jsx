@@ -215,7 +215,7 @@ const MentorGroup = () => {
             setShowSkeleton(false);
             setHasDataLoaded(false);
         };
-    }, []); // Empty dependency array = runs only on mount/unmount
+    }, []); // Empty dependency array
 
     // Send message
     const sendMessage = async (e) => {
