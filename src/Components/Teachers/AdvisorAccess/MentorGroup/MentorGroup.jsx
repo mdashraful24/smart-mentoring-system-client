@@ -27,6 +27,10 @@ const MentorGroup = () => {
     const [sendNotice, setSendNotice] = useState(null);
     const [hasShownNoMentorToast, setHasShownNoMentorToast] = useState(false);
 
+    // Skeleton loading state - Always show skeleton first when component opens
+    const [showSkeleton, setShowSkeleton] = useState(true);
+    const [hasDataLoaded, setHasDataLoaded] = useState(false);
+
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
         if (userItem?.image_data && userItem?.image_mimetype) {
@@ -186,6 +190,33 @@ const MentorGroup = () => {
         enabled: !!currentGroupId
     });
 
+    // Effect to control skeleton display - Always show skeleton first, then hide after data loads
+    useEffect(() => {
+        // If data has finished loading for the first time and we haven't marked it as loaded yet
+        if ((!groupLoading && !messagesLoading) && !hasDataLoaded) {
+            // Set a minimum display time for skeleton
+            const timer = setTimeout(() => {
+                setShowSkeleton(false);
+                setHasDataLoaded(true);
+            }, 600);
+
+            return () => clearTimeout(timer);
+        }
+    }, [groupLoading, messagesLoading, hasDataLoaded]);
+
+    // Reset skeleton when component mounts (when user opens it)
+    useEffect(() => {
+        // Always show skeleton when component first opens
+        setShowSkeleton(true);
+        setHasDataLoaded(false);
+
+        // Cleanup when component unmounts
+        return () => {
+            setShowSkeleton(false);
+            setHasDataLoaded(false);
+        };
+    }, []); // Empty dependency array = runs only on mount/unmount
+
     // Send message
     const sendMessage = async (e) => {
         e?.preventDefault();
@@ -290,13 +321,13 @@ const MentorGroup = () => {
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
-    // Loading skeleton
-    if (groupLoading) {
+    // Show skeleton loading first when component opens, regardless of data loading state
+    if (showSkeleton) {
         return (
-            <div className="pt-3 lg:pt-5 px-3 min-h-screen">
+            <div className="md:pt-3 md:px-3">
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
-                <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
-                    <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+                <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow md:rounded-lg overflow-hidden">
+                    <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
                             <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
                             <div className="ml-3">
@@ -306,15 +337,15 @@ const MentorGroup = () => {
                         </div>
                         <div className="w-8 h-8 bg-gray-300 rounded-full animate-pulse"></div>
                     </div>
-                    <div className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8]">
+                    <div className="flex-1 px-3 overflow-y-auto bg-[#f8f8f8]">
                         {[...Array(3)].map((_, i) => (
                             <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                         ))}
                     </div>
-                    <div className="p-3 border-t border-gray-300 shadow-md">
+                    <div className="p-3 border-t border-gray-300 shadow-inner">
                         <div className="flex items-center gap-2">
                             <div className="flex-1 h-10 bg-gray-200 rounded-full animate-pulse"></div>
-                            <div className="w-12 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                            <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
                         </div>
                     </div>
                 </div>
@@ -322,12 +353,12 @@ const MentorGroup = () => {
         );
     }
 
-    // Show no mentor assigned message
+    // Show no mentor assigned message (only after skeleton has been shown)
     if (isStudentWithoutMentor) {
         return (
-            <div className="pt-3 lg:pt-5 px-3 min-h-screen">
+            <div className="pt-3 lg:pt-5 px-3">
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
-                <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+                <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
                     <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
                             <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
@@ -367,11 +398,12 @@ const MentorGroup = () => {
     }
 
     return (
-        <div className='pt-3 lg:pt-5 px-3 min-h-screen'>
+        <div className='md:pt-3 md:px-3'>
             <Helmet>
                 <title>Mentor Group | Smart Mentoring System</title>
             </Helmet>
 
+            {/* Show send popup */}
             <div className='hidden lg:block'>
                 {sendNotice && (
                     <motion.div
@@ -385,9 +417,9 @@ const MentorGroup = () => {
                 )}
             </div>
 
-            <div className="flex flex-col h-[calc(95vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+            <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow md:rounded-lg overflow-hidden">
                 {/* Group header */}
-                <motion.div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+                <motion.div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                     <div className="flex items-center">
                         <div className="relative">
                             <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
@@ -429,9 +461,11 @@ const MentorGroup = () => {
                     onScroll={handleScroll}
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    className="flex-1 px-4 overflow-y-auto bg-[#f8f8f8]"
+                    transition={{ duration: 0.3 }} // Smooth transition after skeleton
+                    className="flex-1 px-3 overflow-y-auto bg-[#f8f8f8]"
                 >
                     {messagesLoading && allMessages.length === 0 ? (
+                        // Show loading state if messages are still loading after skeleton
                         <div className="space-y-4">
                             {[...Array(3)].map((_, i) => (
                                 <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
@@ -480,8 +514,8 @@ const MentorGroup = () => {
                                                 )}
 
                                                 <motion.div
-                                                    className={`max-w-xs md:max-w-md lg:max-w-lg p-2 rounded-lg relative shadow-sm ${isCurrentUser
-                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-300 rounded-br-none'
+                                                    className={`max-w-72 md:max-w-md lg:max-w-lg p-2 rounded-lg relative shadow-sm ${isCurrentUser
+                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-200 rounded-br-none'
                                                         : isOptimistic ? 'bg-gray-100 rounded-bl-none border border-gray-200' : 'bg-white rounded-bl-none border border-gray-200'
                                                         } ${message.failed ? 'border border-red-300' : ''}`}
                                                     style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.25)' }}
@@ -529,6 +563,7 @@ const MentorGroup = () => {
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
+                            transition={{ duration: 0.3 }}
                             className="flex flex-col items-center justify-center h-full text-center p-6"
                         >
                             <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
@@ -552,7 +587,8 @@ const MentorGroup = () => {
                 <motion.div
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    className="p-3 border-t border-gray-300 shadow-md"
+                    transition={{ duration: 0.3 }}
+                    className="p-3 border-t border-gray-300 shadow-inner"
                 >
                     <form onSubmit={sendMessage} className="flex items-center gap-2">
                         <motion.div layout className="flex-1 relative">
