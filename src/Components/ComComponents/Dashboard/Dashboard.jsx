@@ -15,17 +15,9 @@ const Dashboard = () => {
   const { isTeacher, isStudent, isHead, isNotShow } = useHiddenFeatures();
   const [isVisible, setIsVisible] = useState(false);
   const {
-    user,
-    totalStudentsCount,
-    underMentorshipCount,
-    lastMonthCounselledCount,
-    lastMonthGuardianMeetingsCount,
-    lastMonthSentMessagesCount,
-    lastMonthReceivedMessagesCount,
-    lastMonthSentCounselingCount,
-    lastMonthReceivedCounselingCount,
-    lastMonthRequestsCount,
-    lastMonthMentorResponsesCount,
+    user, totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
+    lastMonthSentMessagesCount, lastMonthReceivedMessagesCount, lastMonthSentCounselingCount,
+    lastMonthReceivedCounselingCount, lastMonthRequestsCount, lastMonthMentorResponsesCount,
   } = useDataFetch();
 
   // Prepare stats based on user role
@@ -51,44 +43,44 @@ const Dashboard = () => {
   // Prepare counseling data for chart based on user role
   const counselingData = {
     labels: isTeacher ? [
-      'Counseling Sessions', ' ',
+      'Course Counseling', ' ',
       'Course Advising', ' ',
+      'Request To Mentor', ' ',
+      'Request From Mentor', ' ',
       'Guardian Meetings', ' ',
-      'Counseling Sent', ' ',
-      'Counseling Received', ' ',
+      'Counsel Messages Sent', ' ',
+      'Counsel Messages Received', ' ',
       'Messages Sent', ' ',
       'Messages Received', ' ',
-      'Request To Mentor', ' ',
-      'Request From Mentor',
     ] : [
       'Messages Sent', ' ',
       'Messages Received', ' ',
-      'Counseling Sent', ' ',
-      'Counseling Received',
+      'Counsel Messages Sent', ' ',
+      'Counsel Messages Received',
     ],
     datasets: [
       {
         label: 'Monthly Activities',
         data: isTeacher ? [
-          lastMonthCounselledCount || 0, ' ',
-          lastMonthCounselledCount || 0, ' ',
-          lastMonthGuardianMeetingsCount || 0, ' ',
-          lastMonthSentCounselingCount || 0, ' ',
-          lastMonthReceivedCounselingCount || 0, ' ',
-          lastMonthSentMessagesCount || 0, ' ',
-          lastMonthReceivedMessagesCount || 0, ' ',
-          lastMonthRequestsCount || 0, ' ',
-          lastMonthMentorResponsesCount || 0,
+          lastMonthCounselledCount, ' ',
+          lastMonthCounselledCount, ' ',
+          lastMonthGuardianMeetingsCount, ' ',
+          lastMonthSentCounselingCount, ' ',
+          lastMonthReceivedCounselingCount, ' ',
+          lastMonthSentMessagesCount, ' ',
+          lastMonthReceivedMessagesCount, ' ',
+          lastMonthRequestsCount, ' ',
+          lastMonthMentorResponsesCount,
         ] : [
-          lastMonthSentMessagesCount || 0, ' ',
-          lastMonthReceivedMessagesCount || 0, ' ',
-          lastMonthSentCounselingCount || 0, ' ',
-          lastMonthReceivedCounselingCount || 0, ' ',
+          lastMonthSentMessagesCount, ' ',
+          lastMonthReceivedMessagesCount, ' ',
+          lastMonthSentCounselingCount, ' ',
+          lastMonthReceivedCounselingCount, ' ',
         ],
         backgroundColor: isTeacher ? [
-          '#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042', ' ', 'rgba(19, 78, 74, 0.9)', ' ', 'rgba(79, 70, 229, 0.9)', ' ',
+          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
         ] : [
-          '#0088FE', ' ', '#00C49F', ' ', '#FFBB28', ' ', '#FF8042'
+          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C',
         ],
         borderRadius: 6
       }
@@ -98,21 +90,21 @@ const Dashboard = () => {
   // Line chart data based on user role
   const lineChartData = isTeacher ? [
     { name: '', sessions: 0 },
-    { name: 'Counseling', sessions: [lastMonthCounselledCount || 0] },
-    { name: 'Course Advising', sessions: [lastMonthCounselledCount || 0] },
-    { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount || 0] },
-    { name: 'Counseling Sent', sessions: [lastMonthSentCounselingCount || 0] },
-    { name: 'Counseling Received', sessions: [lastMonthReceivedCounselingCount || 0] },
-    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount || 0] },
-    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
-    { name: 'Request To Mentor', sessions: [lastMonthRequestsCount || 0] },
-    { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount || 0] },
+    { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
+    { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+    { name: 'Request To Mentor', sessions: [lastMonthRequestsCount] },
+    { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount] },
+    { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+    { name: 'Counsel Messages Sent', sessions: [lastMonthSentCounselingCount] },
+    { name: 'Counsel Messages Received', sessions: [lastMonthReceivedCounselingCount] },
+    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount] },
+    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
   ] : [
     { name: '', sessions: 0 },
-    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount || 0] },
-    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount || 0] },
-    { name: 'Counseling Sent', sessions: [lastMonthSentCounselingCount || 0] },
-    { name: 'Counseling Received', sessions: [lastMonthReceivedCounselingCount || 0] },
+    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount] },
+    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
+    { name: 'Counsel Messages Sent', sessions: [lastMonthSentCounselingCount] },
+    { name: 'Counsel Messages Received', sessions: [lastMonthReceivedCounselingCount] },
   ];
 
   useEffect(() => {
@@ -152,7 +144,7 @@ const Dashboard = () => {
                 />
               }
               <StatCard
-                title="Counseling (30d)"
+                title="Course Counseling (30d)"
                 value={stats.lastMonthCounselledStudents}
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}
@@ -218,7 +210,7 @@ const Dashboard = () => {
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
-            title="Monthly Activity"
+            // title="Quantity of Mentoring"
             data={counselingData}
           />
           <TinyLineChart data={lineChartData} />

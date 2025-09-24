@@ -14,6 +14,7 @@
     "@hookform/resolvers": "^5.2.1",
     "@tanstack/react-query": "^5.67.1",
     "axios": "^1.8.4",
+    "chartjs-plugin-datalabels": "^2.2.0",
     "date-fns": "^4.1.0",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
@@ -33,7 +34,7 @@
     "react-router-dom": "^7.2.0",
     "react-toastify": "^11.0.5",
     "react-tooltip": "^5.28.0",
-    "recharts": "^3.0.2",
+    "recharts": "^3.2.1",
     "sort-by": "^1.2.0",
     "sweetalert2": "^11.19.1",
     "yup": "^1.7.0"

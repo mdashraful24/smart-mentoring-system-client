@@ -1,14 +1,16 @@
 import { Bar } from "react-chartjs-2";
+import ChartDataLabels from 'chartjs-plugin-datalabels';
 
-const ChartCard = ({ title, data }) => {
+const ChartCard = ({ data }) => {
     return (
         <div className="bg-white rounded-xl shadow-md p-6 border border-gray-100">
             <div className="flex justify-between items-center mb-4">
-                <h3 className="font-semibold text-gray-800">{title}</h3>
+                <h3 className="font-semibold">Quantity of Mentoring</h3>
             </div>
             <div className="h-80">
                 <Bar
                     data={data}
+                    plugins={[ChartDataLabels]}
                     options={{
                         responsive: true,
                         maintainAspectRatio: false,
@@ -16,6 +18,19 @@ const ChartCard = ({ title, data }) => {
                             legend: {
                                 position: 'top',
                             },
+                            datalabels: {
+                                display: true,
+                                color: 'black',
+                                font: {
+                                    weight: 'bold',
+                                    size: 12
+                                },
+                                formatter: function (value) {
+                                    return value;
+                                },
+                                anchor: 'center',
+                                align: 'center'
+                            }
                         },
                         scales: {
                             y: {
