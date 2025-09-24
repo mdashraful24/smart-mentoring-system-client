@@ -135,12 +135,16 @@ const HeadAccess = () => {
             const mentorName = teacher ? `${teacher.first_name} ${teacher.last_name}` : null;
             const mentorEmail = teacher ? `${teacher.email}` : null;
             const mentorPhone = teacher ? `${teacher.phone_number}` : null;
+            const mentorDesignation = teacher ? `${teacher.designation}` : null;
+            const mentorDepartment = teacher ? `${teacher.department}` : null;
 
             const res = await axiosSecure.patch(`/users/${studentId}`, {
                 mentor_id: mentorId,
                 mentor_name: mentorName,
                 mentor_email: mentorEmail,
-                mentor_phone: mentorPhone
+                mentor_phone: mentorPhone,
+                mentor_designation: mentorDesignation,
+                mentor_department: mentorDepartment,
             });
             return res.data;
         },

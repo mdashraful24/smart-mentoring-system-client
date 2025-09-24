@@ -119,7 +119,7 @@ const CounsellingRequestFromMentor = () => {
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-600',
                 },
                 backdrop: `
@@ -157,7 +157,7 @@ const CounsellingRequestFromMentor = () => {
                         shadow-md hover:shadow-lg transition-all duration-300
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-600',
                 },
                 backdrop: `
@@ -215,7 +215,7 @@ const CounsellingRequestFromMentor = () => {
                 padding: '2rem',
                 customClass: {
                     title: 'text-xl md:text-2xl font-bold text-amber-600',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     htmlContainer: 'text-base',
                     confirmButton: `
                         bg-gradient-to-r from-amber-500 to-amber-700
@@ -252,7 +252,7 @@ const CounsellingRequestFromMentor = () => {
             customClass: {
                 popup: 'rounded-2xl shadow-xl border border-white/30',
                 title: 'text-xl md:text-2xl font-bold text-teal-600',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 htmlContainer: 'text-base',
                 confirmButton: `
                     bg-gradient-to-r from-teal-600 to-teal-500
@@ -286,7 +286,7 @@ const CounsellingRequestFromMentor = () => {
                 `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 htmlContainer: 'text-base',
             },
             didOpen: () => {
@@ -317,6 +317,8 @@ const CounsellingRequestFromMentor = () => {
                     mentor_id: responseRequest.mentor_id,
                     mentor_email: responseRequest.mentor_email,
                     mentor_phone: responseRequest.mentor_phone,
+                    mentor_designation: responseRequest.mentor_designation,
+                    mentor_department: responseRequest.mentor_department,
                     counselling_reason: responseRequest.counselling_reason,
                     counselling_title: `Re: ${responseRequest.counselling_title}`,
                     counselling_details: responseDetails,
@@ -324,6 +326,8 @@ const CounsellingRequestFromMentor = () => {
                     requester_name: `${user?.first_name} ${user?.last_name}`,
                     requester_email: user?.email,
                     requester_phone: user?.phone_number,
+                    requester_designation: user?.designation,
+                    requester_department: user?.department,
                     requester_role: user?.role,
                     status: 'approved'
                 };
@@ -385,7 +389,7 @@ const CounsellingRequestFromMentor = () => {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                     popup: 'rounded-2xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
+                    icon: 'scale-100',
                     title: 'text-xl md:text-2xl font-bold text-red-600',
                     htmlContainer: 'text-base',
                 },
@@ -519,20 +523,21 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Phone:</span> <a href={`mailto:${request.student_phone}`} className="text-blue-700 hover:underline">
                                                                         {request.student_phone}
                                                                     </a></p>
-                                                                    <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
+                                                                    <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                 </div>
                                                                 <div className="space-y-1">
                                                                     <h4 className="font-bold text-teal-800">Requester Information:</h4>
                                                                     <p><span className="font-semibold">ID:</span> {request.requester_id}</p>
                                                                     <p><span className="font-semibold">Name:</span> {request.requester_name}</p>
+                                                                    <p><span className="font-semibold">Designation:</span> {request.requester_designation}</p>
                                                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${request.requester_email}`} className="text-blue-700 hover:underline">
                                                                         {request.requester_email}
                                                                     </a></p>
                                                                     <p><span className="font-semibold">Phone:</span> <a href={`tel:${request.requester_phone}`} className="text-blue-700 hover:underline">
                                                                         {request.requester_phone}
                                                                     </a></p>
-                                                                    <p className="capitalize"><span className="font-semibold">Role:</span> {request.requester_role}</p>
+                                                                    <p><span className="font-semibold">Department:</span> {request.requester_department}</p>
                                                                 </div>
                                                                 <div className="space-y-1">
                                                                     <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>

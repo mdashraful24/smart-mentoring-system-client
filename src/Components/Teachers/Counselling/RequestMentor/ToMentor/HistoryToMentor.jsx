@@ -455,19 +455,21 @@ const HistoryToMentor = () => {
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_email}`} className="text-blue-700 hover:underline">
                                                                             {history.student_phone}
                                                                         </a></p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor's Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.mentor_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_phone}
                                                                         </a></p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -535,19 +537,21 @@ const HistoryToMentor = () => {
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_email}`} className="text-blue-700 hover:underline">
                                                                             {history.student_phone}
                                                                         </a></p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
                                                                         <p><span className="font-semibold">ID:</span> {history.mentor_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_phone}
                                                                         </a></p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>

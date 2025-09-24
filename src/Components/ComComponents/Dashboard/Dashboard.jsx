@@ -53,6 +53,7 @@ const Dashboard = () => {
       'Messages Sent', ' ',
       'Messages Received', ' ',
     ] : [
+      'Course Counseling', ' ',
       'Messages Sent', ' ',
       'Messages Received', ' ',
       'Counsel Messages Sent', ' ',
@@ -72,6 +73,7 @@ const Dashboard = () => {
           lastMonthRequestsCount, ' ',
           lastMonthMentorResponsesCount,
         ] : [
+          lastMonthCounselledCount, ' ',
           lastMonthSentMessagesCount, ' ',
           lastMonthReceivedMessagesCount, ' ',
           lastMonthSentCounselingCount, ' ',
@@ -80,7 +82,7 @@ const Dashboard = () => {
         backgroundColor: isTeacher ? [
           '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
         ] : [
-          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C',
+          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF',
         ],
         borderRadius: 6
       }
@@ -101,6 +103,7 @@ const Dashboard = () => {
     { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
   ] : [
     { name: '', sessions: 0 },
+    { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
     { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount] },
     { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
     { name: 'Counsel Messages Sent', sessions: [lastMonthSentCounselingCount] },

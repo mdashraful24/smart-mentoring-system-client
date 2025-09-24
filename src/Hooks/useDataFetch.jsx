@@ -18,18 +18,19 @@ const useDataFetch = () => {
         enabled: !!user?.email,
     });
 
-    // After Login User
+    // Profile image: use uploaded one if available, else UI Avatars
     const userProfileImage =
         studentData?.image_mimetype?.startsWith("image/")
             ? `data:${studentData.image_mimetype};base64,${studentData.image_data}`
-            : null;
+            : `https://ui-avatars.com/api/?name=${studentData?.first_name || user?.first_name || "U"}+${studentData?.last_name || user?.last_name || ""}&background=0D8ABC&color=fff`;
 
-    const profileName = `${studentData?.first_name || ""} ${studentData?.last_name || ""}`.trim() || "";
+    // Full profile name
+    const profileName = `${studentData?.first_name || user?.first_name || ""} ${studentData?.last_name || user?.last_name || ""}`.trim();
 
-    // If user name not available
-    const firstInitial = studentData?.first_name?.[0] || "";
-    const lastInitial = studentData?.last_name?.[0] || "";
-    const profileInitials = (firstInitial + lastInitial).toUpperCase() || "U";
+    // Initials fallback
+    const firstInitial = (studentData?.first_name || user?.first_name || "U")?.[0] || "U";
+    const lastInitial = (studentData?.last_name || user?.last_name || "")?.[0] || "";
+    const profileInitials = (firstInitial + lastInitial).toUpperCase();
 
     // // Total user count
     // const { data: totalStudentsCount, isLoading: studentsLoading, error: studentsError, isError: studentsIsError } = useQuery({
@@ -387,10 +388,10 @@ const useDataFetch = () => {
         profileImage: userProfileImage || avatar,
         totalStudentsCount: totalStudentsCount || 0,
         underMentorshipCount: underMentorshipData || 0,
-        lastMonthCounselledCount: lastMonthCounselledCount || 5,
-        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 8,
-        lastMonthRequestsCount: lastMonthRequestsCount || 4,
-        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 2,
+        lastMonthCounselledCount: lastMonthCounselledCount || 0,
+        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
+        lastMonthRequestsCount: lastMonthRequestsCount || 0,
+        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
 
         // NOT SHOW STATS
 
@@ -399,10 +400,10 @@ const useDataFetch = () => {
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
         pendingRequest: pendingRequestsCount || 0,
 
-        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 5,
-        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 9,
-        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 3,
-        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 7,
+        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
+        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
+        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
+        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 0,
 
         // Handle Loading, error
         isLoading: unreadLoading || unreadMessagesLoading ||

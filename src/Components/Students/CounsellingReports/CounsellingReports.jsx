@@ -178,13 +178,16 @@ const CounsellingReports = () => {
                                                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                                                        <p><span className="font-semibold">Employee ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`mailto:${history.mentor_phone}`} className="text-blue-700">
                                                                             {history.mentor_phone}
                                                                         </a></p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -212,13 +215,16 @@ const CounsellingReports = () => {
                                                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                                                        <p><span className="font-semibold">Employee ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
                                                                             {history.mentor_email}
                                                                         </a></p>
                                                                         <p><span className="font-semibold">Phone:</span> <a href={`mailto:${history.mentor_phone}`} className="text-blue-700">
                                                                             {history.mentor_phone}
                                                                         </a></p>
+                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1">
                                                                         <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -274,17 +280,6 @@ const CounsellingReports = () => {
                             className="fixed inset-0 flex items-center justify-center z-50 px-2"
                         >
                             <div className="bg-gray-200 rounded-lg w-full max-w-2xl h-[80vh] flex flex-col">
-                                {/* <div className="flex justify-between items-center mb-4"> p-4
-                                    <h3 className="text-lg font-bold">Counselling Message</h3>
-                                    <button
-                                        onClick={closeMessageModal}
-                                        className="text-gray-500 hover:text-gray-700"
-                                    >
-                                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                        </svg>
-                                    </button>
-                                </div> */}
                                 {selectedConversation && (
                                     <MessageComponent
                                         receiverEmail={selectedConversation.email}

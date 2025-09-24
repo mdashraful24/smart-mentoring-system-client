@@ -16,7 +16,7 @@ import useDataFetch from "../../../../../Hooks/useDataFetch";
 const showAlert = {
     loading: () => {
         return Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Processing<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
@@ -30,7 +30,7 @@ const showAlert = {
                 `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 htmlContainer: 'text-base text-gray-700',
             },
             didOpen: () => {
@@ -60,7 +60,7 @@ const showAlert = {
                 `,
             customClass: {
                 popup: 'rounded-xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#0d9488]',
                 htmlContainer: 'text-base text-gray-700',
             }
@@ -85,7 +85,7 @@ const showAlert = {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#d97706]',
                 htmlContainer: 'text-base text-gray-700',
             },
@@ -116,7 +116,7 @@ const showAlert = {
                         focus:ring-red-600 focus:ring-opacity-50
                     `,
                 popup: 'rounded-2xl shadow-xl border border-white/30',
-                icon: 'scale-90 md:scale-100',
+                icon: 'scale-100',
                 title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
                 htmlContainer: 'text-base text-gray-700',
             },
@@ -306,6 +306,8 @@ const CounsellingRequestToMentor = () => {
                 mentor_name: studentData?.mentor_name || "Not assigned",
                 mentor_email: studentData?.mentor_email || "Not assigned",
                 mentor_phone: studentData?.mentor_phone || "Not assigned",
+                mentor_designation: studentData?.mentor_designation || "Not assigned",
+                mentor_department: studentData?.mentor_department || "Not assigned",
                 counselling_reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
@@ -314,6 +316,8 @@ const CounsellingRequestToMentor = () => {
                 requester_email: user?.email,
                 requester_role: user?.role,
                 requester_phone: user?.phone_number,
+                requester_designation: user?.designation,
+                requester_department: user?.department,
                 request_date: new Date().toISOString(),
                 status: "pending"
             };
@@ -427,8 +431,8 @@ const CounsellingRequestToMentor = () => {
                         Request Counselling Session
                     </h3>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 md:gap-8">
-                        <div>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 lg:gap-8">
+                        <div className="col-span-1">
                             {/* Student ID */}
                             <div className="mb-6">
                                 <label className="block font-medium mb-2">
@@ -470,10 +474,14 @@ const CounsellingRequestToMentor = () => {
                                         transition={{ duration: 0.3 }}
                                         className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-sm"
                                     >
-                                        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm font-medium italic">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
                                             <div>
                                                 <p className="pb-0.5">Student Name</p>
                                                 <p className="text-teal-800 truncate">{studentName}</p>
+                                            </div>
+                                            <div>
+                                                <p className="pb-0.5">Semester</p>
+                                                <p className="text-teal-800 truncate">{studentData?.semester || "Not found"}</p>
                                             </div>
                                             <div>
                                                 <p className="pb-0.5">Mentor Id</p>
@@ -493,9 +501,9 @@ const CounsellingRequestToMentor = () => {
                                                     {studentData?.mentor_email || "Not assigned"}
                                                 </p>
                                             </div>
-                                            <div className="md:col-span-4">
+                                            <div className="md:col-span-3">
                                                 <p className="pb-0.5">Department</p>
-                                                <p className="text-teal-800 whitespace-normal">{studentData?.department || "-"}</p>
+                                                <p className="text-teal-800 whitespace-normal">{studentData?.department || "Not found"}</p>
                                             </div>
                                         </div>
                                     </motion.div>
@@ -503,7 +511,7 @@ const CounsellingRequestToMentor = () => {
                             </div>
 
                             {/* Select Semester */}
-                            <div className="mb-6">
+                            {/* <div className="mb-6">
                                 <label className="block font-medium mb-2 ml-1">
                                     Select Semester <span className="text-red-500">*</span>
                                 </label>
@@ -525,7 +533,7 @@ const CounsellingRequestToMentor = () => {
                                     selectedValue={selectedSemester}
                                     title="Select Semester"
                                 />
-                            </div>
+                            </div> */}
 
                             {/* Counselling Reason */}
                             <div className="mb-6">
@@ -555,7 +563,7 @@ const CounsellingRequestToMentor = () => {
                         </div>
 
                         {/* Counselling Title */}
-                        <div>
+                        <div className="col-span-2">
                             {/* Counselling Title */}
                             <div className="mb-8">
                                 <label className="block font-medium mb-2">
@@ -587,7 +595,7 @@ const CounsellingRequestToMentor = () => {
                                         <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
-                                        rows={8}
+                                        rows={6}
                                         value={counsellingDetails}
                                         onChange={(e) => setCounsellingDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}

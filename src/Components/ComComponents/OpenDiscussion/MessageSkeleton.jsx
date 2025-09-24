@@ -10,13 +10,13 @@ const MessageSkeleton = () => {
             <div className="flex justify-start">
                 <div className="max-w-xs lg:max-w-md px-4 py-2 rounded-lg bg-gray-200 rounded-tl-none">
                     <div className="flex items-center mb-1">
-                        <div className="w-6 h-6 rounded-full bg-gray-300 mr-2"></div>
-                        <div className="h-4 w-24 bg-gray-300 rounded"></div>
+                        <div className="w-6 h-6 rounded-full bg-gray-300 mr-2 animate-pulse"></div>
+                        <div className="h-4 w-24 bg-gray-300 rounded animate-pulse"></div>
                     </div>
                     <div className="h-4 w-64 bg-gray-300 rounded mb-2"></div>
                     <div className="flex justify-between">
-                        <div className="h-3 w-16 bg-gray-300 rounded"></div>
-                        <div className="h-3 w-8 bg-gray-300 rounded ml-2"></div>
+                        <div className="h-3 w-16 bg-gray-300 rounded animate-pulse"></div>
+                        <div className="h-3 w-8 bg-gray-300 rounded ml-2 animate-pulse"></div>
                     </div>
                 </div>
             </div>
@@ -25,13 +25,13 @@ const MessageSkeleton = () => {
             <div className="flex justify-end">
                 <div className="max-w-xs lg:max-w-md px-4 py-2 rounded-lg bg-gray-200 rounded-tr-none">
                     <div className="flex items-center mb-1">
-                        <div className="w-6 h-6 rounded-full bg-gray-300 mr-2"></div>
-                        <div className="h-4 w-24 bg-gray-300 rounded"></div>
+                        <div className="w-6 h-6 rounded-full bg-gray-300 mr-2 animate-pulse"></div>
+                        <div className="h-4 w-24 bg-gray-300 rounded animate-pulse"></div>
                     </div>
-                    <div className="h-4 w-64 bg-gray-300 rounded mb-2"></div>
+                    <div className="h-4 w-64 bg-gray-300 rounded mb-2 animate-pulse"></div>
                     <div className="flex justify-between">
-                        <div className="h-3 w-16 bg-gray-300 rounded"></div>
-                        <div className="h-3 w-8 bg-gray-300 rounded ml-2"></div>
+                        <div className="h-3 w-16 bg-gray-300 rounded animate-pulse"></div>
+                        <div className="h-3 w-8 bg-gray-300 rounded ml-2 animate-pulse"></div>
                     </div>
                 </div>
             </div>

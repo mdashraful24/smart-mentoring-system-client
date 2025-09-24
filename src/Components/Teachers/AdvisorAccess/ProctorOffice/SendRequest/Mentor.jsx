@@ -246,6 +246,8 @@ const Mentor = () => {
                 mentor_name: studentData?.mentor_name,
                 mentor_email: studentData?.mentor_email,
                 mentor_phone: studentData?.mentor_phone,
+                mentor_designation: studentData?.mentor_designation,
+                mentor_department: studentData?.mentor_department,
                 deptHead_id: "null",
                 deptHead_name: "null",
                 deptHead_email: "null",
@@ -254,6 +256,7 @@ const Mentor = () => {
                 proctor_name: `${user?.first_name} ${user?.last_name}`,
                 proctor_email: user?.email,
                 proctor_phone: user?.phone_number,
+                proctor_designation: user?.designation,
                 query_reason: selectedReason,
                 query_title: requestsTitle,
                 query_details: requestsDetails
@@ -670,10 +673,12 @@ const Mentor = () => {
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
-                                                                        <p><span className="font-semibold">Mentor ID:</span> {request.mentor_id}</p>
-                                                                        <p><span className="font-semibold">Mentor Name:</span> {request.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Mentor Email:</span> {request.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Mentor Phone:</span> {request.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.mentor_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {request.mentor_designation}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.mentor_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {request.mentor_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>

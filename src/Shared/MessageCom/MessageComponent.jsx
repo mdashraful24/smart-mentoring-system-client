@@ -343,12 +343,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 <div className="flex justify-start">
                                     <div className="max-w-xs lg:max-w-md p-2 rounded-lg bg-gray-200">
                                         <div className="flex justify-between items-center mb-1">
-                                            <div className="h-4 w-36 rounded bg-gray-300 mr-2"></div>
-                                            <div className="h-4 w-24 bg-gray-300 rounded"></div>
+                                            <div className="h-4 w-36 rounded bg-gray-300 mr-2 animate-pulse"></div>
+                                            <div className="h-4 w-24 bg-gray-300 rounded animate-pulse"></div>
                                         </div>
-                                        <div className="h-10 w-64 bg-gray-300 rounded mb-1"></div>
+                                        <div className="h-10 w-64 bg-gray-300 rounded mb-1 animate-pulse"></div>
                                         <div className="flex justify-end">
-                                            <div className="h-3 w-16 bg-gray-300 rounded"></div>
+                                            <div className="h-3 w-16 bg-gray-300 rounded animate-pulse"></div>
                                         </div>
                                     </div>
                                 </div>

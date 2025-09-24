@@ -301,8 +301,8 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
                                       {history.student_phone}
                                     </a></p>
-                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                   </div>
                                   <div className="space-y-1">
                                     <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
@@ -346,8 +346,8 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
                                       {history.student_phone}
                                     </a></p>
-                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
                                   </div>
                                   <div className="space-y-1">
                                     <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>

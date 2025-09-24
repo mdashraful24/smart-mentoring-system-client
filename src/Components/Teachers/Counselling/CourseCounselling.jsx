@@ -336,10 +336,12 @@ const CourseCounselling = () => {
                 student_phone: studentData?.phone_number,
                 student_department: studentData?.department,
                 semester: selectedSemester,
-                mentor_user_id: user?.user_id || user?.id,
+                mentor_user_id: user?.user_id || user?.id || "Not assigned",
                 mentor_name: studentData?.mentor_name || "Not assigned",
-                mentor_email: user?.email,
-                mentor_phone: user?.phone_number,
+                mentor_email: user?.email || "Not assigned",
+                mentor_phone: user?.phone_number || "Not assigned",
+                mentor_designation: user?.designation || "Not assigned",
+                mentor_department: user?.department || "Not assigned",
                 reason: selectedReason,
                 counselling_title: counsellingTitle,
                 counselling_details: counsellingDetails,
@@ -423,7 +425,7 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-3">
+            <div className="container mx-auto px-3 lg:px-0">
                 {/* Two Counselling Button */}
                 <div className="flex flex-col md:flex-row justify-center gap-5 mb-5">
                     <motion.button
@@ -485,55 +487,53 @@ const CourseCounselling = () => {
                         Request Counselling Session
                     </h3>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-8">
-                        <div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                                {/* Student ID */}
-                                <div>
-                                    <label className="block font-medium mb-2">
-                                        Student ID <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="relative">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
-                                        </div>
-                                        <input
-                                            type="text"
-                                            value={studentId}
-                                            onChange={(e) => setStudentId(e.target.value)}
-                                            onFocus={() => setIsStudentIdFocused(true)}
-                                            onBlur={() => setIsStudentIdFocused(false)}
-                                            className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                            placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
-                                        />
+                    <div className="grid grid-cols-1 lg:grid-cols-3 lg:gap-8">
+                        <div className="col-span-1">
+                            {/* Student ID */}
+                            <div className="mb-6">
+                                <label className="block font-medium mb-2">
+                                    Student ID <span className="text-red-500">*</span>
+                                </label>
+                                <div className="relative">
+                                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
-                                </div>
-
-                                {/* Select Semester */}
-                                <div>
-                                    <label className="block font-medium mb-2 ml-1">
-                                        Select Semester <span className="text-red-500">*</span>
-                                    </label>
-                                    <div onClick={() => setShowSemesterDropdown(true)}>
-                                        <DropdownButton
-                                            isOpen={showSemesterDropdown}
-                                            onClick={() => { }}
-                                            selectedValue={selectedSemester}
-                                            placeholder="Select Semester"
-                                            icon={<FiCalendar />}
-                                        />
-                                    </div>
-
-                                    <DropdownList
-                                        items={semesters.map(sem => sem.value)}
-                                        isVisible={showSemesterDropdown}
-                                        onSelect={handleSemesterSelect}
-                                        onClose={() => setShowSemesterDropdown(false)}
-                                        selectedValue={selectedSemester}
-                                        title="Select Semester"
+                                    <input
+                                        type="text"
+                                        value={studentId}
+                                        onChange={(e) => setStudentId(e.target.value)}
+                                        onFocus={() => setIsStudentIdFocused(true)}
+                                        onBlur={() => setIsStudentIdFocused(false)}
+                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
                                 </div>
                             </div>
+
+                            {/* Select Semester */}
+                            {/* <div className="mb-6">
+                                <label className="block font-medium mb-2 ml-1">
+                                    Select Semester <span className="text-red-500">*</span>
+                                </label>
+                                <div onClick={() => setShowSemesterDropdown(true)}>
+                                    <DropdownButton
+                                        isOpen={showSemesterDropdown}
+                                        onClick={() => { }}
+                                        selectedValue={selectedSemester}
+                                        placeholder="Select Semester"
+                                        icon={<FiCalendar />}
+                                    />
+                                </div>
+
+                                <DropdownList
+                                    items={semesters.map(sem => sem.value)}
+                                    isVisible={showSemesterDropdown}
+                                    onSelect={handleSemesterSelect}
+                                    onClose={() => setShowSemesterDropdown(false)}
+                                    selectedValue={selectedSemester}
+                                    title="Select Semester"
+                                />
+                            </div> */}
 
                             {searchingStudent ? (
                                 <motion.div
@@ -555,18 +555,26 @@ const CourseCounselling = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mb-6 bg-teal-50 p-4 rounded-lg border border-teal-200 customized-shadow"
+                                    className="mb-6 bg-teal-50 p-3 rounded-lg border border-teal-200 customized-shadow"
                                 >
-                                    <div className="flex flex-col md:flex-row md:justify-between gap-3 text-sm font-medium italic">
-                                        <div>
-                                            <p className="text-sm pb-0.5">Student Name</p>
-                                            <p className="text-teal-800 truncate">{studentName}</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-sm pb-0.5">Assigned Mentor</p>
-                                            <p className="text-teal-800">
-                                                {studentData?.mentor_name || "Not assigned"}
-                                            </p>
+                                    <div className="text-sm font-medium italic space-y-3">
+                                            <div className="flex flex-col md:flex-row md:justify-between gap-3">
+                                            <div>
+                                                <p className="text-sm pb-0.5">Student Name</p>
+                                                <p className="text-teal-800 truncate">{studentName}</p>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm pb-0.5">Semester</p>
+                                                <p className="text-teal-800 truncate">
+                                                    {studentData?.semester || "Not available"}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm pb-0.5">Assigned Mentor</p>
+                                                <p className="text-teal-800">
+                                                    {studentData?.mentor_name || "Not assigned"}
+                                                </p>
+                                            </div>
                                         </div>
                                         <div>
                                             <p className="text-sm pb-0.5">Department</p>
@@ -604,7 +612,7 @@ const CourseCounselling = () => {
                         </div>
 
                         {/* Counselling Title */}
-                        <div>
+                        <div className="col-span-2">
                             {/* Counselling Title */}
                             <div className="mb-6">
                                 <label className="block font-medium mb-2">

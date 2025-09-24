@@ -108,12 +108,16 @@ const TinyLineChart = ({ data }) => {
                         <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                         <XAxis
                             dataKey="name"
+                            fontSize={12}
+                            fontWeight={'bold'}
                             tick={{ fill: '#6b7280' }}
                             axisLine={{ stroke: '#e5e7eb' }}
                             tickFormatter={(value, index) => index === 0 ? '' : index}
                             domain={[0, 'dataMax']}
                         />
                         <YAxis
+                            fontSize={12}
+                            fontWeight={'bold'}
                             tick={{ fill: '#6b7280' }}
                             axisLine={{ stroke: '#e5e7eb' }}
                         />
