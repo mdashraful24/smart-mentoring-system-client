@@ -4,12 +4,13 @@ import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import MessageSkeleton from '../../../ComComponents/OpenDiscussion/MessageSkeleton';
 import { Helmet } from 'react-helmet-async';
-import { FaUserFriends } from "react-icons/fa";
+import { FaUserFriends, FaSearch } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoIosSend } from 'react-icons/io';
-import { MdKeyboardArrowLeft } from 'react-icons/md';
+import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
+import { X } from 'lucide-react';
 
 const MentorGroup = () => {
     const { user } = useAuth();
@@ -17,6 +18,7 @@ const MentorGroup = () => {
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
+    const sidebarRef = useRef(null);
 
     // State
     const [newMessage, setNewMessage] = useState('');
@@ -26,10 +28,42 @@ const MentorGroup = () => {
     const [optimisticMessages, setOptimisticMessages] = useState([]);
     const [sendNotice, setSendNotice] = useState(null);
     const [hasShownNoMentorToast, setHasShownNoMentorToast] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [screenSize, setScreenSize] = useState({
+        isMobile: window.innerWidth < 768,
+        isTablet: window.innerWidth >= 768 && window.innerWidth < 1024,
+        isDesktop: window.innerWidth >= 1024
+    });
+    const [selectedGroup, setSelectedGroup] = useState(null);
+    const [isTransitioning, setIsTransitioning] = useState(false);
 
-    // Skeleton loading state - Always show skeleton first when component opens
+    // New state for mobile sidebar
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+    // Skeleton loading state
     const [showSkeleton, setShowSkeleton] = useState(true);
     const [hasDataLoaded, setHasDataLoaded] = useState(false);
+
+    // Handle responsive layout
+    useEffect(() => {
+        const handleResize = () => {
+            const width = window.innerWidth;
+            const newScreenSize = {
+                isMobile: width < 768,
+                isTablet: width >= 768 && width < 1024,
+                isDesktop: width >= 1024
+            };
+            setScreenSize(newScreenSize);
+
+            // Auto-close sidebar when switching to desktop
+            if (width >= 768 && isSidebarOpen) {
+                setIsSidebarOpen(false);
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [isSidebarOpen]);
 
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
@@ -81,96 +115,107 @@ const MentorGroup = () => {
         return grouped;
     };
 
-    // Get mentor details
-    const { data: mentorDetails } = useQuery({
-        queryKey: ['mentor-details', user?.mentor_id],
+    // Get mentor groups for the current user
+    const { data: mentorGroups = [], isLoading: groupsLoading } = useQuery({
+        queryKey: ['mentor-groups', user?.user_id, user?.role],
         queryFn: async () => {
-            if (!user?.mentor_id) return null;
+            if (!user) return [];
+
             try {
-                const res = await axiosSecure.get(`/users/${user.mentor_id}`);
-                return res.data;
-            } catch (error) {
-                console.error("Error fetching mentor details:", error);
-                return null;
-            }
-        },
-        enabled: user?.role === 'student' && !!user.mentor_id
-    });
+                let groups = [];
 
-    // Get or create mentor group
-    const { data: mentorGroup, isLoading: groupLoading } = useQuery({
-        queryKey: ['mentor-group', user?.mentor_id || user?.user_id],
-        queryFn: async () => {
-            if (!user) return null;
-
-            const mentorId = user.role === 'teacher' ? user.user_id : user.mentor_id;
-
-            // Check if student has no mentor assigned
-            if (!mentorId) {
-                if (!hasShownNoMentorToast) {
-                    toast.error('No mentor assigned');
-                    setHasShownNoMentorToast(true);
+                if (user.role === 'teacher') {
+                    // Teacher sees their own mentoring group
+                    const res = await axiosSecure.get(`/mentor-group/${user.user_id}`);
+                    if (res.data) {
+                        groups = [{
+                            ...res.data,
+                            group_name: 'My Mentoring Group',
+                            members: [],
+                            last_message: null
+                        }];
+                    }
+                } else if (user.role === 'student' && user.mentor_id) {
+                    // Student sees their mentor's group
+                    const res = await axiosSecure.get(`/mentor-group/${user.mentor_id}`);
+                    if (res.data) {
+                        groups = [{
+                            ...res.data,
+                            group_name: `${user.mentor_first_name || 'Mentor'}'s Group`,
+                            members: [],
+                            last_message: null
+                        }];
+                    }
                 }
-                return null;
-            }
 
-            try {
-                const res = await axiosSecure.get(`/mentor-group/${mentorId}`);
-                setCurrentGroupId(res.data.id);
-                return res.data;
+                // Fetch additional group data like last message and member count
+                for (let group of groups) {
+                    try {
+                        // Get last message
+                        const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?_limit=1&_sort=created_at&_order=desc`);
+                        if (messagesRes.data && messagesRes.data.length > 0) {
+                            group.last_message = messagesRes.data[0];
+                        }
+
+                        // Get members count
+                        const membersRes = await axiosSecure.get(`/mentor-student/${user.role === 'teacher' ? user.user_id : user.mentor_id}`);
+                        group.members = membersRes.data || [];
+                    } catch (error) {
+                        console.error("Error fetching group details:", error);
+                    }
+                }
+
+                return groups;
             } catch (error) {
-                console.error("Error fetching mentor group:", error);
-                toast.error('Failed to load group');
-                return null;
+                console.error("Error fetching mentor groups:", error);
+                return [];
             }
         },
         enabled: !!user
     });
 
-    // Fetch group members
-    const { data: allUsers = [], isLoading: usersLoading } = useQuery({
-        queryKey: ['mentor-group-members', user?.user_id, currentGroupId],
+    // Get group members for selected group
+    const { data: groupMembers = [], isLoading: membersLoading } = useQuery({
+        queryKey: ['group-members', selectedGroup?.id],
         queryFn: async () => {
-            if (!user || !currentGroupId) return [];
+            if (!selectedGroup) return [];
 
             try {
-                let users = [];
+                const mentorId = user.role === 'teacher' ? user.user_id : user.mentor_id;
+                const res = await axiosSecure.get(`/mentor-student/${mentorId}`);
+                const members = res.data || [];
 
-                if (user.role === 'teacher') {
-                    const res = await axiosSecure.get(`/mentor-student/${user.user_id}`);
-                    users = res.data;
-                    users.push(user);
-                } else if (user.role === 'student' && user.mentor_id) {
-                    const res = await axiosSecure.get(`/mentor-student/${user.mentor_id}`);
-                    users = res.data;
-
+                // Add mentor to members list
+                if (user.role === 'student' && user.mentor_id) {
                     try {
                         const mentorRes = await axiosSecure.get(`/users/${user.mentor_id}`);
                         if (mentorRes.data) {
-                            users.push(mentorRes.data);
+                            members.push(mentorRes.data);
                         }
                     } catch (error) {
-                        console.error("Error fetching mentor details:", error);
+                        console.error("Error fetching mentor:", error);
                     }
+                } else if (user.role === 'teacher') {
+                    members.push(user);
                 }
 
-                return users;
+                return members;
             } catch (error) {
                 console.error("Error fetching group members:", error);
                 return [];
             }
         },
-        enabled: !!user && !!currentGroupId
+        enabled: !!selectedGroup
     });
 
-    // Fetch group messages
+    // Fetch group messages for selected group
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
-        queryKey: ['mentor-group-messages', currentGroupId],
+        queryKey: ['mentor-group-messages', selectedGroup?.id],
         queryFn: async () => {
-            if (!currentGroupId) return [];
+            if (!selectedGroup) return [];
 
             try {
-                const res = await axiosSecure.get(`/mentor-group-messages/${currentGroupId}`);
+                const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
 
                 // Merge server messages with existing optimistic messages
                 setOptimisticMessages(prev =>
@@ -186,15 +231,13 @@ const MentorGroup = () => {
                 return [];
             }
         },
-        refetchInterval: currentGroupId ? 3000 : false,
-        enabled: !!currentGroupId
+        refetchInterval: selectedGroup ? 3000 : false,
+        enabled: !!selectedGroup
     });
 
-    // Effect to control skeleton display - Always show skeleton first, then hide after data loads
+    // Effect to control skeleton display
     useEffect(() => {
-        // If data has finished loading for the first time and we haven't marked it as loaded yet
-        if ((!groupLoading && !messagesLoading) && !hasDataLoaded) {
-            // Set a minimum display time for skeleton
+        if ((!groupsLoading) && !hasDataLoaded) {
             const timer = setTimeout(() => {
                 setShowSkeleton(false);
                 setHasDataLoaded(true);
@@ -202,25 +245,32 @@ const MentorGroup = () => {
 
             return () => clearTimeout(timer);
         }
-    }, [groupLoading, messagesLoading, hasDataLoaded]);
+    }, [groupsLoading, hasDataLoaded]);
 
-    // Reset skeleton when component mounts (when user opens it)
+    // Reset skeleton when component mounts
     useEffect(() => {
-        // Always show skeleton when component first opens
         setShowSkeleton(true);
         setHasDataLoaded(false);
 
-        // Cleanup when component unmounts
         return () => {
             setShowSkeleton(false);
             setHasDataLoaded(false);
         };
-    }, []); // Empty dependency array
+    }, []);
+
+    // Auto-select first group if available
+    useEffect(() => {
+        if (mentorGroups.length > 0 && !selectedGroup && !isTransitioning) {
+            const firstGroup = mentorGroups[0];
+            setSelectedGroup(firstGroup);
+            setCurrentGroupId(firstGroup.id);
+        }
+    }, [mentorGroups, selectedGroup, isTransitioning]);
 
     // Send message
     const sendMessage = async (e) => {
         e?.preventDefault();
-        if (!newMessage.trim() || !user || isSending || !currentGroupId) return;
+        if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
 
         setIsSending(true);
         setSendNotice("Sending message...");
@@ -234,7 +284,7 @@ const MentorGroup = () => {
             sender_image: getImageSrc(user),
             sender_name: `${user.first_name} ${user.last_name}`,
             message_content: newMessage.trim(),
-            group_id: currentGroupId,
+            group_id: selectedGroup.id,
             created_at: new Date().toISOString(),
             isOptimistic: true,
             sending: true
@@ -252,12 +302,11 @@ const MentorGroup = () => {
                 sender_image: getImageSrc(user),
                 sender_name: `${user.first_name} ${user.last_name}`,
                 message_content: optimisticMessage.message_content,
-                group_id: currentGroupId
+                group_id: selectedGroup.id
             };
 
             const res = await axiosSecure.post('/mentor-group-messages', messageData);
 
-            // Replace optimistic message with real message
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
@@ -269,7 +318,7 @@ const MentorGroup = () => {
             setSendNotice("Message sent!");
             setTimeout(() => setSendNotice(null), 1200);
 
-            queryClient.invalidateQueries(['mentor-group-messages', currentGroupId]);
+            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
         } catch (error) {
             console.error("Error sending message:", error);
             toast.error('Failed to send message');
@@ -289,7 +338,7 @@ const MentorGroup = () => {
         }
     };
 
-    // Combine real and optimistic messages without duplicates
+    // Combine real and optimistic messages
     const allMessages = [
         ...messages.map(msg => ({ ...msg, isOptimistic: false })),
         ...optimisticMessages.filter(optMsg => !messages.some(msg => msg.id === optMsg.id))
@@ -297,19 +346,31 @@ const MentorGroup = () => {
 
     const groupedMessages = groupMessagesByDate(allMessages);
 
-    // Auto-scroll
+    // Auto-scroll for messages
     useEffect(() => {
         if (isAutoScrollEnabled && messagesContainerRef.current && allMessages.length > 0) {
-            messagesContainerRef.current.scrollTop = messagesContainerRef.current.scrollHeight;
+            const scrollContainer = messagesContainerRef.current;
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
         }
     }, [allMessages, isAutoScrollEnabled]);
 
-    const handleScroll = () => {
+    const handleMessagesScroll = () => {
         if (messagesContainerRef.current) {
             const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-            setIsAutoScrollEnabled(scrollHeight - (scrollTop + clientHeight) < 50);
+            setIsAutoScrollEnabled(scrollHeight - (scrollTop + clientHeight) < 100);
         }
     };
+
+    // Auto-scroll for sidebar
+    useEffect(() => {
+        if (sidebarRef.current) {
+            const scrollContainer = sidebarRef.current;
+            // Ensure sidebar is scrollable if content overflows
+            if (scrollContainer.scrollHeight > scrollContainer.clientHeight) {
+                scrollContainer.style.overflowY = 'auto';
+            }
+        }
+    }, [mentorGroups]);
 
     const handleKeyPress = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -318,15 +379,45 @@ const MentorGroup = () => {
         }
     };
 
+    // Handle group selection
+    const handleGroupSelect = (group) => {
+        setSelectedGroup(group);
+        setCurrentGroupId(group.id);
+        setOptimisticMessages([]);
+        // Close sidebar on mobile after selecting a group
+        if (screenSize.isMobile) {
+            setIsSidebarOpen(false);
+        }
+    };
+
+    // Handle back to group list on mobile
+    const handleBackToGroups = () => {
+        setIsTransitioning(true);
+        setSelectedGroup(null);
+        // Reset transitioning after animation completes
+        setTimeout(() => {
+            setIsTransitioning(false);
+        }, 300);
+    };
+
+    // Filter groups based on search
+    const filteredGroups = mentorGroups.filter(group =>
+        group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
-    // Show skeleton loading first when component opens, regardless of data loading state
+    // Updated visibility conditions for mobile sidebar
+    const shouldShowSidebar = !screenSize.isMobile || isSidebarOpen;
+    const shouldShowChatArea = !screenSize.isMobile || !isSidebarOpen || selectedGroup;
+
+    // Show skeleton loading first when component opens
     if (showSkeleton) {
         return (
-            <div className="md:pt-3 md:px-3">
+            <div>
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
-                <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow md:rounded-lg overflow-hidden">
+                <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
                             <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
@@ -335,17 +426,42 @@ const MentorGroup = () => {
                                 <div className="h-3 w-32 bg-gray-400 rounded animate-pulse"></div>
                             </div>
                         </div>
-                        <div className="w-8 h-8 bg-gray-300 rounded-full animate-pulse"></div>
+                        <div>
+                            <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                        </div>
                     </div>
-                    <div className="flex-1 px-3 overflow-y-auto bg-[#f8f8f8]">
-                        {[...Array(3)].map((_, i) => (
-                            <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
-                        ))}
-                    </div>
-                    <div className="p-3 border-t border-gray-300 shadow-inner">
-                        <div className="flex items-center gap-2">
-                            <div className="flex-1 h-10 bg-gray-200 rounded-full animate-pulse"></div>
-                            <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse"></div>
+                    <div className="flex-1 flex bg-white">
+                        {/* Sidebar Skeleton */}
+                        <div className={`${screenSize.isMobile ? 'w-full' : screenSize.isTablet ? 'w-1/3' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
+                            <div className="p-3 border-b border-gray-200">
+                                <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
+                            </div>
+                            <div className="flex-1 p-3 overflow-hidden">
+                                {[...Array(10)].map((_, i) => (
+                                    <div key={i} className="flex items-center p-3 mb-2 bg-gray-100 rounded-lg animate-pulse">
+                                        <div className="w-9 h-9 rounded-full bg-gray-300 mr-3"></div>
+                                        <div className="flex-1">
+                                            <div className="h-8 bg-gray-300 rounded"></div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        {/* Chat Area Skeleton - Hidden on mobile when sidebar is shown */}
+                        <div className={`${screenSize.isMobile ? 'hidden' : 'flex'} flex-1 flex-col bg-gray-50`}>
+                            <div className="flex items-center gap-3 p-3 border-b border-gray-200 bg-white">
+                                <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                                <div className="h-10 bg-gray-300 rounded w-1/4 animate-pulse"></div>
+                            </div>
+                            <div className="flex-1 overflow-hidden px-3">
+                                {[...Array(3)].map((_, i) => (
+                                    <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
+                                ))}
+                            </div>
+                            <div className="flex gap-2 p-3 border-t border-gray-200">
+                                <div className="w-full h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                                <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -353,28 +469,17 @@ const MentorGroup = () => {
         );
     }
 
-    // Show no mentor assigned message (only after skeleton has been shown)
+    // Show no mentor assigned message
     if (isStudentWithoutMentor) {
         return (
-            <div className="pt-3 lg:pt-5 px-3">
+            <div>
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
-                <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow rounded-lg overflow-hidden">
+                <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
-                            <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
-                                <FaUserFriends className="text-2xl text-teal-700" />
-                            </div>
-                            <div className="ml-3">
-                                <h3 className="font-semibold">Mentor Group</h3>
-                                <p className="text-xs">No Mentor Assigned</p>
-                            </div>
+                            <MdGroups className="text-2xl mr-3" />
+                            <h3 className="font-semibold">Mentor Groups</h3>
                         </div>
-                        <button
-                            onClick={() => window.history.back()}
-                            className="p-0.5 rounded-full hover:bg-teal-800 transition-colors"
-                        >
-                            <MdKeyboardArrowLeft className="text-3xl" />
-                        </button>
                     </div>
                     <div className="flex-1 flex items-center justify-center bg-[#f8f8f8] p-6">
                         <motion.div
@@ -386,9 +491,9 @@ const MentorGroup = () => {
                                 <FaUserFriends className="text-4xl" />
                             </div>
                             <h3 className="text-lg md:text-xl font-medium mb-2">No Mentor Assigned</h3>
-                            <p className="text-gray-700 max-w-md">
+                            <p className="max-w-md">
                                 You don't have a mentor assigned yet. Please contact your administrator
-                                or wait until a mentor is assigned to you to access the mentor group.
+                                or wait until a mentor is assigned to you to access mentor groups.
                             </p>
                         </motion.div>
                     </div>
@@ -398,235 +503,377 @@ const MentorGroup = () => {
     }
 
     return (
-        <div className='md:pt-3 md:px-3'>
+        <div>
             <Helmet>
-                <title>Mentor Group | Smart Mentoring System</title>
+                <title>Mentor Groups | Smart Mentoring System</title>
             </Helmet>
 
             {/* Show send popup */}
-            <div className='hidden lg:block'>
+            <AnimatePresence>
                 {sendNotice && (
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -10 }}
-                        className="fixed top-8 left-1/2 transform -translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
+                        className="fixed top-32 left-36 transform md:top-20 md:left-1/2 md:-translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
                     >
                         {sendNotice}
                     </motion.div>
                 )}
-            </div>
+            </AnimatePresence>
 
-            <div className="flex flex-col h-screen md:h-[calc(97vh)] max-w-4xl mx-auto customized-shadow md:rounded-lg overflow-hidden">
-                {/* Group header */}
-                <motion.div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+            <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden bg-white">
+                {/* Main header */}
+                <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
                     <div className="flex items-center">
-                        <div className="relative">
-                            <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center text-white font-bold">
-                                <FaUserFriends className="text-2xl text-teal-700" />
-                            </div>
-                            {/* <span className="absolute -bottom-1 -right-1 bg-green-600 rounded-full w-5 h-5 flex items-center justify-center">
-                                <span className="text-xs text-white font-bold">
-                                    {allUsers.length > 9 ? '9+' : allUsers.length}
-                                </span>
-                            </span> */}
-                        </div>
-                        <div className="ml-3">
-                            <h3 className="font-semibold">
-                                {user.role === 'teacher'
-                                    ? 'My Mentoring Group'
-                                    : mentorDetails
-                                        ? `${mentorDetails.first_name}'s Group`
-                                        : 'Mentor Group'
-                                }
-                            </h3>
+                        {/* Mobile sidebar toggle button */}
+                        <MdGroups className="text-4xl mr-3" />
+                        <div>
+                            <h3 className="font-semibold">Mentor Groups</h3>
                             <p className="text-xs">
-                                {user?.role === 'teacher' && (<span> {allUsers.length} members • </span>)}
-                                {user?.role === 'teacher' ? 'Your Mentoring Group' : 'Your Mentor Group'}
+                                {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
                             </p>
                         </div>
                     </div>
+                    <div>
+                        <button
+                            onClick={() => window.history.back()}
+                            className="p-1 rounded-full hover:bg-teal-700"
+                        >
+                            <X className="text-3xl" />
+                        </button>
+                    </div>
+                </div>
 
-                    <button
-                        onClick={() => window.history.back()}
-                        className="p-0.5 rounded-full hover:bg-teal-800 transition-colors"
-                    >
-                        <MdKeyboardArrowLeft className="text-3xl" />
-                    </button>
-                </motion.div>
-
-                {/* Messages area */}
-                <motion.div
-                    ref={messagesContainerRef}
-                    onScroll={handleScroll}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.3 }} // Smooth transition after skeleton
-                    className="flex-1 px-3 overflow-y-auto bg-[#f8f8f8]"
-                >
-                    {messagesLoading && allMessages.length === 0 ? (
-                        // Show loading state if messages are still loading after skeleton
-                        <div className="space-y-4">
-                            {[...Array(3)].map((_, i) => (
-                                <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
-                            ))}
-                        </div>
-                    ) : groupedMessages.length > 0 ? (
-                        <AnimatePresence>
-                            <div>
-                                {groupedMessages.map((item) => {
-                                    if (item.type === 'date') {
-                                        return (
-                                            <motion.div
-                                                key={item.key}
-                                                initial={{ y: 20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: 1 }}
-                                                className="flex justify-center my-5"
-                                            >
-                                                <div className="bg-green-200 text-xs font-semibold px-3 py-1 rounded-full customized-shadow">
-                                                    {item.date}
-                                                </div>
-                                            </motion.div>
-                                        );
-                                    } else {
-                                        const message = item;
-                                        const isCurrentUser = message.sender_email === user.email;
-                                        const isOptimistic = message.isOptimistic;
-
-                                        return (
-                                            <motion.div
-                                                key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
-                                                initial={{ y: 20, opacity: 0 }}
-                                                animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
-                                                transition={{ delay: 0.05 }}
-                                                className={`mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
-                                            >
-                                                {/* Show avatar for incoming messages on the left */}
-                                                {!isCurrentUser && (
-                                                    <img
-                                                        src={message.sender_image || getImageSrc(message)}
-                                                        alt={message.sender_name}
-                                                        className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
-                                                        onError={(e) => {
-                                                            e.target.src = getImageSrc(message);
-                                                        }}
-                                                    />
-                                                )}
-
-                                                <motion.div
-                                                    className={`max-w-72 md:max-w-md lg:max-w-lg p-2 rounded-lg relative shadow-sm ${isCurrentUser
-                                                        ? isOptimistic ? 'bg-gray-300 rounded-br-none' : 'bg-gray-200 rounded-br-none'
-                                                        : isOptimistic ? 'bg-gray-100 rounded-bl-none border border-gray-200' : 'bg-white rounded-bl-none border border-gray-200'
-                                                        } ${message.failed ? 'border border-red-300' : ''}`}
-                                                    style={{ boxShadow: '0 1px 1px rgba(0,0,0,0.25)' }}
-                                                >
-                                                    {/* Show sender name for incoming messages inside the bubble */}
-                                                    {!isCurrentUser && (
-                                                        <span className="font-medium text-xs text-teal-700 block">
-                                                            {message.sender_name}
-                                                        </span>
-                                                    )}
-
-                                                    <p className="text-sm whitespace-pre-wrap break-words">
-                                                        <span className='font-medium'>{message.message_content}</span>
-                                                        {message.failed && (
-                                                            <span className="text-red-500 text-xs ml-1"> (failed)</span>
-                                                        )}
-                                                    </p>
-
-                                                    <div className="flex justify-end items-center mt-1">
-                                                        <p className="text-[11px] font-medium">
-                                                            {format(new Date(message.created_at), 'h:mm a')}
-                                                            {message.sending && ' (sending...)'}
-                                                        </p>
-                                                    </div>
-                                                </motion.div>
-
-                                                {/* Show avatar for current user on the right */}
-                                                {/* {isCurrentUser && (
-                                                        <img
-                                                            src={message.sender_image || getImageSrc(message)}
-                                                            alt={message.sender_name}
-                                                            className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                                                            onError={(e) => {
-                                                                e.target.src = getImageSrc(message);
-                                                            }}
-                                                        />
-                                                    )} */}
-                                            </motion.div>
-                                        );
-                                    }
-                                })}
-                            </div>
-                        </AnimatePresence>
-                    ) : (
+                <div className="flex-1 flex min-h-0 relative">
+                    {/* Overlay for mobile sidebar */}
+                    {isSidebarOpen && screenSize.isMobile && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
-                            transition={{ duration: 0.3 }}
-                            className="flex flex-col items-center justify-center h-full text-center p-6"
-                        >
-                            <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
-                                <FaUserFriends className="text-4xl text-teal-600" />
-                            </div>
-                            <h3 className="text-lg md:text-xl font-medium mb-2">
-                                Welcome to Your Mentor Group
-                            </h3>
-                            <p className="text-gray-600 max-w-md">
-                                {user.role === 'teacher'
-                                    ? 'This is your private mentoring group where you can communicate with your students.'
-                                    : 'This is your mentor group where you can communicate with your mentor and fellow students.'
-                                } Start the conversation by sending a message!
-                            </p>
-                        </motion.div>
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+                            onClick={() => setIsSidebarOpen(false)}
+                        />
                     )}
-                    <div ref={messagesEndRef} />
-                </motion.div>
 
-                {/* Message input */}
-                <motion.div
-                    initial={{ y: 20, opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    transition={{ duration: 0.3 }}
-                    className="p-3 border-t border-gray-300 shadow-inner"
-                >
-                    <form onSubmit={sendMessage} className="flex items-center gap-2">
-                        <motion.div layout className="flex-1 relative">
-                            <input
-                                type="text"
-                                placeholder="Type your message..."
-                                className="w-full p-2 pl-5 border border-gray-400 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all placeholder:text-gray-500"
-                                value={newMessage}
-                                onChange={(e) => setNewMessage(e.target.value)}
-                                onKeyPress={handleKeyPress}
-                                disabled={!currentGroupId}
-                            />
-                        </motion.div>
-                        <motion.button
-                            type="submit"
-                            disabled={!newMessage.trim() || isSending || !currentGroupId}
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.95 }}
-                            className={`p-2.5 rounded-full ${newMessage.trim() && !isSending && currentGroupId
-                                ? 'bg-teal-700 text-white hover:bg-teal-800'
-                                : 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                                } transition-colors shadow-md`}
-                        >
-                            {isSending ? (
-                                <motion.div
-                                    animate={{ rotate: 360 }}
-                                    transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                    className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
-                                />
-                            ) : (
-                                <IoIosSend className="w-5 h-5" />
-                            )}
-                        </motion.button>
-                    </form>
-                </motion.div>
+                    {/* Sidebar - Show on desktop/tablet always, on mobile when open */}
+                    <AnimatePresence mode="wait">
+                        {shouldShowSidebar && (
+                            <motion.div
+                                key="sidebar"
+                                ref={sidebarRef}
+                                className={`flex flex-col bg-white md:border-r border-gray-300 ${screenSize.isMobile
+                                    ? 'fixed inset-y-0 left-0 z-50 w-72 shadow-xl'
+                                    : screenSize.isTablet ? 'w-1/3' : 'w-1/5'
+                                    }`}
+                                initial={screenSize.isMobile ? { x: -300, opacity: 0 } : { opacity: 0 }}
+                                animate={screenSize.isMobile ? { x: 0, opacity: 1 } : { opacity: 1 }}
+                                exit={screenSize.isMobile ? { x: -300, opacity: 0 } : { opacity: 0 }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                {/* Mobile sidebar header */}
+                                {screenSize.isMobile && (
+                                    <div className="flex items-center justify-between p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white">
+                                        <div>
+                                            <h3 className="font-semibold">Mentor Groups</h3>
+                                            <p className="text-xs">
+                                                {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
+                                            </p>
+                                        </div>
+                                        {/* <button
+                                            onClick={() => setIsSidebarOpen(false)}
+                                            className="p-1 rounded-full hover:bg-teal-700"
+                                        >
+                                            <X className="w-5 h-5" />
+                                        </button> */}
+                                    </div>
+                                )}
+
+                                {/* Search Bar */}
+                                <div className="p-3 border-b border-gray-300 shadow-md flex-shrink-0">
+                                    <div className="relative">
+                                        <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600" />
+                                        <input
+                                            type="text"
+                                            placeholder="Search groups..."
+                                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-600"
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                {/* Groups List with proper scrolling */}
+                                <div className="flex-1 overflow-y-auto min-h-0">
+                                    {filteredGroups.length === 0 ? (
+                                        <div className="flex flex-col items-center justify-center h-full p-6 text-center">
+                                            <MdGroups className="text-4xl text-gray-700" />
+                                            <p>
+                                                {groupsLoading ? 'Loading groups...' : 'No groups found'}
+                                            </p>
+                                        </div>
+                                    ) : (
+                                        <div className="p-3">
+                                            {filteredGroups.map((group) => (
+                                                <motion.div
+                                                    key={group.id}
+                                                    whileHover={{ scale: 1.01 }}
+                                                    whileTap={{ scale: 0.99 }}
+                                                    className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
+                                                        ? 'bg-teal-50 border border-teal-300 customized-shadow'
+                                                        : 'hover:bg-gray-50 border border-transparent'
+                                                        }`}
+                                                    onClick={() => handleGroupSelect(group)}
+                                                >
+                                                    <div className="flex items-center">
+                                                        <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
+                                                            <FaUserFriends className="text-xl text-teal-600" />
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <h4 className="font-semibold truncate">
+                                                                {group.group_name}
+                                                            </h4>
+                                                        </div>
+                                                    </div>
+                                                </motion.div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+
+                    {/* Chat Area - Show on desktop/tablet always, on mobile when sidebar is closed or group is selected */}
+                    <AnimatePresence mode="wait">
+                        {shouldShowChatArea && (
+                            <motion.div
+                                key="chat-area"
+                                className={`flex-1 flex flex-col bg-gray-50 ${screenSize.isMobile && isSidebarOpen ? 'opacity-30' : ''}`}
+                                initial={{ opacity: 0, x: 0 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 20 }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                {selectedGroup ? (
+                                    <>
+                                        {/* Chat Header */}
+                                        <div className="p-3 border-b border-gray-300 bg-white flex items-center justify-between shadow-md flex-shrink-0">
+                                            <div className="flex items-center">
+                                                <div className="w-[42px] h-[42px] rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
+                                                    <FaUserFriends className="text-xl text-teal-600" />
+                                                </div>
+                                                <div>
+                                                    <h3 className="font-semibold">
+                                                        {selectedGroup.group_name}
+                                                    </h3>
+                                                    <p className="text-xs">
+                                                        {groupMembers.length} members • {user?.role === 'teacher' ? 'Your Mentoring Group' : 'Your Mentor Group'}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                {screenSize.isMobile && (
+                                                    <button
+                                                        onClick={() => setIsSidebarOpen(true)}
+                                                        className="p-1 rounded-full hover:bg-gray-200"
+                                                    >
+                                                        <MdKeyboardArrowLeft className="text-3xl" />
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Messages Area with proper scrolling */}
+                                        <motion.div
+                                            ref={messagesContainerRef}
+                                            onScroll={handleMessagesScroll}
+                                            className="flex-1 overflow-y-auto min-h-0 px-3"
+                                            style={{
+                                                height: screenSize.isMobile ? 'calc(100vh - 180px)' : 'auto'
+                                            }}
+                                        >
+                                            {messagesLoading && allMessages.length === 0 ? (
+                                                <div className="space-y-4">
+                                                    {[...Array(3)].map((_, i) => (
+                                                        <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
+                                                    ))}
+                                                </div>
+                                            ) : groupedMessages.length > 0 ? (
+                                                <AnimatePresence>
+                                                    <div>
+                                                        {groupedMessages.map((item) => {
+                                                            if (item.type === 'date') {
+                                                                return (
+                                                                    <motion.div
+                                                                        key={item.key}
+                                                                        initial={{ y: 20, opacity: 0 }}
+                                                                        animate={{ y: 0, opacity: 1 }}
+                                                                        className="flex justify-center my-5"
+                                                                    >
+                                                                        <div className="bg-green-200 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+                                                                            {item.date}
+                                                                        </div>
+                                                                    </motion.div>
+                                                                );
+                                                            } else {
+                                                                const message = item;
+                                                                const isCurrentUser = message.sender_email === user.email;
+                                                                const isOptimistic = message.isOptimistic;
+
+                                                                return (
+                                                                    <motion.div
+                                                                        key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
+                                                                        initial={{ y: 20, opacity: 0 }}
+                                                                        animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
+                                                                        transition={{ delay: 0.05 }}
+                                                                        className={`${screenSize.isMobile ? 'max-w-full' :
+                                                                            screenSize.isTablet ? 'max-w-4xl' : 'max-w-6xl'
+                                                                            } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
+                                                                    >
+                                                                        {!isCurrentUser && (
+                                                                            <img
+                                                                                src={message.sender_image || getImageSrc(message)}
+                                                                                alt={message.sender_name}
+                                                                                className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
+                                                                                onError={(e) => {
+                                                                                    e.target.src = getImageSrc(message);
+                                                                                }}
+                                                                            />
+                                                                        )}
+
+                                                                        <motion.div
+                                                                            className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative shadow-sm ${isCurrentUser
+                                                                                ? isOptimistic
+                                                                                    ? 'bg-gray-300 rounded-br-none'
+                                                                                    : 'bg-gray-200 rounded-br-none'
+                                                                                : isOptimistic
+                                                                                    ? 'bg-gray-100 rounded-bl-none border border-gray-200'
+                                                                                    : 'bg-white rounded-bl-none border border-gray-200'
+                                                                                } ${message.failed ? 'border border-red-300' : ''}`}
+                                                                            style={{
+                                                                                boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
+                                                                            }}
+
+                                                                        >
+                                                                            {!isCurrentUser && (
+                                                                                <span className="font-medium text-xs text-teal-700 block">
+                                                                                    {message.sender_name}
+                                                                                </span>
+                                                                            )}
+
+                                                                            <p className="text-sm whitespace-pre-wrap break-words">
+                                                                                <span className='font-medium'>{message.message_content}</span>
+                                                                                {message.failed && (
+                                                                                    <span className="text-red-500 text-xs ml-1"> (failed)</span>
+                                                                                )}
+                                                                            </p>
+
+                                                                            <div className="flex justify-end items-center mt-1">
+                                                                                <p className="text-[11px] font-medium">
+                                                                                    {format(new Date(message.created_at), 'h:mm a')}
+                                                                                    {message.sending && ' (sending...)'}
+                                                                                </p>
+                                                                            </div>
+                                                                        </motion.div>
+                                                                    </motion.div>
+                                                                );
+                                                            }
+                                                        })}
+                                                    </div>
+                                                </AnimatePresence>
+                                            ) : (
+                                                <motion.div
+                                                    initial={{ opacity: 0 }}
+                                                    animate={{ opacity: 1 }}
+                                                    className="flex flex-col items-center justify-center h-full text-center p-6"
+                                                >
+                                                    <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
+                                                        <FaUserFriends className="text-4xl text-teal-600" />
+                                                    </div>
+                                                    <h3 className="text-lg md:text-xl font-medium mb-2">
+                                                        Welcome to {selectedGroup.group_name}
+                                                    </h3>
+                                                    <p className="text-gray-600 max-w-md">
+                                                        {user.role === 'teacher'
+                                                            ? 'This is your private mentoring group where you can communicate with your students.'
+                                                            : 'This is your mentor group where you can communicate with your mentor and fellow students.'
+                                                        } Start the conversation by sending a message!
+                                                    </p>
+                                                </motion.div>
+                                            )}
+                                            <div ref={messagesEndRef} />
+                                        </motion.div>
+
+                                        {/* Message Input - Always visible when group is selected */}
+                                        <motion.div
+                                            initial={{ y: 20, opacity: 0 }}
+                                            animate={{ y: 0, opacity: 1 }}
+                                            className="p-3 border-t border-gray-300 shadow-inner bg-white flex-shrink-0"
+                                        >
+                                            <form onSubmit={sendMessage} className="flex items-center gap-2">
+                                                <div className="flex-1 relative">
+                                                    <input
+                                                        type="text"
+                                                        placeholder="Type your message..."
+                                                        className="w-full p-2 pl-5 border border-gray-400 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent transition-all placeholder:text-gray-500"
+                                                        value={newMessage}
+                                                        onChange={(e) => setNewMessage(e.target.value)}
+                                                        onKeyPress={handleKeyPress}
+                                                        disabled={!selectedGroup}
+                                                    />
+                                                </div>
+                                                <motion.button
+                                                    type="submit"
+                                                    disabled={!newMessage.trim() || isSending || !selectedGroup}
+                                                    whileHover={{ scale: 1.05 }}
+                                                    whileTap={{ scale: 0.95 }}
+                                                    className={`p-2.5 rounded-full ${newMessage.trim() && !isSending && selectedGroup
+                                                        ? 'bg-teal-700 text-white hover:bg-teal-800'
+                                                        : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                                                        } transition-colors shadow-md`}
+                                                >
+                                                    {isSending ? (
+                                                        <motion.div
+                                                            animate={{ rotate: 360 }}
+                                                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                                                            className="h-5 w-5 border-2 border-white border-t-transparent rounded-full"
+                                                        />
+                                                    ) : (
+                                                        <IoIosSend className="w-5 h-5" />
+                                                    )}
+                                                </motion.button>
+                                            </form>
+                                        </motion.div>
+                                    </>
+                                ) : (
+                                    <div className="flex-1 flex items-center justify-center bg-gray-50">
+                                        <div className="text-center p-6">
+                                            <FaUserFriends className="text-6xl text-gray-400 mx-auto mb-4" />
+                                            <h3 className="text-xl font-medium mb-2 text-gray-600">No Group Selected</h3>
+                                            <p className="text-gray-500">
+                                                {screenSize.isMobile ? 'Select a group to start chatting' : 'Select a group from the sidebar to start chatting'}
+                                            </p>
+                                            {screenSize.isMobile && (
+                                                <button
+                                                    onClick={() => setIsSidebarOpen(true)}
+                                                    className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                                >
+                                                    Browse Groups
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
             </div>
         </div>
     );
 };
 
 export default MentorGroup;
+
