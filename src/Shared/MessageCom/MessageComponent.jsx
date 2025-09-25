@@ -292,7 +292,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     const groupedMessages = groupMessagesByDate();
 
     return (
-        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 rounded-lg shadow-xl overflow-hidden">
+        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 md:rounded-lg shadow-xl overflow-hidden">
             {/* Header */}
             <div className="bg-gradient-to-b from-teal-800 to-gray-950 text-white p-3 flex items-center justify-between border-b border-[#008069]">
                 {/* Left side: User img and name */}
@@ -379,7 +379,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         transition={{ delay: 0.05 }}
                                         whileHover={{ scale: 1.1 }}
                                     >
-                                        <div className="bg-[#008069] bg-opacity-20 text-teal-900 text-xs font-semibold px-2 py-0.5 rounded-full">
+                                        <div className="bg-gray-300 bg-opacity-90 text-xs font-semibold px-2 py-0.5 rounded-full">
                                             {formattedDate(item.date)}
                                         </div>
                                     </motion.div>
@@ -418,7 +418,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         //     boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
                                         // }}
                                         className={`relative rounded-xl p-2 ${message.sender_email === user.email
-                                            ? 'bg-gray-300 rounded-tr-none' // bg-[#DCF8C6]
+                                            ? 'bg-gray-300 bg-opacity-50 rounded-tr-none' // bg-[#DCF8C6]
                                             : 'bg-white rounded-tl-none'
                                             }`}
                                         style={{
