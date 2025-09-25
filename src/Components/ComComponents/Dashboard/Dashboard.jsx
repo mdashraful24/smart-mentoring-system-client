@@ -8,6 +8,7 @@ import TinyLineChart from "./Others/TinyLineChart";
 import { Helmet } from "react-helmet-async";
 import NewsMarquee from "../Announcement/NewsMarquee";
 import useHiddenFeatures from "../../../Hooks/useHiddenFeatures";
+import AIRecommendations from "./Others/AIRecommendations";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -45,7 +46,7 @@ const Dashboard = () => {
   // Prepare counseling data for chart based on user role
   const counselingData = {
     labels: isTeacher ? [
-      'Course Counseling', ' ',
+      'Course Counselling', ' ',
       'Course Advising', ' ',
       'Request To Mentor', ' ',
       'Response From Mentor', ' ',
@@ -53,9 +54,9 @@ const Dashboard = () => {
       'Messages Sent (CC)', ' ',
       'Messages Received (CC)', ' ',
       'Messages Sent (OD)', ' ',
-      'Messages Received (OD)', ' ',
+      'Messages Received (OD)',
     ] : [
-      'Course Counseling', ' ',
+      'Course Counselling', ' ',
       'Guardian Meetings', ' ',
       'Messages Sent (CC)', ' ',
       'Messages Received (CC)', ' ',
@@ -96,21 +97,21 @@ const Dashboard = () => {
   // Line chart data based on user role
   const lineChartData = isTeacher ? [
     { name: '', sessions: 0 },
-    { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
+    { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
     { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
     { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
     { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
-    { name: 'Course Counseling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
-    { name: 'Course Counseling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+    { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+    { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
     { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
     { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
   ] : [
     { name: '', sessions: 0 },
-    { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
+    { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
-    { name: 'Course Counseling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
-    { name: 'Course Counseling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+    { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+    { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
     { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
     { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
   ];
@@ -152,7 +153,7 @@ const Dashboard = () => {
                 />
               }
               <StatCard
-                title="Course Counseling (30d)"
+                title="Course Counselling (30d)"
                 value={stats.lastMonthCounselledStudents}
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}
@@ -188,7 +189,7 @@ const Dashboard = () => {
           {isStudent && (
             <>
               <StatCard
-                title="Course Counseling (30d)"
+                title="Course Counselling (30d)"
                 value={stats.lastMonthCounselledStudents}
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}
@@ -230,10 +231,13 @@ const Dashboard = () => {
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
-            // title="Quantity of Mentoring"
             data={counselingData}
           />
           <TinyLineChart data={lineChartData} />
+        </div>
+
+        <div className="pt-5">
+          <AIRecommendations />
         </div>
       </div>
     </div>

@@ -229,8 +229,8 @@ const Navbar = () => {
                 <div
                   className="relative"
                   ref={notificationRef}
-                  onMouseEnter={handleNotificationHover}
-                  onMouseLeave={handleNotificationLeave}
+                  // onMouseEnter={handleNotificationHover}
+                  // onMouseLeave={handleNotificationLeave}
                 >
                   <button
                     onClick={toggleNotificationsClick}
@@ -257,9 +257,9 @@ const Navbar = () => {
                           duration: notificationHovered ? 0.2 : 0.3,
                           ease: notificationHovered ? "easeOut" : "easeInOut"
                         }}
-                        className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-gray-800 rounded-sm shadow-lg overflow-hidden z-50"
-                        onMouseEnter={handleNotificationHover}
-                        onMouseLeave={handleNotificationLeave}
+                        className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-gray-800 border border-teal-300 rounded-lg customized-shadow overflow-hidden z-50"
+                        // onMouseEnter={handleNotificationHover}
+                        // onMouseLeave={handleNotificationLeave}
                       >
                         <div>
                           {filteredQuickLinks.map((link, index) => (
