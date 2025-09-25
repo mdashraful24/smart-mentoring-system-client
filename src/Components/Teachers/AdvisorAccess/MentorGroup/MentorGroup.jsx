@@ -37,7 +37,7 @@ const MentorGroup = () => {
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [isTransitioning, setIsTransitioning] = useState(false);
 
-    // New state for mobile sidebar
+    // New state for mobile/tablet sidebar
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
     // Skeleton loading state
@@ -56,7 +56,7 @@ const MentorGroup = () => {
             setScreenSize(newScreenSize);
 
             // Auto-close sidebar when switching to desktop
-            if (width >= 768 && isSidebarOpen) {
+            if (width >= 1024 && isSidebarOpen) {
                 setIsSidebarOpen(false);
             }
         };
@@ -264,8 +264,13 @@ const MentorGroup = () => {
             const firstGroup = mentorGroups[0];
             setSelectedGroup(firstGroup);
             setCurrentGroupId(firstGroup.id);
+
+            // Auto-close sidebar on mobile/tablet when group is auto-selected
+            if (screenSize.isMobile || screenSize.isTablet) {
+                setIsSidebarOpen(false);
+            }
         }
-    }, [mentorGroups, selectedGroup, isTransitioning]);
+    }, [mentorGroups, selectedGroup, isTransitioning, screenSize]);
 
     // Send message
     const sendMessage = async (e) => {
@@ -384,13 +389,13 @@ const MentorGroup = () => {
         setSelectedGroup(group);
         setCurrentGroupId(group.id);
         setOptimisticMessages([]);
-        // Close sidebar on mobile after selecting a group
-        if (screenSize.isMobile) {
+        // Close sidebar on mobile/tablet after selecting a group
+        if (screenSize.isMobile || screenSize.isTablet) {
             setIsSidebarOpen(false);
         }
     };
 
-    // Handle back to group list on mobile
+    // Handle back to group list on mobile/tablet
     const handleBackToGroups = () => {
         setIsTransitioning(true);
         setSelectedGroup(null);
@@ -408,9 +413,10 @@ const MentorGroup = () => {
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
-    // Updated visibility conditions for mobile sidebar
-    const shouldShowSidebar = !screenSize.isMobile || isSidebarOpen;
-    const shouldShowChatArea = !screenSize.isMobile || !isSidebarOpen || selectedGroup;
+    // Updated visibility conditions for mobile/tablet sidebar
+    const isMobileOrTablet = screenSize.isMobile || screenSize.isTablet;
+    const shouldShowSidebar = !isMobileOrTablet || isSidebarOpen;
+    const shouldShowChatArea = !isMobileOrTablet || !isSidebarOpen || selectedGroup;
 
     // Show skeleton loading first when component opens
     if (showSkeleton) {
@@ -432,7 +438,7 @@ const MentorGroup = () => {
                     </div>
                     <div className="flex-1 flex bg-white">
                         {/* Sidebar Skeleton */}
-                        <div className={`${screenSize.isMobile ? 'w-full' : screenSize.isTablet ? 'w-1/3' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
+                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
                             </div>
@@ -447,8 +453,8 @@ const MentorGroup = () => {
                                 ))}
                             </div>
                         </div>
-                        {/* Chat Area Skeleton - Hidden on mobile when sidebar is shown */}
-                        <div className={`${screenSize.isMobile ? 'hidden' : 'flex'} flex-1 flex-col bg-gray-50`}>
+                        {/* Chat Area Skeleton - Hidden on mobile/tablet when sidebar is shown */}
+                        <div className={`${isMobileOrTablet ? 'hidden' : 'flex'} flex-1 flex-col bg-gray-50`}>
                             <div className="flex items-center gap-3 p-3 border-b border-gray-200 bg-white">
                                 <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
                                 <div className="h-10 bg-gray-300 rounded w-1/4 animate-pulse"></div>
@@ -546,34 +552,34 @@ const MentorGroup = () => {
                 </div>
 
                 <div className="flex-1 flex min-h-0 relative">
-                    {/* Overlay for mobile sidebar */}
-                    {isSidebarOpen && screenSize.isMobile && (
+                    {/* Overlay for mobile/tablet sidebar */}
+                    {isSidebarOpen && isMobileOrTablet && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-black bg-opacity-50 z-40 md:hidden"
+                            className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
                             onClick={() => setIsSidebarOpen(false)}
                         />
                     )}
 
-                    {/* Sidebar - Show on desktop/tablet always, on mobile when open */}
+                    {/* Sidebar - Show on desktop always, on mobile/tablet when open */}
                     <AnimatePresence mode="wait">
                         {shouldShowSidebar && (
                             <motion.div
                                 key="sidebar"
                                 ref={sidebarRef}
-                                className={`flex flex-col bg-white md:border-r border-gray-300 ${screenSize.isMobile
-                                    ? 'fixed inset-y-0 left-0 z-50 w-72 shadow-xl'
-                                    : screenSize.isTablet ? 'w-1/3' : 'w-1/5'
+                                className={`flex flex-col bg-white border-r border-gray-300 ${isMobileOrTablet
+                                    ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
+                                    : 'w-1/5'
                                     }`}
-                                initial={screenSize.isMobile ? { x: -300, opacity: 0 } : { opacity: 0 }}
-                                animate={screenSize.isMobile ? { x: 0, opacity: 1 } : { opacity: 1 }}
-                                exit={screenSize.isMobile ? { x: -300, opacity: 0 } : { opacity: 0 }}
+                                initial={isMobileOrTablet ? { x: -320, opacity: 0 } : { opacity: 0 }}
+                                animate={isMobileOrTablet ? { x: 0, opacity: 1 } : { opacity: 1 }}
+                                exit={isMobileOrTablet ? { x: -320, opacity: 0 } : { opacity: 0 }}
                                 transition={{ duration: 0.3 }}
                             >
-                                {/* Mobile sidebar header */}
-                                {screenSize.isMobile && (
+                                {/* Mobile/Tablet sidebar header */}
+                                {isMobileOrTablet && (
                                     <div className="flex items-center justify-between p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white">
                                         <div>
                                             <h3 className="font-semibold">Mentor Groups</h3>
@@ -645,12 +651,12 @@ const MentorGroup = () => {
                         )}
                     </AnimatePresence>
 
-                    {/* Chat Area - Show on desktop/tablet always, on mobile when sidebar is closed or group is selected */}
+                    {/* Chat Area - Show on desktop always, on mobile/tablet when sidebar is closed or group is selected */}
                     <AnimatePresence mode="wait">
                         {shouldShowChatArea && (
                             <motion.div
                                 key="chat-area"
-                                className={`flex-1 flex flex-col bg-gray-50 ${screenSize.isMobile && isSidebarOpen ? 'opacity-30' : ''}`}
+                                className={`flex-1 flex flex-col bg-gray-50 ${isMobileOrTablet && isSidebarOpen ? 'opacity-30 pointer-events-none' : ''}`}
                                 initial={{ opacity: 0, x: 0 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 20 }}
@@ -674,7 +680,7 @@ const MentorGroup = () => {
                                                 </div>
                                             </div>
                                             <div>
-                                                {screenSize.isMobile && (
+                                                {isMobileOrTablet && (
                                                     <button
                                                         onClick={() => setIsSidebarOpen(true)}
                                                         className="p-1 rounded-full hover:bg-gray-200"
@@ -691,7 +697,7 @@ const MentorGroup = () => {
                                             onScroll={handleMessagesScroll}
                                             className="flex-1 overflow-y-auto min-h-0 px-3"
                                             style={{
-                                                height: screenSize.isMobile ? 'calc(100vh - 180px)' : 'auto'
+                                                height: isMobileOrTablet ? 'calc(100vh - 180px)' : 'auto'
                                             }}
                                         >
                                             {messagesLoading && allMessages.length === 0 ? (
@@ -728,8 +734,7 @@ const MentorGroup = () => {
                                                                         initial={{ y: 20, opacity: 0 }}
                                                                         animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
                                                                         transition={{ delay: 0.05 }}
-                                                                        className={`${screenSize.isMobile ? 'max-w-full' :
-                                                                            screenSize.isTablet ? 'max-w-4xl' : 'max-w-6xl'
+                                                                        className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
                                                                     >
                                                                         {!isCurrentUser && (
@@ -853,9 +858,9 @@ const MentorGroup = () => {
                                             <FaUserFriends className="text-6xl text-gray-400 mx-auto mb-4" />
                                             <h3 className="text-xl font-medium mb-2 text-gray-600">No Group Selected</h3>
                                             <p className="text-gray-500">
-                                                {screenSize.isMobile ? 'Select a group to start chatting' : 'Select a group from the sidebar to start chatting'}
+                                                {isMobileOrTablet ? 'Select a group to start chatting' : 'Select a group from the sidebar to start chatting'}
                                             </p>
-                                            {screenSize.isMobile && (
+                                            {isMobileOrTablet && (
                                                 <button
                                                     onClick={() => setIsSidebarOpen(true)}
                                                     className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
