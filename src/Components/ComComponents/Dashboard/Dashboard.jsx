@@ -131,7 +131,7 @@ const Dashboard = () => {
         <NewsMarquee />
       </div>
 
-      <div className="px-3">
+      <div className="px-3.5">
         <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-8`}>
           {/* Teacher-specific stats */}
           {isTeacher && (
@@ -236,9 +236,11 @@ const Dashboard = () => {
           <TinyLineChart data={lineChartData} />
         </div>
 
-        <div className="pt-5">
-          <AIRecommendations />
-        </div>
+        {isTeacher &&
+          <div className="pt-5">
+            <AIRecommendations />
+          </div>
+        }
       </div>
     </div>
   );
