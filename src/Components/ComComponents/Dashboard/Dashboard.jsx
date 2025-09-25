@@ -16,8 +16,8 @@ const Dashboard = () => {
   const [isVisible, setIsVisible] = useState(false);
   const {
     user, totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
-    lastMonthSentMessagesCount, lastMonthReceivedMessagesCount, lastMonthSentCounselingCount,
-    lastMonthReceivedCounselingCount, lastMonthRequestsCount, lastMonthMentorResponsesCount,
+    lastMonthOpenDiscussionMessagesSentCount, lastMonthOpenDiscussionMessagesReceivedCount, lastMonthCounselingMessagesSentCount,
+    lastMonthCounselingMessagesReceivedCount, lastMonthMentorRequestsToCounselCount, lastMonthMentorResponsesFromCounselCount,
   } = useDataFetch();
 
   // Prepare stats based on user role
@@ -28,15 +28,17 @@ const Dashboard = () => {
       studentsUnderMentor: underMentorshipCount,
       lastMonthCounselledStudents: lastMonthCounselledCount,
       lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
-      lastMonthRequestsToMentor: lastMonthRequestsCount,
-      lastMonthRequestsFromMentor: lastMonthMentorResponsesCount,
+      lastMonthRequestsToMentor: lastMonthMentorRequestsToCounselCount,
+      lastMonthRequestsFromMentor: lastMonthMentorResponsesFromCounselCount,
     }),
     // Student-specific stats
     ...(isStudent && {
-      lastMonthMessagesSent: lastMonthSentMessagesCount,
-      lastMonthMessagesReceived: lastMonthReceivedMessagesCount,
-      lastMonthSentCounselingSms: lastMonthSentCounselingCount,
-      lastMonthReceivedCounselingSms: lastMonthReceivedCounselingCount,
+      lastMonthCounselledStudents: lastMonthCounselledCount,
+      lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
+      lastMonthMessagesSent: lastMonthOpenDiscussionMessagesSentCount,
+      lastMonthMessagesReceived: lastMonthOpenDiscussionMessagesReceivedCount,
+      lastMonthSentCounselingSms: lastMonthCounselingMessagesSentCount,
+      lastMonthReceivedCounselingSms: lastMonthCounselingMessagesReceivedCount,
     }),
   };
 
@@ -46,18 +48,19 @@ const Dashboard = () => {
       'Course Counseling', ' ',
       'Course Advising', ' ',
       'Request To Mentor', ' ',
-      'Request From Mentor', ' ',
+      'Response From Mentor', ' ',
       'Guardian Meetings', ' ',
-      'Counsel Messages Sent', ' ',
-      'Counsel Messages Received', ' ',
-      'Messages Sent', ' ',
-      'Messages Received', ' ',
+      'Messages Sent (CC)', ' ',
+      'Messages Received (CC)', ' ',
+      'Messages Sent (OD)', ' ',
+      'Messages Received (OD)', ' ',
     ] : [
       'Course Counseling', ' ',
-      'Messages Sent', ' ',
-      'Messages Received', ' ',
-      'Counsel Messages Sent', ' ',
-      'Counsel Messages Received',
+      'Guardian Meetings', ' ',
+      'Messages Sent (CC)', ' ',
+      'Messages Received (CC)', ' ',
+      'Messages Sent (OD)', ' ',
+      'Messages Received (OD)',
     ],
     datasets: [
       {
@@ -65,24 +68,25 @@ const Dashboard = () => {
         data: isTeacher ? [
           lastMonthCounselledCount, ' ',
           lastMonthCounselledCount, ' ',
+          lastMonthMentorRequestsToCounselCount, ' ',
+          lastMonthMentorResponsesFromCounselCount, ' ',
           lastMonthGuardianMeetingsCount, ' ',
-          lastMonthSentCounselingCount, ' ',
-          lastMonthReceivedCounselingCount, ' ',
-          lastMonthSentMessagesCount, ' ',
-          lastMonthReceivedMessagesCount, ' ',
-          lastMonthRequestsCount, ' ',
-          lastMonthMentorResponsesCount,
+          lastMonthCounselingMessagesSentCount, ' ',
+          lastMonthCounselingMessagesReceivedCount, ' ',
+          lastMonthOpenDiscussionMessagesSentCount, ' ',
+          lastMonthOpenDiscussionMessagesReceivedCount,
         ] : [
           lastMonthCounselledCount, ' ',
-          lastMonthSentMessagesCount, ' ',
-          lastMonthReceivedMessagesCount, ' ',
-          lastMonthSentCounselingCount, ' ',
-          lastMonthReceivedCounselingCount, ' ',
+          lastMonthGuardianMeetingsCount, ' ',
+          lastMonthCounselingMessagesSentCount, ' ',
+          lastMonthCounselingMessagesReceivedCount, ' ',
+          lastMonthOpenDiscussionMessagesSentCount, ' ',
+          lastMonthOpenDiscussionMessagesReceivedCount,
         ],
         backgroundColor: isTeacher ? [
           '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
         ] : [
-          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF',
+          '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF', null, '#FB923C',
         ],
         borderRadius: 6
       }
@@ -94,20 +98,21 @@ const Dashboard = () => {
     { name: '', sessions: 0 },
     { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
     { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
-    { name: 'Request To Mentor', sessions: [lastMonthRequestsCount] },
-    { name: 'Request From Mentor', sessions: [lastMonthMentorResponsesCount] },
+    { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
+    { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
-    { name: 'Counsel Messages Sent', sessions: [lastMonthSentCounselingCount] },
-    { name: 'Counsel Messages Received', sessions: [lastMonthReceivedCounselingCount] },
-    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount] },
-    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
+    { name: 'Course Counseling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+    { name: 'Course Counseling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+    { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+    { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
   ] : [
     { name: '', sessions: 0 },
     { name: 'Course Counseling', sessions: [lastMonthCounselledCount] },
-    { name: 'Messages Sent', sessions: [lastMonthSentMessagesCount] },
-    { name: 'Messages Received', sessions: [lastMonthReceivedMessagesCount] },
-    { name: 'Counsel Messages Sent', sessions: [lastMonthSentCounselingCount] },
-    { name: 'Counsel Messages Received', sessions: [lastMonthReceivedCounselingCount] },
+    { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+    { name: 'Course Counseling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+    { name: 'Course Counseling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+    { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+    { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
   ];
 
   useEffect(() => {
@@ -182,6 +187,18 @@ const Dashboard = () => {
           {/* Student-specific stats */}
           {isStudent && (
             <>
+              <StatCard
+                title="Course Counseling (30d)"
+                value={stats.lastMonthCounselledStudents}
+                icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
+                isVisible={isVisible}
+              />
+              <StatCard
+                title="Guardian Meeting (30d)"
+                value={stats.lastMonthGuardianMeetings}
+                icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+                isVisible={isVisible}
+              />
               <StatCard
                 title="Messages Sent (30d)"
                 value={stats.lastMonthMessagesSent}

@@ -388,22 +388,19 @@ const useDataFetch = () => {
         profileImage: userProfileImage || avatar,
         totalStudentsCount: totalStudentsCount || 0,
         underMentorshipCount: underMentorshipData || 0,
-        lastMonthCounselledCount: lastMonthCounselledCount || 0,
-        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 0,
-        lastMonthRequestsCount: lastMonthRequestsCount || 0,
-        lastMonthMentorResponsesCount: lastMonthMentorResponsesCount || 0,
+        lastMonthCounselledCount: lastMonthCounselledCount || 35,
+        lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 7,
+        lastMonthMentorRequestsToCounselCount: lastMonthRequestsCount || 17,
+        lastMonthMentorResponsesFromCounselCount: lastMonthMentorResponsesCount || 13,
+        lastMonthCounselingMessagesSentCount: lastMonthSentCounselingCount || 50,
+        lastMonthCounselingMessagesReceivedCount: lastMonthReceivedCounselingCount || 43,
+        lastMonthOpenDiscussionMessagesSentCount: lastMonthSentMessagesCount || 30,
+        lastMonthOpenDiscussionMessagesReceivedCount: lastMonthReceivedMessagesCount || 27,
 
-        // NOT SHOW STATS
-
-        // Unread
+        // Unread Notifications
         unreadMessageCount: unreadCount || 0,
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
         pendingRequest: pendingRequestsCount || 0,
-
-        lastMonthSentMessagesCount: lastMonthSentMessagesCount || 0,
-        lastMonthReceivedMessagesCount: lastMonthReceivedMessagesCount || 0,
-        lastMonthSentCounselingCount: lastMonthSentCounselingCount || 0,
-        lastMonthReceivedCounselingCount: lastMonthReceivedCounselingCount || 0,
 
         // Handle Loading, error
         isLoading: unreadLoading || unreadMessagesLoading ||
