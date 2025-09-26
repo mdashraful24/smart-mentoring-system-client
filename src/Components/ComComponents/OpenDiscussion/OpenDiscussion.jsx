@@ -370,7 +370,7 @@ const OpenDiscussion = () => {
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
                             className="fixed lg:relative z-20 w-80 lg:w-1/5 bg-white border-r border-gray-200 h-full shadow-lg pb-16 lg:pb-0"
                         >
-                            <div className="px-3 py-3 h-full flex flex-col">
+                            <div className="p-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="text-xl font-bold text-gray-800">Open Discussion</h2>
                                     <button
@@ -395,8 +395,8 @@ const OpenDiscussion = () => {
                                     />
                                 </div>
 
+                                <h3 className="font-semibold mb-2">All Users</h3>
                                 <div className="flex-1 overflow-x-hidden overflow-y-auto">
-                                    <h3 className="font-medium mb-2">All Users</h3>
                                     {usersLoading || isInitialLoad ? (
                                         <div className="flex justify-center py-40">
                                             <motion.div
@@ -423,7 +423,7 @@ const OpenDiscussion = () => {
                                                         whileHover={{ scale: 1.01 }}
                                                         whileTap={{ scale: 0.98 }}
                                                         className={`p-2 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected
-                                                            ? 'bg-teal-100'
+                                                            ? 'bg-teal-50 border-b-2 border-teal-500 shadow-md'
                                                             : unreadCount > 0
                                                                 ? 'border-l-4 border-teal-800'
                                                                 : 'bg-white hover:bg-teal-50'
@@ -434,7 +434,7 @@ const OpenDiscussion = () => {
                                                             <img
                                                                 src={getImageSrc(userItem)}
                                                                 alt={userItem.first_name}
-                                                                className="w-10 h-10 md:w-12 md:h-12 rounded-full mr-3 object-cover border-2 border-white shadow-sm"
+                                                                className="w-10 h-10 md:w-12 md:h-12 rounded-full mr-3 object-cover border-2 border-white customized-shadow"
                                                                 loading="lazy"
                                                                 onError={(e) => {
                                                                     e.target.src = getImageSrc(userItem);
@@ -451,13 +451,13 @@ const OpenDiscussion = () => {
                                                                 </motion.span>
                                                             )}
                                                         </motion.div>
-                                                        <div className="flex-1 min-w-0">
+                                                        <div className="flex-1 min-w-0 drop-shadow">
                                                             <div>
-                                                                <p className="font-medium text-gray-800 truncate capitalize">
+                                                                <p className="font-medium truncate capitalize">
                                                                     {userItem.first_name} {userItem.last_name}
                                                                 </p>
                                                             </div>
-                                                            <p className={`text-xs font-medium capitalize px-2 py-0.5 rounded-full mt-1 w-max ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>
+                                                            <p className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full mt-1 w-max ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-800' : 'bg-green-200 text-green-800'}`}>
                                                                 {userItem.role || 'User'}
                                                             </p>
                                                         </div>
@@ -491,20 +491,20 @@ const OpenDiscussion = () => {
                             >
                                 <div className="flex items-center">
                                     <motion.img
-                                        whileHover={{ scale: 1.1 }}
+                                        // whileHover={{ scale: 1.1 }}
                                         src={getImageSrc(selectedUser)}
                                         alt={selectedUser.first_name}
-                                        className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white shadow-md"
+                                        className="w-10 h-10 rounded-full mr-3 object-cover border-2 border-white customized-shadow"
                                         loading="lazy"
                                         onError={(e) => {
                                             e.target.src = getImageSrc(selectedUser);
                                         }}
                                     />
-                                    <div>
+                                    <div className='drop-shadow'>
                                         <h3 className="font-semibold">
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
-                                        <p className="text-xs capitalize">
+                                        <p className="text-xs font-medium capitalize">
                                             {selectedUser.role || 'User'} {isTeacher && ` • ID: ${selectedUser.user_id}`}
                                         </p>
                                     </div>
@@ -544,7 +544,7 @@ const OpenDiscussion = () => {
                                                         onMouseLeave={() => setHoveredDate(null)}
                                                     >
                                                         <motion.div
-                                                            className="bg-gray-300 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu"
+                                                            className="bg-gray-300 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu drop-shadow"
                                                             style={{
                                                                 boxShadow: hoveredDate === item.key
                                                                     ? '0 4px 12px rgba(0,0,0,0.50)'
@@ -582,20 +582,20 @@ const OpenDiscussion = () => {
                                                         >
                                                             {/* Message source indicator */}
                                                             <div className="flex items-center justify-between gap-2 mb-1">
-                                                                <span className="font-medium text-xs text-gray-600">
+                                                                <span className="font-medium text-xs text-gray-700">
                                                                     {isCurrentUser ? "You" : message.sender_name}
                                                                 </span>
                                                                 <span
                                                                     className={`text-xs font-medium px-2 py-0.5 rounded-full ${isFromCounseling
-                                                                            ? "bg-blue-200 text-blue-800"
-                                                                            : "bg-green-200 text-green-800"
+                                                                        ? "bg-blue-200 text-blue-800"
+                                                                        : "bg-green-200 text-green-800"
                                                                         }`}
                                                                 >
                                                                     {isFromCounseling ? "CCounseling" : "Open Discussion"}
                                                                 </span>
                                                             </div>
 
-                                                            <p className="text-sm whitespace-pre-wrap">{message.message_content || message.message_text}</p>
+                                                            <p className="text-sm font-medium whitespace-pre-wrap">{message.message_content || message.message_text}</p>
 
                                                             <div className="flex justify-end items-center mt-1">
                                                                 <p className="text-[11px] font-medium">

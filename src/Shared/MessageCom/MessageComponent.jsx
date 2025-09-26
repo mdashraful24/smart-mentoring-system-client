@@ -397,7 +397,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     // whileHover={{ scale: 1.1 }}
                                     >
                                         <div
-                                            className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu`}
+                                            className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu drop-shadow`}
                                             style={hoveredDate === item.id
                                                 ? { boxShadow: hoveredDate ? '0 4px 12px rgba(0,0,0,0.50)' : 'none' }
                                                 : {}
@@ -442,12 +442,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         {/* Message source indicator */}
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             {!isCurrentUser && (
-                                                <span className="font-medium text-xs text-gray-600">
+                                                <span className="font-medium text-xs text-gray-700">
                                                     {message.sender_name || receiverInfo?.first_name || "Sender"}
                                                 </span>
                                             )}
                                             {isCurrentUser && (
-                                                <span className="font-medium text-xs text-gray-600">
+                                                <span className="font-medium text-xs text-gray-700">
                                                     You
                                                 </span>
                                             )}
@@ -456,10 +456,10 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             </span>
                                         </div>
 
-                                        <p className="text-sm whitespace-pre-wrap">{message.message_content || message.message_text}</p>
+                                        <p className="text-sm font-medium whitespace-pre-wrap">{message.message_content || message.message_text}</p>
 
                                         <div className="flex items-center justify-end mt-1 space-x-1">
-                                            <span className="text-[11px]">
+                                            <span className="text-[11px] font-medium">
                                                 {format(new Date(message.created_at), 'h:mm a')}
                                             </span>
                                             {/* Read receipt indicators */}
