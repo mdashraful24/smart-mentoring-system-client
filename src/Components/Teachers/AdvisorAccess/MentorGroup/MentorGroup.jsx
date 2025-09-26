@@ -39,6 +39,7 @@ const MentorGroup = () => {
 
     // New state for mobile/tablet sidebar
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isTabletSidebarOpen, setIsTabletSidebarOpen] = useState(false);
 
     // Skeleton loading state
     const [showSkeleton, setShowSkeleton] = useState(true);
@@ -56,14 +57,15 @@ const MentorGroup = () => {
             setScreenSize(newScreenSize);
 
             // Auto-close sidebar when switching to desktop
-            if (width >= 1024 && isSidebarOpen) {
+            if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
                 setIsSidebarOpen(false);
+                setIsTabletSidebarOpen(false);
             }
         };
 
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
-    }, [isSidebarOpen]);
+    }, [isSidebarOpen, isTabletSidebarOpen]);
 
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
@@ -141,7 +143,7 @@ const MentorGroup = () => {
                     if (res.data) {
                         groups = [{
                             ...res.data,
-                            group_name: `${user.mentor_first_name || 'Mentor'}'s Group`,
+                            group_name: `${user.mentor_first_name || 'Mentor'} Group`,
                             members: [],
                             last_message: null
                         }];
@@ -257,20 +259,6 @@ const MentorGroup = () => {
             setHasDataLoaded(false);
         };
     }, []);
-
-    // Auto-select first group if available
-    useEffect(() => {
-        if (mentorGroups.length > 0 && !selectedGroup && !isTransitioning) {
-            const firstGroup = mentorGroups[0];
-            setSelectedGroup(firstGroup);
-            setCurrentGroupId(firstGroup.id);
-
-            // Auto-close sidebar on mobile/tablet when group is auto-selected
-            if (screenSize.isMobile || screenSize.isTablet) {
-                setIsSidebarOpen(false);
-            }
-        }
-    }, [mentorGroups, selectedGroup, isTransitioning, screenSize]);
 
     // Send message
     const sendMessage = async (e) => {
@@ -389,9 +377,13 @@ const MentorGroup = () => {
         setSelectedGroup(group);
         setCurrentGroupId(group.id);
         setOptimisticMessages([]);
-        // Close sidebar on mobile/tablet after selecting a group
-        if (screenSize.isMobile || screenSize.isTablet) {
+        // Close sidebar on mobile after selecting a group
+        if (screenSize.isMobile) {
             setIsSidebarOpen(false);
+        }
+        // Close sidebar on tablet after selecting a group
+        if (screenSize.isTablet) {
+            setIsTabletSidebarOpen(false);
         }
     };
 
@@ -413,10 +405,26 @@ const MentorGroup = () => {
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
-    // Updated visibility conditions for mobile/tablet sidebar
+    // Updated visibility conditions
     const isMobileOrTablet = screenSize.isMobile || screenSize.isTablet;
-    const shouldShowSidebar = !isMobileOrTablet || isSidebarOpen;
-    const shouldShowChatArea = !isMobileOrTablet || !isSidebarOpen || selectedGroup;
+
+    // Show sidebar if:
+    // 1. No group is selected AND it's not a tablet, OR
+    // 2. On desktop (always show sidebar), OR
+    // 3. On mobile when sidebar is explicitly open, OR
+    // 4. On tablet when sidebar is explicitly open (regardless of group selection)
+    const shouldShowSidebar = (!selectedGroup && !screenSize.isTablet) ||
+        !isMobileOrTablet ||
+        (screenSize.isMobile && isSidebarOpen) ||
+        (screenSize.isTablet && isTabletSidebarOpen);
+
+    // Show chat area if:
+    // 1. On desktop, OR
+    // 2. On mobile when sidebar is not open, OR
+    // 3. On tablet when sidebar is not open OR when a group is selected
+    const shouldShowChatArea = !isMobileOrTablet ||
+        (screenSize.isMobile && (!isSidebarOpen || selectedGroup)) ||
+        (screenSize.isTablet && (!isTabletSidebarOpen || selectedGroup));
 
     // Show skeleton loading first when component opens
     if (showSkeleton) {
@@ -532,8 +540,13 @@ const MentorGroup = () => {
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
                     <div className="flex items-center">
-                        {/* Mobile sidebar toggle button */}
-                        <MdGroups className="text-4xl mr-3" />
+                        <a
+                            href={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
+                            className="hover:text-teal-300 transition-colors"
+                        >
+                            <MdGroups className="text-4xl mr-3" />
+                        </a>
+
                         <div>
                             <h3 className="font-semibold">Mentor Groups</h3>
                             <p className="text-xs">
@@ -553,13 +566,16 @@ const MentorGroup = () => {
 
                 <div className="flex-1 flex min-h-0 relative">
                     {/* Overlay for mobile/tablet sidebar */}
-                    {isSidebarOpen && isMobileOrTablet && (
+                    {(isSidebarOpen || isTabletSidebarOpen) && isMobileOrTablet && (
                         <motion.div
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             className="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
-                            onClick={() => setIsSidebarOpen(false)}
+                            onClick={() => {
+                                if (screenSize.isMobile) setIsSidebarOpen(false);
+                                if (screenSize.isTablet) setIsTabletSidebarOpen(false);
+                            }}
                         />
                     )}
 
@@ -569,7 +585,7 @@ const MentorGroup = () => {
                             <motion.div
                                 key="sidebar"
                                 ref={sidebarRef}
-                                className={`flex flex-col bg-white border-r border-gray-300 ${isMobileOrTablet
+                                className={`flex flex-col bg-white lg:border-r lg:border-gray-300 ${isMobileOrTablet
                                     ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
                                     : 'w-1/5'
                                     }`}
@@ -581,18 +597,21 @@ const MentorGroup = () => {
                                 {/* Mobile/Tablet sidebar header */}
                                 {isMobileOrTablet && (
                                     <div className="flex items-center justify-between p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white">
-                                        <div>
+                                        <div className='drop-shadow'>
                                             <h3 className="font-semibold">Mentor Groups</h3>
                                             <p className="text-xs">
                                                 {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
                                             </p>
                                         </div>
-                                        {/* <button
-                                            onClick={() => setIsSidebarOpen(false)}
-                                            className="p-1 rounded-full hover:bg-teal-700"
+                                        <button
+                                            onClick={() => {
+                                                if (screenSize.isMobile) setIsSidebarOpen(false);
+                                                if (screenSize.isTablet) setIsTabletSidebarOpen(false);
+                                            }}
+                                            className="p-1 rounded-full hover:bg-teal-700 lg:hidden block"
                                         >
                                             <X className="w-5 h-5" />
-                                        </button> */}
+                                        </button>
                                     </div>
                                 )}
 
@@ -608,6 +627,8 @@ const MentorGroup = () => {
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                         />
                                     </div>
+
+                                    <h1 className='mt-3 font-semibold'>All Groups</h1>
                                 </div>
 
                                 {/* Groups List with proper scrolling */}
@@ -628,16 +649,19 @@ const MentorGroup = () => {
                                                     whileTap={{ scale: 0.99 }}
                                                     className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
                                                         ? 'bg-teal-50 border border-teal-300 customized-shadow'
-                                                        : 'hover:bg-gray-50 border border-transparent'
+                                                        : 'hover:bg-teal-50 border border-transparent'
                                                         }`}
                                                     onClick={() => handleGroupSelect(group)}
                                                 >
                                                     <div className="flex items-center">
                                                         <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
-                                                            <FaUserFriends className="text-xl text-teal-600" />
+                                                            <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
+                                                                ? 'text-teal-600'
+                                                                : 'none'
+                                                                }`} />
                                                         </div>
                                                         <div className="flex-1 min-w-0">
-                                                            <h4 className="font-semibold truncate">
+                                                            <h4 className="font-semibold truncate drop-shadow">
                                                                 {group.group_name}
                                                             </h4>
                                                         </div>
@@ -651,18 +675,19 @@ const MentorGroup = () => {
                         )}
                     </AnimatePresence>
 
-                    {/* Chat Area - Show on desktop always, on mobile/tablet when sidebar is closed or group is selected */}
+                    {/* Chat Area - Show on desktop always, on mobile/tablet when sidebar is closed */}
                     <AnimatePresence mode="wait">
                         {shouldShowChatArea && (
                             <motion.div
                                 key="chat-area"
-                                className={`flex-1 flex flex-col bg-gray-50 ${isMobileOrTablet && isSidebarOpen ? 'opacity-30 pointer-events-none' : ''}`}
+                                className={`flex-1 flex flex-col bg-gray-50`}
                                 initial={{ opacity: 0, x: 0 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 20 }}
                                 transition={{ duration: 0.3 }}
                             >
                                 {selectedGroup ? (
+                                    // Existing chat interface when group is selected
                                     <>
                                         {/* Chat Header */}
                                         <div className="p-3 border-b border-gray-300 bg-white flex items-center justify-between shadow-md flex-shrink-0">
@@ -670,19 +695,24 @@ const MentorGroup = () => {
                                                 <div className="w-[42px] h-[42px] rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
                                                     <FaUserFriends className="text-xl text-teal-600" />
                                                 </div>
-                                                <div>
+                                                <div className='drop-shadow'>
                                                     <h3 className="font-semibold">
                                                         {selectedGroup.group_name}
                                                     </h3>
                                                     <p className="text-xs">
-                                                        {groupMembers.length} members • {user?.role === 'teacher' ? 'Your Mentoring Group' : 'Your Mentor Group'}
+                                                        {user?.role === "teacher"
+                                                            ? `${groupMembers.length} members • Your Mentoring Group`
+                                                            : "Your Mentor Group"}
                                                     </p>
                                                 </div>
                                             </div>
                                             <div>
                                                 {isMobileOrTablet && (
                                                     <button
-                                                        onClick={() => setIsSidebarOpen(true)}
+                                                        onClick={() => {
+                                                            if (screenSize.isMobile) setIsSidebarOpen(true);
+                                                            if (screenSize.isTablet) setIsTabletSidebarOpen(true);
+                                                        }}
                                                         className="p-1 rounded-full hover:bg-gray-200"
                                                     >
                                                         <MdKeyboardArrowLeft className="text-3xl" />
@@ -792,19 +822,19 @@ const MentorGroup = () => {
                                                 <motion.div
                                                     initial={{ opacity: 0 }}
                                                     animate={{ opacity: 1 }}
-                                                    className="flex flex-col items-center justify-center h-full text-center p-6"
+                                                    className="flex flex-col items-center justify-center h-full text-center p-6 drop-shadow"
                                                 >
-                                                    <div className="w-16 h-16 md:w-24 md:h-24 rounded-full bg-teal-100 flex items-center justify-center mb-4">
-                                                        <FaUserFriends className="text-4xl text-teal-600" />
+                                                    <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center mb-4">
+                                                        <FaUserFriends className="text-4xl text-teal-700" />
                                                     </div>
                                                     <h3 className="text-lg md:text-xl font-medium mb-2">
                                                         Welcome to {selectedGroup.group_name}
                                                     </h3>
-                                                    <p className="text-gray-600 max-w-md">
+                                                    <p className="text-gray-600 max-w-lg">
                                                         {user.role === 'teacher'
-                                                            ? 'This is your private mentoring group where you can communicate with your students.'
-                                                            : 'This is your mentor group where you can communicate with your mentor and fellow students.'
-                                                        } Start the conversation by sending a message!
+                                                            ? 'This is your private mentoring group where you can communicate with your students. As soon as you send a message, the group will be created, and you can start the conversation!'
+                                                            : 'This is your mentor group where you can communicate with your mentor and fellow students. Start the conversation!'
+                                                        }
                                                     </p>
                                                 </motion.div>
                                             )}
@@ -853,19 +883,23 @@ const MentorGroup = () => {
                                         </motion.div>
                                     </>
                                 ) : (
+                                    // Show empty state when no group is selected
                                     <div className="flex-1 flex items-center justify-center bg-gray-50">
-                                        <div className="text-center p-6">
-                                            <FaUserFriends className="text-6xl text-gray-400 mx-auto mb-4" />
-                                            <h3 className="text-xl font-medium mb-2 text-gray-600">No Group Selected</h3>
-                                            <p className="text-gray-500">
-                                                {isMobileOrTablet ? 'Select a group to start chatting' : 'Select a group from the sidebar to start chatting'}
-                                            </p>
-                                            {isMobileOrTablet && (
+                                        <div className="text-center drop-shadow-md">
+                                            <div className="bg-teal-100 w-20 h-20 mx-auto flex items-center justify-center rounded-full mb-2">
+                                                <MdGroups className="text-5xl" />
+                                            </div>
+                                            <div>
+                                                <h3 className="text-xl font-medium mb-1">Select a Group</h3>
+                                                <p>Choose a group from the sidebar to start chatting</p>
+                                            </div>
+                                            {screenSize.isTablet && !selectedGroup && (
                                                 <button
-                                                    onClick={() => setIsSidebarOpen(true)}
-                                                    className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                                    onClick={() => setIsTabletSidebarOpen(true)}
+                                                    type="button"
+                                                    className="mt-5 text-white bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br focus:ring-0 font-semibold rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"
                                                 >
-                                                    Browse Groups
+                                                    Open Group List
                                                 </button>
                                             )}
                                         </div>
@@ -881,4 +915,5 @@ const MentorGroup = () => {
 };
 
 export default MentorGroup;
+
 
