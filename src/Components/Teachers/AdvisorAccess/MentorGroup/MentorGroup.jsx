@@ -10,7 +10,7 @@ import { IoIosSend } from 'react-icons/io';
 import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
-import { X } from 'lucide-react';
+import { PanelLeftClose, X } from 'lucide-react';
 
 const MentorGroup = () => {
     const { user } = useAuth();
@@ -36,6 +36,9 @@ const MentorGroup = () => {
     });
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [isTransitioning, setIsTransitioning] = useState(false);
+
+    // New state for hover effects (added)
+    const [hoveredDate, setHoveredDate] = useState(null);
 
     // New state for mobile/tablet sidebar
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -99,22 +102,42 @@ const MentorGroup = () => {
         });
     };
 
-    // Group messages by date
+    // Group messages by date (updated to include date grouping like MessageComponent)
     const groupMessagesByDate = (messages) => {
         if (!messages || messages.length === 0) return [];
         const grouped = [];
         let currentDate = null;
+        let currentDateId = null;
+        const dateMessageMap = {};
 
         messages.forEach((message) => {
             const messageDate = formatMessageGroupDate(message.created_at);
+
             if (messageDate !== currentDate) {
-                grouped.push({ type: 'date', date: messageDate, key: `date-${messageDate}-${message.id}` });
+                currentDateId = `date-${messageDate}-${message.id}`;
+                grouped.push({
+                    type: 'date',
+                    date: message.created_at,
+                    id: currentDateId,
+                    dateString: messageDate
+                });
                 currentDate = messageDate;
+
+                // Initialize array for this date
+                dateMessageMap[currentDateId] = [];
             }
-            grouped.push({ type: 'message', ...message, key: `message-${message.id}` });
+
+            const messageWithGroup = {
+                ...message,
+                type: 'message',
+                dateGroupId: currentDateId
+            };
+
+            grouped.push(messageWithGroup);
+            dateMessageMap[currentDateId].push(messageWithGroup.id);
         });
 
-        return grouped;
+        return { grouped, dateMessageMap };
     };
 
     // Get mentor groups for the current user
@@ -337,7 +360,7 @@ const MentorGroup = () => {
         ...optimisticMessages.filter(optMsg => !messages.some(msg => msg.id === optMsg.id))
     ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
-    const groupedMessages = groupMessagesByDate(allMessages);
+    const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
     // Auto-scroll for messages
     useEffect(() => {
@@ -539,7 +562,7 @@ const MentorGroup = () => {
             <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden bg-white">
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
-                    <div className="flex items-center">
+                    <div className="flex items-center drop-shadow">
                         <a
                             href={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
                             className="hover:text-teal-300 transition-colors"
@@ -608,9 +631,9 @@ const MentorGroup = () => {
                                                 if (screenSize.isMobile) setIsSidebarOpen(false);
                                                 if (screenSize.isTablet) setIsTabletSidebarOpen(false);
                                             }}
-                                            className="p-1 rounded-full hover:bg-teal-700 lg:hidden block"
+                                            className="p-1 rounded-full hover:bg-teal-700 hidden lg:hidden md:block"
                                         >
-                                            <X className="w-5 h-5" />
+                                            <PanelLeftClose />
                                         </button>
                                     </div>
                                 )}
@@ -736,27 +759,40 @@ const MentorGroup = () => {
                                                         <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                                                     ))}
                                                 </div>
-                                            ) : groupedMessages.length > 0 ? (
+                                            ) : grouped.length > 0 ? (
                                                 <AnimatePresence>
                                                     <div>
-                                                        {groupedMessages.map((item) => {
+                                                        {grouped.map((item) => {
                                                             if (item.type === 'date') {
                                                                 return (
-                                                                    <motion.div
-                                                                        key={item.key}
-                                                                        initial={{ y: 20, opacity: 0 }}
-                                                                        animate={{ y: 0, opacity: 1 }}
-                                                                        className="flex justify-center my-5"
+                                                                    <div
+                                                                        key={item.id}
+                                                                        className="w-[8.4rem] mx-auto flex justify-center my-4"
+                                                                        onMouseEnter={() => setHoveredDate(item.id)}
+                                                                        onMouseLeave={() => setHoveredDate(null)}
                                                                     >
-                                                                        <div className="bg-green-200 text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
-                                                                            {item.date}
-                                                                        </div>
-                                                                    </motion.div>
+                                                                        <motion.div
+                                                                            initial={{ y: 20, opacity: 0 }}
+                                                                            animate={{ y: 0, opacity: 1 }}
+                                                                            transition={{ delay: 0.05 }}
+                                                                        >
+                                                                            <div
+                                                                                className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu drop-shadow`}
+                                                                                style={hoveredDate === item.id
+                                                                                    ? { boxShadow: hoveredDate ? '0 4px 12px rgba(0,0,0,0.50)' : 'none' }
+                                                                                    : {}
+                                                                                }
+                                                                            >
+                                                                                {item.dateString}
+                                                                            </div>
+                                                                        </motion.div>
+                                                                    </div>
                                                                 );
                                                             } else {
                                                                 const message = item;
                                                                 const isCurrentUser = message.sender_email === user.email;
                                                                 const isOptimistic = message.isOptimistic;
+                                                                const isHovered = hoveredDate === message.dateGroupId;
 
                                                                 return (
                                                                     <motion.div
@@ -779,7 +815,7 @@ const MentorGroup = () => {
                                                                         )}
 
                                                                         <motion.div
-                                                                            className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative shadow-sm ${isCurrentUser
+                                                                            className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
                                                                                 ? isOptimistic
                                                                                     ? 'bg-gray-300 rounded-br-none'
                                                                                     : 'bg-gray-200 rounded-br-none'
@@ -788,9 +824,10 @@ const MentorGroup = () => {
                                                                                     : 'bg-white rounded-bl-none border border-gray-200'
                                                                                 } ${message.failed ? 'border border-red-300' : ''}`}
                                                                             style={{
-                                                                                boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
+                                                                                boxShadow: isHovered
+                                                                                    ? '0 4px 12px rgba(0,0,0,0.50)'
+                                                                                    : '0 1px 1px rgba(0,0,0,0.25)'
                                                                             }}
-
                                                                         >
                                                                             {!isCurrentUser && (
                                                                                 <span className="font-medium text-xs text-teal-700 block">
@@ -886,10 +923,12 @@ const MentorGroup = () => {
                                     // Show empty state when no group is selected
                                     <div className="flex-1 flex items-center justify-center bg-gray-50">
                                         <div className="text-center drop-shadow-md">
-                                            <div className="bg-teal-100 w-20 h-20 mx-auto flex items-center justify-center rounded-full mb-2">
-                                                <MdGroups className="text-5xl" />
-                                            </div>
-                                            <div>
+                                            <span className='hidden md:block'>
+                                                <div className="bg-teal-100 w-20 h-20 mx-auto flex items-center justify-center rounded-full mb-2">
+                                                    <MdGroups className="text-5xl" />
+                                                </div>
+                                            </span>
+                                            <div className='hidden md:block '>
                                                 <h3 className="text-xl font-medium mb-1">Select a Group</h3>
                                                 <p>Choose a group from the sidebar to start chatting</p>
                                             </div>
@@ -915,5 +954,4 @@ const MentorGroup = () => {
 };
 
 export default MentorGroup;
-
 
