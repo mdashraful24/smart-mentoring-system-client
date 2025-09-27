@@ -345,7 +345,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                     <div className="space-y-3">
                         {/* Date Separator Skeleton */}
                         <div className="flex justify-center pt-4">
-                            <div className="px-4 py-1 rounded-full bg-gray-300 animate-pulse w-24 h-5"></div>
+                            <div className="px-4 py-2 rounded-full bg-gray-300 animate-pulse w-24 h-5"></div>
                         </div>
                         {[...Array(5)].map((_, i) => (
                             <div
@@ -397,9 +397,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     // whileHover={{ scale: 1.1 }}
                                     >
                                         <div
-                                            className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu drop-shadow`}
+                                            className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300`}
                                             style={hoveredDate === item.id
-                                                ? { boxShadow: hoveredDate ? '0 4px 12px rgba(0,0,0,0.50)' : 'none' }
+                                                ? { boxShadow: hoveredDate ? '0 2px 6px rgba(0,0,0,0.50)' : 'none' }
                                                 : {}
                                             }
                                         >
@@ -435,7 +435,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             }`}
                                         style={{
                                             boxShadow: isHovered
-                                                ? '0 4px 12px rgba(0,0,0,0.50)'
+                                                ? '0 2px 6px rgba(0,0,0,0.50)'
                                                 : '0 1px 1px rgba(0,0,0,0.25)'
                                         }}
                                     >

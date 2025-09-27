@@ -608,7 +608,7 @@ const MentorGroup = () => {
                             <motion.div
                                 key="sidebar"
                                 ref={sidebarRef}
-                                className={`flex flex-col bg-white lg:border-r lg:border-gray-300 ${isMobileOrTablet
+                                className={`flex flex-col bg-white lg:bg-none customized-shadow ${isMobileOrTablet
                                     ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
                                     : 'w-1/5'
                                     }`}
@@ -631,7 +631,7 @@ const MentorGroup = () => {
                                                 if (screenSize.isMobile) setIsSidebarOpen(false);
                                                 if (screenSize.isTablet) setIsTabletSidebarOpen(false);
                                             }}
-                                            className="p-1 rounded-full hover:bg-teal-700 hidden lg:hidden md:block"
+                                            className="p-1 rounded-full hover:bg-teal-900 hidden lg:hidden md:block"
                                         >
                                             <PanelLeftClose />
                                         </button>
@@ -703,7 +703,7 @@ const MentorGroup = () => {
                         {shouldShowChatArea && (
                             <motion.div
                                 key="chat-area"
-                                className={`flex-1 flex flex-col bg-gray-50`}
+                                className={`flex-1 flex flex-col`}
                                 initial={{ opacity: 0, x: 0 }}
                                 animate={{ opacity: 1, x: 0 }}
                                 exit={{ opacity: 0, x: 20 }}
@@ -713,7 +713,7 @@ const MentorGroup = () => {
                                     // Existing chat interface when group is selected
                                     <>
                                         {/* Chat Header */}
-                                        <div className="p-3 border-b border-gray-300 bg-white flex items-center justify-between shadow-md flex-shrink-0">
+                                        <div className="p-3 border-b border-gray-300 flex items-center justify-between shadow-md flex-shrink-0">
                                             <div className="flex items-center">
                                                 <div className="w-[42px] h-[42px] rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
                                                     <FaUserFriends className="text-xl text-teal-600" />
@@ -777,9 +777,9 @@ const MentorGroup = () => {
                                                                             transition={{ delay: 0.05 }}
                                                                         >
                                                                             <div
-                                                                                className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu drop-shadow`}
+                                                                                className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300`}
                                                                                 style={hoveredDate === item.id
-                                                                                    ? { boxShadow: hoveredDate ? '0 4px 12px rgba(0,0,0,0.50)' : 'none' }
+                                                                                    ? { boxShadow: hoveredDate ? '0 2px 6px rgba(0,0,0,0.50)' : 'none' }
                                                                                     : {}
                                                                                 }
                                                                             >
@@ -825,7 +825,7 @@ const MentorGroup = () => {
                                                                                 } ${message.failed ? 'border border-red-300' : ''}`}
                                                                             style={{
                                                                                 boxShadow: isHovered
-                                                                                    ? '0 4px 12px rgba(0,0,0,0.50)'
+                                                                                    ? '0 2px 6px rgba(0,0,0,0.50)'
                                                                                     : '0 1px 1px rgba(0,0,0,0.25)'
                                                                             }}
                                                                         >
@@ -882,7 +882,7 @@ const MentorGroup = () => {
                                         <motion.div
                                             initial={{ y: 20, opacity: 0 }}
                                             animate={{ y: 0, opacity: 1 }}
-                                            className="p-3 border-t border-gray-300 shadow-inner bg-white flex-shrink-0"
+                                            className="p-3 border-t border-gray-300 shadow-inner flex-shrink-0"
                                         >
                                             <form onSubmit={sendMessage} className="flex items-center gap-2">
                                                 <div className="flex-1 relative">
@@ -921,7 +921,7 @@ const MentorGroup = () => {
                                     </>
                                 ) : (
                                     // Show empty state when no group is selected
-                                    <div className="flex-1 flex items-center justify-center bg-gray-50">
+                                    <div className="flex-1 flex items-center justify-center">
                                         <div className="text-center drop-shadow-md">
                                             <span className='hidden md:block'>
                                                 <div className="bg-teal-100 w-20 h-20 mx-auto flex items-center justify-center rounded-full mb-2">

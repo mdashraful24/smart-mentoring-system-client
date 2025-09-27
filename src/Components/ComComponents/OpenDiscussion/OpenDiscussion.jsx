@@ -401,11 +401,11 @@ const OpenDiscussion = () => {
                             animate={{ x: 0, opacity: 1 }}
                             exit={{ x: -300, opacity: 0 }}
                             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                            className="fixed lg:relative z-20 w-80 lg:w-1/5 bg-white border-r border-gray-200 h-full shadow-lg pb-16 lg:pb-0"
+                            className="fixed lg:relative z-20 w-80 lg:w-1/5 bg-white customized-shadow border-r border-gray-200 h-full shadow-lg pb-16 lg:pb-0"
                         >
                             <div className="p-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-xl font-bold text-gray-800">Open Discussion</h2>
+                                    <h2 className="text-xl font-bold drop-shadow">Open Discussion</h2>
                                     <button
                                         onClick={toggleSidebar}
                                         className="lg:hidden p-2 rounded-full hover:bg-gray-200 transition-colors"
@@ -416,7 +416,7 @@ const OpenDiscussion = () => {
 
                                 <div className="relative mb-4">
                                     <FaSearch
-                                        className={`absolute left-4 top-3.5 cursor-pointer transition-colors duration-200 ${searchTerm ? "text-teal-700" : "text-gray-700"
+                                        className={`absolute left-4 top-[13px] cursor-pointer transition-colors duration-200 ${searchTerm ? "text-teal-700" : "text-gray-700"
                                             }`}
                                     />
                                     <input
@@ -428,7 +428,7 @@ const OpenDiscussion = () => {
                                     />
                                 </div>
 
-                                <h3 className="font-semibold mb-2">All Users</h3>
+                                <h3 className="font-semibold mb-2 drop-shadow">All Users</h3>
                                 <div className="flex-1 overflow-x-hidden overflow-y-auto">
                                     {usersLoading || isInitialLoad ? (
                                         <div className="flex justify-center py-40">
@@ -459,7 +459,7 @@ const OpenDiscussion = () => {
                                                             ? 'bg-teal-50 border-b-2 border-teal-500 shadow-md'
                                                             : unreadCount > 0
                                                                 ? 'border-l-4 border-teal-800'
-                                                                : 'bg-white hover:bg-teal-50'
+                                                                : 'hover:bg-teal-50'
                                                             }`}
                                                         onClick={() => startNewConversation(userItem)}
                                                     >
@@ -577,11 +577,11 @@ const OpenDiscussion = () => {
                                                         onMouseLeave={() => setHoveredDate(null)}
                                                     >
                                                         <motion.div
-                                                            className="bg-gray-300 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu drop-shadow"
+                                                            className="bg-gray-300 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu"
                                                             style={{
                                                                 boxShadow: hoveredDate === item.key
-                                                                    ? '0 4px 12px rgba(0,0,0,0.50)'
-                                                                    : 'none'
+                                                                    ? '0 2px 6px rgba(0,0,0,0.50)'
+                                                                    : '0 1px 1px rgba(0,0,0,0.25)'
                                                             }}
                                                         >
                                                             {item.date}
@@ -610,7 +610,7 @@ const OpenDiscussion = () => {
                                                                 } ${isOptimistic ? 'border-dashed border-gray-400' : ''} transition-all duration-200`}
                                                             style={{
                                                                 boxShadow: isHovered
-                                                                    ? '0 4px 12px rgba(0,0,0,0.50)'
+                                                                    ? '0 2px 6px rgba(0,0,0,0.50)'
                                                                     : '0 1px 1px rgba(0,0,0,0.25)'
                                                             }}
                                                         >
