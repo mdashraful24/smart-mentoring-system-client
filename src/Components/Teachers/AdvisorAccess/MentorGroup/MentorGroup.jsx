@@ -37,7 +37,7 @@ const MentorGroup = () => {
     const [selectedGroup, setSelectedGroup] = useState(null);
     const [isTransitioning, setIsTransitioning] = useState(false);
 
-    // New state for hover effects (added)
+    // New state for hover effects
     const [hoveredDate, setHoveredDate] = useState(null);
 
     // New state for mobile/tablet sidebar
@@ -102,9 +102,9 @@ const MentorGroup = () => {
         });
     };
 
-    // Group messages by date (updated to include date grouping like MessageComponent)
+    // Group messages by date
     const groupMessagesByDate = (messages) => {
-        if (!messages || messages.length === 0) return [];
+        if (!messages || messages.length === 0) return { grouped: [], dateMessageMap: {} };
         const grouped = [];
         let currentDate = null;
         let currentDateId = null;
@@ -260,6 +260,58 @@ const MentorGroup = () => {
         enabled: !!selectedGroup
     });
 
+    // Combine real and optimistic messages - ensure it's always an array
+    const allMessages = [
+        ...(messages || []).map(msg => ({ ...msg, isOptimistic: false })),
+        ...(optimisticMessages || []).filter(optMsg => !(messages || []).some(msg => msg.id === optMsg.id))
+    ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
+
+    // Function to mark messages as read
+    const markMessagesAsRead = async (messageIds = []) => {
+        if (!user || !selectedGroup || messageIds.length === 0) return;
+
+        try {
+            await axiosSecure.patch('/mentor-group-messages/mark-read', {
+                message_ids: messageIds,
+                user_id: user.user_id,
+                group_id: selectedGroup.id
+            });
+
+            // Update local state optimistically
+            setOptimisticMessages(prev =>
+                prev.map(msg =>
+                    messageIds.includes(msg.id) && !msg.read_by?.includes(user.user_id)
+                        ? {
+                            ...msg,
+                            read_by: [...(msg.read_by || []), user.user_id]
+                        }
+                        : msg
+                )
+            );
+
+            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+        } catch (error) {
+            console.error("Error marking messages as read:", error);
+        }
+    };
+
+    // Function to mark all unread messages in the group as read
+    const markAllMessagesAsRead = async () => {
+        if (!user || !selectedGroup || !allMessages || allMessages.length === 0) return;
+
+        const unreadMessages = allMessages.filter(message =>
+            message.sender_id !== user.user_id &&
+            !message.read_by?.includes(user.user_id)
+        );
+
+        if (unreadMessages.length > 0) {
+            const messageIds = unreadMessages.map(msg => msg.id);
+            await markMessagesAsRead(messageIds);
+        }
+    };
+
     // Effect to control skeleton display
     useEffect(() => {
         if ((!groupsLoading) && !hasDataLoaded) {
@@ -283,7 +335,46 @@ const MentorGroup = () => {
         };
     }, []);
 
-    // Send message
+    // Auto-mark messages as read when group is selected or messages change
+    useEffect(() => {
+        if (selectedGroup && allMessages && allMessages.length > 0 && user) {
+            const timer = setTimeout(() => {
+                markAllMessagesAsRead();
+            }, 1000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [selectedGroup, allMessages, user]);
+
+    // Auto-scroll for messages
+    useEffect(() => {
+        if (isAutoScrollEnabled && messagesContainerRef.current && allMessages && allMessages.length > 0) {
+            const scrollContainer = messagesContainerRef.current;
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+
+            // Mark all as read when auto-scrolling to bottom
+            markAllMessagesAsRead();
+        }
+    }, [allMessages, isAutoScrollEnabled]);
+
+    const handleMessagesScroll = () => {
+        if (messagesContainerRef.current) {
+            const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
+            setIsAutoScrollEnabled(scrollHeight - (scrollTop + clientHeight) < 100);
+        }
+    };
+
+    // Auto-scroll for sidebar
+    useEffect(() => {
+        if (sidebarRef.current) {
+            const scrollContainer = sidebarRef.current;
+            if (scrollContainer.scrollHeight > scrollContainer.clientHeight) {
+                scrollContainer.style.overflowY = 'auto';
+            }
+        }
+    }, [mentorGroups]);
+
+    // In your sendMessage function, add better error handling:
     const sendMessage = async (e) => {
         e?.preventDefault();
         if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
@@ -302,6 +393,7 @@ const MentorGroup = () => {
             message_content: newMessage.trim(),
             group_id: selectedGroup.id,
             created_at: new Date().toISOString(),
+            read_by: [user.user_id],
             isOptimistic: true,
             sending: true
         };
@@ -318,10 +410,15 @@ const MentorGroup = () => {
                 sender_image: getImageSrc(user),
                 sender_name: `${user.first_name} ${user.last_name}`,
                 message_content: optimisticMessage.message_content,
-                group_id: selectedGroup.id
+                group_id: selectedGroup.id,
+                read_by: [user.user_id]
             };
 
+            console.log('Sending message data:', messageData);
+
             const res = await axiosSecure.post('/mentor-group-messages', messageData);
+
+            console.log('Message sent successfully:', res.data);
 
             setOptimisticMessages(prev =>
                 prev.map(msg =>
@@ -337,12 +434,14 @@ const MentorGroup = () => {
             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
         } catch (error) {
             console.error("Error sending message:", error);
+            console.error("Error details:", error.response?.data);
+
             toast.error('Failed to send message');
 
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
-                        ? { ...msg, failed: true, sending: false }
+                        ? { ...msg, failed: true, sending: false, error: error.message }
                         : msg
                 )
             );
@@ -353,40 +452,6 @@ const MentorGroup = () => {
             setIsSending(false);
         }
     };
-
-    // Combine real and optimistic messages
-    const allMessages = [
-        ...messages.map(msg => ({ ...msg, isOptimistic: false })),
-        ...optimisticMessages.filter(optMsg => !messages.some(msg => msg.id === optMsg.id))
-    ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-
-    const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
-
-    // Auto-scroll for messages
-    useEffect(() => {
-        if (isAutoScrollEnabled && messagesContainerRef.current && allMessages.length > 0) {
-            const scrollContainer = messagesContainerRef.current;
-            scrollContainer.scrollTop = scrollContainer.scrollHeight;
-        }
-    }, [allMessages, isAutoScrollEnabled]);
-
-    const handleMessagesScroll = () => {
-        if (messagesContainerRef.current) {
-            const { scrollTop, scrollHeight, clientHeight } = messagesContainerRef.current;
-            setIsAutoScrollEnabled(scrollHeight - (scrollTop + clientHeight) < 100);
-        }
-    };
-
-    // Auto-scroll for sidebar
-    useEffect(() => {
-        if (sidebarRef.current) {
-            const scrollContainer = sidebarRef.current;
-            // Ensure sidebar is scrollable if content overflows
-            if (scrollContainer.scrollHeight > scrollContainer.clientHeight) {
-                scrollContainer.style.overflowY = 'auto';
-            }
-        }
-    }, [mentorGroups]);
 
     const handleKeyPress = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -414,7 +479,6 @@ const MentorGroup = () => {
     const handleBackToGroups = () => {
         setIsTransitioning(true);
         setSelectedGroup(null);
-        // Reset transitioning after animation completes
         setTimeout(() => {
             setIsTransitioning(false);
         }, 300);
@@ -425,6 +489,17 @@ const MentorGroup = () => {
         group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    // Get unread count for a group - with proper null checks
+    const getUnreadCount = (groupId) => {
+        if (!user || !allMessages || allMessages.length === 0) return 0;
+
+        return allMessages.filter(message =>
+            message.group_id === groupId &&
+            message.sender_id !== user.user_id &&
+            !message.read_by?.includes(user.user_id)
+        ).length;
+    };
+
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
@@ -432,19 +507,12 @@ const MentorGroup = () => {
     const isMobileOrTablet = screenSize.isMobile || screenSize.isTablet;
 
     // Show sidebar if:
-    // 1. No group is selected AND it's not a tablet, OR
-    // 2. On desktop (always show sidebar), OR
-    // 3. On mobile when sidebar is explicitly open, OR
-    // 4. On tablet when sidebar is explicitly open (regardless of group selection)
     const shouldShowSidebar = (!selectedGroup && !screenSize.isTablet) ||
         !isMobileOrTablet ||
         (screenSize.isMobile && isSidebarOpen) ||
         (screenSize.isTablet && isTabletSidebarOpen);
 
     // Show chat area if:
-    // 1. On desktop, OR
-    // 2. On mobile when sidebar is not open, OR
-    // 3. On tablet when sidebar is not open OR when a group is selected
     const shouldShowChatArea = !isMobileOrTablet ||
         (screenSize.isMobile && (!isSidebarOpen || selectedGroup)) ||
         (screenSize.isTablet && (!isTabletSidebarOpen || selectedGroup));
@@ -464,7 +532,15 @@ const MentorGroup = () => {
                             </div>
                         </div>
                         <div>
-                            <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
+                            {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
+                            <div>
+                                <button
+                                    onClick={() => window.history.back()}
+                                    className="p-1 rounded-full hover:bg-teal-700"
+                                >
+                                    <X className="" />
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div className="flex-1 flex bg-white">
@@ -484,7 +560,7 @@ const MentorGroup = () => {
                                 ))}
                             </div>
                         </div>
-                        {/* Chat Area Skeleton - Hidden on mobile/tablet when sidebar is shown */}
+                        {/* Chat Area Skeleton */}
                         <div className={`${isMobileOrTablet ? 'hidden' : 'flex'} flex-1 flex-col bg-gray-50`}>
                             <div className="flex items-center gap-3 p-3 border-b border-gray-200 bg-white">
                                 <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
@@ -665,32 +741,49 @@ const MentorGroup = () => {
                                         </div>
                                     ) : (
                                         <div className="p-3">
-                                            {filteredGroups.map((group) => (
-                                                <motion.div
-                                                    key={group.id}
-                                                    whileHover={{ scale: 1.01 }}
-                                                    whileTap={{ scale: 0.99 }}
-                                                    className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
-                                                        ? 'bg-teal-50 border border-teal-300 customized-shadow'
-                                                        : 'hover:bg-teal-50 border border-transparent'
-                                                        }`}
-                                                    onClick={() => handleGroupSelect(group)}
-                                                >
-                                                    <div className="flex items-center">
-                                                        <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
-                                                            <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
-                                                                ? 'text-teal-600'
-                                                                : 'none'
-                                                                }`} />
+                                            {filteredGroups.map((group) => {
+                                                const unreadCount = getUnreadCount(group.id);
+                                                return (
+                                                    <motion.div
+                                                        key={group.id}
+                                                        whileHover={{ scale: 1.01 }}
+                                                        whileTap={{ scale: 0.99 }}
+                                                        className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
+                                                            ? 'bg-teal-50 border border-teal-300 customized-shadow'
+                                                            : 'hover:bg-teal-50 border border-transparent'
+                                                            }`}
+                                                        onClick={() => handleGroupSelect(group)}
+                                                    >
+                                                        <div className="flex items-center justify-between">
+                                                            <div className="flex items-center">
+                                                                <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
+                                                                    <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
+                                                                        ? 'text-teal-600'
+                                                                        : 'none'
+                                                                        }`} />
+                                                                </div>
+                                                                <div className="flex-1 min-w-0">
+                                                                    <h4 className="font-semibold truncate drop-shadow">
+                                                                        {group.group_name}
+                                                                    </h4>
+                                                                    {group.last_message && (
+                                                                        <p className="text-xs text-gray-600 truncate">
+                                                                            {group.last_message.message_content}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Unread count badge */}
+                                                            {unreadCount > 0 && (
+                                                                <span className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center flex-shrink-0">
+                                                                    {unreadCount}
+                                                                </span>
+                                                            )}
                                                         </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <h4 className="font-semibold truncate drop-shadow">
-                                                                {group.group_name}
-                                                            </h4>
-                                                        </div>
-                                                    </div>
-                                                </motion.div>
-                                            ))}
+                                                    </motion.div>
+                                                );
+                                            })}
                                         </div>
                                     )}
                                 </div>
@@ -759,7 +852,7 @@ const MentorGroup = () => {
                                                         <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                                                     ))}
                                                 </div>
-                                            ) : grouped.length > 0 ? (
+                                            ) : grouped && grouped.length > 0 ? (
                                                 <AnimatePresence>
                                                     <div>
                                                         {grouped.map((item) => {
@@ -793,6 +886,8 @@ const MentorGroup = () => {
                                                                 const isCurrentUser = message.sender_email === user.email;
                                                                 const isOptimistic = message.isOptimistic;
                                                                 const isHovered = hoveredDate === message.dateGroupId;
+                                                                const hasRead = message.read_by?.includes(user.user_id);
+                                                                const isUnread = !isCurrentUser && !hasRead;
 
                                                                 return (
                                                                     <motion.div
@@ -802,6 +897,12 @@ const MentorGroup = () => {
                                                                         transition={{ delay: 0.05 }}
                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
+                                                                        onViewportEnter={() => {
+                                                                            // Mark as read when message comes into view
+                                                                            if (isUnread && !isOptimistic) {
+                                                                                markMessagesAsRead([message.id]);
+                                                                            }
+                                                                        }}
                                                                     >
                                                                         {!isCurrentUser && (
                                                                             <img
@@ -842,11 +943,21 @@ const MentorGroup = () => {
                                                                                 )}
                                                                             </p>
 
-                                                                            <div className="flex justify-end items-center mt-1">
+                                                                            <div className="flex justify-between items-center mt-1">
                                                                                 <p className="text-[11px] font-medium">
                                                                                     {format(new Date(message.created_at), 'h:mm a')}
                                                                                     {message.sending && ' (sending...)'}
                                                                                 </p>
+
+                                                                                {/* Read status for current user's messages */}
+                                                                                {isCurrentUser && message.read_by && (
+                                                                                    <div className="text-[10px] text-gray-600 ml-2">
+                                                                                        {message.read_by.length > 1 ?
+                                                                                            `Seen by ${message.read_by.length - 1}` :
+                                                                                            'Delivered'
+                                                                                        }
+                                                                                    </div>
+                                                                                )}
                                                                             </div>
                                                                         </motion.div>
                                                                     </motion.div>
