@@ -425,13 +425,13 @@ const CourseCounselling = () => {
                 </div>
             </div>
 
-            <div className="container mx-auto px-3 lg:px-0">
+            <div className="container mx-auto px-3">
                 {/* Two Counselling Button */}
                 <div className="flex flex-col md:flex-row justify-center gap-5 mb-5">
                     <motion.button
                         onClick={() => navigate('/courseCounselling/requestToMentor')}
                         whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
+                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
                     >
                         <FiUser className="hidden md:block mr-2" />
                         Counselling Request to Mentor
@@ -440,7 +440,7 @@ const CourseCounselling = () => {
                     <motion.button
                         onClick={() => navigate('/courseCounselling/requestFromMentor')}
                         whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-950 hover:text-white shadow-md hover:shadow-lg transition-all duration-300"
+                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
                     >
                         <FiUser className="hidden md:block mr-2" />
                         Counselling Request from Mentor
@@ -477,7 +477,7 @@ const CourseCounselling = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5 }}
-                    className="bg-white/90 backdrop-blur-sm p-4 lg:p-7 rounded-2xl shadow-lg border border-white/30"
+                    className="bg-white/90 backdrop-blur-sm p-4 lg:p-7 rounded-2xl customized-shadow border border-white/30"
                 >
                     {/* Form Title */}
                     <h3 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 flex items-center">
