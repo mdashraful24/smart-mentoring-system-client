@@ -11,10 +11,12 @@ import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
 import { PanelLeftClose, X } from 'lucide-react';
+import useDataFetch from '../../../../Hooks/useDataFetch';
 
 const MentorGroup = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
+    const { unreadGroupMessagesCount } = useDataFetch();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -69,6 +71,17 @@ const MentorGroup = () => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, [isSidebarOpen, isTabletSidebarOpen]);
+
+    // Helper function to parse read_by field
+    const parseReadBy = (readBy) => {
+        if (Array.isArray(readBy)) return readBy;
+        if (typeof readBy === 'string') {
+            // Handle PostgreSQL array format: {user1,user2,user3}
+            const clean = readBy.replace(/[{}]/g, '');
+            return clean.split(',').filter(Boolean);
+        }
+        return [];
+    };
 
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
@@ -138,6 +151,25 @@ const MentorGroup = () => {
         });
 
         return { grouped, dateMessageMap };
+    };
+
+    // Get unread count for a group - FIXED VERSION
+    const getUnreadCount = (groupId) => {
+        if (!user || !allMessages || allMessages.length === 0) return 0;
+
+        return allMessages.filter(message => {
+            // Ensure we're checking messages from the correct group
+            if (message.group_id !== groupId) return false;
+
+            // Don't count user's own messages
+            if (message.sender_id === user.user_id) return false;
+
+            // Parse read_by field to handle different formats
+            const readBy = parseReadBy(message.read_by);
+
+            // If user hasn't read this message, it's unread
+            return !readBy.includes(user.user_id.toString());
+        }).length;
     };
 
     // Get mentor groups for the current user
@@ -233,7 +265,7 @@ const MentorGroup = () => {
         enabled: !!selectedGroup
     });
 
-    // Fetch group messages for selected group
+    // Fetch group messages for selected group - UPDATED with read_by parsing
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
         queryKey: ['mentor-group-messages', selectedGroup?.id],
         queryFn: async () => {
@@ -242,15 +274,21 @@ const MentorGroup = () => {
             try {
                 const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
 
+                // Transform read_by to ensure it's always an array
+                const transformedMessages = res.data.map(message => ({
+                    ...message,
+                    read_by: parseReadBy(message.read_by)
+                }));
+
                 // Merge server messages with existing optimistic messages
                 setOptimisticMessages(prev =>
                     prev.map(optMsg => {
-                        const realMsg = res.data.find(msg => msg.id === optMsg.id);
+                        const realMsg = transformedMessages.find(msg => msg.id === optMsg.id);
                         return realMsg ? { ...realMsg, isOptimistic: false, sending: false } : optMsg;
                     })
                 );
 
-                return res.data;
+                return transformedMessages;
             } catch (error) {
                 console.error("Error fetching group messages:", error);
                 return [];
@@ -268,7 +306,7 @@ const MentorGroup = () => {
 
     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-    // Function to mark messages as read
+    // Function to mark messages as read - UPDATED with better array handling
     const markMessagesAsRead = async (messageIds = []) => {
         if (!user || !selectedGroup || messageIds.length === 0) return;
 
@@ -279,16 +317,20 @@ const MentorGroup = () => {
                 group_id: selectedGroup.id
             });
 
-            // Update local state optimistically
+            // Update local state optimistically - ensure proper array handling
             setOptimisticMessages(prev =>
-                prev.map(msg =>
-                    messageIds.includes(msg.id) && !msg.read_by?.includes(user.user_id)
-                        ? {
-                            ...msg,
-                            read_by: [...(msg.read_by || []), user.user_id]
+                prev.map(msg => {
+                    if (messageIds.includes(msg.id)) {
+                        const currentReadBy = parseReadBy(msg.read_by);
+                        if (!currentReadBy.includes(user.user_id)) {
+                            return {
+                                ...msg,
+                                read_by: [...currentReadBy, user.user_id]
+                            };
                         }
-                        : msg
-                )
+                    }
+                    return msg;
+                })
             );
 
             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
@@ -303,7 +345,7 @@ const MentorGroup = () => {
 
         const unreadMessages = allMessages.filter(message =>
             message.sender_id !== user.user_id &&
-            !message.read_by?.includes(user.user_id)
+            !parseReadBy(message.read_by).includes(user.user_id)
         );
 
         if (unreadMessages.length > 0) {
@@ -334,6 +376,19 @@ const MentorGroup = () => {
             setHasDataLoaded(false);
         };
     }, []);
+
+    // Debug useEffect to check message structure
+    useEffect(() => {
+        if (allMessages.length > 0 && selectedGroup) {
+            console.log('Sample message:', allMessages[0]);
+            console.log('read_by structure:', allMessages[0].read_by);
+            console.log('Type of read_by:', typeof allMessages[0].read_by);
+
+            // Test unread count for selected group
+            const count = getUnreadCount(selectedGroup.id);
+            console.log('Unread count for current group:', count);
+        }
+    }, [allMessages, selectedGroup]);
 
     // Auto-mark messages as read when group is selected or messages change
     useEffect(() => {
@@ -374,7 +429,7 @@ const MentorGroup = () => {
         }
     }, [mentorGroups]);
 
-    // In your sendMessage function, add better error handling:
+    // Send message function
     const sendMessage = async (e) => {
         e?.preventDefault();
         if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
@@ -489,17 +544,6 @@ const MentorGroup = () => {
         group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // Get unread count for a group - with proper null checks
-    const getUnreadCount = (groupId) => {
-        if (!user || !allMessages || allMessages.length === 0) return 0;
-
-        return allMessages.filter(message =>
-            message.group_id === groupId &&
-            message.sender_id !== user.user_id &&
-            !message.read_by?.includes(user.user_id)
-        ).length;
-    };
-
     // Check if user is a student without a mentor
     const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
 
@@ -531,8 +575,8 @@ const MentorGroup = () => {
                                 <div className="h-3 w-32 bg-gray-400 rounded animate-pulse"></div>
                             </div>
                         </div>
+                        {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
                         <div>
-                            {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
                             <div>
                                 <button
                                     onClick={() => window.history.back()}
@@ -743,6 +787,8 @@ const MentorGroup = () => {
                                         <div className="p-3">
                                             {filteredGroups.map((group) => {
                                                 const unreadCount = getUnreadCount(group.id);
+                                                console.log(`Group ${group.group_name} unread count:`, unreadCount); // Debug log
+
                                                 return (
                                                     <motion.div
                                                         key={group.id}
@@ -754,7 +800,7 @@ const MentorGroup = () => {
                                                             }`}
                                                         onClick={() => handleGroupSelect(group)}
                                                     >
-                                                        <div className="flex items-center justify-between">
+                                                        <motion.div className="relative flex items-center justify-between">
                                                             <div className="flex items-center">
                                                                 <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
                                                                     <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
@@ -766,21 +812,24 @@ const MentorGroup = () => {
                                                                     <h4 className="font-semibold truncate drop-shadow">
                                                                         {group.group_name}
                                                                     </h4>
-                                                                    {group.last_message && (
+                                                                    {/* {group.last_message && (
                                                                         <p className="text-xs text-gray-600 truncate">
                                                                             {group.last_message.message_content}
                                                                         </p>
-                                                                    )}
+                                                                    )} */}
                                                                 </div>
                                                             </div>
-
-                                                            {/* Unread count badge */}
-                                                            {unreadCount > 0 && (
-                                                                <span className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center flex-shrink-0">
-                                                                    {unreadCount}
-                                                                </span>
+                                                            {unreadGroupMessagesCount > 0 && (
+                                                                <motion.span
+                                                                    initial={{ scale: 0 }}
+                                                                    animate={{ scale: 1 }}
+                                                                    transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                                                                    className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
+                                                                >
+                                                                    {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
+                                                                </motion.span>
                                                             )}
-                                                        </div>
+                                                        </motion.div>
                                                     </motion.div>
                                                 );
                                             })}
@@ -886,7 +935,8 @@ const MentorGroup = () => {
                                                                 const isCurrentUser = message.sender_email === user.email;
                                                                 const isOptimistic = message.isOptimistic;
                                                                 const isHovered = hoveredDate === message.dateGroupId;
-                                                                const hasRead = message.read_by?.includes(user.user_id);
+                                                                const readByArray = parseReadBy(message.read_by);
+                                                                const hasRead = readByArray.includes(user.user_id);
                                                                 const isUnread = !isCurrentUser && !hasRead;
 
                                                                 return (
@@ -952,8 +1002,8 @@ const MentorGroup = () => {
                                                                                 {/* Read status for current user's messages */}
                                                                                 {isCurrentUser && message.read_by && (
                                                                                     <div className="text-[10px] text-gray-600 ml-2">
-                                                                                        {message.read_by.length > 1 ?
-                                                                                            `Seen by ${message.read_by.length - 1}` :
+                                                                                        {readByArray.length > 1 ?
+                                                                                            `Seen by ${readByArray.length - 1}` :
                                                                                             'Delivered'
                                                                                         }
                                                                                     </div>
@@ -1065,4 +1115,5 @@ const MentorGroup = () => {
 };
 
 export default MentorGroup;
+
 

@@ -2,6 +2,7 @@ import { useState, useContext, useEffect, useRef } from "react";
 import { X, Menu, Bell } from "react-feather";
 import { FaCalendarAlt, FaHandshake, FaComments } from "react-icons/fa";
 import { FiLogOut } from "react-icons/fi";
+import { FaUserGroup } from "react-icons/fa6";
 import { NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
@@ -16,7 +17,7 @@ const Navbar = () => {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [notificationHovered, setNotificationHovered] = useState(false);
   const { user, logOut } = useContext(AuthContext);
-  const { isProfileLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest, profileImage, profileName, profileInitials } = useDataFetch();
+  const { isProfileLoading, totalUnreadMessagesCount, unreadMessageCount, pendingRequest, profileImage, profileName, profileInitials, unreadGroupMessagesCount } = useDataFetch();
   const navigate = useNavigate();
   const notificationRef = useRef(null);
   const menuHoverTimeoutRef = useRef(null);
@@ -53,6 +54,14 @@ const Navbar = () => {
       count: pendingRequest,
       showForRoles: ['teacher']
     },
+    {
+      title: "Mentor Group Messages",
+      icon: <FaUserGroup className="w-4 h-4" />,
+      path: "/advisorAccess/allGroups",
+      color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+      count: unreadGroupMessagesCount,
+      showForRoles: ['teacher']
+    },
 
     // Only show for students
     {
@@ -61,6 +70,14 @@ const Navbar = () => {
       path: "/counsellingReports",
       color: "bg-purple-100 border-purple-100 text-purple-600",
       count: unreadMessageCount,
+      showForRoles: ['student']
+    },
+    {
+      title: "Mentor Group Messages",
+      icon: <FaUserGroup className="w-4 h-4" />,
+      path: "/allGroups",
+      color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+      count: unreadGroupMessagesCount,
       showForRoles: ['student']
     },
 
@@ -72,7 +89,7 @@ const Navbar = () => {
       color: "bg-blue-100 border-blue-100 text-blue-600",
       count: totalUnreadMessagesCount,
       showForRoles: ['teacher', 'student']
-    }
+    },
   ];
 
   // Filter quick links based on user role
@@ -229,8 +246,8 @@ const Navbar = () => {
                 <div
                   className="relative"
                   ref={notificationRef}
-                  // onMouseEnter={handleNotificationHover}
-                  // onMouseLeave={handleNotificationLeave}
+                // onMouseEnter={handleNotificationHover}
+                // onMouseLeave={handleNotificationLeave}
                 >
                   <button
                     onClick={toggleNotificationsClick}
@@ -258,8 +275,8 @@ const Navbar = () => {
                           ease: notificationHovered ? "easeOut" : "easeInOut"
                         }}
                         className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-gray-800 border border-teal-300 rounded-lg customized-shadow overflow-hidden z-50"
-                        // onMouseEnter={handleNotificationHover}
-                        // onMouseLeave={handleNotificationLeave}
+                      // onMouseEnter={handleNotificationHover}
+                      // onMouseLeave={handleNotificationLeave}
                       >
                         <div>
                           {filteredQuickLinks.map((link, index) => (
