@@ -403,11 +403,13 @@ const useDataFetch = () => {
         pendingRequest: pendingRequestsCount || 0,
 
         // Handle Loading, error
+        isProfileLoading: studentLoading,
+
         isLoading: unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
-            mentorResponsesLoading || pendingRequestsLoading || studentLoading,
+            mentorResponsesLoading || pendingRequestsLoading,
 
         error: unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
