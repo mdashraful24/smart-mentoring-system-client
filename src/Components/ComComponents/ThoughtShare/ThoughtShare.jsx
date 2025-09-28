@@ -811,7 +811,7 @@ const ThoughtShare = () => {
                                                     {thought.file_name && thought.file_data && (
                                                         <button
                                                             onClick={() => handleFileDownload(thought)}
-                                                            className="px-2 py-1.5 bg-gradient-to-l hover:bg-gradient-to-r from-teal-800 to-teal-950 text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center gap-1"
+                                                            className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center gap-1"
                                                             title="Download file"
                                                         >
                                                             <MdOutlineFileDownload className="w-4 h-4" />

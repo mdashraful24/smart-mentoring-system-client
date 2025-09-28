@@ -208,7 +208,7 @@ const AnnouncementDetails = () => {
                                     <div>
                                         <button
                                             onClick={handleDownload}
-                                            className="flex items-center px-2 py-1.5 bg-gradient-to-l hover:bg-gradient-to-r from-teal-800 to-teal-950  text-white rounded-md transition-colors duration-300 text-sm"
+                                            className="flex items-center font-semibold px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-md transition-colors duration-300 text-sm"
                                             title={announcement.file_name}
                                         >
                                             <FiDownload className="mr-1" />

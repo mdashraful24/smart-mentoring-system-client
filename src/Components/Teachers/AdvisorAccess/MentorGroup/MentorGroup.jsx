@@ -631,7 +631,7 @@ const MentorGroup = () => {
                                                 if (screenSize.isMobile) setIsSidebarOpen(false);
                                                 if (screenSize.isTablet) setIsTabletSidebarOpen(false);
                                             }}
-                                            className="p-1 rounded-full hover:bg-teal-900 hidden lg:hidden md:block"
+                                            className="rounded-full hover:bg-teal-900 hidden lg:hidden md:block"
                                         >
                                             <PanelLeftClose />
                                         </button>
@@ -936,7 +936,7 @@ const MentorGroup = () => {
                                                 <button
                                                     onClick={() => setIsTabletSidebarOpen(true)}
                                                     type="button"
-                                                    className="mt-5 text-white bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br focus:ring-0 font-semibold rounded-lg text-sm px-5 py-2.5 text-center me-2 mb-2"
+                                                    className="mt-5 text-white bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br focus:ring-0 font-semibold rounded-lg text-sm px-5 py-2.5 text-center"
                                                 >
                                                     Open Group List
                                                 </button>
