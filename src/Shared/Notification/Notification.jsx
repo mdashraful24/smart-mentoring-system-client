@@ -1,0 +1,84 @@
+import { NavLink } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import useNotifications from "../../Hooks/useNotifications";
+import { Bell } from "lucide-react";
+
+const Notification = () => {
+    const {
+        user,
+        notificationRef,
+        notificationOpen,
+        notificationHovered,
+        filteredQuickLinks,
+        totalNotifications,
+        formatNotificationCount,
+        toggleNotificationsClick,
+        handleNotificationHover,
+        handleNotificationLeave,
+    } = useNotifications();
+
+    if (!user || filteredQuickLinks.length === 0) return null;
+
+    return (
+        <div className="relative" ref={notificationRef}>
+            {/* Bell Icon */}
+            <button
+                onClick={toggleNotificationsClick}
+                className="relative p-1.5 rounded-full hover:bg-teal-700 transition-colors"
+                aria-label="Notifications"
+                aria-expanded={notificationOpen}
+                title='Notification Bell'
+            >
+                <Bell />
+                {totalNotifications > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-medium rounded-full h-5 w-5 flex items-center justify-center">
+                        {formatNotificationCount(totalNotifications)}
+                    </span>
+                )}
+            </button>
+
+            {/* Dropdown */}
+            <AnimatePresence>
+                {notificationOpen && (
+                    <motion.div
+                        initial={{ opacity: 0, y: -10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        transition={{
+                            duration: notificationHovered ? 0.2 : 0.3,
+                            ease: notificationHovered ? "easeOut" : "easeInOut",
+                        }}
+                        className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-gray-800 border border-teal-300 rounded-lg shadow-lg overflow-hidden z-50"
+                        onMouseEnter={handleNotificationHover}
+                        onMouseLeave={handleNotificationLeave}
+                    >
+                        <div>
+                            {filteredQuickLinks.map((link, index) => (
+                                <NavLink
+                                    key={index}
+                                    to={link.path}
+                                    onClick={toggleNotificationsClick}
+                                    className="flex items-center justify-between p-2 hover:bg-teal-100 transition-colors"
+                                >
+                                    <span className="flex items-center gap-2">
+                                        <span className={`p-1 rounded ${link.color}`}>
+                                            {link.icon}
+                                        </span>
+                                        <span className="font-medium italic">{link.title}</span>
+                                    </span>
+                                    {link.count > 0 && (
+                                        <span className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                            {formatNotificationCount(link.count)}
+                                        </span>
+                                    )}
+                                </NavLink>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
+    );
+};
+
+export default Notification;

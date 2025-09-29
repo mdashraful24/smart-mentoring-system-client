@@ -1,0 +1,143 @@
+import { useState, useRef, useEffect } from "react";
+import useAuth from "./useAuth";
+import useDataFetch from "./useDataFetch";
+import { FaCalendarAlt, FaComments, FaHandshake } from "react-icons/fa";
+import { FaUserGroup } from "react-icons/fa6";
+
+const useNotifications = () => {
+    const { user } = useAuth();
+    const [notificationOpen, setNotificationOpen] = useState(false);
+    const [notificationHovered, setNotificationHovered] = useState(false);
+    const notificationRef = useRef(null);
+    const notificationHoverTimeoutRef = useRef(null);
+
+    const {
+        totalUnreadMessagesCount,
+        unreadMessageCount,
+        pendingRequest,
+        unreadGroupMessagesCount,
+    } = useDataFetch();
+
+    const formatNotificationCount = (count) => {
+        return count > 9 ? "9+" : count;
+    };
+
+    // Base quick links configuration
+    const baseQuickLinks = [
+        // Only show for teachers
+        {
+            title: "Request From Mentor",
+            icon: <FaHandshake className="w-4 h-4" />,
+            path: "/courseCounselling/requestFromMentor",
+            color: "bg-amber-100 border-amber-100 text-amber-600",
+            count: pendingRequest,
+            showForRoles: ['teacher']
+        },
+        {
+            title: "Course Counselling",
+            icon: <FaCalendarAlt className="w-4 h-4" />,
+            path: "/courseCounselling/counselingHistory",
+            color: "bg-purple-100 border-purple-100 text-purple-600",
+            count: unreadMessageCount,
+            showForRoles: ['teacher']
+        },
+        {
+            title: "Mentor Group",
+            icon: <FaUserGroup className="w-4 h-4" />,
+            path: "/advisorAccess/allGroups",
+            color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+            count: unreadGroupMessagesCount,
+            showForRoles: ['teacher']
+        },
+
+        // Only show for students
+        {
+            title: "Counselling Reports",
+            icon: <FaCalendarAlt className="w-4 h-4" />,
+            path: "/counsellingReports",
+            color: "bg-purple-100 border-purple-100 text-purple-600",
+            count: unreadMessageCount,
+            showForRoles: ['student']
+        },
+        {
+            title: "Mentor Group",
+            icon: <FaUserGroup className="w-4 h-4" />,
+            path: "/allGroups",
+            color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+            count: unreadGroupMessagesCount,
+            showForRoles: ['student']
+        },
+
+        // Show for all users
+        {
+            title: "Open Discussions",
+            icon: <FaComments className="w-4 h-4" />,
+            path: "/open-discussion",
+            color: "bg-blue-100 border-blue-100 text-blue-600",
+            count: totalUnreadMessagesCount,
+            showForRoles: ['teacher', 'student']
+        },
+    ];
+
+    const filteredQuickLinks = user
+        ? baseQuickLinks.filter((link) =>
+            link.showForRoles.includes(user.role?.toLowerCase())
+        )
+        : [];
+
+    const totalNotifications = filteredQuickLinks.reduce(
+        (total, link) => total + (link.count || 0),
+        0
+    );
+
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (notificationRef.current && !notificationRef.current.contains(event.target)) {
+                setNotificationOpen(false);
+                setNotificationHovered(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+        };
+    }, []);
+
+    const toggleNotificationsClick = () => {
+        setNotificationOpen((prev) => !prev);
+        setNotificationHovered(false);
+    };
+
+    const handleNotificationHover = () => {
+        if (notificationHoverTimeoutRef.current) {
+            clearTimeout(notificationHoverTimeoutRef.current);
+        }
+        setNotificationHovered(true);
+        setNotificationOpen(true);
+    };
+
+    const handleNotificationLeave = () => {
+        notificationHoverTimeoutRef.current = setTimeout(() => {
+            setNotificationHovered(false);
+            if (!notificationOpen) {
+                setNotificationOpen(false);
+            }
+        }, 300);
+    };
+
+    return {
+        user,
+        notificationRef,
+        notificationOpen,
+        notificationHovered,
+        filteredQuickLinks,
+        totalNotifications,
+        formatNotificationCount,
+        toggleNotificationsClick,
+        handleNotificationHover,
+        handleNotificationLeave,
+    };
+};
+
+export default useNotifications;
+

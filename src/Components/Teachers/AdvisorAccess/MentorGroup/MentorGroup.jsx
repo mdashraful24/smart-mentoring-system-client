@@ -10,8 +10,9 @@ import { IoIosSend } from 'react-icons/io';
 import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
-import { PanelLeftClose, X } from 'lucide-react';
+import { ArrowBigLeft, PanelLeftClose, X } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
+import Notification from '../../../../Shared/Notification/Notification';
 
 const MentorGroup = () => {
     const { user } = useAuth();
@@ -576,15 +577,15 @@ const MentorGroup = () => {
                             </div>
                         </div>
                         {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
-                        <div>
-                            <div>
-                                <button
-                                    onClick={() => window.history.back()}
-                                    className="p-1 rounded-full hover:bg-teal-700"
-                                >
-                                    <X className="" />
-                                </button>
-                            </div>
+                        <div className='flex justify-between items-center gap-3'>
+                            <Notification />
+                            <button
+                                onClick={() => window.history.back()}
+                                className="p-1.5 rounded-full hover:bg-teal-700"
+                                title='Go Back'
+                            >
+                                <ArrowBigLeft />
+                            </button>
                         </div>
                     </div>
                     <div className="flex-1 flex bg-white">
@@ -697,12 +698,14 @@ const MentorGroup = () => {
                             </p>
                         </div>
                     </div>
-                    <div>
+                    <div className='flex justify-between items-center gap-3'>
+                        <Notification />
                         <button
                             onClick={() => window.history.back()}
-                            className="p-1 rounded-full hover:bg-teal-700"
+                            className="p-1.5 rounded-full hover:bg-teal-700"
+                            title='Go Back'
                         >
-                            <X className="text-3xl" />
+                            <ArrowBigLeft />
                         </button>
                     </div>
                 </div>
