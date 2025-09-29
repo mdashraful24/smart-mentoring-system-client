@@ -277,9 +277,9 @@ const CounsellingReports = () => {
                                 stiffness: 300,
                                 duration: 0.3
                             }}
-                            className="fixed inset-0 flex items-center justify-center z-50"
+                            className="fixed inset-0 flex items-center justify-center z-50 px-2"
                         >
-                            <div className="bg-white md:rounded-lg w-full max-w-2xl h-screen md:h-[80vh]">
+                            <div className="bg-white rounded-xl w-full max-w-2xl h-[90vh]">
                                 {selectedConversation && (
                                     <MessageComponent
                                         receiverEmail={selectedConversation.email}

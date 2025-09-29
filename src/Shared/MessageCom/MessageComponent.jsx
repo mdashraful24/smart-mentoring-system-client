@@ -20,18 +20,19 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
 
+    // Generate a unique conversation ID for open discussions
     const generateConversationId = (email1, email2) => {
         const emails = [email1, email2].sort();
         return emails.join('_');
     };
 
-    // Function to convert base64 to data URL
+    // Function to convert base64 to data URL for profile images
     const getImageDataUrl = (imageData, mimeType) => {
         if (!imageData || !mimeType) return null;
         return `data:${mimeType};base64,${imageData}`;
     };
 
-    // Fetch receiver info
+    // Fetch receiver info (name, profile picture, etc.)
     useEffect(() => {
         if (receiverEmail && user?.email && receiverEmail !== user.email) {
             const fetchReceiverInfo = async () => {
@@ -40,6 +41,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                     setReceiverInfo(res.data);
                 } catch (err) {
                     console.error("Error fetching receiver info:", err);
+                    // Set fallback receiver info if fetch fails
                     setReceiverInfo({
                         first_name: "Recipient",
                         last_name: "",
@@ -52,13 +54,13 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
     }, [receiverEmail, user?.email, axiosSecure]);
 
-    // Fetch messages with messages & counseling_id filter
+    // Fetch messages from both counseling and open discussion endpoints
     useEffect(() => {
         if (user?.email && receiverEmail) {
             setIsLoading(true);
             const fetchMessages = async () => {
                 try {
-                    // Fetch from both endpoints
+                    // Fetch from both endpoints concurrently
                     const [counselingMessages, openDiscussionMessages] = await Promise.all([
                         axiosSecure.get(`/messages/${user.email}/${receiverEmail}?counseling_id=${counselingId}`),
                         axiosSecure.get(`/open-discussion/${generateConversationId(user.email, receiverEmail)}`)
@@ -75,7 +77,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                         source: 'open_discussion'
                     }));
 
-                    // Combine and sort messages by timestamp
+                    // Combine and sort messages by timestamp (oldest to newest)
                     const combinedMessages = [
                         ...counselingWithSource,
                         ...openDiscussionWithSource
@@ -92,9 +94,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
     }, [user?.email, receiverEmail, counselingId, axiosSecure]);
 
-    // Mark messages as read when they become visible
+    // Mark messages as read when they become visible in the viewport
     useEffect(() => {
-        if (!user?.email || !receiverEmail || messages.length === 0) return;
+        if (!user?.email || !receiverEmail || !messages || messages.length === 0) return;
 
         // Function to check if element is in viewport
         const isInViewport = (element) => {
@@ -124,14 +126,15 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
             }
         };
 
-        // Initial check
+        // Initial check when messages load
         markVisibleMessagesAsRead();
 
-        // Add scroll event listener
+        // Add scroll event listener for dynamic marking
         window.addEventListener('scroll', markVisibleMessagesAsRead);
         return () => window.removeEventListener('scroll', markVisibleMessagesAsRead);
     }, [messages, user?.email, receiverEmail]);
 
+    // Function to mark messages as read in the database
     const markMessagesAsRead = async (messageIds) => {
         try {
             await axiosSecure.put("/messages/mark-messages-read", {
@@ -139,10 +142,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 reader_email: user.email
             });
 
+            // Update local messages state to reflect read status
             setMessages(prev => prev.map(msg =>
                 messageIds.includes(msg.id) ? { ...msg, is_read: true } : msg
             ));
 
+            // Update unread count in parent component if provided
             if (updateUnreadCount) {
                 updateUnreadCount(`${receiverEmail}_${counselingId}`, prevCount => {
                     const newCount = prevCount - messageIds.length;
@@ -154,7 +159,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
     };
 
-    // Auto-scroll to bottom
+    // Auto-scroll to bottom when new messages arrive
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages]);
@@ -169,9 +174,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         return new Date(date.getTime() + 6 * 60 * 60 * 1000);
     }
 
-    // Group messages by date (Bangladesh time) and track which messages belong to which date
+    // Group messages by date (Bangladesh time) with proper error handling
     const groupMessagesByDate = () => {
-        if (!messages.length) return [];
+        // Return empty arrays if no messages or messages is undefined
+        if (!messages || !Array.isArray(messages) || messages.length === 0) {
+            return { grouped: [], dateMessageMap: {} };
+        }
 
         const grouped = [];
         let currentDate = null;
@@ -179,6 +187,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         const dateMessageMap = {};
 
         messages.forEach((message) => {
+            // Skip invalid messages
+            if (!message || !message.created_at) return;
+
             const dateBD = convertToBangladeshTime(message.created_at);
             const messageDate = dateBD.toDateString();
 
@@ -209,12 +220,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         return { grouped, dateMessageMap };
     };
 
-    // Format date in Bangladesh time
+    // Format date in Bangladesh time with relative labels (Today, Yesterday)
     const formattedDate = (dateString) => {
         const today = convertToBangladeshTime(new Date());
         const dateBD = convertToBangladeshTime(dateString);
 
-        // Create date-only objects for comparison
+        // Create date-only objects for comparison (ignore time)
         const todayDateOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const messageDateOnly = new Date(dateBD.getFullYear(), dateBD.getMonth(), dateBD.getDate());
 
@@ -257,10 +268,11 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 source: 'counseling'
             };
 
-            setMessages([...messages, newMessageWithSource]);
+            setMessages(prev => [...prev, newMessageWithSource]);
             setNewMessage("");
             inputRef.current.focus();
 
+            // Reset unread count for this conversation
             if (updateUnreadCount) {
                 updateUnreadCount(`${receiverEmail}_${counselingId}`, 0);
             }
@@ -271,6 +283,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
     };
 
+    // Handle Enter key press for sending messages
     const handleKeyPress = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -278,6 +291,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
     };
 
+    // Input focus handlers for better UX
     const handleInputFocus = () => {
         setIsInputFocused(true);
     };
@@ -286,28 +300,31 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         setIsInputFocused(false);
     };
 
+    // Get user initials for fallback avatar
     const getInitials = (name) => {
         if (!name) return "?";
         const names = name.split(' ');
         return names.map(n => n[0]).join('').toUpperCase();
     };
 
+    // Get avatar URL with fallback to UI avatars service
     const getAvatarUrl = (userInfo) => {
         if (userInfo?.image_data && userInfo?.image_mimetype) {
             return getImageDataUrl(userInfo.image_data, userInfo.image_mimetype);
         }
-        // Fallback to ui-avatars
+        // Fallback to ui-avatars if no custom image
         const fullName = `${userInfo?.first_name || ""} ${userInfo?.last_name || ""}`.trim() || "User";
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=cccccc&color=666666`;
     };
 
-    const { grouped, dateMessageMap } = groupMessagesByDate();
+    // Get grouped messages with proper error handling
+    const { grouped = [], dateMessageMap = {} } = groupMessagesByDate();
 
     return (
-        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 md:rounded-lg shadow-xl overflow-hidden">
-            {/* Header */}
+        <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 rounded-lg shadow-xl overflow-hidden">
+            {/* Header Section */}
             <div className="bg-gradient-to-b from-teal-800 to-gray-950 text-white p-3 flex items-center justify-between border-b border-[#008069]">
-                {/* Left side: User img and name */}
+                {/* Left side: User info (avatar and name) */}
                 <div className="flex items-center gap-2">
                     <div className="flex items-center gap-2">
                         <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
@@ -342,6 +359,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
             {/* Messages Area */}
             <div className="flex-1 overflow-y-auto px-4 bg-white bg-opacity-30">
                 {isLoading ? (
+                    // Loading skeleton while messages are being fetched
                     <div className="space-y-3">
                         {/* Date Separator Skeleton */}
                         <div className="flex justify-center pt-4">
@@ -364,23 +382,17 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                         </div>
                                     </div>
                                 </div>
-
-                                {/* <div
-                                    className={`rounded-lg p-3 ${i % 2 === 0 ? "bg-gray-300" : "bg-gray-300"} animate-pulse w-40 h-12`}
-                                ></div> */}
-                                {/* Date/Time Skeleton */}
-                                {/* <div
-                                    className={`mt-1 h-3 w-16 rounded-full bg-gray-300 animate-pulse ${i % 2 === 0 ? "ml-0" : "mr-0"}`}
-                                ></div> */}
                             </div>
                         ))}
                     </div>
                 ) : grouped.length === 0 ? (
+                    // Empty state when no messages exist
                     <div className="flex flex-col items-center justify-center h-full gap-1">
                         <p className="font-medium">No messages yet</p>
                         <p className="text-sm text-gray-600">Start a conversation with {receiverInfo?.first_name || "the recipient"}</p>
                     </div>
                 ) : (
+                    // Render grouped messages (date separators and messages)
                     grouped.map((item) => {
                         if (item.type === 'date') {
                             return (
@@ -427,7 +439,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     transition={{ delay: 0.05 }}
                                     className={`flex max-w-xs md:max-w-sm lg:max-w-md ${isCurrentUser ? 'flex-row-reverse' : ''}`}>
 
-                                    {/* Message bubble */}
+                                    {/* Message bubble with animations */}
                                     <motion.div
                                         className={`relative rounded-xl p-2 transition-all duration-200 ${message.sender_email === user.email
                                             ? 'bg-gray-300 bg-opacity-50 rounded-tr-none'
@@ -439,7 +451,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                 : '0 1px 1px rgba(0,0,0,0.25)'
                                         }}
                                     >
-                                        {/* Message source indicator */}
+                                        {/* Message source indicator and sender name */}
                                         <div className="flex items-center justify-between gap-2 mb-1">
                                             {!isCurrentUser && (
                                                 <span className="font-medium text-xs text-gray-700">
@@ -456,13 +468,15 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             </span>
                                         </div>
 
+                                        {/* Message content */}
                                         <p className="text-sm font-medium whitespace-pre-wrap">{message.message_content || message.message_text}</p>
 
+                                        {/* Message timestamp and read receipts */}
                                         <div className="flex items-center justify-end mt-1 space-x-1">
                                             <span className="text-[11px] font-medium">
                                                 {format(new Date(message.created_at), 'h:mm a')}
                                             </span>
-                                            {/* Read receipt indicators */}
+                                            {/* Read receipt indicators (only for current user's messages) */}
                                             {isCurrentUser && (
                                                 <span className="text-sm">
                                                     {message.is_read ? (
@@ -479,6 +493,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                         );
                     })
                 )}
+                {/* Scroll anchor for auto-scrolling to bottom */}
                 <div ref={messagesEndRef} />
             </div>
 
@@ -508,6 +523,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             }`}
                     >
                         {isSending ? (
+                            // Loading spinner when sending
                             <div className="h-5 w-5 animate-spin rounded-full border-t-2 border-b-2 border-teal-700" />
                         ) : (
                             <FiSend className="h-5 w-5" />
