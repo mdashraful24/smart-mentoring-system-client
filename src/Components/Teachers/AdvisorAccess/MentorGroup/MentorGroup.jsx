@@ -380,13 +380,13 @@ const MentorGroup = () => {
     // Debug useEffect to check message structure
     useEffect(() => {
         if (allMessages.length > 0 && selectedGroup) {
-            console.log('Sample message:', allMessages[0]);
-            console.log('read_by structure:', allMessages[0].read_by);
-            console.log('Type of read_by:', typeof allMessages[0].read_by);
+            // console.log('Sample message:', allMessages[0]);
+            // console.log('read_by structure:', allMessages[0].read_by);
+            // console.log('Type of read_by:', typeof allMessages[0].read_by);
 
             // Test unread count for selected group
             const count = getUnreadCount(selectedGroup.id);
-            console.log('Unread count for current group:', count);
+            // console.log('Unread count for current group:', count);
         }
     }, [allMessages, selectedGroup]);
 
@@ -469,11 +469,11 @@ const MentorGroup = () => {
                 read_by: [user.user_id]
             };
 
-            console.log('Sending message data:', messageData);
+            // console.log('Sending message data:', messageData);
 
             const res = await axiosSecure.post('/mentor-group-messages', messageData);
 
-            console.log('Message sent successfully:', res.data);
+            // console.log('Message sent successfully:', res.data);
 
             setOptimisticMessages(prev =>
                 prev.map(msg =>
@@ -787,7 +787,7 @@ const MentorGroup = () => {
                                         <div className="p-3">
                                             {filteredGroups.map((group) => {
                                                 const unreadCount = getUnreadCount(group.id);
-                                                console.log(`Group ${group.group_name} unread count:`, unreadCount); // Debug log
+                                                // console.log(`Group ${group.group_name} unread count:`, unreadCount); // Debug log
 
                                                 return (
                                                     <motion.div
