@@ -739,7 +739,7 @@ const MentorGroup = () => {
                         </a>
 
                         <div>
-                            <h3 className="font-semibold">Mentor Groups</h3>
+                            <h3 className="font-semibold">Mentor Group</h3>
                             <p className="text-xs">
                                 {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
                             </p>
@@ -1052,7 +1052,7 @@ const MentorGroup = () => {
 
                                                                                 {/* Read status for current user's messages */}
                                                                                 {isCurrentUser && message.read_by && (
-                                                                                    <div className="text-[10px] text-gray-600 ml-2">
+                                                                                    <div className="text-[10px] ml-2">
                                                                                         {readByArray.length > 1 ?
                                                                                             `Seen by ${readByArray.length - 1}` :
                                                                                             'Delivered'
