@@ -562,15 +562,21 @@ const MentorGroup = () => {
         (screenSize.isMobile && (!isSidebarOpen || selectedGroup)) ||
         (screenSize.isTablet && (!isTabletSidebarOpen || selectedGroup));
 
+    // Initially show
     const text = "Select a Group";
     const subtext = "Choose a group from the sidebar to start chatting";
 
+    // Inside group
     const textMessArea = selectedGroup ? `Welcome to ${selectedGroup.group_name}` : "Welcome to Mentor Group";
     const subtextMessArea = selectedGroup
         ? user.role === "teacher"
             ? "This is your personal mentoring group where you can communicate with your students. The group has been created systematically, and you can now start the conversation!"
             : "This is your mentor group where you can communicate with your mentor and fellow students. Start the conversation!"
         : "Select a group to start chatting";
+
+    // No assign mentor
+    const textNoMentor = "No Mentor Assigned";
+    const subtextNoMentor = "You don't have a mentor assigned yet. Please contact your administrator or wait until a mentor is assigned to you to access mentor groups.";
 
     // Show skeleton loading first when component opens
     if (showSkeleton) {
@@ -643,10 +649,20 @@ const MentorGroup = () => {
             <div>
                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
-                    <div className="px-4 py-2.5 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
-                        <div className="flex items-center">
-                            <MdGroups className="text-2xl mr-3" />
-                            <h3 className="font-semibold">Mentor Groups</h3>
+                    <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
+                        <div className="flex items-center gap-3">
+                            <MdGroups className="text-4xl" />
+                            <h3 className="text-lg font-semibold">Mentor Group</h3>
+                        </div>
+                        <div className='flex justify-between items-center gap-2'>
+                            <Notification />
+                            <button
+                                onClick={() => window.history.back()}
+                                className="p-1.5 rounded-full hover:bg-teal-700"
+                                title='Go Back'
+                            >
+                                <ArrowBigLeft />
+                            </button>
                         </div>
                     </div>
                     <div className="flex-1 flex items-center justify-center bg-[#f8f8f8] p-6">
@@ -655,14 +671,35 @@ const MentorGroup = () => {
                             animate={{ opacity: 1, y: 0 }}
                             className="text-center"
                         >
-                            <div className="w-24 h-24 mx-auto bg-gray-200 rounded-full flex items-center justify-center mb-4">
-                                <FaUserFriends className="text-4xl" />
+                            <div className="w-16 h-16 mx-auto bg-gray-200 rounded-full flex items-center justify-center mb-4">
+                                <MdGroups className="text-4xl" />
                             </div>
-                            <h3 className="text-lg md:text-xl font-medium mb-2">No Mentor Assigned</h3>
-                            <p className="max-w-md">
-                                You don't have a mentor assigned yet. Please contact your administrator
-                                or wait until a mentor is assigned to you to access mentor groups.
-                            </p>
+                            <motion.div>
+                                <h3 className="text-lg md:text-2xl font-medium mb-2">
+                                    {textNoMentor.split("").map((char, i) => (
+                                        <motion.span
+                                            key={i}
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ duration: 0.1, delay: i * 0.05 }}
+                                        >
+                                            {char}
+                                        </motion.span>
+                                    ))}
+                                </h3>
+                                <p className="max-w-md">
+                                    {subtextNoMentor.split("").map((char, i) => (
+                                        <motion.span
+                                            key={i}
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
+                                        >
+                                            {char}
+                                        </motion.span>
+                                    ))}
+                                </p>
+                            </motion.div>
                         </motion.div>
                     </div>
                 </div>
