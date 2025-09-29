@@ -562,6 +562,16 @@ const MentorGroup = () => {
         (screenSize.isMobile && (!isSidebarOpen || selectedGroup)) ||
         (screenSize.isTablet && (!isTabletSidebarOpen || selectedGroup));
 
+    const text = "Select a Group";
+    const subtext = "Choose a group from the sidebar to start chatting";
+
+    const textMessArea = selectedGroup ? `Welcome to ${selectedGroup.group_name}` : "Welcome to Mentor Group";
+    const subtextMessArea = selectedGroup
+        ? user.role === "teacher"
+            ? "This is your personal mentoring group where you can communicate with your students. The group has been created systematically, and you can now start the conversation!"
+            : "This is your mentor group where you can communicate with your mentor and fellow students. Start the conversation!"
+        : "Select a group to start chatting";
+
     // Show skeleton loading first when component opens
     if (showSkeleton) {
         return (
@@ -577,8 +587,8 @@ const MentorGroup = () => {
                             </div>
                         </div>
                         {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
-                        <div className='flex justify-between items-center gap-3'>
-                            <Notification />
+                        <div className='flex justify-between items-center gap-2'>
+                            <div className="hidden md:block" ><Notification /></div>
                             <button
                                 onClick={() => window.history.back()}
                                 className="p-1.5 rounded-full hover:bg-teal-700"
@@ -698,8 +708,8 @@ const MentorGroup = () => {
                             </p>
                         </div>
                     </div>
-                    <div className='flex justify-between items-center gap-3'>
-                        <Notification />
+                    <div className='flex justify-between items-center gap-2'>
+                        <div className="hidden md:block" ><Notification /></div>
                         <button
                             onClick={() => window.history.back()}
                             className="p-1.5 rounded-full hover:bg-teal-700"
@@ -758,6 +768,7 @@ const MentorGroup = () => {
                                         >
                                             <PanelLeftClose />
                                         </button>
+                                        <div className="block md:hidden" ><Notification /></div>
                                     </div>
                                 )}
 
@@ -860,12 +871,12 @@ const MentorGroup = () => {
                                         {/* Chat Header */}
                                         <div className="p-3 border-b border-gray-300 flex items-center justify-between shadow-md flex-shrink-0">
                                             <div className="flex items-center">
-                                                <div className="w-[42px] h-[42px] rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
-                                                    <FaUserFriends className="text-xl text-teal-600" />
+                                                <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
+                                                    <FaUserFriends className="text-2xl text-teal-600" />
                                                 </div>
                                                 <div className='drop-shadow'>
                                                     <h3 className="font-semibold">
-                                                        {selectedGroup.group_name}
+                                                        {selectedGroup?.group_name || "Mentor Group"}
                                                     </h3>
                                                     <p className="text-xs">
                                                         {user?.role === "teacher"
@@ -1025,18 +1036,35 @@ const MentorGroup = () => {
                                                     animate={{ opacity: 1 }}
                                                     className="flex flex-col items-center justify-center h-full text-center p-6 drop-shadow"
                                                 >
-                                                    <div className="w-20 h-20 rounded-full bg-teal-100 flex items-center justify-center mb-4">
-                                                        <FaUserFriends className="text-4xl text-teal-700" />
+                                                    <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mb-4">
+                                                        <FaUserFriends className="text-3xl text-teal-700" />
                                                     </div>
-                                                    <h3 className="text-lg md:text-xl font-medium mb-2">
-                                                        Welcome to {selectedGroup.group_name}
-                                                    </h3>
-                                                    <p className="text-gray-600 max-w-lg">
-                                                        {user.role === 'teacher'
-                                                            ? 'This is your private mentoring group where you can communicate with your students. As soon as you send a message, the group will be created, and you can start the conversation!'
-                                                            : 'This is your mentor group where you can communicate with your mentor and fellow students. Start the conversation!'
-                                                        }
-                                                    </p>
+                                                    <motion.div>
+                                                        <h3 className="text-lg md:text-xl font-medium mb-2">
+                                                            {textMessArea.split("").map((char, i) => (
+                                                                <motion.span
+                                                                    key={i}
+                                                                    initial={{ opacity: 0 }}
+                                                                    animate={{ opacity: 1 }}
+                                                                    transition={{ duration: 0.1, delay: i * 0.05 }}
+                                                                >
+                                                                    {char}
+                                                                </motion.span>
+                                                            ))}
+                                                        </h3>
+                                                        <p className="max-w-lg">
+                                                            {subtextMessArea.split("").map((char, i) => (
+                                                                <motion.span
+                                                                    key={i}
+                                                                    initial={{ opacity: 0 }}
+                                                                    animate={{ opacity: 1 }}
+                                                                    transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
+                                                                >
+                                                                    {char}
+                                                                </motion.span>
+                                                            ))}
+                                                        </p>
+                                                    </motion.div>
                                                 </motion.div>
                                             )}
                                             <div ref={messagesEndRef} />
@@ -1088,14 +1116,38 @@ const MentorGroup = () => {
                                     <div className="flex-1 flex items-center justify-center">
                                         <div className="text-center drop-shadow-md">
                                             <span className='hidden md:block'>
-                                                <div className="bg-teal-100 w-20 h-20 mx-auto flex items-center justify-center rounded-full mb-2">
-                                                    <MdGroups className="text-5xl" />
+                                                <div className="bg-teal-100 w-14 h-14 mx-auto flex items-center justify-center rounded-full mb-2">
+                                                    <MdGroups className="text-4xl" />
                                                 </div>
                                             </span>
-                                            <div className='hidden md:block '>
-                                                <h3 className="text-xl font-medium mb-1">Select a Group</h3>
-                                                <p>Choose a group from the sidebar to start chatting</p>
-                                            </div>
+                                            <motion.div
+                                                className='hidden md:block'
+                                            >
+                                                <h3 className="text-xl font-medium mb-1">
+                                                    {text.split("").map((char, i) => (
+                                                        <motion.span
+                                                            key={i}
+                                                            initial={{ opacity: 0 }}
+                                                            animate={{ opacity: 1 }}
+                                                            transition={{ duration: 0.1, delay: i * 0.05 }}
+                                                        >
+                                                            {char}
+                                                        </motion.span>
+                                                    ))}
+                                                </h3>
+                                                <p className="md:mb-2 lg:mb-0">
+                                                    {subtext.split("").map((char, i) => (
+                                                        <motion.span
+                                                            key={i}
+                                                            initial={{ opacity: 0 }}
+                                                            animate={{ opacity: 1 }}
+                                                            transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
+                                                        >
+                                                            {char}
+                                                        </motion.span>
+                                                    ))}
+                                                </p>
+                                            </motion.div>
                                             {screenSize.isTablet && !selectedGroup && (
                                                 <button
                                                     onClick={() => setIsTabletSidebarOpen(true)}

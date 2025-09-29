@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import useNotifications from "../../Hooks/useNotifications";
-import { Bell } from "lucide-react";
+import { Bell } from "react-feather";
 
 const Notification = () => {
     const {
