@@ -8,7 +8,7 @@ import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
 
 const GradientCard = ({ children, className = '' }) => (
-    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg shadow-lg border overflow-hidden ${className}`}>
+    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg customized-shadow border overflow-hidden ${className}`}>
         {children}
     </div>
 );
