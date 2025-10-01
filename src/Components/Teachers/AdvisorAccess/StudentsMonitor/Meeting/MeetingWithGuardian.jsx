@@ -384,22 +384,32 @@ const MeetingWithGuardian = () => {
                             transition={{ duration: 0.3 }}
                             className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5"
                         >
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic">
+                            <div className="mb-3 pb-2 border-b border-teal-500">
+                                <h4 className="font-bold text-teal-800 text-lg flex items-center">
+                                    <FiUser className="text-3xl text-teal-600 mr-2 bg-teal-100/90 p-1.5 rounded-lg backdrop-blur-sm" />
+                                    Student Information
+                                </h4>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium">
                                 <div>
-                                    <p className="text-sm pb-0.5">Student Name</p>
-                                    <p className="text-teal-800 truncate">{`${studentData.first_name} ${studentData.last_name}`}</p>
+                                    <p className="text-xs pb-0.5">Student Name</p>
+                                    <p className="text-teal-800 truncate font-semibold">{`${studentData.first_name} ${studentData.last_name}`}</p>
                                 </div>
                                 <div>
-                                    <p className="text-sm pb-0.5">Student ID</p>
-                                    <p className="text-teal-800 whitespace-normal">{studentId}</p>
+                                    <p className="text-xs pb-0.5">Student ID</p>
+                                    <p className="text-teal-800 whitespace-normal font-semibold">{studentData.user_id}</p>
                                 </div>
                                 <div>
-                                    <p className="text-sm pb-0.5">Current Semester</p>
-                                    <p className="text-teal-800">{studentData.semester || "-"}</p>
+                                    <p className="text-xs pb-0.5">Email</p>
+                                    <p className="text-teal-800 truncate font-semibold">{studentData.email || "-"}</p>
                                 </div>
                                 <div>
-                                    <p className="text-sm pb-0.5">Department</p>
-                                    <p className="text-teal-800">{studentData.department || "-"}</p>
+                                    <p className="text-xs pb-0.5">Current Semester</p>
+                                    <p className="text-teal-800 font-semibold">{studentData.semester || "-"}</p>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <p className="text-xs pb-0.5">Department</p>
+                                    <p className="text-teal-800 truncate font-semibold">{studentData.department || "-"}</p>
                                 </div>
                             </div>
                         </motion.div>
@@ -534,7 +544,7 @@ const MeetingWithGuardian = () => {
                                                     </div>
                                                 ))
                                             ) : (
-                                                <div className="px-4 py-2 text-gray-500">No guardian types available</div>
+                                                <div className="px-4 py-2">No guardian types available</div>
                                             )}
                                         </motion.div>
                                     )}
@@ -665,7 +675,7 @@ const MeetingWithGuardian = () => {
                                 type="button"
                                 onClick={handleFormCancel}
                                 whileTap={{ scale: 0.98 }}
-                                className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
+                                className="px-4 py-2 bg-gray-200 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center"
                             >
                                 Cancel
                             </motion.button>
@@ -731,15 +741,15 @@ const MeetingWithGuardian = () => {
                             <svg className="mx-auto h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                             </svg>
-                            <h4 className="mt-2 text-lg font-medium text-gray-900">Failed to load meetings</h4>
+                            <h4 className="mt-2 text-lg font-medium">Failed to load meetings</h4>
                             <p className="mt-1">Please try again later</p>
                         </div>
                     ) : filteredMeetings.length === 0 ? (
                         <div className="text-center py-12">
-                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
-                            <h4 className="mt-2 text-lg font-medium text-gray-900">
+                            <h4 className="mt-2 text-lg font-medium">
                                 {searchTerm
                                     ? "No meetings match your search"
                                     : "No meetings scheduled"}
