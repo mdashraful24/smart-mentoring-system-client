@@ -361,7 +361,7 @@ const EditThought = () => {
     // Show loading state
     if (isLoading) {
         return (
-            <div className="pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+            <div className="pt-20 pb-8 px-3 min-h-screen">
                 <Helmet>
                     <title>Edit Thought | Smart Mentoring System</title>
                 </Helmet>
@@ -399,7 +399,7 @@ const EditThought = () => {
     // Show error state
     if (isFetchError) {
         return (
-            <div className="pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+            <div className="pt-20 pb-8 px-3 min-h-screen">
                 <div className="max-w-4xl mx-auto">
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
@@ -428,7 +428,7 @@ const EditThought = () => {
     // Show unauthorized access
     if (thought && !isAuthorized) {
         return (
-            <div className="pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+            <div className="pt-20 pb-8 px-3 min-h-screen">
                 <div className="max-w-4xl mx-auto">
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
@@ -457,7 +457,7 @@ const EditThought = () => {
     // Show thought not found
     if (!thought) {
         return (
-            <div className="pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+            <div className="pt-20 pb-8 px-3 min-h-screen">
                 <div className="max-w-4xl mx-auto">
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
@@ -484,7 +484,7 @@ const EditThought = () => {
     }
 
     return (
-        <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen bg-gradient-to-br from-gray-50 to-gray-100'>
+        <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
                 <title>Edit Thought | Smart Mentoring System</title>
             </Helmet>
