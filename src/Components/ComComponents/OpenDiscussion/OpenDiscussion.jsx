@@ -10,7 +10,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronLeft, FiMenu } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 import { format } from "date-fns";
-import useHiddenFeatures from '../../../Hooks/useHiddenFeatures';
 
 // Breakpoint constants
 const LG_BREAKPOINT = 1024; // Large screens
@@ -18,7 +17,6 @@ const MD_BREAKPOINT = 768;   // Medium screens
 
 const OpenDiscussion = () => {
     const { user } = useContext(AuthContext);
-    const { isTeacher } = useHiddenFeatures();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
@@ -405,7 +403,7 @@ const OpenDiscussion = () => {
                         >
                             <div className="p-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-xl font-bold drop-shadow">Open Discussion</h2>
+                                    <h2 className="text-xl font-bold">Open Discussion</h2>
                                     <button
                                         onClick={toggleSidebar}
                                         className="lg:hidden p-2 rounded-full hover:bg-gray-200 transition-colors"
@@ -428,7 +426,7 @@ const OpenDiscussion = () => {
                                     />
                                 </div>
 
-                                <h3 className="font-semibold mb-2 drop-shadow">All Users</h3>
+                                <h3 className="font-semibold mb-2">All Users</h3>
                                 <div className="flex-1 overflow-x-hidden overflow-y-auto">
                                     {usersLoading || isInitialLoad ? (
                                         <div className="flex justify-center py-40">
@@ -484,13 +482,13 @@ const OpenDiscussion = () => {
                                                                 </motion.span>
                                                             )}
                                                         </motion.div>
-                                                        <div className="flex-1 min-w-0 drop-shadow">
+                                                        <div className="flex-1 min-w-0">
                                                             <div>
                                                                 <p className="font-medium truncate capitalize">
                                                                     {userItem.first_name} {userItem.last_name}
                                                                 </p>
                                                             </div>
-                                                            <p className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full mt-1 w-max ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-800' : 'bg-green-200 text-green-800'}`}>
+                                                            <p className={`text-xs font-semibold capitalize px-2 py-0.5 rounded-full mt-1 w-max drop-shadow ${userItem.role === 'teacher' ? 'bg-blue-100 text-blue-800' : 'bg-green-200 text-green-800'}`}>
                                                                 {userItem.role || 'User'}
                                                             </p>
                                                         </div>
@@ -533,12 +531,19 @@ const OpenDiscussion = () => {
                                             e.target.src = getImageSrc(selectedUser);
                                         }}
                                     />
-                                    <div className='drop-shadow'>
+                                    <div>
                                         <h3 className="font-semibold">
                                             {selectedUser.first_name} {selectedUser.last_name}
                                         </h3>
                                         <p className="text-xs font-medium capitalize">
-                                            {selectedUser.role || 'User'} {isTeacher && ` • ID: ${selectedUser.user_id}`}
+                                            {selectedUser ? (
+                                                <>
+                                                    {selectedUser.role} • {selectedUser.user_id}
+                                                </>
+                                            ) : (
+                                                "User Role • User Id"
+                                            )}
+                                            {/* {selectedUser.role || 'User'} {isTeacher && ` • ID: ${selectedUser.user_id}`} */}
                                         </p>
                                     </div>
                                 </div>
