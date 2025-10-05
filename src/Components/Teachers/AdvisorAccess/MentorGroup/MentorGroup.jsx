@@ -14,6 +14,7 @@ import { toast } from 'react-hot-toast';
 import { ArrowBigLeft, PanelLeftClose } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
 import Notification from '../../../../Shared/Notification/Notification';
+import { Link } from 'react-router-dom';
 
 const MentorGroup = () => {
     const { user } = useAuth();
@@ -749,12 +750,12 @@ const MentorGroup = () => {
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
                     <div className="flex items-center drop-shadow">
-                        <a
-                            href={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
+                        <Link
+                            to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
                             className="hover:text-teal-300 transition-colors"
                         >
                             <MdGroups className="text-4xl mr-3" />
-                        </a>
+                        </Link>
 
                         <div>
                             <h3 className="font-semibold">Mentor Group</h3>

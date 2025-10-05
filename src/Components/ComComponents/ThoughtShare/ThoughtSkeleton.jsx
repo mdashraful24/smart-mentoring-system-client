@@ -1,6 +1,6 @@
 const ThoughtSkeleton = () => {
     return (
-        <div className="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-100 p-5 animate-pulse">
+        <div className="bg-white rounded-lg shadow-lg overflow-hidden border border-gray-100 p-5 animate-pulse">
             <div className="flex items-center gap-4 mb-4">
                 <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
                 <div className="flex-1">
