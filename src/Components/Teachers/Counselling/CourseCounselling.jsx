@@ -557,28 +557,42 @@ const CourseCounselling = () => {
                                     transition={{ duration: 0.3 }}
                                     className="mb-6 bg-teal-50 p-3 rounded-lg border border-teal-200 customized-shadow"
                                 >
-                                    <div className="text-sm font-medium italic space-y-3">
-                                            <div className="flex flex-col md:flex-row md:justify-between gap-3">
-                                            <div>
-                                                <p className="text-sm pb-0.5">Student Name</p>
-                                                <p className="text-teal-800 truncate">{studentName}</p>
-                                            </div>
-                                            <div>
-                                                <p className="text-sm pb-0.5">Semester</p>
-                                                <p className="text-teal-800 truncate">
-                                                    {studentData?.semester || "Not available"}
-                                                </p>
-                                            </div>
-                                            <div>
-                                                <p className="text-sm pb-0.5">Assigned Mentor</p>
-                                                <p className="text-teal-800">
-                                                    {studentData?.mentor_name || "Not assigned"}
-                                                </p>
-                                            </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                        <div>
+                                            <p className="pb-0.5 text-xs">Student Name</p>
+                                            <p className="text-teal-800 font-semibold">{studentName}</p>
                                         </div>
                                         <div>
-                                            <p className="text-sm pb-0.5">Department</p>
-                                            <p className="text-teal-800 whitespace-normal truncate">{studentData?.department || "-"}</p>
+                                            <p className="pb-0.5 text-xs">Current Semester</p>
+                                            <p className="text-teal-800 font-semibold">{studentData?.semester || "Not found"}</p>
+                                        </div>
+                                        <div>
+                                            <p className="pb-0.5 text-xs">Student Email</p>
+                                            <p className="text-teal-800 font-semibold truncate">
+                                                {studentData?.email || "Not found"}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="pb-0.5 text-xs">Mentor Name</p>
+                                            <p className="text-teal-800 font-semibold">
+                                                {studentData?.mentor_name || "Not assigned"}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="pb-0.5 text-xs">Mentor Id</p>
+                                            <p className="text-teal-800 font-semibold">
+                                                {studentData?.mentor_id || "Not assigned"}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p className="pb-0.5 text-xs">Mentor Email</p>
+                                            <p className="text-teal-800 font-semibold truncate">
+                                                {studentData?.mentor_email || "Not assigned"}
+                                            </p>
+                                        </div>
+                                        <div className="md:col-span-3">
+                                            <p className="pb-0.5 text-xs">Department</p>
+                                            <p className="text-teal-800 font-semibold whitespace-normal">{studentData?.department || "Not found"}</p>
                                         </div>
                                     </div>
                                 </motion.div>
