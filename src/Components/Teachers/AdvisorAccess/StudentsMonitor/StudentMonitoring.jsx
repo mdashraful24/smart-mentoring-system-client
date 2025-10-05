@@ -165,7 +165,7 @@ const StudentMonitoring = () => {
                                             ? `${combinedData.first_name} ${combinedData.last_name}`
                                             : displayData(combinedData.name)}
                                     </h1>
-                                    <span className="inline-flex items-center text-sm font-medium px-2.5 py-0.5 rounded-full bg-blue-100">
+                                    <span className="inline-flex items-center text-sm text-blue-700 font-medium px-2.5 py-0.5 rounded-full bg-blue-100">
                                         ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>
                                 </div>
@@ -177,14 +177,14 @@ const StudentMonitoring = () => {
                                         : displayData(combinedData.name)}
                                 </h1>
                                 <div className="flex flex-wrap justify-center gap-2 mt-1 md:mt-3 text-sm font-medium">
-                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full bg-blue-100">
+                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full text-blue-700 bg-blue-100">
                                         ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-green-100">
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-green-700 bg-green-100">
                                         {displayData(combinedData.department || 'Computer Science')}
                                     </span>
                                     {combinedData.cgpa && (
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-purple-100">
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-purple-700 bg-purple-100">
                                             CGPA: {displayData(combinedData.cgpa)}
                                         </span>
                                     )}
@@ -198,10 +198,10 @@ const StudentMonitoring = () => {
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
+                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'registered'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
+                                    : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
                         >
                             Meeting with Student
                             <IoArrowRedoCircle className="ml-2" />
@@ -210,10 +210,10 @@ const StudentMonitoring = () => {
                         {/* Second button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
+                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'proctorOffice'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
+                                : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
                         >
                             Meeting with Guardian
                             <IoArrowRedoCircle className="ml-2" />
@@ -222,10 +222,10 @@ const StudentMonitoring = () => {
                         {/* Third button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
-                            className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 md:col-span-2 lg:col-span-1
+                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-2 lg:col-span-1
                                 ${activeTab === 'courseTeacher'
                                     ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                    : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
+                                : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
                         >
                             Meeting with Course Teacher
                             <IoArrowRedoCircle className="ml-2" />
