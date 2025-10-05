@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
-import { FiX, FiUser, FiBook, FiSend, FiChevronDown, FiCalendar, FiCheck } from "react-icons/fi";
+import { FiX, FiUser, FiBook, FiSend, FiChevronDown } from "react-icons/fi";
 import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
@@ -254,7 +254,7 @@ const CourseTeacher = () => {
                     }
                 } else {
                     // setStudentName("Student not found or doesn't belong to selected semester");
-                    setStudentName("Student not found");
+                    setStudentName("Not found");
                     setStudentData(null);
                     // Clear semester only if it was auto-filled (not manually selected)
                     if (selectedSemester && !isSemesterManuallySelected) {
@@ -431,24 +431,30 @@ const CourseTeacher = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-md"
+                                    className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 customized-shadow"
                                 >
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic">
+                                    <div className="mb-3 pb-2 border-b border-teal-500">
+                                        <h4 className="font-bold text-teal-800 flex items-center">
+                                            <FiUser className="text-2xl text-teal-600 mr-2 bg-teal-100/90 p-1 rounded-md backdrop-blur-sm" />
+                                            Student Information
+                                        </h4>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium">
                                         <div>
-                                            <p className="text-sm pb-0.5">Student Name</p>
-                                            <p className="text-teal-800 truncate">{studentName}</p>
+                                            <p className="text-xs pb-0.5">Student Name</p>
+                                            <p className="text-teal-800 font-semibold">{studentName}</p>
                                         </div>
                                         <div>
-                                            <p className="text-sm pb-0.5">Email</p>
-                                            <p className="text-teal-800 whitespace-normal">{studentData?.email || "not found"}</p>
+                                            <p className="text-xs pb-0.5">Email</p>
+                                            <p className="text-teal-800 font-semibold whitespace-normal">{studentData?.email || "Not found"}</p>
                                         </div>
                                         <div>
-                                            <p className="text-sm pb-0.5">Current Semester</p>
-                                            <p className="text-teal-800">{studentData?.semester || "not found"}</p>
+                                            <p className="text-xs pb-0.5">Current Semester</p>
+                                            <p className="text-teal-800 font-semibold">{studentData?.semester || "Not found"}</p>
                                         </div>
-                                        <div>
-                                            <p className="text-sm pb-0.5">Department</p>
-                                            <p className="text-teal-800">{studentData?.department || "not found"}</p>
+                                        <div className="md:col-span-3">
+                                            <p className="text-xs pb-0.5">Department</p>
+                                            <p className="text-teal-800 font-semibold">{studentData?.department || "Not found"}</p>
                                         </div>
                                     </div>
                                 </motion.div>
@@ -456,7 +462,7 @@ const CourseTeacher = () => {
                         </div>
 
                         {/* Semester Selection */}
-                        <div>
+                        {/* <div>
                             <label className="block font-medium mb-2 ml-1">
                                 Semester <span className="text-red-500">*</span>
                             </label>
@@ -511,7 +517,7 @@ const CourseTeacher = () => {
                                     )}
                                 </AnimatePresence>
                             </div>
-                        </div>
+                        </div> */}
 
                         {/* Select Teacher */}
                         <div>

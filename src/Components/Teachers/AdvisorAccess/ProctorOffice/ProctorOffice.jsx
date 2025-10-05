@@ -3,7 +3,6 @@ import { FaCalendarAlt, FaUserShield } from "react-icons/fa";
 import Mentor from "./SendRequest/Mentor";
 import { Helmet } from "react-helmet-async";
 import DeptHead from "./SendRequest/DeptHead";
-import { useLocation } from "react-router-dom";
 
 const ProctorOffice = () => {
     const [activeTab, setActiveTab] = useState('monitoringStudents');

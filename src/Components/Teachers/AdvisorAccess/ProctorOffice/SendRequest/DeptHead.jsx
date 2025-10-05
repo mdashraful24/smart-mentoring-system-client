@@ -390,29 +390,55 @@ const DeptHead = () => {
                                         transition={{ duration: 0.3 }}
                                         className="mt-4 md:-mb-1 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-md"
                                     >
-                                        <div className="flex flex-col gap-5 text-sm font-medium italic">
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <div>
-                                                    <p className="text-sm pb-0.5">Student Name</p>
-                                                    <p className="text-teal-800 truncate">{studentName || "Not found"}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm pb-0.5">Semester</p>
-                                                    <p className="text-teal-800 truncate">{studentData?.semester || "Not found"}</p>
-                                                </div>
+                                        <div className="mb-3 pb-1 border-b border-teal-500">
+                                            <h4 className="font-bold text-teal-800 text-center">
+                                                Student Information
+                                            </h4>
+                                        </div>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium">
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Student Name</p>
+                                                <p className="text-teal-800 font-semibold">{studentName}</p>
                                             </div>
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <div>
-                                                    <p className="text-sm pb-0.5">Assigned Mentor</p>
-                                                    <p className="text-teal-800">
-                                                        {studentData?.mentor_name || "Not assigned"}
-                                                    </p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm pb-0.5">Department</p>
-                                                    <p className="text-teal-800 whitespace-normal">{studentData?.department || "Not found"}</p>
-                                                </div>
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Current Semester</p>
+                                                <p className="text-teal-800 font-semibold">{studentData?.semester || "Not found"}</p>
                                             </div>
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Student Email</p>
+                                                <p className="text-teal-800 font-semibold truncate">
+                                                    {studentData?.email || "Not found"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="mb-3 mt-3.5 pb-1 border-b border-teal-500">
+                                            <h4 className="font-bold text-teal-800 text-center">
+                                                Dept. Head Information
+                                            </h4>
+                                        </div>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium">
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Name</p>
+                                                <p className="text-teal-800 font-semibold">
+                                                    {studentData?.mentor_name || "Not assigned"}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Id</p>
+                                                <p className="text-teal-800 font-semibold">
+                                                    {studentData?.mentor_id || "Not assigned"}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="pb-0.5 text-xs">Email</p>
+                                                <p className="text-teal-800 font-semibold truncate">
+                                                    {studentData?.mentor_email || "Not assigned"}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <p className="pb-0.5 text-xs font-medium mt-5">Department</p>
+                                            <p className="text-teal-800 text-sm font-semibold whitespace-normal">{studentData?.department || "Not found"}</p>
                                         </div>
                                     </motion.div>
                                 )}
