@@ -27,10 +27,10 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                         exit={{ y: 20 }}
                     >
                         <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center z-10 rounded-t-lg">
-                            <h3 className="font-medium text-gray-800">{title}</h3>
+                            <h3 className="font-medium">{title}</h3>
                             <button
                                 onClick={onClose}
-                                className="text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100"
+                                className="p-1 rounded-full hover:bg-gray-100"
                             >
                                 <FiX className="h-5 w-5" />
                             </button>
@@ -49,7 +49,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                                                 ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-bold"
                                                 : isHighlighted(item)
                                                     ? "bg-amber-50/80 text-amber-800 font-medium"
-                                                    : "hover:bg-teal-50/80 hover:font-bold text-gray-800"
+                                                    : "hover:bg-teal-50/80 hover:font-semibold"
                                             }`}
                                         whileHover={{ scale: 1.02 }}
                                         whileTap={{ scale: 0.98 }}
@@ -73,7 +73,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                             </div>
                         </div>
                         <div className="sticky bottom-0 bg-gradient-to-t from-white to-white/80 p-2 border-t text-center rounded-b-lg">
-                            <p className="text-xs text-gray-500">{items.length} options available</p>
+                            <p className="text-xs">{items.length} options available</p>
                         </div>
                     </motion.div>
                 </motion.div>
