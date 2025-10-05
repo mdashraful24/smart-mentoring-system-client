@@ -1,7 +1,7 @@
 import { useState, useContext, useRef } from "react";
 import { X, Menu } from "react-feather";
 import { FiLogOut } from "react-icons/fi";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { AuthContext } from "../../Providers/AuthProviders";
 import UsersLayout from "../../Layouts/UsersLayout";
 import useDataFetch from "../../Hooks/useDataFetch";
@@ -98,12 +98,12 @@ const Navbar = () => {
             </>
           ) : (
             <>
-              <a
-                href="/dashboard"
+              <Link
+                to={"/dashboard"}
                 className="text-xl font-semibold hover:text-teal-300 transition-colors"
               >
                 <span className="hidden md:inline">Smart Mentoring System</span>
-              </a>
+              </Link>
               <span className="block md:hidden text-lg font-semibold">SMS</span>
             </>
           )}
@@ -184,7 +184,7 @@ const Navbar = () => {
             ease: isHovered ? 'easeOut' : 'easeInOut',
             duration: isHovered ? 0.2 : 0.3,
           }}
-          className="fixed top-0 left-0 h-screen w-[18.2rem] bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+          className="fixed top-0 left-0 h-screen w-[18.5rem] bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
           onMouseEnter={handleMenuHover}
           onMouseLeave={handleMenuLeave}
           aria-modal="true"
