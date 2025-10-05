@@ -3,12 +3,12 @@ import { useState, useEffect } from 'react';
 import useAuth from '../../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import { motion, AnimatePresence } from "framer-motion";
-import { FaEnvelope, FaPhone, FaBook, FaUniversity } from 'react-icons/fa';
+import { FaEnvelope, FaPhone, FaUniversity } from 'react-icons/fa';
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
 
 const GradientCard = ({ children, className = '' }) => (
-    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg customized-shadow border overflow-hidden ${className}`}>
+    <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg customized-shadow overflow-hidden ${className}`}>
         {children}
     </div>
 );

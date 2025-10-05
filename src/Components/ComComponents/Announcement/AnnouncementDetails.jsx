@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../../Hooks/useAxiosSecure';
-import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown, FiDownload, FiFile } from 'react-icons/fi';
+import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown, FiDownload } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Helmet } from 'react-helmet-async';
 import { Dot } from 'lucide-react';
@@ -159,7 +159,7 @@ const AnnouncementDetails = () => {
             </h2>
 
             <div className="max-w-6xl mx-auto px-3">
-                <div className="bg-white rounded-xl shadow-[4px_4px_4px_4px_#bebebe,-8px_-8px_8px_8px_#ffffff] overflow-hidden">
+                <div className="bg-white rounded-xl customized-shadow overflow-hidden"> {/* shadow-[4px_4px_4px_4px_#bebebe,-8px_-8px_8px_8px_#ffffff] */}
                     {/* Header Section */}
                     <div className={`p-5 border-b ${priorityBadge.bg}`}>
                         <h1 className="text-lg lg:text-2xl font-bold mb-3 leading-tight">
