@@ -464,31 +464,31 @@ const MeetingWithCourseTeacher = () => {
                             className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5"
                         >
                             <div className="mb-3 pb-2 border-b border-teal-500">
-                                <h4 className="font-bold text-teal-800 text-lg flex items-center">
-                                    <FiUser className="text-3xl text-teal-600 mr-2 bg-teal-100/90 p-1.5 rounded-lg backdrop-blur-sm" />
+                                <h4 className="font-bold text-teal-800 flex items-center">
+                                    <FiUser className="text-2xl text-teal-600 mr-2 bg-teal-100/90 p-1 rounded-md backdrop-blur-sm" />
                                     Student Information
                                 </h4>
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium">
                                 <div>
-                                    <p className="text-xs pb-0.5">Student Name</p>
-                                    <p className="text-teal-800 truncate font-semibold">{`${studentData.first_name} ${studentData.last_name}`}</p>
+                                    <p className="text-xs pb-0.5">Name</p>
+                                    <p className="text-teal-800 font-semibold">{`${studentData.first_name} ${studentData.last_name}` || "Not found"}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs pb-0.5">Student ID</p>
-                                    <p className="text-teal-800 whitespace-normal font-semibold">{studentData.user_id}</p>
-                                </div>
-                                <div>
-                                    <p className="text-xs pb-0.5">Email</p>
-                                    <p className="text-teal-800 truncate font-semibold">{studentData.email || "-"}</p>
+                                    <p className="text-xs pb-0.5">ID</p>
+                                    <p className="text-teal-800 whitespace-normal font-semibold">{studentData.user_id || "Not found"}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs pb-0.5">Current Semester</p>
-                                    <p className="text-teal-800 font-semibold">{studentData.semester || "-"}</p>
+                                    <p className="text-teal-800 font-semibold">{studentData.semester || "Not found"}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs pb-0.5">Email</p>
+                                    <p className="text-teal-800 font-semibold">{studentData.email || "Not found"}</p>
                                 </div>
                                 <div className="md:col-span-2">
                                     <p className="text-xs pb-0.5">Department</p>
-                                    <p className="text-teal-800 truncate font-semibold">{studentData.department || "-"}</p>
+                                    <p className="text-teal-800 font-semibold truncate">{studentData.department || "Not found"}</p>
                                 </div>
                             </div>
                         </motion.div>
@@ -775,7 +775,7 @@ const MeetingWithCourseTeacher = () => {
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                             <h3 className="text-xl font-bold text-teal-800">
-                                Meeting List for {studentData ? `${studentData.first_name} ${studentData.last_name}` : 'Student'}
+                                Meeting List with Course Teacher
                             </h3>
                         </div>
 
