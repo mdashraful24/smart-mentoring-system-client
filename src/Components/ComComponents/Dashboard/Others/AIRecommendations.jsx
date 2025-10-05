@@ -208,7 +208,7 @@ const AIRecommendations = () => {
                                             <div
                                                 key={dateObj.date}
                                                 // // default tooltip
-                                                className={`w-3 h-3 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-125 ${dateObj.isPlaceholder ? 'opacity-30' : ''}`}
+                                                className={`w-3 h-3 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-110 ${dateObj.isPlaceholder ? 'opacity-30' : ''}`}
                                                 title={getTooltipText(dateObj.date, count)}
 
                                             // className={`w-3 h-3 ${getColorIntensity(count)} rounded-sm relative group ${dateObj.isPlaceholder ? 'opacity-30' : ''}`}
@@ -228,7 +228,7 @@ const AIRecommendations = () => {
             </div>
 
             {/* Legend */}
-            <div className="flex items-center justify-end gap-3 mt-4">
+            <div className="flex items-center justify-end gap-3 mt-4 font-medium">
                 <span className="text-xs">Less</span>
                 <div className="flex gap-1">
                     <div className="w-4 h-4 bg-gray-100 rounded-sm border border-gray-200"></div>
@@ -241,7 +241,7 @@ const AIRecommendations = () => {
             </div>
 
             {/* Instructions */}
-            <div className="text-xs mt-3 text-center">
+            <div className="text-xs mt-3 text-center font-medium">
                 Hover over squares to see details
             </div>
         </div>
