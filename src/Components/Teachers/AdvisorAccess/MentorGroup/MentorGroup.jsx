@@ -14,6 +14,7 @@ import { toast } from 'react-hot-toast';
 import { ArrowBigLeft, PanelLeftClose } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
 import Notification from '../../../../Shared/Notification/Notification';
+import avatar from "../../../../assets/Users/default-avatar.jpg";
 import { Link } from 'react-router-dom';
 
 // Debounce utility function
@@ -50,7 +51,7 @@ const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
 const MentorGroup = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
-    const { unreadGroupMessagesCount } = useDataFetch();
+    const { profileImage, profileInitials, unreadGroupMessagesCount } = useDataFetch();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -765,6 +766,7 @@ const MentorGroup = () => {
                             </div>
                         </div>
                         <div className='flex justify-between items-center gap-2'>
+                            <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
                             <div className="hidden md:block" ><Notification /></div>
                             <button
                                 onClick={() => window.history.back()}
@@ -826,6 +828,7 @@ const MentorGroup = () => {
                             <h3 className="text-lg font-semibold">Mentor Group</h3>
                         </div>
                         <div className='flex justify-between items-center gap-2'>
+                            <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
                             <Notification />
                             <button
                                 onClick={() => window.history.back()}
@@ -917,6 +920,15 @@ const MentorGroup = () => {
                         </div>
                     </div>
                     <div className='flex justify-between items-center gap-2'>
+                        <img
+                            src={profileImage}
+                            alt={profileInitials}
+                            className="w-8 h-8 rounded-full object-cover border-2"
+                            onError={(e) => {
+                                e.target.onerror = null;
+                                e.target.src = avatar;
+                            }}
+                        />
                         <div className="hidden md:block" ><Notification /></div>
                         <button
                             onClick={() => window.history.back()}
@@ -987,7 +999,7 @@ const MentorGroup = () => {
                                         <input
                                             type="text"
                                             placeholder="Search groups..."
-                                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-600"
+                                            className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-600"
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                         />
@@ -1033,11 +1045,11 @@ const MentorGroup = () => {
                                                                         }`} />
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
-                                                                    <h4 className="font-semibold truncate drop-shadow">
+                                                                    <h4 className="font-semibold truncate">
                                                                         {group.group_name}
                                                                     </h4>
-                                                                    {/* FIXED: Last message display with proper fallback */}
-                                                                    <p className="text-xs font-medium truncate">
+                                                                    {/* Last message display with proper fallback */}
+                                                                    <p className="text-[0.8rem] text-gray-800 truncate">
                                                                         {lastMessage
                                                                             ? (lastMessage.message_content || 'No message content')
                                                                             : 'No messages yet'
@@ -1045,14 +1057,14 @@ const MentorGroup = () => {
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            {unreadCount > 0 && (
+                                                            {unreadGroupMessagesCount > 0 && ( //unreadCount
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
                                                                     className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
                                                                 >
-                                                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                                                    {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
                                                                 </motion.span>
                                                             )}
                                                         </motion.div>
@@ -1086,11 +1098,11 @@ const MentorGroup = () => {
                                                 <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
                                                     <FaUserFriends className="text-2xl text-teal-600" />
                                                 </div>
-                                                <div className='drop-shadow'>
+                                                <div>
                                                     <h3 className="font-semibold">
                                                         {selectedGroup?.group_name || "Mentor Group"}
                                                     </h3>
-                                                    <p className="text-xs">
+                                                    <p className="text-xs font-medium">
                                                         {user?.role === "teacher"
                                                             ? `${groupMembers.length} members • Your Mentoring Group`
                                                             : "Your Mentor Group"}
