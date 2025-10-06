@@ -48,6 +48,7 @@ A modern web application designed to streamline mentoring and communication betw
    │   │   │   │   └── NewsMarquee.jsx
    │   │   │   ├── Dashboard/
    │   │   │   │   ├── Others/
+   │   │   │   │   │   ├── AIRecommendations.jsx
    │   │   │   │   │   ├── ChartCard.jsx
    │   │   │   │   │   ├── StatCard.jsx
    │   │   │   │   │   └── TinyLineChart.jsx
@@ -85,6 +86,8 @@ A modern web application designed to streamline mentoring and communication betw
    │   │       ├── AdvisorAccess/
    │   │       │   ├── CourseTeacher/
    │   │       │   │   └── CourseTeacher.jsx
+   │   │       │   ├── MentorGroup/
+   │   │       │   │   └── MentorGroup.jsx
    │   │       │   ├── NextMeetings/
    │   │       │   │   └── NextMeetings.jsx
    │   │       │   ├── ProctorOffice/
@@ -115,28 +118,6 @@ A modern web application designed to streamline mentoring and communication betw
    │   │       │   └── DropdownList.jsx
    │   │       └── HeadAccess/
    │   │           └── HeadAccess.jsx
-   │   ├── Layouts/
-   │   │   ├── MainLayout.jsx
-   │   │   └── UsersLayout.jsx
-   │   ├── Pages/
-   │   │   ├── Login.jsx
-   │   │   ├── Register.jsx
-   │   │   └── ResetPassword.jsx
-   │   ├── Providers/
-   │   │   └── AuthProviders.jsx
-   │   ├── Routers/
-   │   │   └── router.jsx
-   │   ├── Shared/
-   │   │   ├── ErrorPage/
-   │   │   │   └── ErrorPage.jsx
-   │   │   ├── Footer/
-   │   │   │   └── Footer.jsx
-   │   │   ├── Loading/
-   │   │   │   └── Loading.jsx
-   │   │   ├── MessageCom/
-   │   │   │   └── MessageComponent.jsx
-   │   │   ├── Navbar/
-   │   │   │   └── Navbar.jsx
    │   ├── App.css
    │   ├── App.jsx
    │   ├── index.css
