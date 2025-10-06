@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
@@ -15,6 +15,37 @@ import { ArrowBigLeft, PanelLeftClose } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
 import Notification from '../../../../Shared/Notification/Notification';
 import { Link } from 'react-router-dom';
+
+// Debounce utility function
+const debounce = (func, wait) => {
+    let timeout;
+    return function executedFunction(...args) {
+        const later = () => {
+            clearTimeout(timeout);
+            func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+    };
+};
+
+// Enhanced error handling with retry logic
+const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+            return await apiCall();
+        } catch (error) {
+            if (error.code === 'ERR_NETWORK' && attempt < maxRetries) {
+                console.log(`Retrying API call, attempt ${attempt + 1}`);
+                await new Promise(resolve =>
+                    setTimeout(resolve, Math.pow(2, attempt) * 1000)
+                );
+                continue;
+            }
+            throw error;
+        }
+    }
+};
 
 const MentorGroup = () => {
     const { user } = useAuth();
@@ -53,28 +84,6 @@ const MentorGroup = () => {
     const [showSkeleton, setShowSkeleton] = useState(true);
     const [hasDataLoaded, setHasDataLoaded] = useState(false);
 
-    // Handle responsive layout
-    useEffect(() => {
-        const handleResize = () => {
-            const width = window.innerWidth;
-            const newScreenSize = {
-                isMobile: width < 768,
-                isTablet: width >= 768 && width < 1024,
-                isDesktop: width >= 1024
-            };
-            setScreenSize(newScreenSize);
-
-            // Auto-close sidebar when switching to desktop
-            if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
-                setIsSidebarOpen(false);
-                setIsTabletSidebarOpen(false);
-            }
-        };
-
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, [isSidebarOpen, isTabletSidebarOpen]);
-
     // Helper function to parse read_by field
     const parseReadBy = (readBy) => {
         if (Array.isArray(readBy)) return readBy;
@@ -86,6 +95,16 @@ const MentorGroup = () => {
         return [];
     };
 
+    // Safe message parser with error handling
+    const safeParseReadBy = (readBy) => {
+        try {
+            return parseReadBy(readBy);
+        } catch (error) {
+            console.error('Error parsing read_by:', error, readBy);
+            return [];
+        }
+    };
+
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
         if (userItem?.image_data && userItem?.image_mimetype) {
@@ -93,23 +112,6 @@ const MentorGroup = () => {
         }
         const fullName = `${userItem?.first_name || ""} ${userItem?.last_name || ""}`.trim() || "User";
         return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0D8ABC&color=fff`;
-    };
-
-    // Helper function to get message status
-    const getMessageStatus = (message, currentUserId) => {
-        if (message.sending) return 'sending';
-        if (message.failed) return 'failed';
-
-        const readByArray = parseReadBy(message.read_by);
-        const totalMembers = groupMembers.length;
-        const readCount = readByArray.length;
-
-        // If all members (including sender) have read the message
-        if (readCount >= totalMembers) return 'seen';
-        // If at least one other member has read the message (excluding sender)
-        if (readCount > 1) return 'delivered';
-
-        return 'sent';
     };
 
     // Format date for grouping
@@ -173,25 +175,6 @@ const MentorGroup = () => {
         return { grouped, dateMessageMap };
     };
 
-    // // Get unread count for a group - FIXED VERSION
-    // const getUnreadCount = (groupId) => {
-    //     if (!user || !allMessages || allMessages.length === 0) return 0;
-
-    //     return allMessages.filter(message => {
-    //         // Ensure we're checking messages from the correct group
-    //         if (message.group_id !== groupId) return false;
-
-    //         // Don't count user's own messages
-    //         if (message.sender_id === user.user_id) return false;
-
-    //         // Parse read_by field to handle different formats
-    //         const readBy = parseReadBy(message.read_by);
-
-    //         // If user hasn't read this message, it's unread
-    //         return !readBy.includes(user.user_id.toString());
-    //     }).length;
-    // };
-
     // MODIFIED: Get mentor groups for the current user - FIXED with proper last message fetching
     const { data: mentorGroups = [], isLoading: groupsLoading } = useQuery({
         queryKey: ['mentor-groups', user?.user_id, user?.role, user?.mentor_id],
@@ -199,92 +182,97 @@ const MentorGroup = () => {
             if (!user) return [];
 
             try {
-                let targetMentorId = null;
+                return await queryFnWithRetry(async () => {
+                    let targetMentorId = null;
 
-                // Determine which mentor group to access
-                if (user.role === 'teacher') {
-                    // Teacher accesses their own group using their user_id
-                    targetMentorId = user.user_id;
-                } else if (user.role === 'student') {
-                    // Student accesses their mentor's group using their mentor_id
-                    if (!user.mentor_id) {
+                    // Determine which mentor group to access
+                    if (user.role === 'teacher') {
+                        // Teacher accesses their own group using their user_id
+                        targetMentorId = user.user_id;
+                    } else if (user.role === 'student') {
+                        // Student accesses their mentor's group using their mentor_id
+                        if (!user.mentor_id) {
+                            return [];
+                        }
+                        targetMentorId = user.mentor_id;
+                    } else {
                         return [];
                     }
-                    targetMentorId = user.mentor_id;
-                } else {
-                    return [];
-                }
 
-                // Fetch the mentor group
-                const groupRes = await axiosSecure.get(`/mentor-group/${targetMentorId}`);
+                    // Fetch the mentor group
+                    const groupRes = await axiosSecure.get(`/mentor-group/${targetMentorId}`);
 
-                if (!groupRes.data) {
-                    return [];
-                }
-
-                const group = groupRes.data;
-
-                // Set group name based on user role
-                if (user.role === 'teacher') {
-                    group.group_name = 'My Mentoring Group';
-                } else {
-                    group.group_name = `${user.mentor_first_name || 'Mentor'} Group`;
-                }
-
-                // Fetch group members
-                try {
-                    const membersRes = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
-                    group.members = membersRes.data || [];
-
-                    // Add mentor to members list for students (without making additional API call)
-                    if (user.role === 'student' && user.mentor_id) {
-                        // Create mentor object from available user data instead of fetching
-                        const mentorUser = {
-                            user_id: user.mentor_id,
-                            first_name: user.mentor_first_name || 'Mentor',
-                            last_name: user.mentor_last_name || '',
-                            email: user.mentor_email || '',
-                            role: 'teacher'
-                        };
-                        group.members.push(mentorUser);
-                    } else if (user.role === 'teacher') {
-                        // Add teacher to their own group members
-                        group.members.push(user);
+                    if (!groupRes.data) {
+                        return [];
                     }
-                } catch (error) {
-                    toast.error('Error fetching group members:', error);
-                    group.members = [];
-                }
 
-                // FIXED: Fetch last message with proper sorting and error handling
-                try {
-                    const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
+                    const group = groupRes.data;
 
-                    if (messagesRes.data && messagesRes.data.length > 0) {
-                        // Ensure we get the most recent message by sorting
-                        const messages = messagesRes.data;
-                        const sortedMessages = messages.sort((a, b) =>
-                            new Date(b.created_at) - new Date(a.created_at)
-                        );
-
-                        // Take the first message after proper sorting
-                        group.last_message = sortedMessages[0];
-
+                    // Set group name based on user role
+                    if (user.role === 'teacher') {
+                        group.group_name = 'My Mentoring Group';
                     } else {
+                        group.group_name = `${user.mentor_first_name || 'Mentor'} Group`;
+                    }
+
+                    // Fetch group members
+                    try {
+                        const membersRes = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+                        group.members = membersRes.data || [];
+
+                        // Add mentor to members list for students (without making additional API call)
+                        if (user.role === 'student' && user.mentor_id) {
+                            // Create mentor object from available user data instead of fetching
+                            const mentorUser = {
+                                user_id: user.mentor_id,
+                                first_name: user.mentor_first_name || 'Mentor',
+                                last_name: user.mentor_last_name || '',
+                                email: user.mentor_email || '',
+                                role: 'teacher'
+                            };
+                            group.members.push(mentorUser);
+                        } else if (user.role === 'teacher') {
+                            // Add teacher to their own group members
+                            group.members.push(user);
+                        }
+                    } catch (error) {
+                        console.error('Error fetching group members:', error);
+                        group.members = [];
+                    }
+
+                    // FIXED: Fetch last message with proper sorting and error handling
+                    try {
+                        const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
+
+                        if (messagesRes.data && messagesRes.data.length > 0) {
+                            // Ensure we get the most recent message by sorting
+                            const messages = messagesRes.data;
+                            const sortedMessages = messages.sort((a, b) =>
+                                new Date(b.created_at) - new Date(a.created_at)
+                            );
+
+                            // Take the first message after proper sorting
+                            group.last_message = sortedMessages[0];
+
+                        } else {
+                            group.last_message = null;
+                        }
+                    } catch (error) {
+                        console.error('Error fetching last message for group', group.id, ':', error);
                         group.last_message = null;
                     }
-                } catch (error) {
-                    toast.error('Error fetching last message for group', group.id, ':', error);
-                    group.last_message = null;
-                }
 
-                return [group];
+                    return [group];
+                });
             } catch (error) {
+                console.error('Error fetching mentor groups:', error);
                 toast.error('Error fetching mentor groups');
                 return [];
             }
         },
-        enabled: !!user && (user.role === 'teacher' || (user.role === 'student' && !!user.mentor_id))
+        enabled: !!user && (user.role === 'teacher' || (user.role === 'student' && !!user.mentor_id)),
+        retry: 1,
+        staleTime: 30000, // 30 seconds
     });
 
     // MODIFIED: Get group members for selected group - FIXED to avoid /users endpoint
@@ -294,75 +282,89 @@ const MentorGroup = () => {
             if (!selectedGroup || !user) return [];
 
             try {
-                let targetMentorId = null;
+                return await queryFnWithRetry(async () => {
+                    let targetMentorId = null;
 
-                if (user.role === 'teacher') {
-                    targetMentorId = user.user_id;
-                } else if (user.role === 'student') {
-                    targetMentorId = user.mentor_id;
-                }
+                    if (user.role === 'teacher') {
+                        targetMentorId = user.user_id;
+                    } else if (user.role === 'student') {
+                        targetMentorId = user.mentor_id;
+                    }
 
-                if (!targetMentorId) return [];
+                    if (!targetMentorId) return [];
 
-                const res = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
-                const members = res.data || [];
+                    const res = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+                    const members = res.data || [];
 
-                // Add mentor to members list without making additional API call
-                if (user.role === 'student' && user.mentor_id) {
-                    // Create mentor object from available user data
-                    const mentorUser = {
-                        user_id: user.mentor_id,
-                        first_name: user.mentor_first_name || 'Mentor',
-                        last_name: user.mentor_last_name || '',
-                        email: user.mentor_email || '',
-                        role: 'teacher'
-                    };
-                    members.push(mentorUser);
-                } else if (user.role === 'teacher') {
-                    // Add teacher to their own group members
-                    members.push(user);
-                }
+                    // Add mentor to members list without making additional API call
+                    if (user.role === 'student' && user.mentor_id) {
+                        // Create mentor object from available user data
+                        const mentorUser = {
+                            user_id: user.mentor_id,
+                            first_name: user.mentor_first_name || 'Mentor',
+                            last_name: user.mentor_last_name || '',
+                            email: user.mentor_email || '',
+                            role: 'teacher'
+                        };
+                        members.push(mentorUser);
+                    } else if (user.role === 'teacher') {
+                        // Add teacher to their own group members
+                        members.push(user);
+                    }
 
-                return members;
+                    return members;
+                });
             } catch (error) {
+                console.error('Error fetching group members:', error);
                 toast.error('Error fetching group members');
                 return [];
             }
         },
-        enabled: !!selectedGroup && !!user
+        enabled: !!selectedGroup && !!user,
+        staleTime: 30000, // 30 seconds
     });
 
-    // Fetch group messages for selected group - UPDATED with read_by parsing
+    // Fetch group messages for selected group - UPDATED with read_by parsing and reduced refetch interval
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
         queryKey: ['mentor-group-messages', selectedGroup?.id],
         queryFn: async () => {
             if (!selectedGroup) return [];
 
             try {
-                const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
+                return await queryFnWithRetry(async () => {
+                    const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
 
-                // Transform read_by to ensure it's always an array
-                const transformedMessages = res.data.map(message => ({
-                    ...message,
-                    read_by: parseReadBy(message.read_by)
-                }));
+                    // Transform read_by to ensure it's always an array
+                    const transformedMessages = res.data.map(message => ({
+                        ...message,
+                        read_by: safeParseReadBy(message.read_by)
+                    }));
 
-                // Merge server messages with existing optimistic messages
-                setOptimisticMessages(prev =>
-                    prev.map(optMsg => {
-                        const realMsg = transformedMessages.find(msg => msg.id === optMsg.id);
-                        return realMsg ? { ...realMsg, isOptimistic: false, sending: false } : optMsg;
-                    })
-                );
+                    // Clean up optimistic messages that are now real
+                    setOptimisticMessages(prev =>
+                        prev.filter(optMsg =>
+                            !transformedMessages.some(realMsg => realMsg.id === optMsg.id)
+                        )
+                    );
 
-                return transformedMessages;
+                    return transformedMessages;
+                });
             } catch (error) {
-                toast.error('Error fetching group messages');
+                console.error('Error fetching group messages:', error);
+                // Don't show toast for network errors during background refetches
+                if (!error.config?._retry) {
+                    toast.error('Error fetching group messages');
+                }
                 return [];
             }
         },
-        refetchInterval: selectedGroup ? 3000 : false,
-        enabled: !!selectedGroup
+        // Reduced refetch interval from 3s to 10s and added optimization
+        refetchInterval: selectedGroup ? 10000 : false,
+        refetchOnWindowFocus: true,
+        retry: 2,
+        retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
+        enabled: !!selectedGroup,
+        staleTime: 5000, // Consider data fresh for 5 seconds
     });
 
     // Combine real and optimistic messages - ensure it's always an array
@@ -372,6 +374,115 @@ const MentorGroup = () => {
     ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
+
+    // Fixed unread count function - MOVED AFTER allMessages definition
+    const getUnreadCount = useCallback((groupId) => {
+        if (!user || !allMessages || allMessages.length === 0) return 0;
+
+        return allMessages.filter(message => {
+            // Ensure we're checking messages from the correct group
+            if (message.group_id !== groupId) return false;
+
+            // Don't count user's own messages
+            if (message.sender_id === user.user_id) return false;
+
+            // Parse read_by field to handle different formats
+            const readBy = safeParseReadBy(message.read_by);
+
+            // If user hasn't read this message, it's unread
+            // Ensure both IDs are strings for comparison
+            const userIdStr = user.user_id.toString();
+            const readByStrings = readBy.map(id => id.toString());
+
+            return !readByStrings.includes(userIdStr);
+        }).length;
+    }, [user, allMessages]);
+
+    // Improved message status function
+    const getMessageStatus = (message, currentUserId) => {
+        if (message.sending) return 'sending';
+        if (message.failed) return 'failed';
+
+        const readByArray = safeParseReadBy(message.read_by);
+        const totalMembers = groupMembers.length;
+
+        // Convert all IDs to strings for consistent comparison
+        const readByStrings = readByArray.map(id => id.toString());
+        const currentUserIdStr = currentUserId.toString();
+
+        const readCount = readByStrings.length;
+
+        // If all members (including sender) have read the message
+        if (readCount >= totalMembers) return 'seen';
+        // If at least one other member has read the message (excluding sender)
+        if (readCount > 1 || (readCount === 1 && !readByStrings.includes(currentUserIdStr))) return 'delivered';
+
+        return 'sent';
+    };
+
+    // Mark messages as read function
+    const markMessagesAsRead = async (messageIds = []) => {
+        if (!user || !selectedGroup || messageIds.length === 0) return;
+
+        try {
+            await queryFnWithRetry(async () => {
+                await axiosSecure.patch('/mentor-group-messages/mark-read', {
+                    message_ids: messageIds,
+                    user_id: user.user_id,
+                    group_id: selectedGroup.id
+                });
+            });
+
+            // Update local state optimistically - ensure proper array handling
+            setOptimisticMessages(prev =>
+                prev.map(msg => {
+                    if (messageIds.includes(msg.id)) {
+                        const currentReadBy = safeParseReadBy(msg.read_by);
+                        const userIdStr = user.user_id.toString();
+                        const currentReadByStrings = currentReadBy.map(id => id.toString());
+
+                        if (!currentReadByStrings.includes(userIdStr)) {
+                            return {
+                                ...msg,
+                                read_by: [...currentReadBy, user.user_id]
+                            };
+                        }
+                    }
+                    return msg;
+                })
+            );
+
+            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+        } catch (error) {
+            console.error('Error marking messages as read:', error);
+            // Don't show toast for network errors during background operations
+            if (!error.code === 'ERR_NETWORK') {
+                toast.error('Error marking messages as read');
+            }
+        }
+    };
+
+    // Debounced mark all messages as read function
+    const markAllMessagesAsRead = useRef(
+        debounce(async (userId, selectedGroup, allMessages) => {
+            if (!userId || !selectedGroup || !allMessages || allMessages.length === 0) return;
+
+            const unreadMessages = allMessages.filter(message => {
+                if (message.sender_id === userId) return false;
+
+                const readBy = safeParseReadBy(message.read_by);
+                const userIdStr = userId.toString();
+                const readByStrings = readBy.map(id => id.toString());
+
+                return !readByStrings.includes(userIdStr);
+            });
+
+            if (unreadMessages.length > 0) {
+                const messageIds = unreadMessages.map(msg => msg.id);
+                await markMessagesAsRead(messageIds);
+            }
+        }, 1000)
+    ).current;
 
     // NEW: Derive groups with last messages from actual messages data
     const groupsWithLastMessages = mentorGroups.map(group => {
@@ -393,53 +504,27 @@ const MentorGroup = () => {
         };
     });
 
-    // Function to mark messages as read - UPDATED with better array handling
-    const markMessagesAsRead = async (messageIds = []) => {
-        if (!user || !selectedGroup || messageIds.length === 0) return;
+    // Handle responsive layout
+    useEffect(() => {
+        const handleResize = () => {
+            const width = window.innerWidth;
+            const newScreenSize = {
+                isMobile: width < 768,
+                isTablet: width >= 768 && width < 1024,
+                isDesktop: width >= 1024
+            };
+            setScreenSize(newScreenSize);
 
-        try {
-            await axiosSecure.patch('/mentor-group-messages/mark-read', {
-                message_ids: messageIds,
-                user_id: user.user_id,
-                group_id: selectedGroup.id
-            });
+            // Auto-close sidebar when switching to desktop
+            if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
+                setIsSidebarOpen(false);
+                setIsTabletSidebarOpen(false);
+            }
+        };
 
-            // Update local state optimistically - ensure proper array handling
-            setOptimisticMessages(prev =>
-                prev.map(msg => {
-                    if (messageIds.includes(msg.id)) {
-                        const currentReadBy = parseReadBy(msg.read_by);
-                        if (!currentReadBy.includes(user.user_id)) {
-                            return {
-                                ...msg,
-                                read_by: [...currentReadBy, user.user_id]
-                            };
-                        }
-                    }
-                    return msg;
-                })
-            );
-
-            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
-        } catch (error) {
-            toast.error('Error marking messages as read');
-        }
-    };
-
-    // Function to mark all unread messages in the group as read
-    const markAllMessagesAsRead = async () => {
-        if (!user || !selectedGroup || !allMessages || allMessages.length === 0) return;
-
-        const unreadMessages = allMessages.filter(message =>
-            message.sender_id !== user.user_id &&
-            !parseReadBy(message.read_by).includes(user.user_id)
-        );
-
-        if (unreadMessages.length > 0) {
-            const messageIds = unreadMessages.map(msg => msg.id);
-            await markMessagesAsRead(messageIds);
-        }
-    };
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [isSidebarOpen, isTabletSidebarOpen]);
 
     // Effect to control skeleton display
     useEffect(() => {
@@ -452,6 +537,21 @@ const MentorGroup = () => {
             return () => clearTimeout(timer);
         }
     }, [groupsLoading, hasDataLoaded]);
+
+    // Resource cleanup and performance optimization
+    useEffect(() => {
+        return () => {
+            // Cleanup queries when component unmounts
+            queryClient.cancelQueries(['mentor-group-messages']);
+            queryClient.cancelQueries(['mentor-groups']);
+            queryClient.cancelQueries(['group-members']);
+
+            // Clear states
+            setOptimisticMessages([]);
+            setIsSending(false);
+            setSendNotice(null);
+        };
+    }, [queryClient]);
 
     // Reset skeleton when component mounts
     useEffect(() => {
@@ -467,11 +567,7 @@ const MentorGroup = () => {
     // Auto-mark messages as read when group is selected or messages change
     useEffect(() => {
         if (selectedGroup && allMessages && allMessages.length > 0 && user) {
-            const timer = setTimeout(() => {
-                markAllMessagesAsRead();
-            }, 1000);
-
-            return () => clearTimeout(timer);
+            markAllMessagesAsRead(user.user_id, selectedGroup, allMessages);
         }
     }, [selectedGroup, allMessages, user]);
 
@@ -480,9 +576,6 @@ const MentorGroup = () => {
         if (isAutoScrollEnabled && messagesContainerRef.current && allMessages && allMessages.length > 0) {
             const scrollContainer = messagesContainerRef.current;
             scrollContainer.scrollTop = scrollContainer.scrollHeight;
-
-            // Mark all as read when auto-scrolling to bottom
-            markAllMessagesAsRead();
         }
     }, [allMessages, isAutoScrollEnabled]);
 
@@ -502,6 +595,18 @@ const MentorGroup = () => {
             }
         }
     }, [mentorGroups]);
+
+    // // Performance monitoring in development
+    // useEffect(() => {
+    //     if (process.env.NODE_ENV === 'development') {
+    //         console.log('MentorGroup performance:', {
+    //             messagesCount: allMessages.length,
+    //             optimisticCount: optimisticMessages.length,
+    //             groupsCount: mentorGroups.length,
+    //             selectedGroup: selectedGroup?.id
+    //         });
+    //     }
+    // }, [allMessages.length, optimisticMessages.length, mentorGroups.length, selectedGroup]);
 
     // Send message function
     const sendMessage = async (e) => {
@@ -558,6 +663,7 @@ const MentorGroup = () => {
 
             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
         } catch (error) {
+            console.error('Error sending message:', error);
             toast.error('Failed to send message');
 
             setOptimisticMessages(prev =>
@@ -902,7 +1008,7 @@ const MentorGroup = () => {
                                     ) : (
                                         <div className="p-3">
                                             {filteredGroups.map((group) => {
-                                                // const unreadCount = getUnreadCount(group.id);
+                                                const unreadCount = getUnreadCount(group.id);
 
                                                 // Use the display_last_message which combines API and derived data
                                                 const lastMessage = group.display_last_message;
@@ -939,14 +1045,14 @@ const MentorGroup = () => {
                                                                     </p>
                                                                 </div>
                                                             </div>
-                                                            {unreadGroupMessagesCount > 0 && (
+                                                            {unreadCount > 0 && (
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
                                                                     className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
                                                                 >
-                                                                    {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
+                                                                    {unreadCount > 9 ? "9+" : unreadCount}
                                                                 </motion.span>
                                                             )}
                                                         </motion.div>
@@ -1067,8 +1173,10 @@ const MentorGroup = () => {
                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
                                                                         onViewportEnter={() => {
                                                                             // Mark as read when message comes into view
-                                                                            const readByArray = parseReadBy(message.read_by);
-                                                                            const isUnread = !isCurrentUser && !readByArray.includes(user.user_id);
+                                                                            const readByArray = safeParseReadBy(message.read_by);
+                                                                            const userIdStr = user.user_id.toString();
+                                                                            const readByStrings = readByArray.map(id => id.toString());
+                                                                            const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
                                                                             if (isUnread && !isOptimistic) {
                                                                                 markMessagesAsRead([message.id]);
                                                                             }
@@ -1139,7 +1247,7 @@ const MentorGroup = () => {
                                                                                                 {/* Only count for delivered (seen by some but not all) - no tick */}
                                                                                                 {messageStatus === 'delivered' && (
                                                                                                     <span className="text-[10px]">
-                                                                                                        Seen by {parseReadBy(message.read_by).length - 1}
+                                                                                                        Seen by {safeParseReadBy(message.read_by).length - 1}
                                                                                                     </span>
                                                                                                 )}
 
