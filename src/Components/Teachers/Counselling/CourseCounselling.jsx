@@ -565,7 +565,7 @@ const CourseCounselling = () => {
                                                 <p className="font-medium">Student Not Found</p>
                                             </div>
                                             <p className="text-sm text-red-600 mt-1">
-                                                <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact administration.
+                                                <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact the administration.
                                             </p>
                                         </div>
                                     ) : (
@@ -618,7 +618,7 @@ const CourseCounselling = () => {
                                                         <FiAlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />
                                                         <p className="text-sm">
                                                             {!studentData?.mentor_name && !studentData?.mentor_email || !studentData?.mentor_id
-                                                                ? "Mentor not assigned. Please contact administration."
+                                                                ? "Mentor not assigned. Please contact the administration."
                                                                 : "Mentor information is incomplete."}
                                                         </p>
                                                     </div>
