@@ -448,7 +448,7 @@ const CourseTeacher = () => {
                                             </div>
                                             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                                 <div>
-                                                    <p className="pb-0.5 text-xs">Student Name</p>
+                                                    <p className="pb-0.5 text-xs">Name</p>
                                                     <p className="text-teal-800 font-semibold">{studentName}</p>
                                                 </div>
                                                 <div>
@@ -458,7 +458,7 @@ const CourseTeacher = () => {
                                                     </p>
                                                 </div>
                                                 <div>
-                                                    <p className="pb-0.5 text-xs">Student Email</p>
+                                                    <p className="pb-0.5 text-xs">Email</p>
                                                     <p className={`font-semibold ${studentData?.email ? "text-teal-800" : "text-red-600"}`}>
                                                         {studentData?.email || "Not found"}
                                                     </p>
