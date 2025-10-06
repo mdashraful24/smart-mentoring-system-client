@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
-import { FiX, FiUser, FiBook, FiSend, FiChevronDown } from "react-icons/fi";
+import { FiX, FiUser, FiBook, FiSend, FiChevronDown, FiAlertTriangle } from "react-icons/fi";
 import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import Swal from "sweetalert2";
@@ -416,7 +416,7 @@ const CourseTeacher = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-100 shadow-md"
+                                    className="mt-4 bg-teal-50 p-4 rounded-lg border border-teal-100 shadow-md italic"
                                 >
                                     <div className="flex justify-center items-center text-teal-700">
                                         <svg className="animate-spin h-4 w-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -426,37 +426,77 @@ const CourseTeacher = () => {
                                         <span>Searching for student...</span>
                                     </div>
                                 </motion.div>
-                            ) : studentName && (
+                            ) : studentId && (
                                 <motion.div
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 customized-shadow"
+                                    className={`mt-4 p-4 rounded-lg border customized-shadow ${studentData ? 'bg-teal-50 border-teal-200' : 'bg-red-50 border-red-200 italic'
+                                        }`}
                                 >
-                                    <div className="mb-3 pb-2 border-b border-teal-500">
-                                        <h4 className="font-bold text-teal-800 flex items-center">
-                                            <FiUser className="text-2xl text-teal-600 mr-2 bg-teal-100/90 p-1 rounded-md backdrop-blur-sm" />
-                                            Student Information
-                                        </h4>
-                                    </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium">
-                                        <div>
-                                            <p className="text-xs pb-0.5">Student Name</p>
-                                            <p className="text-teal-800 font-semibold">{studentName}</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs pb-0.5">Email</p>
-                                            <p className="text-teal-800 font-semibold whitespace-normal">{studentData?.email || "Not found"}</p>
-                                        </div>
-                                        <div>
-                                            <p className="text-xs pb-0.5">Current Semester</p>
-                                            <p className="text-teal-800 font-semibold">{studentData?.semester || "Not found"}</p>
-                                        </div>
-                                        <div className="md:col-span-3">
-                                            <p className="text-xs pb-0.5">Department</p>
-                                            <p className="text-teal-800 font-semibold">{studentData?.department || "Not found"}</p>
-                                        </div>
-                                    </div>
+                                    {studentData ? (
+                                        // Student found - show student information
+                                        <>
+                                            <div className="mb-3 pb-2 border-b border-teal-500 italic">
+                                                <h4 className="font-bold text-teal-800 flex justify-center items-center">
+                                                    <FiUser className="text-2xl text-teal-600 mr-2 bg-teal-100/90 p-1 rounded-md backdrop-blur-sm" />
+                                                    Student Information
+                                                </h4>
+                                            </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                                <div>
+                                                    <p className="pb-0.5 text-xs">Student Name</p>
+                                                    <p className="text-teal-800 font-semibold">{studentName}</p>
+                                                </div>
+                                                <div>
+                                                    <p className="pb-0.5 text-xs">Current Semester</p>
+                                                    <p className={`font-semibold ${studentData?.semester ? "text-teal-800" : "text-red-600"}`}>
+                                                        {studentData?.semester || "Not found"}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <p className="pb-0.5 text-xs">Student Email</p>
+                                                    <p className={`font-semibold ${studentData?.email ? "text-teal-800" : "text-red-600"}`}>
+                                                        {studentData?.email || "Not found"}
+                                                    </p>
+                                                </div>
+                                                <div className="md:col-span-3">
+                                                    <p className="pb-0.5 text-xs">Department</p>
+                                                    <p className={`font-semibold whitespace-normal truncate ${studentData?.department ? "text-teal-800" : "text-red-600"}`}>
+                                                        {studentData?.department || "Not found"}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            {/* Show warning if critical data is missing */}
+                                            {(!studentData?.email || !studentData?.semester) && (
+                                                <div className="md:col-span-3 mt-4 p-2 bg-amber-50 border border-amber-200 rounded-lg italic">
+                                                    <div className="flex items-center text-amber-700">
+                                                        <FiAlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />
+                                                        <p className="text-sm">
+                                                            {!studentData?.email || !studentData?.semester
+                                                                ? "Student information are missing. Please contact the administration."
+                                                                : "Student information is incomplete."}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </>
+                                    ) : (
+                                        // Student not found - show error message
+                                        <>
+                                            <div className="mb-2">
+                                                <h4 className="font-bold text-red-700 flex justify-center items-center">
+                                                    <FiAlertTriangle className="text-lg mr-2" />
+                                                    Student Not Found
+                                                </h4>
+                                            </div>
+                                            <div className="text-center">
+                                                <p className="text-sm text-red-600 mt-1">
+                                                    <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact the administration.
+                                                </p>
+                                            </div>
+                                        </>
+                                    )}
                                 </motion.div>
                             )}
                         </div>
