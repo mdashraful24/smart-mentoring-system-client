@@ -779,7 +779,7 @@ const MentorGroup = () => {
                     </div>
                     <div className="flex-1 flex bg-white">
                         {/* Sidebar Skeleton */}
-                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
+                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/6'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
                             </div>
@@ -963,7 +963,7 @@ const MentorGroup = () => {
                                 ref={sidebarRef}
                                 className={`flex flex-col bg-white lg:bg-none customized-shadow ${isMobileOrTablet
                                     ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
-                                    : 'w-1/5'
+                                    : 'w-1/6'
                                     }`}
                                 initial={isMobileOrTablet ? { x: -320, opacity: 0 } : { opacity: 0 }}
                                 animate={isMobileOrTablet ? { x: 0, opacity: 1 } : { opacity: 1 }}
@@ -1036,19 +1036,20 @@ const MentorGroup = () => {
                                                             }`}
                                                         onClick={() => handleGroupSelect(group)}
                                                     >
-                                                        <motion.div className="relative flex items-center justify-between">
-                                                            <div className="flex items-center">
+                                                        <motion.div className="relative flex items-center justify-between w-full min-w-0">
+                                                            <div className="flex items-center w-full min-w-0">
                                                                 <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
                                                                     <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
                                                                         ? 'text-teal-600'
                                                                         : 'none'
                                                                         }`} />
                                                                 </div>
-                                                                <div className="flex-1 min-w-0">
-                                                                    <h4 className="font-semibold truncate">
+                                                                <div className="flex-1 min-w-0 overflow-hidden">
+                                                                    {/* Group name with proper truncation */}
+                                                                    <h4 className="font-semibold truncate text-gray-900">
                                                                         {group.group_name}
                                                                     </h4>
-                                                                    {/* Last message display with proper fallback */}
+                                                                    {/* Last message with proper truncation */}
                                                                     <p className="text-[0.8rem] text-gray-800 truncate">
                                                                         {lastMessage
                                                                             ? (lastMessage.message_content || 'No message content')
@@ -1062,7 +1063,7 @@ const MentorGroup = () => {
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
+                                                                    className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
                                                                 >
                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
                                                                 </motion.span>
