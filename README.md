@@ -1,7 +1,7 @@
 # Smart Mentoring System
 
 <div align="center">
-  <img height="500" src="https://drive.google.com/uc?export=view&id=1M4Xmv416pRNd3lf3oyrrImC4hbijzZVe" />
+  <img height="500" src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" />
 </div>
 
 ###
