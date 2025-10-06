@@ -194,7 +194,7 @@ const StudentMonitoring = () => {
                     </div>
 
                     {/* Buttons */}
-                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="lg:w-7/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}

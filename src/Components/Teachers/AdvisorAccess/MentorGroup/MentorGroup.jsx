@@ -766,7 +766,7 @@ const MentorGroup = () => {
                             </div>
                         </div>
                         <div className='flex justify-between items-center gap-2'>
-                            <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
+                            <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-300 animate-pulse"></div>
                             <div className="hidden md:block" ><Notification /></div>
                             <button
                                 onClick={() => window.history.back()}
@@ -828,7 +828,7 @@ const MentorGroup = () => {
                             <h3 className="text-lg font-semibold">Mentor Group</h3>
                         </div>
                         <div className='flex justify-between items-center gap-2'>
-                            <div className="w-8 h-8 rounded-full bg-gray-300 animate-pulse"></div>
+                            <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-300 animate-pulse"></div>
                             <Notification />
                             <button
                                 onClick={() => window.history.back()}
@@ -923,7 +923,7 @@ const MentorGroup = () => {
                         <img
                             src={profileImage}
                             alt={profileInitials}
-                            className="w-8 h-8 rounded-full object-cover border-2"
+                            className="w-[2.2rem] h-[2.2rem] rounded-full object-cover border-2"
                             onError={(e) => {
                                 e.target.onerror = null;
                                 e.target.src = avatar;

@@ -245,12 +245,15 @@ const CourseTeacher = () => {
 
             const timer = setTimeout(() => {
                 if (foundStudent) {
-                    setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+                    // Handle null/undefined names properly
+                    const firstName = foundStudent.first_name || '';
+                    const lastName = foundStudent.last_name || '';
+                    const fullName = [firstName, lastName].filter(name => name && name.trim()).join(' ').trim();
+
+                    setStudentName(fullName || "Not found");
                     setStudentData(foundStudent);
-                    // Auto-set semester from student data if not already selected
-                    if (foundStudent.semester && !selectedSemester) {
+                    if (foundStudent.semester && !selectedSemester && !isSemesterManuallySelected) {
                         setSelectedSemester(foundStudent.semester);
-                        setIsSemesterManuallySelected(false);
                     }
                 } else {
                     // setStudentName("Student not found or doesn't belong to selected semester");
@@ -443,7 +446,7 @@ const CourseTeacher = () => {
                                                     Student Information
                                                 </h4>
                                             </div>
-                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                                 <div>
                                                     <p className="pb-0.5 text-xs">Student Name</p>
                                                     <p className="text-teal-800 font-semibold">{studentName}</p>
@@ -485,14 +488,14 @@ const CourseTeacher = () => {
                                         // Student not found - show error message
                                         <>
                                             <div className="mb-2">
-                                                <h4 className="font-bold text-red-700 flex justify-center items-center">
+                                                <h4 className="font-semibold text-red-700 flex justify-center items-center">
                                                     <FiAlertTriangle className="text-lg mr-2" />
                                                     Student Not Found
                                                 </h4>
                                             </div>
                                             <div className="text-center">
                                                 <p className="text-sm text-red-600 mt-1">
-                                                    <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact the administration.
+                                                    No student found with this ID. Please check the Student ID and try again or please contact the administration.
                                                 </p>
                                             </div>
                                         </>

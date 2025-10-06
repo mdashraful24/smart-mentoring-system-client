@@ -281,7 +281,12 @@ const CourseCounselling = () => {
 
             const timer = setTimeout(() => {
                 if (foundStudent) {
-                    setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+                    // Handle null/undefined names properly
+                    const firstName = foundStudent.first_name || '';
+                    const lastName = foundStudent.last_name || '';
+                    const fullName = [firstName, lastName].filter(name => name && name.trim()).join(' ').trim();
+
+                    setStudentName(fullName || "Not found");
                     setStudentData(foundStudent);
                     if (foundStudent.semester && !selectedSemester && !isSemesterManuallySelected) {
                         setSelectedSemester(foundStudent.semester);
@@ -555,21 +560,21 @@ const CourseCounselling = () => {
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: "auto" }}
                                     transition={{ duration: 0.3 }}
-                                    className="mb-6 bg-teal-50 p-3 rounded-lg border border-teal-200 customized-shadow"
+                                    className={`mb-6 p-3 rounded-lg customized-shadow ${studentData ? 'bg-teal-50 border-teal-200' : 'bg-red-50 border-red-200 italic'}`}
                                 >
                                     {/* Check if student data is mostly unavailable */}
                                     {(!studentData?.email && !studentData?.mentor_name && !studentData?.semester && !studentData?.department) ? (
                                         <div className="text-red-700">
                                             <div className="flex items-center">
                                                 <FiAlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />
-                                                <p className="font-medium">Student Not Found</p>
+                                                <p className="font-semibold">Student Not Found</p>
                                             </div>
                                             <p className="text-sm text-red-600 mt-1">
                                                 <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact the administration.
                                             </p>
                                         </div>
                                     ) : (
-                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                             <div>
                                                 <p className="pb-0.5 text-xs">Student Name</p>
                                                 <p className="text-teal-800 font-semibold">{studentName}</p>

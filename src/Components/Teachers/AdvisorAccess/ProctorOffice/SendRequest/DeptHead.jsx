@@ -202,7 +202,12 @@ const DeptHead = () => {
 
             const timer = setTimeout(() => {
                 if (foundStudent) {
-                    setStudentName(`${foundStudent.first_name} ${foundStudent.last_name}`);
+                    // Handle null/undefined names properly
+                    const firstName = foundStudent.first_name || '';
+                    const lastName = foundStudent.last_name || '';
+                    const fullName = [firstName, lastName].filter(name => name && name.trim()).join(' ').trim();
+
+                    setStudentName(fullName || "Not found");
                     setStudentData(foundStudent);
                 } else {
                     setStudentName("Student not found");
@@ -395,11 +400,11 @@ const DeptHead = () => {
                                             // Student found - show student and mentor information
                                             <>
                                                 <div className="mb-3 pb-1 border-b border-teal-500 italic">
-                                                    <h4 className="font-bold text-teal-800 text-center">
+                                                    <h4 className="font-semibold text-teal-800 text-center">
                                                         Student Information
                                                     </h4>
                                                 </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                                     <div>
                                                         <p className="pb-0.5 text-xs">Name</p>
                                                         <p className="text-teal-800 font-semibold">{studentName}</p>
@@ -432,11 +437,11 @@ const DeptHead = () => {
                                                 )}
 
                                                 <div className="mb-3 mt-3.5 pb-1 border-b border-teal-500 italic">
-                                                    <h4 className="font-bold text-teal-800 text-center">
+                                                    <h4 className="font-semibold text-teal-800 text-center">
                                                         Dept. Head Information
                                                     </h4>
                                                 </div>
-                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic">
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                                     <div>
                                                         <p className="pb-0.5 text-xs">Name</p>
                                                         <p className={`font-semibold ${studentData?.mentor_name ? "text-teal-800" : "text-red-600"}`}>
@@ -458,7 +463,7 @@ const DeptHead = () => {
                                                 </div>
                                                 <div className="italic">
                                                     <p className="pb-0.5 text-xs font-medium mt-5">Department</p>
-                                                    <p className={`text-sm font-semibold whitespace-normal truncate ${studentData?.department ? "text-teal-800" : "text-red-600"}`}>
+                                                    <p className={`text-sm font-semibold whitespace-normal truncate break-all ${studentData?.department ? "text-teal-800" : "text-red-600"}`}>
                                                         {studentData?.department || "Not found"}
                                                     </p>
                                                 </div>
@@ -481,14 +486,14 @@ const DeptHead = () => {
                                             // Student not found - show error message
                                             <>
                                                 <div className="mb-2">
-                                                    <h4 className="font-bold text-red-700 flex justify-center items-center">
+                                                    <h4 className="font-semibold text-red-700 flex justify-center items-center">
                                                         <FiAlertTriangle className="text-lg mr-2" />
                                                         Student Not Found
                                                     </h4>
                                                 </div>
                                                 <div className="text-center">
                                                     <p className="text-sm text-red-600 mt-1">
-                                                        <strong>**</strong> No student found with this ID. Please check the Student ID and try again or please contact the administration.
+                                                        No student found with this ID. Please check the Student ID and try again or please contact the administration.
                                                     </p>
                                                 </div>
                                             </>

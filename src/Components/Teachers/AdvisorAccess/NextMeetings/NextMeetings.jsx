@@ -369,11 +369,11 @@ const NextMeetings = () => {
                                                         setIsDropdownOpen(!isDropdownOpen);
                                                     }
                                                 }}
-                                                className={`block w-full pl-14 pr-3 py-3 text-left rounded-lg text-sm md:text-base shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent ${selectedMeeting
+                                                className={`block w-full pl-14 pr-3 py-3 text-left rounded-lg text-sm md:text-base shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] ${selectedMeeting
                                                     ? "bg-white text-gray-900"
                                                     : meetingTitles.length === 0 && studentIdInput
-                                                        ? "bg-red-50 text-red-500"
-                                                        : "bg-gray-100 text-gray-500"
+                                                        ? "bg-red-50 text-red-600"
+                                                        : "bg-gray-100 text-gray-500 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                                                     } ${!studentIdInput || meetingTitles.length === 0
                                                         ? "cursor-not-allowed"
                                                         : "cursor-pointer"

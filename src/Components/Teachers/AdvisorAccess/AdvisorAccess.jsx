@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useContext, useState, useMemo, useRef } from 'react';
-import { FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot, FaTimes, FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import { FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot, FaChevronDown, FaChevronUp } from 'react-icons/fa';
 import { FaUserGroup } from "react-icons/fa6";
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -199,7 +199,7 @@ const AdvisorAccess = () => {
                                     setActiveTab('mentoring');
                                     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
                                 }}
-                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'mentoring'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -213,7 +213,7 @@ const AdvisorAccess = () => {
                                     setActiveTab('courseTeacher');
                                     toggleSection('courseTeacherRef');
                                 }}
-                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -227,7 +227,7 @@ const AdvisorAccess = () => {
                                     setActiveTab('proctorOffice');
                                     toggleSection('proctorOfficeRef');
                                 }}
-                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'proctorOffice'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -241,7 +241,7 @@ const AdvisorAccess = () => {
                                     setActiveTab('nextMeeting');
                                     toggleSection('nextMeetingRef');
                                 }}
-                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'nextMeeting'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -252,7 +252,7 @@ const AdvisorAccess = () => {
 
                             <button
                                 onClick={handleMentorGroupClick}
-                                className={`relative flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 
+                                className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'mentorGroup'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -269,7 +269,7 @@ const AdvisorAccess = () => {
                             {/* AI Recommendation Button */}
                             <button
                                 onClick={() => setShowAIRecommendations(true)}
-                                className={`flex items-center justify-center p-2 font-medium shadow rounded-md transition-all duration-300 relative
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 relative
                                     ${activeTab === 'aiRecommendation'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
