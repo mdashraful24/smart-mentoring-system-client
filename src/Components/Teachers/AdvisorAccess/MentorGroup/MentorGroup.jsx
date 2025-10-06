@@ -1253,12 +1253,12 @@ const MentorGroup = () => {
                                                                                             <>
                                                                                                 {/* Single gray tick for sent but not seen by anyone else */}
                                                                                                 {messageStatus === 'sent' && (
-                                                                                                    <PiCheckBold className="text-gray-500 text-sm -ml-1" />
+                                                                                                    <PiCheckBold className="text-gray-600 text-sm -ml-1" />
                                                                                                 )}
 
                                                                                                 {/* Only count for delivered (seen by some but not all) - no tick */}
                                                                                                 {messageStatus === 'delivered' && (
-                                                                                                    <span className="text-[10px]">
+                                                                                                    <span className="text-[10px] font-medium">
                                                                                                         Seen by {safeParseReadBy(message.read_by).length - 1}
                                                                                                     </span>
                                                                                                 )}
@@ -1266,7 +1266,7 @@ const MentorGroup = () => {
                                                                                                 {/* Blue double tick for seen by all */}
                                                                                                 {messageStatus === 'seen' && (
                                                                                                     <div className="flex items-center">
-                                                                                                        <PiChecksBold className="text-blue-500 -ml-1" />
+                                                                                                        <PiChecksBold className="text-blue-600 -ml-1" />
                                                                                                     </div>
                                                                                                 )}
                                                                                             </>
