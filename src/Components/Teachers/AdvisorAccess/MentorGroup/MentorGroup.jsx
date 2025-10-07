@@ -9,7 +9,7 @@ import { FaUserFriends, FaSearch } from "react-icons/fa";
 import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
 import { IoIosSend } from 'react-icons/io';
 import { MdGroups } from 'react-icons/md';
-import { format } from "date-fns";
+import { format, isToday } from "date-fns";
 import { toast } from 'react-hot-toast';
 import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
@@ -211,9 +211,9 @@ const MentorGroup = () => {
 
                     // Set group name based on user role
                     if (user.role === 'teacher') {
-                        group.group_name = 'My Mentoring Group';
+                        group.group_name = 'Mentoring Group';
                     } else {
-                        group.group_name = `${user.mentor_first_name || 'Mentor'} Group`;
+                        group.group_name = 'Mentoring Group';
                     }
 
                     // Fetch group members
@@ -976,7 +976,7 @@ const MentorGroup = () => {
                                 {isMobileOrTablet && (
                                     <div className="flex items-center justify-between p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white">
                                         <div className='drop-shadow'>
-                                            <h3 className="font-semibold">Mentor Groups</h3>
+                                            <h3 className="font-semibold">Mentor Group</h3>
                                             <p className="text-xs">
                                                 {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
                                             </p>
@@ -1021,52 +1021,101 @@ const MentorGroup = () => {
                                             </p>
                                         </div>
                                     ) : (
-                                        <div className="p-3">
+                                        <div className="p-2">
                                             {filteredGroups.map((group) => {
                                                 const unreadCount = getUnreadCount(group.id);
 
                                                 // Use the display_last_message which combines API and derived data
                                                 const lastMessage = group.display_last_message;
 
+                                                // Check if the last message is from the current user
+                                                const isOwnMessage = lastMessage && lastMessage.sender_id === user?.user_id;
+
+                                                // Format sender display name
+                                                const getSenderDisplayName = (message) => {
+                                                    if (!message) return '';
+                                                    if (message.sender_id === user?.user_id) {
+                                                        return 'You';
+                                                    }
+                                                    return message.sender_name || 'User';
+                                                };
+
                                                 return (
                                                     <motion.div
                                                         key={group.id}
-                                                        whileHover={{ scale: 1.01 }}
-                                                        whileTap={{ scale: 0.99 }}
+                                                        // whileHover={{ scale: 1.01 }}
+                                                        // whileTap={{ scale: 0.99 }}
                                                         className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
                                                             ? 'bg-teal-50 border border-teal-300 customized-shadow'
-                                                            : 'hover:bg-teal-50 border border-transparent'
+                                                            : 'hover:bg-teal-50'
                                                             }`}
                                                         onClick={() => handleGroupSelect(group)}
                                                     >
                                                         <motion.div className="relative flex items-center justify-between w-full min-w-0">
                                                             <div className="flex items-center w-full min-w-0">
-                                                                <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
-                                                                    <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
-                                                                        ? 'text-teal-600'
-                                                                        : 'none'
-                                                                        }`} />
+                                                                <div className="w-11 h-11 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
+                                                                    <FaUserFriends
+                                                                        className={`text-2xl ${selectedGroup?.id === group.id
+                                                                            ? 'text-teal-600'
+                                                                            : 'none'
+                                                                            }`}
+                                                                    />
                                                                 </div>
                                                                 <div className="flex-1 min-w-0 overflow-hidden">
-                                                                    {/* Group name with proper truncation */}
-                                                                    <h4 className="font-semibold truncate text-gray-900">
-                                                                        {group.group_name}
-                                                                    </h4>
-                                                                    {/* Last message with proper truncation */}
-                                                                    <p className="text-[0.8rem] text-gray-800 truncate">
-                                                                        {lastMessage
-                                                                            ? (lastMessage.message_content || 'No message content')
-                                                                            : 'No messages yet'
-                                                                        }
-                                                                    </p>
+                                                                    <div className='flex justify-between items-center gap-1'>
+                                                                        {/* Group name with proper truncation */}
+                                                                        <h4 className="font-semibold truncate">
+                                                                            {group.group_name}
+                                                                        </h4>
+
+                                                                        {lastMessage && (
+                                                                            <div className="text-xs font-medium">
+                                                                                {isToday(new Date(lastMessage.created_at))
+                                                                                    ? format(new Date(lastMessage.created_at), 'h:mm a')
+                                                                                    : format(new Date(lastMessage.created_at), 'dd/MM/yyyy')}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+
+                                                                    {/* Last message with sender name and proper truncation */}
+                                                                    <div className="flex items-center text-sm truncate">
+                                                                        {lastMessage ? (
+                                                                            <>
+                                                                                {/* Show sender name for own messages */}
+                                                                                {isOwnMessage && (
+                                                                                    <span className="flex-shrink-0">
+                                                                                        You <span className='-ml-1 mr-1 font-bold'>:</span>
+                                                                                    </span>
+                                                                                )}
+
+                                                                                {/* Show other sender names */}
+                                                                                {!isOwnMessage && lastMessage.sender_name && (
+                                                                                    <span className="flex-shrink-0">
+                                                                                        {getSenderDisplayName(lastMessage)} <span className='-ml-1 mr-1 font-bold'>:</span>
+                                                                                    </span>
+                                                                                )}
+
+                                                                                {/* Message content */}
+                                                                                <span className="truncate">
+                                                                                    {lastMessage.message_content || 'No message content'}
+                                                                                </span>
+                                                                            </>
+                                                                        ) : (
+                                                                            <span>
+                                                                                No messages yet
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
                                                                 </div>
                                                             </div>
+
+                                                            {/* Unread message count badge */}
                                                             {unreadGroupMessagesCount > 0 && ( //unreadCount
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
+                                                                    className="absolute -top-2 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
                                                                 >
                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
                                                                 </motion.span>
