@@ -39,6 +39,7 @@ import PostThought from "../Components/ComComponents/ThoughtShare/PostThought";
 import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
 import RoleBasedRoute from "./RoleBasedRoute";
 import MentorGroup from "../Components/Teachers/AdvisorAccess/MentorGroup/MentorGroup";
+import CoursesGroup from "../WorkNeeds/CoursesGroup/CoursesGroup";
 
 const router = createBrowserRouter([
   {
@@ -93,15 +94,19 @@ const router = createBrowserRouter([
         path: "thought-share/edit-thought/:id",
         element: <PrivateRoute><RoleBasedRoute><EditThought /></RoleBasedRoute></PrivateRoute>
       },
-      
+      {
+        path: "courses-group",
+        element: <PrivateRoute><RoleBasedRoute><CoursesGroup /></RoleBasedRoute></PrivateRoute>
+      },
+
       // For Students
       {
-        path: "allGroups",
+        path: "mentorGroup",
         element: <PrivateRoute><RoleBasedRoute><MentorGroup /></RoleBasedRoute></PrivateRoute>
       },
       // For Teachers
       {
-        path: "advisorAccess/allGroups",
+        path: "advisorAccess/myMentoringGroup",
         element: <PrivateRoute><RoleBasedRoute><MentorGroup /></RoleBasedRoute></PrivateRoute>
       },
 

@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
+import { SiCoursera } from "react-icons/si";
 import useHiddenFeatures from "../Hooks/useHiddenFeatures";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
@@ -104,14 +105,14 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             </li>
                             <li>
                                 <NavLink
-                                    to={isTeacher ? "/advisorAccess/allGroups" : "/allGroups"}
+                                    to={isTeacher ? "/advisorAccess/myMentoringGroup" : "/mentorGroup"}
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
                                         `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"
                                         }`
                                     }
                                 >
-                                    <FaUserFriends /> All Groups
+                                    <FaUserFriends /> Mentor Group
                                 </NavLink>
                             </li>
                         </>
@@ -199,6 +200,22 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     )}
 
                     {/* Common links for all roles */}
+                    <li className="relative">
+                        <NavLink
+                            to="/courses-group"
+                            onClick={closeMenu}
+                            className={({ isActive }) =>
+                                `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                            }
+                        >
+                            <SiCoursera /> Courses Group
+                            {/* {totalUnreadMessagesCount > 0 && (
+                                <span className="absolute -top-0 left-[10.5rem] bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center animate-pulse">
+                                    {totalUnreadMessagesCount > 9 ? "9+" : totalUnreadMessagesCount}
+                                </span>
+                            )} */}
+                        </NavLink>
+                    </li>
                     <li>
                         <NavLink
                             to="/thought-share"

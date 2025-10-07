@@ -5,9 +5,10 @@ import ScrollToTop from "../Shared/ScrollToTop/ScrollToTop";
 
 const MainLayout = () => {
   const location = useLocation();
-  const noHeaderFooter = location.pathname.includes('login') || location.pathname.includes('register') || location.pathname.includes('open-discussion') || location.pathname.includes('reset-password') || location.pathname.includes('allGroups' || 'advisorAccess/allGroups');
 
-  const noHeaderNavbar = location.pathname.includes('allGroups' || 'advisorAccess/allGroups');
+  const noHeaderNavbar = location.pathname.includes('mentorGroup') || location.pathname.includes('advisorAccess/myMentoringGroup') || location.pathname.includes('courses-group');
+
+  const noHeaderFooter = location.pathname.includes('login') || location.pathname.includes('register') || location.pathname.includes('open-discussion') || location.pathname.includes('reset-password') || location.pathname.includes('mentorGroup') || location.pathname.includes('advisorAccess/myMentoringGroup') || location.pathname.includes('courses-group');
 
   return (
     <>

@@ -3,6 +3,7 @@ import useAuth from "./useAuth";
 import useDataFetch from "./useDataFetch";
 import { FaCalendarAlt, FaComments, FaHandshake } from "react-icons/fa";
 import { FaUserGroup } from "react-icons/fa6";
+import { SiCoursera } from "react-icons/si";
 
 const useNotifications = () => {
     const { user } = useAuth();
@@ -44,7 +45,7 @@ const useNotifications = () => {
         {
             title: "Mentor Group",
             icon: <FaUserGroup className="w-4 h-4" />,
-            path: "/advisorAccess/allGroups",
+            path: "/advisorAccess/myMentoringGroup",
             color: "bg-indigo-100 border-indigo-100 text-indigo-600",
             count: unreadGroupMessagesCount,
             showForRoles: ['teacher']
@@ -62,13 +63,21 @@ const useNotifications = () => {
         {
             title: "Mentor Group",
             icon: <FaUserGroup className="w-4 h-4" />,
-            path: "/allGroups",
+            path: "/mentorGroup",
             color: "bg-indigo-100 border-indigo-100 text-indigo-600",
             count: unreadGroupMessagesCount,
             showForRoles: ['student']
         },
 
         // Show for all users
+        {
+            title: "Courses Group",
+            icon: <SiCoursera className="w-4 h-4" />,
+            path: "/courses-group",
+            color: "bg-green-100 border-green-100 text-green-600",
+            count: "",
+            showForRoles: ['teacher', 'student']
+        },
         {
             title: "Open Discussions",
             icon: <FaComments className="w-4 h-4" />,

@@ -167,7 +167,7 @@ const AdvisorAccess = () => {
 
     const handleMentorGroupClick = () => {
         setActiveTab('mentorGroup');
-        navigate('/advisorAccess/allGroups');
+        navigate('/advisorAccess/myMentoringGroup');
     };
 
     return (
@@ -205,7 +205,7 @@ const AdvisorAccess = () => {
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaCalendarAlt className="mr-2" />
-                                <span>Monitoring Students</span>
+                                <span>Mentoring Students</span>
                             </button>
 
                             <button

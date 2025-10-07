@@ -301,7 +301,7 @@ export default Navbar;
 //     {
 //       title: "Mentor Group Messages",
 //       icon: <FaUserGroup className="w-4 h-4" />,
-//       path: "/advisorAccess/allGroups",
+//       path: "/advisorAccess/myMentoringGroup",
 //       color: "bg-indigo-100 border-indigo-100 text-indigo-600",
 //       count: unreadGroupMessagesCount,
 //       showForRoles: ['teacher']
@@ -319,7 +319,7 @@ export default Navbar;
 //     {
 //       title: "Mentor Group Messages",
 //       icon: <FaUserGroup className="w-4 h-4" />,
-//       path: "/allGroups",
+//       path: "/mentorGroup",
 //       color: "bg-indigo-100 border-indigo-100 text-indigo-600",
 //       count: unreadGroupMessagesCount,
 //       showForRoles: ['student']
