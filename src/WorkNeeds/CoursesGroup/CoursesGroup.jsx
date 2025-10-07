@@ -992,7 +992,7 @@ const CoursesGroup = () => {
                                                                     />
                                                                 </div>
                                                                 <div className="flex-1 min-w-0 overflow-hidden">
-                                                                    <div className='flex justify-between items-center'>
+                                                                    <div className='flex justify-between items-center gap-1'>
                                                                         {/* Group name with proper truncation */}
                                                                         <h4 className="font-semibold truncate">
                                                                             {group.group_name}
