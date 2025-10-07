@@ -407,6 +407,42 @@ const useDataFetch = () => {
         enabled: !!user?.user_id && !!groupId,
     });
 
+    // Fetch course group ID using useQuery - UPDATED for course groups
+    const { data: courseGroupId, isLoading: courseGroupIdLoading, error: courseGroupIdError } = useQuery({
+        queryKey: ['courseGroupId', user?.user_id, user?.role, user?.mentor_id],
+        queryFn: async () => {
+            let targetTeacherId = null;
+
+            // Determine which course group to access
+            if (user?.role === 'teacher' && user?.user_id) {
+                targetTeacherId = user.user_id;
+            } else if (user?.role === 'student' && user?.mentor_id) {
+                targetTeacherId = user.mentor_id;
+            }
+
+            if (!targetTeacherId) return null;
+
+            const response = await axiosSecure.get(`/course-group/${targetTeacherId}`);
+            return response.data.id;
+        },
+        enabled: !!user && ((user.role === 'teacher' && !!user.user_id) || (user.role === 'student' && !!user.mentor_id)),
+        staleTime: 5 * 60 * 1000, // 5 minutes - data stays fresh for 5 minutes
+    });
+
+    // Unread course group messages - UPDATED for course groups
+    const { data: unreadCourseGroupMessagesCount, isLoading: courseGroupUnreadLoading, error: courseGroupUnreadError, isError: courseGroupUnreadIsError } = useQuery({
+        queryKey: ['unreadCourseGroupMessages', user?.user_id, courseGroupId],
+        queryFn: async () => {
+            if (!courseGroupId || !user?.user_id) return 0;
+
+            const res = await axiosSecure.get(
+                `/course-group-messages/${courseGroupId}/unread/${user.user_id}`
+            );
+            return res.data.unread_count || 0;
+        },
+        enabled: !!user?.user_id && !!courseGroupId,
+    });
+
     return {
         user,
         // student: studentData,
@@ -429,6 +465,7 @@ const useDataFetch = () => {
         totalUnreadMessagesCount: totalUnreadMessagesCount || 0,
         pendingRequest: pendingRequestsCount || 0,
         unreadGroupMessagesCount: unreadGroupMessagesCount || 0,
+        unreadCoursesGroupMessagesCount: unreadCourseGroupMessagesCount || 0,
 
         // Handle Loading, error
         isProfileLoading: studentLoading,
@@ -438,19 +475,22 @@ const useDataFetch = () => {
             mentorshipLoading || studentsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
-            mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading || groupIdLoading,
+            mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
+            groupIdLoading || courseGroupIdLoading || courseGroupUnreadLoading,
 
         // Add groupIdError to the main error
         error: unreadError || unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
             guardianMeetingsError || requestsError || mentorResponsesError ||
-            pendingRequestsError || studentError || groupUnreadError || groupIdError,
+            pendingRequestsError || studentError || groupUnreadError ||
+            groupIdError || courseGroupIdError || courseGroupUnreadError,
 
         // Add groupIdError to the main isError
         isError: unreadIsError || unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
-            pendingRequestsIsError || studentIsError || groupUnreadIsError || !!groupIdError,
+            pendingRequestsIsError || studentIsError || groupUnreadIsError ||
+            !!groupIdError || !!courseGroupIdError || courseGroupUnreadIsError,
     };
 };
 

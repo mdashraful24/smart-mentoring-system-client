@@ -17,6 +17,7 @@ const useNotifications = () => {
         unreadMessageCount,
         pendingRequest,
         unreadGroupMessagesCount,
+        unreadCoursesGroupMessagesCount,
     } = useDataFetch();
 
     const formatNotificationCount = (count) => {
@@ -74,8 +75,8 @@ const useNotifications = () => {
             title: "Courses Group",
             icon: <SiCoursera className="w-4 h-4" />,
             path: "/courses-group",
-            color: "bg-green-100 border-green-100 text-green-600",
-            count: "",
+            color: "bg-green-200 border-green-100 text-green-600",
+            count: unreadCoursesGroupMessagesCount,
             showForRoles: ['teacher', 'student']
         },
         {

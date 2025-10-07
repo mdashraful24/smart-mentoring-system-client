@@ -176,7 +176,7 @@ const MentorGroup = () => {
         return { grouped, dateMessageMap };
     };
 
-    // MODIFIED: Get mentor groups for the current user - FIXED with proper last message fetching
+    // Get mentor groups for the current user
     const { data: mentorGroups = [], isLoading: groupsLoading } = useQuery({
         queryKey: ['mentor-groups', user?.user_id, user?.role, user?.mentor_id],
         queryFn: async () => {
@@ -241,7 +241,7 @@ const MentorGroup = () => {
                         group.members = [];
                     }
 
-                    // FIXED: Fetch last message with proper sorting and error handling
+                    // Fetch last message with proper sorting and error handling
                     try {
                         const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
 
@@ -276,7 +276,7 @@ const MentorGroup = () => {
         staleTime: 30000, // 30 seconds
     });
 
-    // MODIFIED: Get group members for selected group - FIXED to avoid /users endpoint
+    // Get group members for selected group
     const { data: groupMembers = [], isLoading: membersLoading } = useQuery({
         queryKey: ['group-members', selectedGroup?.id, user?.user_id, user?.role, user?.mentor_id],
         queryFn: async () => {
@@ -325,7 +325,7 @@ const MentorGroup = () => {
         staleTime: 30000, // 30 seconds
     });
 
-    // Fetch group messages for selected group - UPDATED with read_by parsing and reduced refetch interval
+    // Fetch group messages for selected group
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
         queryKey: ['mentor-group-messages', selectedGroup?.id],
         queryFn: async () => {
@@ -376,7 +376,7 @@ const MentorGroup = () => {
 
     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-    // Fixed unread count function - MOVED AFTER allMessages definition
+    // Fixed unread count function
     const getUnreadCount = useCallback((groupId) => {
         if (!user || !allMessages || allMessages.length === 0) return 0;
 
@@ -485,7 +485,7 @@ const MentorGroup = () => {
         }, 1000)
     ).current;
 
-    // NEW: Derive groups with last messages from actual messages data
+    // Derive groups with last messages from actual messages data
     const groupsWithLastMessages = mentorGroups.map(group => {
         // Get messages for this specific group from allMessages
         const groupMessages = allMessages.filter(msg => msg.group_id === group.id);
@@ -782,6 +782,7 @@ const MentorGroup = () => {
                         <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
+                                <div className="w-20 h-6 bg-gray-300 rounded animate-pulse mt-3"></div>
                             </div>
                             <div className="flex-1 p-3 overflow-hidden">
                                 {[...Array(10)].map((_, i) => (

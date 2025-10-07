@@ -51,7 +51,7 @@ const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
 const CoursesGroup = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
-    const { profileImage, profileInitials, unreadGroupMessagesCount } = useDataFetch();
+    const { profileImage, profileInitials, unreadCoursesGroupMessagesCount } = useDataFetch();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -176,32 +176,32 @@ const CoursesGroup = () => {
         return { grouped, dateMessageMap };
     };
 
-    // MODIFIED: Get course groups for the current user - FIXED with proper last message fetching
+    // Get course groups for the current user
     const { data: courseGroup = [], isLoading: groupsLoading } = useQuery({
-        queryKey: ['mentor-groups', user?.user_id, user?.role, user?.mentor_id],
+        queryKey: ['course-groups', user?.user_id, user?.role, user?.mentor_id],
         queryFn: async () => {
             if (!user) return [];
 
             try {
                 return await queryFnWithRetry(async () => {
-                    let targetMentorId = null;
+                    let targetTeacherId = null;
 
                     // Determine which course group to access
                     if (user.role === 'teacher') {
                         // Teacher accesses their own group using their user_id
-                        targetMentorId = user.user_id;
+                        targetTeacherId = user.user_id;
                     } else if (user.role === 'student') {
-                        // Student accesses their mentor's group using their mentor_id
+                        // Student accesses their teacher's group using their mentor_id
                         if (!user.mentor_id) {
                             return [];
                         }
-                        targetMentorId = user.mentor_id;
+                        targetTeacherId = user.mentor_id;
                     } else {
                         return [];
                     }
 
-                    // Fetch the course group
-                    const groupRes = await axiosSecure.get(`/mentor-group/${targetMentorId}`);
+                    // Fetch the course group using the correct table name
+                    const groupRes = await axiosSecure.get(`/course-group/${targetTeacherId}`);
 
                     if (!groupRes.data) {
                         return [];
@@ -212,22 +212,22 @@ const CoursesGroup = () => {
                     // Set group name based on user role
                     group.group_name = 'ICE 433 (HCI)';
 
-                    // Fetch group members
+                    // Fetch group members using correct endpoint
                     try {
-                        const membersRes = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+                        const membersRes = await axiosSecure.get(`/course-teacher/${targetTeacherId}`);
                         group.members = membersRes.data || [];
 
-                        // Add mentor to members list for students (without making additional API call)
+                        // Add teacher to members list for students
                         if (user.role === 'student' && user.mentor_id) {
-                            // Create mentor object from available user data instead of fetching
-                            const mentorUser = {
+                            // Create teacher object from available user data
+                            const teacherUser = {
                                 user_id: user.mentor_id,
-                                first_name: user.mentor_first_name || 'Mentor',
+                                first_name: user.mentor_first_name || 'Teacher',
                                 last_name: user.mentor_last_name || '',
                                 email: user.mentor_email || '',
                                 role: 'teacher'
                             };
-                            group.members.push(mentorUser);
+                            group.members.push(teacherUser);
                         } else if (user.role === 'teacher') {
                             // Add teacher to their own group members
                             group.members.push(user);
@@ -237,20 +237,16 @@ const CoursesGroup = () => {
                         group.members = [];
                     }
 
-                    // FIXED: Fetch last message with proper sorting and error handling
+                    // Fetch last message with proper sorting
                     try {
-                        const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
+                        const messagesRes = await axiosSecure.get(`/course-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
 
                         if (messagesRes.data && messagesRes.data.length > 0) {
-                            // Ensure we get the most recent message by sorting
                             const messages = messagesRes.data;
                             const sortedMessages = messages.sort((a, b) =>
                                 new Date(b.created_at) - new Date(a.created_at)
                             );
-
-                            // Take the first message after proper sorting
                             group.last_message = sortedMessages[0];
-
                         } else {
                             group.last_message = null;
                         }
@@ -269,10 +265,10 @@ const CoursesGroup = () => {
         },
         enabled: !!user && (user.role === 'teacher' || (user.role === 'student' && !!user.mentor_id)),
         retry: 1,
-        staleTime: 30000, // 30 seconds
+        staleTime: 30000,
     });
 
-    // MODIFIED: Get group members for selected group - FIXED to avoid /users endpoint
+    // Get group members for selected group - UPDATED
     const { data: groupMembers = [], isLoading: membersLoading } = useQuery({
         queryKey: ['group-members', selectedGroup?.id, user?.user_id, user?.role, user?.mentor_id],
         queryFn: async () => {
@@ -280,32 +276,30 @@ const CoursesGroup = () => {
 
             try {
                 return await queryFnWithRetry(async () => {
-                    let targetMentorId = null;
+                    let targetTeacherId = null;
 
                     if (user.role === 'teacher') {
-                        targetMentorId = user.user_id;
+                        targetTeacherId = user.user_id;
                     } else if (user.role === 'student') {
-                        targetMentorId = user.mentor_id;
+                        targetTeacherId = user.mentor_id;
                     }
 
-                    if (!targetMentorId) return [];
+                    if (!targetTeacherId) return [];
 
-                    const res = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+                    const res = await axiosSecure.get(`/course-teacher/${targetTeacherId}`);
                     const members = res.data || [];
 
-                    // Add mentor to members list without making additional API call
+                    // Add teacher to members list
                     if (user.role === 'student' && user.mentor_id) {
-                        // Create mentor object from available user data
-                        const mentorUser = {
+                        const teacherUser = {
                             user_id: user.mentor_id,
-                            first_name: user.mentor_first_name || 'Mentor',
+                            first_name: user.mentor_first_name || 'Teacher',
                             last_name: user.mentor_last_name || '',
                             email: user.mentor_email || '',
                             role: 'teacher'
                         };
-                        members.push(mentorUser);
+                        members.push(teacherUser);
                     } else if (user.role === 'teacher') {
-                        // Add teacher to their own group members
                         members.push(user);
                     }
 
@@ -318,18 +312,18 @@ const CoursesGroup = () => {
             }
         },
         enabled: !!selectedGroup && !!user,
-        staleTime: 30000, // 30 seconds
+        staleTime: 30000,
     });
 
-    // Fetch group messages for selected group - UPDATED with read_by parsing and reduced refetch interval
+    // Fetch group messages for selected group - UPDATED with correct table structure
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
-        queryKey: ['mentor-group-messages', selectedGroup?.id],
+        queryKey: ['course-group-messages', selectedGroup?.id],
         queryFn: async () => {
             if (!selectedGroup) return [];
 
             try {
                 return await queryFnWithRetry(async () => {
-                    const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
+                    const res = await axiosSecure.get(`/course-group-messages/${selectedGroup.id}`);
 
                     // Transform read_by to ensure it's always an array
                     const transformedMessages = res.data.map(message => ({
@@ -348,23 +342,21 @@ const CoursesGroup = () => {
                 });
             } catch (error) {
                 console.error('Error fetching group messages:', error);
-                // Don't show toast for network errors during background refetches
                 if (!error.config?._retry) {
                     toast.error('Error fetching group messages');
                 }
                 return [];
             }
         },
-        // Reduced refetch interval from 3s to 10s and added optimization
         refetchInterval: selectedGroup ? 10000 : false,
         refetchOnWindowFocus: true,
         retry: 2,
         retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
         enabled: !!selectedGroup,
-        staleTime: 5000, // Consider data fresh for 5 seconds
+        staleTime: 5000,
     });
 
-    // Combine real and optimistic messages - ensure it's always an array
+    // Combine real and optimistic messages
     const allMessages = [
         ...(messages || []).map(msg => ({ ...msg, isOptimistic: false })),
         ...(optimisticMessages || []).filter(optMsg => !(messages || []).some(msg => msg.id === optMsg.id))
@@ -372,22 +364,15 @@ const CoursesGroup = () => {
 
     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-    // Fixed unread count function - MOVED AFTER allMessages definition
+    // Fixed unread count function
     const getUnreadCount = useCallback((groupId) => {
         if (!user || !allMessages || allMessages.length === 0) return 0;
 
         return allMessages.filter(message => {
-            // Ensure we're checking messages from the correct group
             if (message.group_id !== groupId) return false;
-
-            // Don't count user's own messages
             if (message.sender_id === user.user_id) return false;
 
-            // Parse read_by field to handle different formats
             const readBy = safeParseReadBy(message.read_by);
-
-            // If user hasn't read this message, it's unread
-            // Ensure both IDs are strings for comparison
             const userIdStr = user.user_id.toString();
             const readByStrings = readBy.map(id => id.toString());
 
@@ -403,15 +388,12 @@ const CoursesGroup = () => {
         const readByArray = safeParseReadBy(message.read_by);
         const totalMembers = groupMembers.length;
 
-        // Convert all IDs to strings for consistent comparison
         const readByStrings = readByArray.map(id => id.toString());
         const currentUserIdStr = currentUserId.toString();
 
         const readCount = readByStrings.length;
 
-        // If all members (including sender) have read the message
         if (readCount >= totalMembers) return 'seen';
-        // If at least one other member has read the message (excluding sender)
         if (readCount > 1 || (readCount === 1 && !readByStrings.includes(currentUserIdStr))) return 'delivered';
 
         return 'sent';
@@ -423,14 +405,14 @@ const CoursesGroup = () => {
 
         try {
             await queryFnWithRetry(async () => {
-                await axiosSecure.patch('/mentor-group-messages/mark-read', {
+                await axiosSecure.patch('/course-group-messages/mark-read', {
                     message_ids: messageIds,
                     user_id: user.user_id,
                     group_id: selectedGroup.id
                 });
             });
 
-            // Update local state optimistically - ensure proper array handling
+            // Update local state optimistically
             setOptimisticMessages(prev =>
                 prev.map(msg => {
                     if (messageIds.includes(msg.id)) {
@@ -449,10 +431,9 @@ const CoursesGroup = () => {
                 })
             );
 
-            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+            queryClient.invalidateQueries(['course-group-messages', selectedGroup.id]);
         } catch (error) {
             console.error('Error marking messages as read:', error);
-            // Don't show toast for network errors during background operations
             if (!error.code === 'ERR_NETWORK') {
                 toast.error('Error marking messages as read');
             }
@@ -481,19 +462,14 @@ const CoursesGroup = () => {
         }, 1000)
     ).current;
 
-    // NEW: Derive groups with last messages from actual messages data
+    // Derive groups with last messages from actual messages data
     const groupsWithLastMessages = courseGroup.map(group => {
-        // Get messages for this specific group from allMessages
         const groupMessages = allMessages.filter(msg => msg.group_id === group.id);
-
-        // Sort by date descending and get the most recent message
         const sortedMessages = groupMessages.sort((a, b) =>
             new Date(b.created_at) - new Date(a.created_at)
         );
-
         const lastMessageFromData = sortedMessages.length > 0 ? sortedMessages[0] : null;
 
-        // Use the derived last message if available, otherwise fall back to the API last_message
         return {
             ...group,
             derived_last_message: lastMessageFromData,
@@ -512,7 +488,6 @@ const CoursesGroup = () => {
             };
             setScreenSize(newScreenSize);
 
-            // Auto-close sidebar when switching to desktop
             if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
                 setIsSidebarOpen(false);
                 setIsTabletSidebarOpen(false);
@@ -535,15 +510,13 @@ const CoursesGroup = () => {
         }
     }, [groupsLoading, hasDataLoaded]);
 
-    // Resource cleanup and performance optimization
+    // Resource cleanup
     useEffect(() => {
         return () => {
-            // Cleanup queries when component unmounts
-            queryClient.cancelQueries(['mentor-group-messages']);
-            queryClient.cancelQueries(['mentor-groups']);
+            queryClient.cancelQueries(['course-group-messages']);
+            queryClient.cancelQueries(['course-groups']);
             queryClient.cancelQueries(['group-members']);
 
-            // Clear states
             setOptimisticMessages([]);
             setIsSending(false);
             setSendNotice(null);
@@ -582,28 +555,6 @@ const CoursesGroup = () => {
             setIsAutoScrollEnabled(scrollHeight - (scrollTop + clientHeight) < 100);
         }
     };
-
-    // Auto-scroll for sidebar
-    useEffect(() => {
-        if (sidebarRef.current) {
-            const scrollContainer = sidebarRef.current;
-            if (scrollContainer.scrollHeight > scrollContainer.clientHeight) {
-                scrollContainer.style.overflowY = 'auto';
-            }
-        }
-    }, [courseGroup]);
-
-    // // Performance monitoring in development
-    // useEffect(() => {
-    //     if (process.env.NODE_ENV === 'development') {
-    //         console.log('MentorGroup performance:', {
-    //             messagesCount: allMessages.length,
-    //             optimisticCount: optimisticMessages.length,
-    //             groupsCount: courseGroup.length,
-    //             selectedGroup: selectedGroup?.id
-    //         });
-    //     }
-    // }, [allMessages.length, optimisticMessages.length, courseGroup.length, selectedGroup]);
 
     // Send message function
     const sendMessage = async (e) => {
@@ -645,7 +596,8 @@ const CoursesGroup = () => {
                 read_by: [user.user_id]
             };
 
-            const res = await axiosSecure.post('/mentor-group-messages', messageData);
+            // Use correct endpoint for course group messages
+            const res = await axiosSecure.post('/course-group-messages', messageData);
 
             setOptimisticMessages(prev =>
                 prev.map(msg =>
@@ -658,7 +610,7 @@ const CoursesGroup = () => {
             setSendNotice("Message sent!");
             setTimeout(() => setSendNotice(null), 1200);
 
-            queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+            queryClient.invalidateQueries(['course-group-messages', selectedGroup.id]);
         } catch (error) {
             console.error('Error sending message:', error);
             toast.error('Failed to send message');
@@ -690,23 +642,12 @@ const CoursesGroup = () => {
         setSelectedGroup(group);
         setCurrentGroupId(group.id);
         setOptimisticMessages([]);
-        // Close sidebar on mobile after selecting a group
         if (screenSize.isMobile) {
             setIsSidebarOpen(false);
         }
-        // Close sidebar on tablet after selecting a group
         if (screenSize.isTablet) {
             setIsTabletSidebarOpen(false);
         }
-    };
-
-    // Handle back to group list on mobile/tablet
-    const handleBackToGroups = () => {
-        setIsTransitioning(true);
-        setSelectedGroup(null);
-        setTimeout(() => {
-            setIsTransitioning(false);
-        }, 300);
     };
 
     // Use the derived groups with last messages for filtering and display
@@ -714,38 +655,30 @@ const CoursesGroup = () => {
         group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // Check if user is a student without a mentor
-    const isStudentWithoutMentor = user?.role === 'student' && !user.mentor_id;
+    // Check if user is a student without a teacher
+    const isStudentWithoutTeacher = user?.role === 'student' && !user.mentor_id;
 
     // Updated visibility conditions
     const isMobileOrTablet = screenSize.isMobile || screenSize.isTablet;
-
-    // Show sidebar if:
     const shouldShowSidebar = (!selectedGroup && !screenSize.isTablet) ||
         !isMobileOrTablet ||
         (screenSize.isMobile && isSidebarOpen) ||
         (screenSize.isTablet && isTabletSidebarOpen);
-
-    // Show chat area if:
     const shouldShowChatArea = !isMobileOrTablet ||
         (screenSize.isMobile && (!isSidebarOpen || selectedGroup)) ||
         (screenSize.isTablet && (!isTabletSidebarOpen || selectedGroup));
 
-    // Initially show
+    // Text constants
     const text = "Select a Group";
     const subtext = "Choose a group from the sidebar to start chatting";
-
-    // Inside group
     const textMessArea = selectedGroup ? `Welcome to ${selectedGroup.group_name}` : "Welcome to Courses Group";
     const subtextMessArea = selectedGroup
         ? user?.role === "teacher"
             ? "This is your personal course group where you can communicate with your students. The group has been created systematically, and you can now start the conversation!"
-            : "This is your course group where you can communicate with your mentor and fellow students. Start the conversation!"
+            : "This is your course group where you can communicate with your teacher and fellow students. Start the conversation!"
         : "Select a group to start chatting";
-
-    // No assign mentor
-    const textNoMentor = "No Course Teacher Assigned";
-    const subtextNoMentor = "You don't have a course teacher assigned yet. Please contact your administrator or wait until a course teacher is assigned to you to access course groups.";
+    const textNoTeacher = "No Course Teacher Assigned";
+    const subtextNoTeacher = "You don't have a course teacher assigned yet. Please contact your administrator or wait until a course teacher is assigned to you to access course groups.";
 
     // Show skeleton loading first when component opens
     if (showSkeleton) {
@@ -756,6 +689,7 @@ const CoursesGroup = () => {
                 </Helmet>
 
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
+                    {/* Skeleton content remains the same */}
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
                             <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
@@ -781,6 +715,7 @@ const CoursesGroup = () => {
                         <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
+                                <div className="w-20 h-6 bg-gray-300 rounded animate-pulse mt-3"></div>
                             </div>
                             <div className="flex-1 p-3 overflow-hidden">
                                 {[...Array(10)].map((_, i) => (
@@ -815,8 +750,8 @@ const CoursesGroup = () => {
         );
     }
 
-    // Show no mentor assigned message
-    if (isStudentWithoutMentor) {
+    // Show no teacher assigned message
+    if (isStudentWithoutTeacher) {
         return (
             <div>
                 <Helmet>
@@ -852,7 +787,7 @@ const CoursesGroup = () => {
                             </div>
                             <motion.div>
                                 <h3 className="text-lg md:text-2xl font-medium mb-2">
-                                    {textNoMentor.split("").map((char, i) => (
+                                    {textNoTeacher.split("").map((char, i) => (
                                         <motion.span
                                             key={i}
                                             initial={{ opacity: 0 }}
@@ -864,7 +799,7 @@ const CoursesGroup = () => {
                                     ))}
                                 </h3>
                                 <p className="max-w-md">
-                                    {subtextNoMentor.split("").map((char, i) => (
+                                    {subtextNoTeacher.split("").map((char, i) => (
                                         <motion.span
                                             key={i}
                                             initial={{ opacity: 0 }}
@@ -959,7 +894,7 @@ const CoursesGroup = () => {
                         />
                     )}
 
-                    {/* Sidebar - Show on desktop always, on mobile/tablet when open */}
+                    {/* Sidebar */}
                     <AnimatePresence mode="wait">
                         {shouldShowSidebar && (
                             <motion.div
@@ -1013,7 +948,7 @@ const CoursesGroup = () => {
                                     <h1 className='mt-3 font-semibold'>All Groups</h1>
                                 </div>
 
-                                {/* Groups List with proper scrolling */}
+                                {/* Groups List */}
                                 <div className="flex-1 overflow-y-auto min-h-0">
                                     {filteredGroups.length === 0 ? (
                                         <div className="flex flex-col items-center justify-center h-full p-6 text-center">
@@ -1026,14 +961,9 @@ const CoursesGroup = () => {
                                         <div className="p-2">
                                             {filteredGroups.map((group) => {
                                                 const unreadCount = getUnreadCount(group.id);
-
-                                                // Use the display_last_message which combines API and derived data
                                                 const lastMessage = group.display_last_message;
-
-                                                // Check if the last message is from the current user
                                                 const isOwnMessage = lastMessage && lastMessage.sender_id === user?.user_id;
 
-                                                // Format sender display name
                                                 const getSenderDisplayName = (message) => {
                                                     if (!message) return '';
                                                     if (message.sender_id === user?.user_id) {
@@ -1045,8 +975,6 @@ const CoursesGroup = () => {
                                                 return (
                                                     <motion.div
                                                         key={group.id}
-                                                        // whileHover={{ scale: 1.01 }}
-                                                        // whileTap={{ scale: 0.99 }}
                                                         className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
                                                             ? 'bg-teal-50 border border-teal-300 customized-shadow'
                                                             : 'hover:bg-teal-50'
@@ -1112,14 +1040,14 @@ const CoursesGroup = () => {
                                                             </div>
 
                                                             {/* Unread message count badge */}
-                                                            {unreadCount > 0 && (
+                                                            {unreadCoursesGroupMessagesCount > 0 && (
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="flex-shrink-0 ml-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
+                                                                    className="absolute -top-2 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md" //flex-shrink-0 ml-2
                                                                 >
-                                                                    {unreadCount > 9 ? "9+" : unreadCount}
+                                                                    {unreadCoursesGroupMessagesCount > 9 ? "9+" : unreadCoursesGroupMessagesCount}
                                                                 </motion.span>
                                                             )}
                                                         </motion.div>
@@ -1133,7 +1061,7 @@ const CoursesGroup = () => {
                         )}
                     </AnimatePresence>
 
-                    {/* Chat Area - Show on desktop always, on mobile/tablet when sidebar is closed */}
+                    {/* Chat Area */}
                     <AnimatePresence mode="wait">
                         {shouldShowChatArea && (
                             <motion.div
