@@ -476,10 +476,10 @@ const OpenDiscussion = () => {
                                                     <motion.div
                                                         key={userItem.user_id}
                                                         ref={el => userItemRefs.current[userItem.user_id] = el}
-                                                        whileHover={{ scale: 1.01 }}
+                                                        // whileHover={{ scale: 1.01 }}
                                                         whileTap={{ scale: 0.98 }}
                                                         className={`p-2 rounded-lg cursor-pointer flex items-center transition-all duration-200 ${isSelected
-                                                            ? 'bg-teal-50 border-b-2 border-teal-500 shadow-md'
+                                                            ? 'bg-teal-50 border-b-2 border-teal-600 shadow-md'
                                                             : unreadCount > 0
                                                                 ? 'border-l-4 border-teal-800'
                                                                 : 'hover:bg-teal-50'
@@ -501,7 +501,7 @@ const OpenDiscussion = () => {
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="absolute -top-2 right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
+                                                                    className="absolute -top-1 right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
                                                                 >
                                                                     {unreadCount > 9 ? "9+" : unreadCount}
                                                                 </motion.span>
