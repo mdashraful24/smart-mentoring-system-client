@@ -34,7 +34,7 @@ const NewsMarquee = () => {
 
     if (isLoading) {
         return (
-            <div className="py-2 md:text-lg text-center text-blue-600 font-medium">
+            <div className="py-2 text-lg text-center text-blue-600 font-medium">
                 Loading announcements...
             </div>
         );
@@ -42,7 +42,7 @@ const NewsMarquee = () => {
 
     if (isError) {
         return (
-            <div className="py-2 md:text-lg text-center text-red-600 font-medium">
+            <div className="py-2 text-lg text-center text-red-600 font-medium">
                 {error.message || 'Failed to load announcements'}
             </div>
         );
@@ -50,7 +50,7 @@ const NewsMarquee = () => {
 
     if (!announcements || announcements.length === 0) {
         return (
-            <div className="py-2 md:text-lg text-center font-medium">
+            <div className="py-2 text-lg text-center font-medium">
                 No announcements available for your department
             </div>
         );
@@ -70,7 +70,7 @@ const NewsMarquee = () => {
                                         'text-green-700'
                                 }`}
                         >
-                            <span className='md:text-lg font-semibold hover:underline'>{announcement.announcement_title}</span>
+                            <span className='text-lg font-semibold hover:underline'>{announcement.announcement_title}</span>
                             {announcement.created_at && (
                                 <span className="text-xs text-black font-medium ml-2">
                                     ({new Date(announcement.created_at).toLocaleDateString()})
