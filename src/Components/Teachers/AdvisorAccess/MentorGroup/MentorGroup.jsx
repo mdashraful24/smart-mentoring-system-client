@@ -8,10 +8,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaUserFriends, FaSearch } from "react-icons/fa";
 import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
 import { IoIosSend } from 'react-icons/io';
-import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
+import { MdGroups } from 'react-icons/md';
 import { format } from "date-fns";
 import { toast } from 'react-hot-toast';
-import { ArrowBigLeft, PanelLeftClose } from 'lucide-react';
+import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import useDataFetch from '../../../../Hooks/useDataFetch';
 import Notification from '../../../../Shared/Notification/Notification';
 import avatar from "../../../../assets/Users/default-avatar.jpg";
@@ -779,7 +779,7 @@ const MentorGroup = () => {
                     </div>
                     <div className="flex-1 flex bg-white">
                         {/* Sidebar Skeleton */}
-                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/6'} border-r border-gray-200 bg-white flex flex-col`}>
+                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
                             </div>
@@ -908,6 +908,7 @@ const MentorGroup = () => {
                         <Link
                             to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
                             className="hover:text-teal-300 transition-colors"
+                            title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
                         >
                             <MdGroups className="text-4xl mr-3" />
                         </Link>
@@ -928,6 +929,7 @@ const MentorGroup = () => {
                                 e.target.onerror = null;
                                 e.target.src = avatar;
                             }}
+                            title={`${user?.first_name}`}
                         />
                         <div className="hidden md:block" ><Notification /></div>
                         <button
@@ -963,7 +965,7 @@ const MentorGroup = () => {
                                 ref={sidebarRef}
                                 className={`flex flex-col bg-white lg:bg-none customized-shadow ${isMobileOrTablet
                                     ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
-                                    : 'w-1/6'
+                                    : 'w-1/5'
                                     }`}
                                 initial={isMobileOrTablet ? { x: -320, opacity: 0 } : { opacity: 0 }}
                                 animate={isMobileOrTablet ? { x: 0, opacity: 1 } : { opacity: 1 }}
@@ -985,6 +987,7 @@ const MentorGroup = () => {
                                                 if (screenSize.isTablet) setIsTabletSidebarOpen(false);
                                             }}
                                             className="rounded-full hover:bg-teal-900 hidden lg:hidden md:block"
+                                            title='Collapse menu'
                                         >
                                             <PanelLeftClose />
                                         </button>
@@ -1117,9 +1120,10 @@ const MentorGroup = () => {
                                                             if (screenSize.isMobile) setIsSidebarOpen(true);
                                                             if (screenSize.isTablet) setIsTabletSidebarOpen(true);
                                                         }}
-                                                        className="p-1 rounded-full hover:bg-gray-200"
+                                                        className="p-2 rounded-full bg-teal-50 hover:bg-gradient-to-tr from-teal-600 to-gray-950 transition-colors hover:text-white drop-shadow-md"
+                                                        title='Open menu'
                                                     >
-                                                        <MdKeyboardArrowLeft className="text-3xl" />
+                                                        <PanelLeftOpen className="text-3xl" />
                                                     </button>
                                                 )}
                                             </div>

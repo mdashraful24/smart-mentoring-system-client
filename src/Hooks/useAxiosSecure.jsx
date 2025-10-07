@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-    baseURL: "https://smart-mentoring-system-server-seven.vercel.app",
+    baseURL: "http://localhost:3000",
     withCredentials: true
 });
 
@@ -84,7 +84,7 @@ export default useAxiosSecure;
 // });
 
 // // https://smart-mentoring-system-server-seven.vercel.app,
-// // https://smart-mentoring-system-server-seven.vercel.app
+// // http://localhost:3000
 
 // axiosInstance.interceptors.request.use(
 //     (config) => {

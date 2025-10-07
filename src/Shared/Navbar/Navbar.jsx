@@ -85,6 +85,7 @@ const Navbar = () => {
                 className="text-white hover:bg-teal-800 rounded p-1 transition-colors"
                 aria-label="Open menu"
                 aria-expanded={isOpen}
+                title='Open menu'
               >
                 <Menu className="h-6 w-6" />
               </button>
@@ -118,7 +119,7 @@ const Navbar = () => {
 
               {/* User Profile */}
               {isProfileLoading ? (
-                <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-200 flex items-center justify-center">
                   <motion.div
                     animate={{ rotate: 360 }}
                     transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
@@ -129,11 +130,12 @@ const Navbar = () => {
                 <img
                   src={profileImage}
                   alt={profileInitials}
-                  className="w-8 h-8 rounded-full object-cover border-2 border-white"
+                  className="w-[2.2rem] h-[2.2rem] rounded-full object-cover border-2 border-white"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = avatar;
                   }}
+                  title={`${user?.first_name}`}
                 />
               )}
               <span className="hidden lg:block text-lg font-medium">
@@ -196,6 +198,7 @@ const Navbar = () => {
               onClick={closeMenu}
               className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
               aria-label="Close menu"
+              title='Collapse menu'
             >
               <X size={24} />
             </button>

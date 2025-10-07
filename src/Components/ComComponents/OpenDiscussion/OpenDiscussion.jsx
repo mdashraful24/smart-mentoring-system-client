@@ -7,9 +7,9 @@ import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
 import { FaSearch } from "react-icons/fa";
 import MessageSkeleton from './MessageSkeleton';
 import { motion, AnimatePresence } from "framer-motion";
-import { FiChevronLeft, FiMenu } from 'react-icons/fi';
 import { IoIosSend } from 'react-icons/io';
 import { format } from "date-fns";
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 // Breakpoint constants
 const LG_BREAKPOINT = 1024; // Large screens
@@ -404,37 +404,62 @@ const OpenDiscussion = () => {
                             <div className="p-3 h-full flex flex-col">
                                 <div className="flex items-center justify-between mb-4">
                                     <h2 className="text-xl font-bold">Open Discussion</h2>
-                                    <button
-                                        onClick={toggleSidebar}
-                                        className="lg:hidden p-2 rounded-full hover:bg-gray-200 transition-colors"
-                                    >
-                                        <FiChevronLeft className="text-2xl" />
-                                    </button>
-                                </div>
-
-                                <div className="relative mb-4">
-                                    <FaSearch
-                                        className={`absolute left-4 top-[13px] cursor-pointer transition-colors duration-200 ${searchTerm ? "text-teal-700" : "text-gray-700"
-                                            }`}
-                                    />
-                                    <input
-                                        type="text"
-                                        placeholder="Search users by ID or name..."
-                                        className="w-full pl-11 pr-4 py-2 border border-black rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent placeholder:text-gray-600"
-                                        value={searchTerm}
-                                        onChange={(e) => setSearchTerm(e.target.value)}
-                                    />
-                                </div>
-
-                                <h3 className="font-semibold mb-2">All Users</h3>
-                                <div className="flex-1 overflow-x-hidden overflow-y-auto">
+                                    {/* Sidebar Close Skeleton */}
                                     {usersLoading || isInitialLoad ? (
-                                        <div className="flex justify-center py-40">
-                                            <motion.div
-                                                animate={{ rotate: 360 }}
-                                                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                                                className="animate-spin rounded-full h-6 w-6 border-t-2 border-b-2 border-teal-600"
+                                        <div className="block lg:hidden w-9 h-9 bg-gray-300 rounded-full animate-pulse"></div>
+                                    ) : (
+                                        <button
+                                            onClick={toggleSidebar}
+                                                className="lg:hidden p-2 rounded-full bg-teal-50 hover:bg-gradient-to-tr from-teal-600 to-gray-950 transition-colors hover:text-white drop-shadow-md"
+                                                title='Collapse menu'
+                                        >
+                                            <PanelLeftClose className="text-2xl" />
+                                        </button>
+                                    )}
+                                </div>
+
+                                {/* Search Skeleton */}
+                                <div className="mb-4">
+                                    {usersLoading || isInitialLoad ? (
+                                        <div className="w-full h-9 bg-gray-300 rounded-full animate-pulse"></div>
+                                    ) : (
+                                        <div className="relative">
+                                            <FaSearch
+                                                className={`absolute left-4 top-[13px] cursor-pointer transition-colors duration-200 ${searchTerm ? "text-teal-700" : "text-gray-700"
+                                                    }`}
                                             />
+                                            <input
+                                                type="text"
+                                                placeholder="Search users by ID or name..."
+                                                className="w-full pl-11 pr-4 py-2 border border-black rounded-full focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent placeholder:text-gray-600"
+                                                value={searchTerm}
+                                                onChange={(e) => setSearchTerm(e.target.value)}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Section Title Skeleton */}
+                                {usersLoading || isInitialLoad ? (
+                                    <div className="h-5 bg-gray-300 rounded animate-pulse w-20 mb-2"></div>
+                                ) : (
+                                    <h3 className="font-semibold mb-2">All Users</h3>
+                                )}
+
+                                {/* User List Skeleton */}
+                                <div className="flex-1 overflow-x-hidden overflow-y-auto">
+                                    {/* Sidebar List Skeleton */}
+                                    {usersLoading || isInitialLoad ? (
+                                        <div className="space-y-3">
+                                            {[...Array(6)].map((_, i) => (
+                                                <div key={i} className="flex items-center space-x-3 p-2">
+                                                    <div className="w-10 h-10 md:w-12 md:h-12 bg-gray-300 rounded-full animate-pulse"></div>
+                                                    <div className="flex-1 space-y-2">
+                                                        <div className="h-7 bg-gray-300 rounded animate-pulse w-full"></div>
+                                                        <div className="h-4 bg-gray-300 rounded-full animate-pulse w-24"></div>
+                                                    </div>
+                                                </div>
+                                            ))}
                                         </div>
                                     ) : filteredUsers.length > 0 ? (
                                         <motion.div
@@ -497,10 +522,11 @@ const OpenDiscussion = () => {
                                             })}
                                         </motion.div>
                                     ) : (
+                                        // No users message
                                         <motion.p
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
-                                            className="text-gray-500 text-center py-4"
+                                            className="text-center font-medium py-4"
                                         >
                                             {searchTerm ? "No matching users found" : "No users available"}
                                         </motion.p>
@@ -547,12 +573,17 @@ const OpenDiscussion = () => {
                                         </p>
                                     </div>
                                 </div>
-                                <button
-                                    onClick={toggleSidebar}
-                                    className="lg:hidden rounded-full transition-colors p-1.5 hover:bg-gray-200"
-                                >
-                                    <FiMenu className="text-2xl" />
-                                </button>
+
+                                {/* Show menu button only when sidebar is closed */}
+                                {!isSidebarOpen && (
+                                    <button
+                                        onClick={toggleSidebar}
+                                        className="lg:hidden p-1.5 rounded-full bg-teal-50 hover:bg-gradient-to-tr from-teal-600 to-gray-950 transition-colors hover:text-white drop-shadow-md"
+                                        title='Open menu'
+                                    >
+                                        <PanelLeftOpen className="text-2xl" />
+                                    </button>
+                                )}
                             </motion.div>
 
                             <motion.div
@@ -673,7 +704,7 @@ const OpenDiscussion = () => {
                                         animate={{ opacity: 1 }}
                                         className="flex flex-col items-center justify-center h-full text-center p-6"
                                     >
-                                        <h3 className="text-xl font-medium mb-2">
+                                        <h3 className="text-xl font-semibold mb-2">
                                             No messages yet
                                         </h3>
                                         <p className="max-w-lg">
@@ -723,19 +754,24 @@ const OpenDiscussion = () => {
                         >
                             <button
                                 onClick={toggleSidebar}
-                                className="lg:hidden absolute left-4 top-20 p-3 rounded-full bg-white border border-gray-200 shadow-md hover:bg-gray-50 transition-colors"
+                                    className="lg:hidden absolute left-4 top-20 px-4 py-2 rounded-r-full -ml-5 bg-gradient-to-br from-teal-900 to-gray-950 text-white"
+                                    title='Open menu'
                             >
-                                <FiMenu className="w-6 h-6 text-gray-600" />
+                                <PanelLeftOpen className="w-6 h-6" />
                             </button>
 
                             <div className="flex items-center justify-center h-full">
                                 <div className="text-center p-6 max-w-md">
+                                    {/* Main Chat Area Skeleton */}
                                     {isInitialLoad ? (
-                                        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+                                        <div className="flex flex-col items-center justify-center h-full space-y-4">
+                                            <div className="h-8 bg-gray-300 rounded animate-pulse w-60"></div>
+                                            <div className="h-6 bg-gray-300 rounded animate-pulse w-80"></div>
+                                        </div>
                                     ) : (
                                         <>
                                             <motion.div>
-                                                <h3 className="text-2xl font-medium mb-2">
+                                                <h3 className="text-xl font-semibold mb-2">
                                                     {text.split("").map((char, i) => (
                                                         <motion.span
                                                             key={i}
