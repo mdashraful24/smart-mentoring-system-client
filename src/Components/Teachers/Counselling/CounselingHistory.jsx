@@ -221,7 +221,7 @@ const CounselingHistory = () => {
                             Message
                           </button>
                           {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">
+                            <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-[0.8rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
                               {unreadCounts[`${history.student_email}_${history.id}`] > 9
                                 ? '9+'
                                 : unreadCounts[`${history.student_email}_${history.id}`]
