@@ -222,8 +222,8 @@ const useDataFetch = () => {
         enabled: !!user?.email && !!user?.user_id,
     });
 
-    // Unread Notification
-    const { data: unreadCount, isLoading: unreadLoading, error: unreadError, isError: unreadIsError } = useQuery({
+    // In your unread messages queries, add:
+    const { data: unreadCount, isLoading: unreadLoading } = useQuery({
         queryKey: ['unreadMessages', user?.email],
         queryFn: async () => {
             const res = await axiosSecure.get(`/messages/${user?.email}`);
@@ -231,6 +231,8 @@ const useDataFetch = () => {
             return totalUnread;
         },
         enabled: !!user?.email,
+        staleTime: 1000,
+        refetchInterval: 1000,
     });
 
     // Fetch unread messages for the logged-in user only
@@ -479,14 +481,14 @@ const useDataFetch = () => {
             groupIdLoading || courseGroupIdLoading || courseGroupUnreadLoading,
 
         // Add groupIdError to the main error
-        error: unreadError || unreadMessagesError ||
+        error: unreadMessagesError ||
             mentorshipError || studentsError || counsellingError ||
             guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError ||
             groupIdError || courseGroupIdError || courseGroupUnreadError,
 
         // Add groupIdError to the main isError
-        isError: unreadIsError || unreadMessagesIsError ||
+        isError: unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
             pendingRequestsIsError || studentIsError || groupUnreadIsError ||

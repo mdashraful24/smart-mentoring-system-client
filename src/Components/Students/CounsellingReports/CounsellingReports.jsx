@@ -148,7 +148,8 @@ const CounsellingReports = () => {
                                                             e.stopPropagation();
                                                             openMessageModal(history.mentor_email, history.id);
                                                         }}
-                                                        className="px-2 py-1 bg-teal-800 hover:bg-teal-700 text-white font-medium message-button rounded-md transition-colors duration-200"
+                                                        className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold message-button rounded-lg transition-colors duration-200"
+                                                        title="Send message"
                                                     >
                                                         Message
                                                     </button>

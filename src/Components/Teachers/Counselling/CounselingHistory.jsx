@@ -203,7 +203,7 @@ const CounselingHistory = () => {
                       <td className="px-3 py-2 border">{history.student_phone}</td>
                       <td className="px-3 py-2 border">{history.student_department}</td>
                       <td className="px-3 py-2 border">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-900">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
                           {history.semester}
                         </span>
                       </td>
@@ -216,7 +216,8 @@ const CounselingHistory = () => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-2 py-1 bg-teal-800 hover:bg-teal-900 text-white font-medium message-button rounded-md transition-colors duration-200"
+                            className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold message-button rounded-lg transition-colors duration-200"
+                            title="Send message"
                           >
                             Message
                           </button>
