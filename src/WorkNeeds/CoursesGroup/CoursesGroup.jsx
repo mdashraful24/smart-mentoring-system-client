@@ -1192,8 +1192,8 @@ const CoursesGroup = () => {
                                                                         <motion.div
                                                                             className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
                                                                                 ? isOptimistic
-                                                                                    ? 'bg-gray-300 rounded-br-none'
-                                                                                    : 'bg-gray-200 rounded-br-none'
+                                                                                    ? 'bg-gray-200 rounded-br-none'
+                                                                                    : 'bg-gray-100 border rounded-br-none'
                                                                                 : isOptimistic
                                                                                     ? 'bg-gray-100 rounded-bl-none border border-gray-200'
                                                                                     : 'bg-white rounded-bl-none border border-gray-200'
@@ -1250,7 +1250,7 @@ const CoursesGroup = () => {
                                                                                                 {/* Blue double tick for seen by all */}
                                                                                                 {messageStatus === 'seen' && (
                                                                                                     <div className="flex items-center">
-                                                                                                        <PiChecksBold className="text-blue-600 -ml-1" />
+                                                                                                        <PiChecksBold className="text-green-600 -ml-1" />
                                                                                                     </div>
                                                                                                 )}
                                                                                             </>

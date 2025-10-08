@@ -451,7 +451,7 @@ const OpenDiscussion = () => {
                                     {/* Sidebar List Skeleton */}
                                     {usersLoading || isInitialLoad ? (
                                         <div className="space-y-3">
-                                            {[...Array(6)].map((_, i) => (
+                                            {[...Array(8)].map((_, i) => (
                                                 <div key={i} className="flex items-center space-x-3 p-2">
                                                     <div className="w-10 h-10 md:w-12 md:h-12 bg-gray-300 rounded-full animate-pulse"></div>
                                                     <div className="flex-1 space-y-2">
@@ -641,7 +641,7 @@ const OpenDiscussion = () => {
                                                     >
                                                         <motion.div
                                                             className={`max-w-xs md:max-w-md lg:max-w-2xl p-2 border rounded-xl relative shadow-sm ${isCurrentUser
-                                                                ? 'bg-gray-200 rounded-tr-none'
+                                                                ? 'bg-gray-200 border rounded-br-none'
                                                                 : 'bg-white rounded-tl-none'
                                                                 } ${isOptimistic ? 'border-dashed border-gray-400' : ''} transition-all duration-200`}
                                                             style={{
@@ -683,7 +683,7 @@ const OpenDiscussion = () => {
                                                                     {isOptimistic && ' (Sending...)'}
                                                                 </p>
                                                                 {isCurrentUser && !isOptimistic && (
-                                                                    <span className={`ml-1 ${message.is_read ? 'text-blue-600' : 'text-gray-500'}`}>
+                                                                    <span className={`ml-1 ${message.is_read ? 'text-green-600' : 'text-gray-500'}`}>
                                                                         {message.is_read ? (
                                                                             <PiChecksBold />
                                                                         ) : (

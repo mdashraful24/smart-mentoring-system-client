@@ -464,7 +464,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     {/* Message bubble with animations */}
                                     <motion.div
                                         className={`relative rounded-xl p-2 transition-all duration-200 ${message.sender_email === user.email
-                                            ? 'bg-gray-300 bg-opacity-50 rounded-tr-none'
+                                            ? 'bg-gray-200 bg-opacity-50 border rounded-br-none'
                                             : 'bg-white rounded-tl-none border'
                                             }`}
                                         style={{
@@ -502,7 +502,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                             {isCurrentUser && (
                                                 <span className="text-sm">
                                                     {message.is_read ? (
-                                                        <PiChecksBold className="text-[16px] text-blue-600" />
+                                                        <PiChecksBold className="text-[16px] text-green-600" />
                                                     ) : (
                                                         <PiCheckBold className="text-gray-500" />
                                                     )}
