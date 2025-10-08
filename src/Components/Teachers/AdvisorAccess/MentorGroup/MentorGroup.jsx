@@ -48,6 +48,68 @@ const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
     }
 };
 
+// Function to group consecutive messages from the same user
+const groupConsecutiveMessages = (messages) => {
+    if (!messages || messages.length === 0) return [];
+
+    const grouped = [];
+    let currentGroup = [];
+
+    messages.forEach((message, index) => {
+        if (message.type === 'date') {
+            // If we have a current group, push it before handling the date separator
+            if (currentGroup.length > 0) {
+                grouped.push({
+                    type: 'message-group',
+                    messages: currentGroup,
+                    sender_id: currentGroup[0].sender_id,
+                    sender_name: currentGroup[0].sender_name,
+                    sender_image: currentGroup[0].sender_image
+                });
+                currentGroup = [];
+            }
+            grouped.push(message);
+        } else {
+            const isSameSender = currentGroup.length > 0 &&
+                currentGroup[currentGroup.length - 1].sender_id === message.sender_id;
+
+            // Check if there's a time gap (more than 5 minutes)
+            const previousMessage = currentGroup[currentGroup.length - 1];
+            const timeGap = previousMessage ?
+                (new Date(message.created_at) - new Date(previousMessage.created_at)) / (1000 * 60) :
+                Infinity;
+
+            const shouldStartNewGroup = !isSameSender || timeGap > 5; // 5 minutes gap
+
+            if (shouldStartNewGroup && currentGroup.length > 0) {
+                grouped.push({
+                    type: 'message-group',
+                    messages: currentGroup,
+                    sender_id: currentGroup[0].sender_id,
+                    sender_name: currentGroup[0].sender_name,
+                    sender_image: currentGroup[0].sender_image
+                });
+                currentGroup = [];
+            }
+
+            currentGroup.push(message);
+        }
+    });
+
+    // Push the last group
+    if (currentGroup.length > 0) {
+        grouped.push({
+            type: 'message-group',
+            messages: currentGroup,
+            sender_id: currentGroup[0].sender_id,
+            sender_name: currentGroup[0].sender_name,
+            sender_image: currentGroup[0].sender_image
+        });
+    }
+
+    return grouped;
+};
+
 const MentorGroup = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
@@ -376,27 +438,29 @@ const MentorGroup = () => {
 
     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-    // Fixed unread count function
+    // Group consecutive messages from the same user
+    const groupedMessages = groupConsecutiveMessages(grouped);
+
+    // Correct unread count function
     const getUnreadCount = useCallback((groupId) => {
         if (!user || !allMessages || allMessages.length === 0) return 0;
 
-        return allMessages.filter(message => {
-            // Ensure we're checking messages from the correct group
+        const unreadMessages = allMessages.filter(message => {
+            // Only count messages from this group
             if (message.group_id !== groupId) return false;
 
             // Don't count user's own messages
             if (message.sender_id === user.user_id) return false;
 
-            // Parse read_by field to handle different formats
+            // Check if message is read by current user
             const readBy = safeParseReadBy(message.read_by);
-
-            // If user hasn't read this message, it's unread
-            // Ensure both IDs are strings for comparison
             const userIdStr = user.user_id.toString();
             const readByStrings = readBy.map(id => id.toString());
 
             return !readByStrings.includes(userIdStr);
-        }).length;
+        });
+
+        return unreadMessages.length;
     }, [user, allMessages]);
 
     // Improved message status function
@@ -453,7 +517,10 @@ const MentorGroup = () => {
                 })
             );
 
+            // Force refresh of messages and groups
             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+            queryClient.invalidateQueries(['mentor-groups', user?.user_id, user?.role, user?.mentor_id]);
+
         } catch (error) {
             console.error('Error marking messages as read:', error);
             // Don't show toast for network errors during background operations
@@ -482,7 +549,7 @@ const MentorGroup = () => {
                 const messageIds = unreadMessages.map(msg => msg.id);
                 await markMessagesAsRead(messageIds);
             }
-        }, 1000)
+        }, 500) // Reduced debounce time for faster updates
     ).current;
 
     // Derive groups with last messages from actual messages data
@@ -501,7 +568,9 @@ const MentorGroup = () => {
         return {
             ...group,
             derived_last_message: lastMessageFromData,
-            display_last_message: lastMessageFromData || group.last_message
+            display_last_message: lastMessageFromData || group.last_message,
+            // Calculate unread count for each group
+            unread_count: getUnreadCount(group.id)
         };
     });
 
@@ -570,7 +639,7 @@ const MentorGroup = () => {
         if (selectedGroup && allMessages && allMessages.length > 0 && user) {
             markAllMessagesAsRead(user.user_id, selectedGroup, allMessages);
         }
-    }, [selectedGroup, allMessages, user]);
+    }, [selectedGroup, allMessages, user, markAllMessagesAsRead]);
 
     // Auto-scroll for messages
     useEffect(() => {
@@ -663,6 +732,7 @@ const MentorGroup = () => {
             setTimeout(() => setSendNotice(null), 1200);
 
             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+            queryClient.invalidateQueries(['mentor-groups', user?.user_id, user?.role, user?.mentor_id]);
         } catch (error) {
             console.error('Error sending message:', error);
             toast.error('Failed to send message');
@@ -701,6 +771,11 @@ const MentorGroup = () => {
         // Close sidebar on tablet after selecting a group
         if (screenSize.isTablet) {
             setIsTabletSidebarOpen(false);
+        }
+
+        // Immediately mark all messages as read when selecting a group
+        if (user && allMessages && allMessages.length > 0) {
+            markAllMessagesAsRead(user.user_id, group, allMessages);
         }
     };
 
@@ -1024,7 +1099,7 @@ const MentorGroup = () => {
                                     ) : (
                                         <div className="p-2">
                                             {filteredGroups.map((group) => {
-                                                const unreadCount = getUnreadCount(group.id);
+                                                const unreadCount = group.unread_count; // Use the calculated unread count
 
                                                 // Use the display_last_message which combines API and derived data
                                                 const lastMessage = group.display_last_message;
@@ -1116,7 +1191,7 @@ const MentorGroup = () => {
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="absolute -top-2 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
+                                                                    className="absolute -top-1.5 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
                                                                 >
                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
                                                                 </motion.span>
@@ -1194,10 +1269,10 @@ const MentorGroup = () => {
                                                         <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
                                                     ))}
                                                 </div>
-                                            ) : grouped && grouped.length > 0 ? (
+                                            ) : groupedMessages && groupedMessages.length > 0 ? (
                                                 <AnimatePresence>
                                                     <div>
-                                                        {grouped.map((item) => {
+                                                        {groupedMessages.map((item, groupIndex) => {
                                                             if (item.type === 'date') {
                                                                 return (
                                                                     <div
@@ -1223,116 +1298,138 @@ const MentorGroup = () => {
                                                                         </motion.div>
                                                                     </div>
                                                                 );
-                                                            } else {
-                                                                const message = item;
-                                                                const isCurrentUser = message.sender_email === user.email;
-                                                                const isOptimistic = message.isOptimistic;
-                                                                const isHovered = hoveredDate === message.dateGroupId;
-                                                                const messageStatus = getMessageStatus(message, user.user_id);
+                                                            } else if (item.type === 'message-group') {
+                                                                const isCurrentUser = item.sender_id === user.user_id;
+                                                                const showAvatar = !isCurrentUser; // Only show avatar for other users
 
                                                                 return (
                                                                     <motion.div
-                                                                        key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
+                                                                        key={`group-${groupIndex}`}
                                                                         initial={{ y: 20, opacity: 0 }}
-                                                                        animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
+                                                                        animate={{ y: 0, opacity: 1 }}
                                                                         transition={{ delay: 0.05 }}
                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
-                                                                            } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
-                                                                        onViewportEnter={() => {
-                                                                            // Mark as read when message comes into view
-                                                                            const readByArray = safeParseReadBy(message.read_by);
-                                                                            const userIdStr = user.user_id.toString();
-                                                                            const readByStrings = readByArray.map(id => id.toString());
-                                                                            const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
-                                                                            if (isUnread && !isOptimistic) {
-                                                                                markMessagesAsRead([message.id]);
-                                                                            }
-                                                                        }}
+                                                                            } mx-auto mb-2 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
                                                                     >
-                                                                        {!isCurrentUser && (
-                                                                            <img
-                                                                                src={message.sender_image || getImageSrc(message)}
-                                                                                alt={message.sender_name}
-                                                                                className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
-                                                                                onError={(e) => {
-                                                                                    e.target.src = getImageSrc(message);
-                                                                                }}
-                                                                            />
+                                                                        {/* Avatar - only show for first message group from other users */}
+                                                                        {showAvatar && (
+                                                                            <div className="flex flex-col items-center gap-1 flex-shrink-0">
+                                                                                <img
+                                                                                    src={item.sender_image || getImageSrc({ user_id: item.sender_id })}
+                                                                                    alt={item.sender_name}
+                                                                                    className="w-8 h-8 rounded-full object-cover border-2 border-gray-300"
+                                                                                    onError={(e) => {
+                                                                                        e.target.src = getImageSrc({ user_id: item.sender_id });
+                                                                                    }}
+                                                                                />
+                                                                            </div>
                                                                         )}
 
-                                                                        <motion.div
-                                                                            className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
-                                                                                ? isOptimistic
-                                                                                    ? 'bg-gray-200 rounded-br-none'
-                                                                                    : 'bg-gray-100 border rounded-br-none'
-                                                                                : isOptimistic
-                                                                                    ? 'bg-gray-100 rounded-bl-none border border-gray-200'
-                                                                                    : 'bg-white rounded-bl-none border border-gray-200'
-                                                                                } ${message.failed ? 'border border-red-300' : ''}`}
-                                                                            style={{
-                                                                                boxShadow: isHovered
-                                                                                    ? '0 2px 6px rgba(0,0,0,0.50)'
-                                                                                    : '0 1px 1px rgba(0,0,0,0.25)'
-                                                                            }}
-                                                                        >
-                                                                            {!isCurrentUser && (
-                                                                                <span className="font-medium text-xs text-teal-700 block">
-                                                                                    {message.sender_name}
-                                                                                </span>
-                                                                            )}
+                                                                        {/* Spacer for current user's messages to align properly */}
+                                                                        {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
-                                                                            <p className="text-sm whitespace-pre-wrap break-words">
-                                                                                <span className='font-medium'>{message.message_content}</span>
-                                                                                {message.failed && (
-                                                                                    <span className="text-red-500 text-xs ml-1"> (failed)</span>
-                                                                                )}
-                                                                            </p>
+                                                                        {/* Messages in this group */}
+                                                                        <div className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'} flex-1`}>
+                                                                            {item.messages.map((message, messageIndex) => {
+                                                                                const isOptimistic = message.isOptimistic;
+                                                                                const isHovered = hoveredDate === message.dateGroupId;
+                                                                                const messageStatus = getMessageStatus(message, user.user_id);
+                                                                                const isFirstInGroup = messageIndex === 0;
 
-                                                                            <div className="flex justify-end items-center mt-1 gap-2">
-                                                                                <p className="text-[11px] font-medium">
-                                                                                    {format(new Date(message.created_at), 'h:mm a')}
-                                                                                </p>
+                                                                                return (
+                                                                                    <motion.div
+                                                                                        key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
+                                                                                        className={`max-w-xs md:max-w-sm lg:max-w-xl mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
+                                                                                        onViewportEnter={() => {
+                                                                                            // Mark as read when message comes into view
+                                                                                            const readByArray = safeParseReadBy(message.read_by);
+                                                                                            const userIdStr = user.user_id.toString();
+                                                                                            const readByStrings = readByArray.map(id => id.toString());
+                                                                                            const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
+                                                                                            if (isUnread && !isOptimistic) {
+                                                                                                markMessagesAsRead([message.id]);
+                                                                                            }
+                                                                                        }}
+                                                                                    >
+                                                                                        <motion.div
+                                                                                            className={`p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
+                                                                                                ? isOptimistic
+                                                                                                    ? 'bg-gray-200 rounded-br-none'
+                                                                                                    : 'bg-gray-100 border rounded-br-none'
+                                                                                                : isOptimistic
+                                                                                                    ? 'bg-gray-100 rounded-tl-none border border-gray-200'
+                                                                                                    : 'bg-white rounded-tl-none border border-gray-200'
+                                                                                                } ${message.failed ? 'border border-red-300' : ''}`}
+                                                                                            style={{
+                                                                                                boxShadow: isHovered
+                                                                                                    ? '0 2px 6px rgba(0,0,0,0.50)'
+                                                                                                    : '0 1px 1px rgba(0,0,0,0.25)'
+                                                                                            }}
+                                                                                        >
+                                                                                            {/* Sender name - only show for first message in group from other users */}
+                                                                                            {!isCurrentUser && isFirstInGroup && (
+                                                                                                <span className="font-medium text-xs text-teal-700 block mb-1">
+                                                                                                    {message.sender_name}
+                                                                                                </span>
+                                                                                            )}
 
-                                                                                {/* Message status for current user's messages */}
-                                                                                {isCurrentUser && (
-                                                                                    <div className="flex items-center gap-1">
-                                                                                        {message.sending && (
-                                                                                            <span className="text-[10px]">(sending...)</span>
-                                                                                        )}
-
-                                                                                        {message.failed && (
-                                                                                            <span className="text-[10px] text-red-500">(failed)</span>
-                                                                                        )}
-
-                                                                                        {!message.sending && !message.failed && (
-                                                                                            <>
-                                                                                                {/* Single gray tick for sent but not seen by anyone else */}
-                                                                                                {messageStatus === 'sent' && (
-                                                                                                    <PiCheckBold className="text-gray-600 text-sm -ml-1" />
+                                                                                            <p className="text-sm whitespace-pre-wrap break-words">
+                                                                                                <span className='font-medium'>{message.message_content}</span>
+                                                                                                {message.failed && (
+                                                                                                    <span className="text-red-500 text-xs ml-1"> (failed)</span>
                                                                                                 )}
+                                                                                            </p>
 
-                                                                                                {/* Only count for delivered (seen by some but not all) - no tick */}
-                                                                                                {messageStatus === 'delivered' && (
-                                                                                                    <span className="text-[10px] font-medium">
-                                                                                                        Seen by {safeParseReadBy(message.read_by).length - 1}
-                                                                                                    </span>
-                                                                                                )}
+                                                                                            <div className="flex justify-end items-center mt-1 gap-2">
+                                                                                                <p className="text-[11px] font-medium">
+                                                                                                    {format(new Date(message.created_at), 'h:mm a')}
+                                                                                                </p>
 
-                                                                                                {/* Blue double tick for seen by all */}
-                                                                                                {messageStatus === 'seen' && (
-                                                                                                    <div className="flex items-center">
-                                                                                                        <PiChecksBold className="text-green-600 -ml-1" />
+                                                                                                {/* Message status for current user's messages */}
+                                                                                                {isCurrentUser && (
+                                                                                                    <div className="flex items-center gap-1">
+                                                                                                        {message.sending && (
+                                                                                                            <span className="text-[10px]">(sending...)</span>
+                                                                                                        )}
+
+                                                                                                        {message.failed && (
+                                                                                                            <span className="text-[10px] text-red-500">(failed)</span>
+                                                                                                        )}
+
+                                                                                                        {!message.sending && !message.failed && (
+                                                                                                            <>
+                                                                                                                {/* Single gray tick for sent but not seen by anyone else */}
+                                                                                                                {messageStatus === 'sent' && (
+                                                                                                                    <PiCheckBold className="text-gray-600 text-sm -ml-1" />
+                                                                                                                )}
+
+                                                                                                                {/* Only count for delivered (seen by some but not all) - no tick */}
+                                                                                                                {messageStatus === 'delivered' && (
+                                                                                                                    <span className="text-[10px] font-medium">
+                                                                                                                        Seen by {safeParseReadBy(message.read_by).length - 1}
+                                                                                                                    </span>
+                                                                                                                )}
+
+                                                                                                                {/* Blue double tick for seen by all */}
+                                                                                                                {messageStatus === 'seen' && (
+                                                                                                                    <div className="flex items-center">
+                                                                                                                        <PiChecksBold className="text-green-600 -ml-1" />
+                                                                                                                    </div>
+                                                                                                                )}
+                                                                                                            </>
+                                                                                                        )}
                                                                                                     </div>
                                                                                                 )}
-                                                                                            </>
-                                                                                        )}
-                                                                                    </div>
-                                                                                )}
-                                                                            </div>
-                                                                        </motion.div>
+                                                                                            </div>
+                                                                                        </motion.div>
+                                                                                    </motion.div>
+                                                                                );
+                                                                            })}
+                                                                        </div>
                                                                     </motion.div>
                                                                 );
                                                             }
+                                                            return null;
                                                         })}
                                                     </div>
                                                 </AnimatePresence>
@@ -1487,27 +1584,64 @@ export default MentorGroup;
 
 
 
-// // 🔴 Single tick version
-// import { useState, useRef, useEffect } from 'react';
+
+
+
+// // 🔴 Reserve code (without grouping same time send messages)
+// import { useState, useRef, useEffect, useCallback } from 'react';
 // import { useQuery, useQueryClient } from '@tanstack/react-query';
 // import useAuth from '../../../../Hooks/useAuth';
 // import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 // import MessageSkeleton from '../../../ComComponents/OpenDiscussion/MessageSkeleton';
 // import { Helmet } from 'react-helmet-async';
-// import { FaUserFriends, FaSearch } from "react-icons/fa";
 // import { motion, AnimatePresence } from "framer-motion";
+// import { FaUserFriends, FaSearch } from "react-icons/fa";
+// import { PiCheckBold, PiChecksBold } from 'react-icons/pi';
 // import { IoIosSend } from 'react-icons/io';
-// import { MdKeyboardArrowLeft, MdGroups } from 'react-icons/md';
-// import { format } from "date-fns";
+// import { MdGroups } from 'react-icons/md';
+// import { format, isToday } from "date-fns";
 // import { toast } from 'react-hot-toast';
-// import { ArrowBigLeft, PanelLeftClose, X } from 'lucide-react';
+// import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 // import useDataFetch from '../../../../Hooks/useDataFetch';
 // import Notification from '../../../../Shared/Notification/Notification';
+// import avatar from "../../../../assets/Users/default-avatar.jpg";
+// import { Link } from 'react-router-dom';
+
+// // Debounce utility function
+// const debounce = (func, wait) => {
+//     let timeout;
+//     return function executedFunction(...args) {
+//         const later = () => {
+//             clearTimeout(timeout);
+//             func(...args);
+//         };
+//         clearTimeout(timeout);
+//         timeout = setTimeout(later, wait);
+//     };
+// };
+
+// // Enhanced error handling with retry logic
+// const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
+//     for (let attempt = 0; attempt <= maxRetries; attempt++) {
+//         try {
+//             return await apiCall();
+//         } catch (error) {
+//             if (error.code === 'ERR_NETWORK' && attempt < maxRetries) {
+//                 console.log(`Retrying API call, attempt ${attempt + 1}`);
+//                 await new Promise(resolve =>
+//                     setTimeout(resolve, Math.pow(2, attempt) * 1000)
+//                 );
+//                 continue;
+//             }
+//             throw error;
+//         }
+//     }
+// };
 
 // const MentorGroup = () => {
 //     const { user } = useAuth();
 //     const axiosSecure = useAxiosSecure();
-//     const { unreadGroupMessagesCount } = useDataFetch();
+//     const { profileImage, profileInitials, unreadGroupMessagesCount } = useDataFetch();
 //     const queryClient = useQueryClient();
 //     const messagesEndRef = useRef(null);
 //     const messagesContainerRef = useRef(null);
@@ -1541,28 +1675,6 @@ export default MentorGroup;
 //     const [showSkeleton, setShowSkeleton] = useState(true);
 //     const [hasDataLoaded, setHasDataLoaded] = useState(false);
 
-//     // Handle responsive layout
-//     useEffect(() => {
-//         const handleResize = () => {
-//             const width = window.innerWidth;
-//             const newScreenSize = {
-//                 isMobile: width < 768,
-//                 isTablet: width >= 768 && width < 1024,
-//                 isDesktop: width >= 1024
-//             };
-//             setScreenSize(newScreenSize);
-
-//             // Auto-close sidebar when switching to desktop
-//             if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
-//                 setIsSidebarOpen(false);
-//                 setIsTabletSidebarOpen(false);
-//             }
-//         };
-
-//         window.addEventListener('resize', handleResize);
-//         return () => window.removeEventListener('resize', handleResize);
-//     }, [isSidebarOpen, isTabletSidebarOpen]);
-
 //     // Helper function to parse read_by field
 //     const parseReadBy = (readBy) => {
 //         if (Array.isArray(readBy)) return readBy;
@@ -1572,6 +1684,16 @@ export default MentorGroup;
 //             return clean.split(',').filter(Boolean);
 //         }
 //         return [];
+//     };
+
+//     // Safe message parser with error handling
+//     const safeParseReadBy = (readBy) => {
+//         try {
+//             return parseReadBy(readBy);
+//         } catch (error) {
+//             console.error('Error parsing read_by:', error, readBy);
+//             return [];
+//         }
 //     };
 
 //     // Helper function to get user avatar
@@ -1644,149 +1766,196 @@ export default MentorGroup;
 //         return { grouped, dateMessageMap };
 //     };
 
-//     // Get unread count for a group - FIXED VERSION
-//     const getUnreadCount = (groupId) => {
-//         if (!user || !allMessages || allMessages.length === 0) return 0;
-
-//         return allMessages.filter(message => {
-//             // Ensure we're checking messages from the correct group
-//             if (message.group_id !== groupId) return false;
-
-//             // Don't count user's own messages
-//             if (message.sender_id === user.user_id) return false;
-
-//             // Parse read_by field to handle different formats
-//             const readBy = parseReadBy(message.read_by);
-
-//             // If user hasn't read this message, it's unread
-//             return !readBy.includes(user.user_id.toString());
-//         }).length;
-//     };
-
 //     // Get mentor groups for the current user
 //     const { data: mentorGroups = [], isLoading: groupsLoading } = useQuery({
-//         queryKey: ['mentor-groups', user?.user_id, user?.role],
+//         queryKey: ['mentor-groups', user?.user_id, user?.role, user?.mentor_id],
 //         queryFn: async () => {
 //             if (!user) return [];
 
 //             try {
-//                 let groups = [];
+//                 return await queryFnWithRetry(async () => {
+//                     let targetMentorId = null;
 
-//                 if (user.role === 'teacher') {
-//                     // Teacher sees their own mentoring group
-//                     const res = await axiosSecure.get(`/mentor-group/${user.user_id}`);
-//                     if (res.data) {
-//                         groups = [{
-//                             ...res.data,
-//                             group_name: 'My Mentoring Group',
-//                             members: [],
-//                             last_message: null
-//                         }];
-//                     }
-//                 } else if (user.role === 'student' && user.mentor_id) {
-//                     // Student sees their mentor's group
-//                     const res = await axiosSecure.get(`/mentor-group/${user.mentor_id}`);
-//                     if (res.data) {
-//                         groups = [{
-//                             ...res.data,
-//                             group_name: `${user.mentor_first_name || 'Mentor'} Group`,
-//                             members: [],
-//                             last_message: null
-//                         }];
-//                     }
-//                 }
-
-//                 // Fetch additional group data like last message and member count
-//                 for (let group of groups) {
-//                     try {
-//                         // Get last message
-//                         const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?_limit=1&_sort=created_at&_order=desc`);
-//                         if (messagesRes.data && messagesRes.data.length > 0) {
-//                             group.last_message = messagesRes.data[0];
+//                     // Determine which mentor group to access
+//                     if (user.role === 'teacher') {
+//                         // Teacher accesses their own group using their user_id
+//                         targetMentorId = user.user_id;
+//                     } else if (user.role === 'student') {
+//                         // Student accesses their mentor's group using their mentor_id
+//                         if (!user.mentor_id) {
+//                             return [];
 //                         }
-
-//                         // Get members count
-//                         const membersRes = await axiosSecure.get(`/mentor-student/${user.role === 'teacher' ? user.user_id : user.mentor_id}`);
-//                         group.members = membersRes.data || [];
-//                     } catch (error) {
-//                         console.error("Error fetching group details:", error);
+//                         targetMentorId = user.mentor_id;
+//                     } else {
+//                         return [];
 //                     }
-//                 }
 
-//                 return groups;
+//                     // Fetch the mentor group
+//                     const groupRes = await axiosSecure.get(`/mentor-group/${targetMentorId}`);
+
+//                     if (!groupRes.data) {
+//                         return [];
+//                     }
+
+//                     const group = groupRes.data;
+
+//                     // Set group name based on user role
+//                     if (user.role === 'teacher') {
+//                         group.group_name = 'Mentoring Group';
+//                     } else {
+//                         group.group_name = 'Mentoring Group';
+//                     }
+
+//                     // Fetch group members
+//                     try {
+//                         const membersRes = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+//                         group.members = membersRes.data || [];
+
+//                         // Add mentor to members list for students (without making additional API call)
+//                         if (user.role === 'student' && user.mentor_id) {
+//                             // Create mentor object from available user data instead of fetching
+//                             const mentorUser = {
+//                                 user_id: user.mentor_id,
+//                                 first_name: user.mentor_first_name || 'Mentor',
+//                                 last_name: user.mentor_last_name || '',
+//                                 email: user.mentor_email || '',
+//                                 role: 'teacher'
+//                             };
+//                             group.members.push(mentorUser);
+//                         } else if (user.role === 'teacher') {
+//                             // Add teacher to their own group members
+//                             group.members.push(user);
+//                         }
+//                     } catch (error) {
+//                         console.error('Error fetching group members:', error);
+//                         group.members = [];
+//                     }
+
+//                     // Fetch last message with proper sorting and error handling
+//                     try {
+//                         const messagesRes = await axiosSecure.get(`/mentor-group-messages/${group.id}?limit=10&sort=created_at&order=desc`);
+
+//                         if (messagesRes.data && messagesRes.data.length > 0) {
+//                             // Ensure we get the most recent message by sorting
+//                             const messages = messagesRes.data;
+//                             const sortedMessages = messages.sort((a, b) =>
+//                                 new Date(b.created_at) - new Date(a.created_at)
+//                             );
+
+//                             // Take the first message after proper sorting
+//                             group.last_message = sortedMessages[0];
+
+//                         } else {
+//                             group.last_message = null;
+//                         }
+//                     } catch (error) {
+//                         console.error('Error fetching last message for group', group.id, ':', error);
+//                         group.last_message = null;
+//                     }
+
+//                     return [group];
+//                 });
 //             } catch (error) {
-//                 console.error("Error fetching mentor groups:", error);
+//                 console.error('Error fetching mentor groups:', error);
+//                 toast.error('Error fetching mentor groups');
 //                 return [];
 //             }
 //         },
-//         enabled: !!user
+//         enabled: !!user && (user.role === 'teacher' || (user.role === 'student' && !!user.mentor_id)),
+//         retry: 1,
+//         staleTime: 30000, // 30 seconds
 //     });
 
 //     // Get group members for selected group
 //     const { data: groupMembers = [], isLoading: membersLoading } = useQuery({
-//         queryKey: ['group-members', selectedGroup?.id],
+//         queryKey: ['group-members', selectedGroup?.id, user?.user_id, user?.role, user?.mentor_id],
 //         queryFn: async () => {
-//             if (!selectedGroup) return [];
+//             if (!selectedGroup || !user) return [];
 
 //             try {
-//                 const mentorId = user.role === 'teacher' ? user.user_id : user.mentor_id;
-//                 const res = await axiosSecure.get(`/mentor-student/${mentorId}`);
-//                 const members = res.data || [];
+//                 return await queryFnWithRetry(async () => {
+//                     let targetMentorId = null;
 
-//                 // Add mentor to members list
-//                 if (user.role === 'student' && user.mentor_id) {
-//                     try {
-//                         const mentorRes = await axiosSecure.get(`/users/${user.mentor_id}`);
-//                         if (mentorRes.data) {
-//                             members.push(mentorRes.data);
-//                         }
-//                     } catch (error) {
-//                         console.error("Error fetching mentor:", error);
+//                     if (user.role === 'teacher') {
+//                         targetMentorId = user.user_id;
+//                     } else if (user.role === 'student') {
+//                         targetMentorId = user.mentor_id;
 //                     }
-//                 } else if (user.role === 'teacher') {
-//                     members.push(user);
-//                 }
 
-//                 return members;
+//                     if (!targetMentorId) return [];
+
+//                     const res = await axiosSecure.get(`/mentor-student/${targetMentorId}`);
+//                     const members = res.data || [];
+
+//                     // Add mentor to members list without making additional API call
+//                     if (user.role === 'student' && user.mentor_id) {
+//                         // Create mentor object from available user data
+//                         const mentorUser = {
+//                             user_id: user.mentor_id,
+//                             first_name: user.mentor_first_name || 'Mentor',
+//                             last_name: user.mentor_last_name || '',
+//                             email: user.mentor_email || '',
+//                             role: 'teacher'
+//                         };
+//                         members.push(mentorUser);
+//                     } else if (user.role === 'teacher') {
+//                         // Add teacher to their own group members
+//                         members.push(user);
+//                     }
+
+//                     return members;
+//                 });
 //             } catch (error) {
-//                 console.error("Error fetching group members:", error);
+//                 console.error('Error fetching group members:', error);
+//                 toast.error('Error fetching group members');
 //                 return [];
 //             }
 //         },
-//         enabled: !!selectedGroup
+//         enabled: !!selectedGroup && !!user,
+//         staleTime: 30000, // 30 seconds
 //     });
 
-//     // Fetch group messages for selected group - UPDATED with read_by parsing
+//     // Fetch group messages for selected group
 //     const { data: messages = [], isLoading: messagesLoading } = useQuery({
 //         queryKey: ['mentor-group-messages', selectedGroup?.id],
 //         queryFn: async () => {
 //             if (!selectedGroup) return [];
 
 //             try {
-//                 const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
+//                 return await queryFnWithRetry(async () => {
+//                     const res = await axiosSecure.get(`/mentor-group-messages/${selectedGroup.id}`);
 
-//                 // Transform read_by to ensure it's always an array
-//                 const transformedMessages = res.data.map(message => ({
-//                     ...message,
-//                     read_by: parseReadBy(message.read_by)
-//                 }));
+//                     // Transform read_by to ensure it's always an array
+//                     const transformedMessages = res.data.map(message => ({
+//                         ...message,
+//                         read_by: safeParseReadBy(message.read_by)
+//                     }));
 
-//                 // Merge server messages with existing optimistic messages
-//                 setOptimisticMessages(prev =>
-//                     prev.map(optMsg => {
-//                         const realMsg = transformedMessages.find(msg => msg.id === optMsg.id);
-//                         return realMsg ? { ...realMsg, isOptimistic: false, sending: false } : optMsg;
-//                     })
-//                 );
+//                     // Clean up optimistic messages that are now real
+//                     setOptimisticMessages(prev =>
+//                         prev.filter(optMsg =>
+//                             !transformedMessages.some(realMsg => realMsg.id === optMsg.id)
+//                         )
+//                     );
 
-//                 return transformedMessages;
+//                     return transformedMessages;
+//                 });
 //             } catch (error) {
-//                 console.error("Error fetching group messages:", error);
+//                 console.error('Error fetching group messages:', error);
+//                 // Don't show toast for network errors during background refetches
+//                 if (!error.config?._retry) {
+//                     toast.error('Error fetching group messages');
+//                 }
 //                 return [];
 //             }
 //         },
-//         refetchInterval: selectedGroup ? 3000 : false,
-//         enabled: !!selectedGroup
+//         // Reduced refetch interval from 3s to 10s and added optimization
+//         refetchInterval: selectedGroup ? 10000 : false,
+//         refetchOnWindowFocus: true,
+//         retry: 2,
+//         retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
+//         enabled: !!selectedGroup,
+//         staleTime: 5000, // Consider data fresh for 5 seconds
 //     });
 
 //     // Combine real and optimistic messages - ensure it's always an array
@@ -1797,23 +1966,73 @@ export default MentorGroup;
 
 //     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-//     // Function to mark messages as read - UPDATED with better array handling
+//     // Fixed unread count function
+//     const getUnreadCount = useCallback((groupId) => {
+//         if (!user || !allMessages || allMessages.length === 0) return 0;
+
+//         return allMessages.filter(message => {
+//             // Ensure we're checking messages from the correct group
+//             if (message.group_id !== groupId) return false;
+
+//             // Don't count user's own messages
+//             if (message.sender_id === user.user_id) return false;
+
+//             // Parse read_by field to handle different formats
+//             const readBy = safeParseReadBy(message.read_by);
+
+//             // If user hasn't read this message, it's unread
+//             // Ensure both IDs are strings for comparison
+//             const userIdStr = user.user_id.toString();
+//             const readByStrings = readBy.map(id => id.toString());
+
+//             return !readByStrings.includes(userIdStr);
+//         }).length;
+//     }, [user, allMessages]);
+
+//     // Improved message status function
+//     const getMessageStatus = (message, currentUserId) => {
+//         if (message.sending) return 'sending';
+//         if (message.failed) return 'failed';
+
+//         const readByArray = safeParseReadBy(message.read_by);
+//         const totalMembers = groupMembers.length;
+
+//         // Convert all IDs to strings for consistent comparison
+//         const readByStrings = readByArray.map(id => id.toString());
+//         const currentUserIdStr = currentUserId.toString();
+
+//         const readCount = readByStrings.length;
+
+//         // If all members (including sender) have read the message
+//         if (readCount >= totalMembers) return 'seen';
+//         // If at least one other member has read the message (excluding sender)
+//         if (readCount > 1 || (readCount === 1 && !readByStrings.includes(currentUserIdStr))) return 'delivered';
+
+//         return 'sent';
+//     };
+
+//     // Mark messages as read function
 //     const markMessagesAsRead = async (messageIds = []) => {
 //         if (!user || !selectedGroup || messageIds.length === 0) return;
 
 //         try {
-//             await axiosSecure.patch('/mentor-group-messages/mark-read', {
-//                 message_ids: messageIds,
-//                 user_id: user.user_id,
-//                 group_id: selectedGroup.id
+//             await queryFnWithRetry(async () => {
+//                 await axiosSecure.patch('/mentor-group-messages/mark-read', {
+//                     message_ids: messageIds,
+//                     user_id: user.user_id,
+//                     group_id: selectedGroup.id
+//                 });
 //             });
 
 //             // Update local state optimistically - ensure proper array handling
 //             setOptimisticMessages(prev =>
 //                 prev.map(msg => {
 //                     if (messageIds.includes(msg.id)) {
-//                         const currentReadBy = parseReadBy(msg.read_by);
-//                         if (!currentReadBy.includes(user.user_id)) {
+//                         const currentReadBy = safeParseReadBy(msg.read_by);
+//                         const userIdStr = user.user_id.toString();
+//                         const currentReadByStrings = currentReadBy.map(id => id.toString());
+
+//                         if (!currentReadByStrings.includes(userIdStr)) {
 //                             return {
 //                                 ...msg,
 //                                 read_by: [...currentReadBy, user.user_id]
@@ -1826,24 +2045,77 @@ export default MentorGroup;
 
 //             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
 //         } catch (error) {
-//             console.error("Error marking messages as read:", error);
+//             console.error('Error marking messages as read:', error);
+//             // Don't show toast for network errors during background operations
+//             if (!error.code === 'ERR_NETWORK') {
+//                 toast.error('Error marking messages as read');
+//             }
 //         }
 //     };
 
-//     // Function to mark all unread messages in the group as read
-//     const markAllMessagesAsRead = async () => {
-//         if (!user || !selectedGroup || !allMessages || allMessages.length === 0) return;
+//     // Debounced mark all messages as read function
+//     const markAllMessagesAsRead = useRef(
+//         debounce(async (userId, selectedGroup, allMessages) => {
+//             if (!userId || !selectedGroup || !allMessages || allMessages.length === 0) return;
 
-//         const unreadMessages = allMessages.filter(message =>
-//             message.sender_id !== user.user_id &&
-//             !parseReadBy(message.read_by).includes(user.user_id)
+//             const unreadMessages = allMessages.filter(message => {
+//                 if (message.sender_id === userId) return false;
+
+//                 const readBy = safeParseReadBy(message.read_by);
+//                 const userIdStr = userId.toString();
+//                 const readByStrings = readBy.map(id => id.toString());
+
+//                 return !readByStrings.includes(userIdStr);
+//             });
+
+//             if (unreadMessages.length > 0) {
+//                 const messageIds = unreadMessages.map(msg => msg.id);
+//                 await markMessagesAsRead(messageIds);
+//             }
+//         }, 1000)
+//     ).current;
+
+//     // Derive groups with last messages from actual messages data
+//     const groupsWithLastMessages = mentorGroups.map(group => {
+//         // Get messages for this specific group from allMessages
+//         const groupMessages = allMessages.filter(msg => msg.group_id === group.id);
+
+//         // Sort by date descending and get the most recent message
+//         const sortedMessages = groupMessages.sort((a, b) =>
+//             new Date(b.created_at) - new Date(a.created_at)
 //         );
 
-//         if (unreadMessages.length > 0) {
-//             const messageIds = unreadMessages.map(msg => msg.id);
-//             await markMessagesAsRead(messageIds);
-//         }
-//     };
+//         const lastMessageFromData = sortedMessages.length > 0 ? sortedMessages[0] : null;
+
+//         // Use the derived last message if available, otherwise fall back to the API last_message
+//         return {
+//             ...group,
+//             derived_last_message: lastMessageFromData,
+//             display_last_message: lastMessageFromData || group.last_message
+//         };
+//     });
+
+//     // Handle responsive layout
+//     useEffect(() => {
+//         const handleResize = () => {
+//             const width = window.innerWidth;
+//             const newScreenSize = {
+//                 isMobile: width < 768,
+//                 isTablet: width >= 768 && width < 1024,
+//                 isDesktop: width >= 1024
+//             };
+//             setScreenSize(newScreenSize);
+
+//             // Auto-close sidebar when switching to desktop
+//             if (width >= 1024 && (isSidebarOpen || isTabletSidebarOpen)) {
+//                 setIsSidebarOpen(false);
+//                 setIsTabletSidebarOpen(false);
+//             }
+//         };
+
+//         window.addEventListener('resize', handleResize);
+//         return () => window.removeEventListener('resize', handleResize);
+//     }, [isSidebarOpen, isTabletSidebarOpen]);
 
 //     // Effect to control skeleton display
 //     useEffect(() => {
@@ -1857,6 +2129,21 @@ export default MentorGroup;
 //         }
 //     }, [groupsLoading, hasDataLoaded]);
 
+//     // Resource cleanup and performance optimization
+//     useEffect(() => {
+//         return () => {
+//             // Cleanup queries when component unmounts
+//             queryClient.cancelQueries(['mentor-group-messages']);
+//             queryClient.cancelQueries(['mentor-groups']);
+//             queryClient.cancelQueries(['group-members']);
+
+//             // Clear states
+//             setOptimisticMessages([]);
+//             setIsSending(false);
+//             setSendNotice(null);
+//         };
+//     }, [queryClient]);
+
 //     // Reset skeleton when component mounts
 //     useEffect(() => {
 //         setShowSkeleton(true);
@@ -1868,27 +2155,10 @@ export default MentorGroup;
 //         };
 //     }, []);
 
-//     // Debug useEffect to check message structure
-//     useEffect(() => {
-//         if (allMessages.length > 0 && selectedGroup) {
-//             // console.log('Sample message:', allMessages[0]);
-//             // console.log('read_by structure:', allMessages[0].read_by);
-//             // console.log('Type of read_by:', typeof allMessages[0].read_by);
-
-//             // Test unread count for selected group
-//             const count = getUnreadCount(selectedGroup.id);
-//             // console.log('Unread count for current group:', count);
-//         }
-//     }, [allMessages, selectedGroup]);
-
 //     // Auto-mark messages as read when group is selected or messages change
 //     useEffect(() => {
 //         if (selectedGroup && allMessages && allMessages.length > 0 && user) {
-//             const timer = setTimeout(() => {
-//                 markAllMessagesAsRead();
-//             }, 1000);
-
-//             return () => clearTimeout(timer);
+//             markAllMessagesAsRead(user.user_id, selectedGroup, allMessages);
 //         }
 //     }, [selectedGroup, allMessages, user]);
 
@@ -1897,9 +2167,6 @@ export default MentorGroup;
 //         if (isAutoScrollEnabled && messagesContainerRef.current && allMessages && allMessages.length > 0) {
 //             const scrollContainer = messagesContainerRef.current;
 //             scrollContainer.scrollTop = scrollContainer.scrollHeight;
-
-//             // Mark all as read when auto-scrolling to bottom
-//             markAllMessagesAsRead();
 //         }
 //     }, [allMessages, isAutoScrollEnabled]);
 
@@ -1919,6 +2186,18 @@ export default MentorGroup;
 //             }
 //         }
 //     }, [mentorGroups]);
+
+//     // // Performance monitoring in development
+//     // useEffect(() => {
+//     //     if (process.env.NODE_ENV === 'development') {
+//     //         console.log('MentorGroup performance:', {
+//     //             messagesCount: allMessages.length,
+//     //             optimisticCount: optimisticMessages.length,
+//     //             groupsCount: mentorGroups.length,
+//     //             selectedGroup: selectedGroup?.id
+//     //         });
+//     //     }
+//     // }, [allMessages.length, optimisticMessages.length, mentorGroups.length, selectedGroup]);
 
 //     // Send message function
 //     const sendMessage = async (e) => {
@@ -1960,11 +2239,7 @@ export default MentorGroup;
 //                 read_by: [user.user_id]
 //             };
 
-//             // console.log('Sending message data:', messageData);
-
 //             const res = await axiosSecure.post('/mentor-group-messages', messageData);
-
-//             // console.log('Message sent successfully:', res.data);
 
 //             setOptimisticMessages(prev =>
 //                 prev.map(msg =>
@@ -1979,9 +2254,7 @@ export default MentorGroup;
 
 //             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
 //         } catch (error) {
-//             console.error("Error sending message:", error);
-//             console.error("Error details:", error.response?.data);
-
+//             console.error('Error sending message:', error);
 //             toast.error('Failed to send message');
 
 //             setOptimisticMessages(prev =>
@@ -2030,8 +2303,8 @@ export default MentorGroup;
 //         }, 300);
 //     };
 
-//     // Filter groups based on search
-//     const filteredGroups = mentorGroups.filter(group =>
+//     // Use the derived groups with last messages for filtering and display
+//     const filteredGroups = groupsWithLastMessages.filter(group =>
 //         group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
 //     );
 
@@ -2059,7 +2332,7 @@ export default MentorGroup;
 //     // Inside group
 //     const textMessArea = selectedGroup ? `Welcome to ${selectedGroup.group_name}` : "Welcome to Mentor Group";
 //     const subtextMessArea = selectedGroup
-//         ? user.role === "teacher"
+//         ? user?.role === "teacher"
 //             ? "This is your personal mentoring group where you can communicate with your students. The group has been created systematically, and you can now start the conversation!"
 //             : "This is your mentor group where you can communicate with your mentor and fellow students. Start the conversation!"
 //         : "Select a group to start chatting";
@@ -2082,8 +2355,8 @@ export default MentorGroup;
 //                                 <div className="h-3 w-32 bg-gray-400 rounded animate-pulse"></div>
 //                             </div>
 //                         </div>
-//                         {/* <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div> */}
 //                         <div className='flex justify-between items-center gap-2'>
+//                             <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-300 animate-pulse"></div>
 //                             <div className="hidden md:block" ><Notification /></div>
 //                             <button
 //                                 onClick={() => window.history.back()}
@@ -2099,6 +2372,7 @@ export default MentorGroup;
 //                         <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
 //                             <div className="p-3 border-b border-gray-200">
 //                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
+//                                 <div className="w-20 h-6 bg-gray-300 rounded animate-pulse mt-3"></div>
 //                             </div>
 //                             <div className="flex-1 p-3 overflow-hidden">
 //                                 {[...Array(10)].map((_, i) => (
@@ -2145,6 +2419,7 @@ export default MentorGroup;
 //                             <h3 className="text-lg font-semibold">Mentor Group</h3>
 //                         </div>
 //                         <div className='flex justify-between items-center gap-2'>
+//                             <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-300 animate-pulse"></div>
 //                             <Notification />
 //                             <button
 //                                 onClick={() => window.history.back()}
@@ -2210,7 +2485,7 @@ export default MentorGroup;
 //                         initial={{ opacity: 0, y: -10 }}
 //                         animate={{ opacity: 1, y: 0 }}
 //                         exit={{ opacity: 0, y: -10 }}
-//                         className="fixed top-32 left-36 transform md:top-20 md:left-1/2 md:-translate-x-1/2 bg-teal-700 text-sm text-white p-2 rounded shadow-lg z-50"
+//                         className="fixed top-32 left-36 transform md:top-20 md:left-1/2 md:-translate-x-1/2 bg-gradient-to-b from-teal-800 to-gray-950 text-sm text-white p-2 rounded shadow-lg z-50"
 //                     >
 //                         {sendNotice}
 //                     </motion.div>
@@ -2221,12 +2496,13 @@ export default MentorGroup;
 //                 {/* Main header */}
 //                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
 //                     <div className="flex items-center drop-shadow">
-//                         <a
-//                             href={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
+//                         <Link
+//                             to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
 //                             className="hover:text-teal-300 transition-colors"
+//                             title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
 //                         >
 //                             <MdGroups className="text-4xl mr-3" />
-//                         </a>
+//                         </Link>
 
 //                         <div>
 //                             <h3 className="font-semibold">Mentor Group</h3>
@@ -2236,6 +2512,16 @@ export default MentorGroup;
 //                         </div>
 //                     </div>
 //                     <div className='flex justify-between items-center gap-2'>
+//                         <img
+//                             src={profileImage}
+//                             alt={profileInitials}
+//                             className="w-[2.2rem] h-[2.2rem] rounded-full object-cover border-2"
+//                             onError={(e) => {
+//                                 e.target.onerror = null;
+//                                 e.target.src = avatar;
+//                             }}
+//                             title={`${user?.first_name}`}
+//                         />
 //                         <div className="hidden md:block" ><Notification /></div>
 //                         <button
 //                             onClick={() => window.history.back()}
@@ -2281,7 +2567,7 @@ export default MentorGroup;
 //                                 {isMobileOrTablet && (
 //                                     <div className="flex items-center justify-between p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white">
 //                                         <div className='drop-shadow'>
-//                                             <h3 className="font-semibold">Mentor Groups</h3>
+//                                             <h3 className="font-semibold">Mentor Group</h3>
 //                                             <p className="text-xs">
 //                                                 {user?.role === 'teacher' ? 'Manage your mentoring groups' : 'Connect with your mentor'}
 //                                             </p>
@@ -2292,6 +2578,7 @@ export default MentorGroup;
 //                                                 if (screenSize.isTablet) setIsTabletSidebarOpen(false);
 //                                             }}
 //                                             className="rounded-full hover:bg-teal-900 hidden lg:hidden md:block"
+//                                             title='Collapse menu'
 //                                         >
 //                                             <PanelLeftClose />
 //                                         </button>
@@ -2306,7 +2593,7 @@ export default MentorGroup;
 //                                         <input
 //                                             type="text"
 //                                             placeholder="Search groups..."
-//                                             className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-600"
+//                                             className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-600"
 //                                             value={searchTerm}
 //                                             onChange={(e) => setSearchTerm(e.target.value)}
 //                                         />
@@ -2325,47 +2612,101 @@ export default MentorGroup;
 //                                             </p>
 //                                         </div>
 //                                     ) : (
-//                                         <div className="p-3">
+//                                         <div className="p-2">
 //                                             {filteredGroups.map((group) => {
 //                                                 const unreadCount = getUnreadCount(group.id);
-//                                                 // console.log(`Group ${group.group_name} unread count:`, unreadCount); // Debug log
+
+//                                                 // Use the display_last_message which combines API and derived data
+//                                                 const lastMessage = group.display_last_message;
+
+//                                                 // Check if the last message is from the current user
+//                                                 const isOwnMessage = lastMessage && lastMessage.sender_id === user?.user_id;
+
+//                                                 // Format sender display name
+//                                                 const getSenderDisplayName = (message) => {
+//                                                     if (!message) return '';
+//                                                     if (message.sender_id === user?.user_id) {
+//                                                         return 'You';
+//                                                     }
+//                                                     return message.sender_name || 'User';
+//                                                 };
 
 //                                                 return (
 //                                                     <motion.div
 //                                                         key={group.id}
-//                                                         whileHover={{ scale: 1.01 }}
-//                                                         whileTap={{ scale: 0.99 }}
+//                                                         // whileHover={{ scale: 1.01 }}
+//                                                         // whileTap={{ scale: 0.99 }}
 //                                                         className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
 //                                                             ? 'bg-teal-50 border border-teal-300 customized-shadow'
-//                                                             : 'hover:bg-teal-50 border border-transparent'
+//                                                             : 'hover:bg-teal-50'
 //                                                             }`}
 //                                                         onClick={() => handleGroupSelect(group)}
 //                                                     >
-//                                                         <motion.div className="relative flex items-center justify-between">
-//                                                             <div className="flex items-center">
-//                                                                 <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
-//                                                                     <FaUserFriends className={`text-2xl ${selectedGroup?.id === group.id
-//                                                                         ? 'text-teal-600'
-//                                                                         : 'none'
-//                                                                         }`} />
+//                                                         <motion.div className="relative flex items-center justify-between w-full min-w-0">
+//                                                             <div className="flex items-center w-full min-w-0">
+//                                                                 <div className="w-11 h-11 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3 flex-shrink-0">
+//                                                                     <FaUserFriends
+//                                                                         className={`text-2xl ${selectedGroup?.id === group.id
+//                                                                             ? 'text-teal-600'
+//                                                                             : 'none'
+//                                                                             }`}
+//                                                                     />
 //                                                                 </div>
-//                                                                 <div className="flex-1 min-w-0">
-//                                                                     <h4 className="font-semibold truncate drop-shadow">
-//                                                                         {group.group_name}
-//                                                                     </h4>
-//                                                                     {/* {group.last_message && (
-//                                                                         <p className="text-xs text-gray-600 truncate">
-//                                                                             {group.last_message.message_content}
-//                                                                         </p>
-//                                                                     )} */}
+//                                                                 <div className="flex-1 min-w-0 overflow-hidden">
+//                                                                     <div className='flex justify-between items-center gap-1'>
+//                                                                         {/* Group name with proper truncation */}
+//                                                                         <h4 className="font-semibold truncate">
+//                                                                             {group.group_name}
+//                                                                         </h4>
+
+//                                                                         {lastMessage && (
+//                                                                             <div className="text-xs font-medium">
+//                                                                                 {isToday(new Date(lastMessage.created_at))
+//                                                                                     ? format(new Date(lastMessage.created_at), 'h:mm a')
+//                                                                                     : format(new Date(lastMessage.created_at), 'dd/MM/yyyy')}
+//                                                                             </div>
+//                                                                         )}
+//                                                                     </div>
+
+//                                                                     {/* Last message with sender name and proper truncation */}
+//                                                                     <div className="flex items-center text-sm truncate">
+//                                                                         {lastMessage ? (
+//                                                                             <>
+//                                                                                 {/* Show sender name for own messages */}
+//                                                                                 {isOwnMessage && (
+//                                                                                     <span className="flex-shrink-0">
+//                                                                                         You <span className='-ml-1 mr-1 font-bold'>:</span>
+//                                                                                     </span>
+//                                                                                 )}
+
+//                                                                                 {/* Show other sender names */}
+//                                                                                 {!isOwnMessage && lastMessage.sender_name && (
+//                                                                                     <span className="flex-shrink-0">
+//                                                                                         {getSenderDisplayName(lastMessage)} <span className='-ml-1 mr-1 font-bold'>:</span>
+//                                                                                     </span>
+//                                                                                 )}
+
+//                                                                                 {/* Message content */}
+//                                                                                 <span className="truncate">
+//                                                                                     {lastMessage.message_content || 'No message content'}
+//                                                                                 </span>
+//                                                                             </>
+//                                                                         ) : (
+//                                                                             <span>
+//                                                                                 No messages yet
+//                                                                             </span>
+//                                                                         )}
+//                                                                     </div>
 //                                                                 </div>
 //                                                             </div>
-//                                                             {unreadGroupMessagesCount > 0 && (
+
+//                                                             {/* Unread message count badge */}
+//                                                             {unreadGroupMessagesCount > 0 && ( //unreadCount
 //                                                                 <motion.span
 //                                                                     initial={{ scale: 0 }}
 //                                                                     animate={{ scale: 1 }}
 //                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-//                                                                     className="absolute -top-2 left-6 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
+//                                                                     className="absolute -top-2 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
 //                                                                 >
 //                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
 //                                                                 </motion.span>
@@ -2401,11 +2742,11 @@ export default MentorGroup;
 //                                                 <div className="w-10 h-10 rounded-full bg-teal-100 flex items-center justify-center customized-shadow mr-3">
 //                                                     <FaUserFriends className="text-2xl text-teal-600" />
 //                                                 </div>
-//                                                 <div className='drop-shadow'>
+//                                                 <div>
 //                                                     <h3 className="font-semibold">
 //                                                         {selectedGroup?.group_name || "Mentor Group"}
 //                                                     </h3>
-//                                                     <p className="text-xs">
+//                                                     <p className="text-xs font-medium">
 //                                                         {user?.role === "teacher"
 //                                                             ? `${groupMembers.length} members • Your Mentoring Group`
 //                                                             : "Your Mentor Group"}
@@ -2419,9 +2760,10 @@ export default MentorGroup;
 //                                                             if (screenSize.isMobile) setIsSidebarOpen(true);
 //                                                             if (screenSize.isTablet) setIsTabletSidebarOpen(true);
 //                                                         }}
-//                                                         className="p-1 rounded-full hover:bg-gray-200"
+//                                                         className="p-2 rounded-full bg-teal-50 hover:bg-gradient-to-tr from-teal-600 to-gray-950 transition-colors hover:text-white drop-shadow-md"
+//                                                         title='Open menu'
 //                                                     >
-//                                                         <MdKeyboardArrowLeft className="text-3xl" />
+//                                                         <PanelLeftOpen className="text-3xl" />
 //                                                     </button>
 //                                                 )}
 //                                             </div>
@@ -2476,9 +2818,7 @@ export default MentorGroup;
 //                                                                 const isCurrentUser = message.sender_email === user.email;
 //                                                                 const isOptimistic = message.isOptimistic;
 //                                                                 const isHovered = hoveredDate === message.dateGroupId;
-//                                                                 const readByArray = parseReadBy(message.read_by);
-//                                                                 const hasRead = readByArray.includes(user.user_id);
-//                                                                 const isUnread = !isCurrentUser && !hasRead;
+//                                                                 const messageStatus = getMessageStatus(message, user.user_id);
 
 //                                                                 return (
 //                                                                     <motion.div
@@ -2490,6 +2830,10 @@ export default MentorGroup;
 //                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
 //                                                                         onViewportEnter={() => {
 //                                                                             // Mark as read when message comes into view
+//                                                                             const readByArray = safeParseReadBy(message.read_by);
+//                                                                             const userIdStr = user.user_id.toString();
+//                                                                             const readByStrings = readByArray.map(id => id.toString());
+//                                                                             const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
 //                                                                             if (isUnread && !isOptimistic) {
 //                                                                                 markMessagesAsRead([message.id]);
 //                                                                             }
@@ -2509,8 +2853,8 @@ export default MentorGroup;
 //                                                                         <motion.div
 //                                                                             className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
 //                                                                                 ? isOptimistic
-//                                                                                     ? 'bg-gray-300 rounded-br-none'
-//                                                                                     : 'bg-gray-200 rounded-br-none'
+//                                                                                     ? 'bg-gray-200 rounded-br-none'
+//                                                                                     : 'bg-gray-100 border rounded-br-none'
 //                                                                                 : isOptimistic
 //                                                                                     ? 'bg-gray-100 rounded-bl-none border border-gray-200'
 //                                                                                     : 'bg-white rounded-bl-none border border-gray-200'
@@ -2534,19 +2878,44 @@ export default MentorGroup;
 //                                                                                 )}
 //                                                                             </p>
 
-//                                                                             <div className="flex justify-between items-center mt-1">
+//                                                                             <div className="flex justify-end items-center mt-1 gap-2">
 //                                                                                 <p className="text-[11px] font-medium">
 //                                                                                     {format(new Date(message.created_at), 'h:mm a')}
-//                                                                                     {message.sending && ' (sending...)'}
 //                                                                                 </p>
 
-//                                                                                 {/* Read status for current user's messages */}
-//                                                                                 {isCurrentUser && message.read_by && (
-//                                                                                     <div className="text-[10px] ml-2">
-//                                                                                         {readByArray.length > 1 ?
-//                                                                                             `Seen by ${readByArray.length - 1}` :
-//                                                                                             'Delivered'
-//                                                                                         }
+//                                                                                 {/* Message status for current user's messages */}
+//                                                                                 {isCurrentUser && (
+//                                                                                     <div className="flex items-center gap-1">
+//                                                                                         {message.sending && (
+//                                                                                             <span className="text-[10px]">(sending...)</span>
+//                                                                                         )}
+
+//                                                                                         {message.failed && (
+//                                                                                             <span className="text-[10px] text-red-500">(failed)</span>
+//                                                                                         )}
+
+//                                                                                         {!message.sending && !message.failed && (
+//                                                                                             <>
+//                                                                                                 {/* Single gray tick for sent but not seen by anyone else */}
+//                                                                                                 {messageStatus === 'sent' && (
+//                                                                                                     <PiCheckBold className="text-gray-600 text-sm -ml-1" />
+//                                                                                                 )}
+
+//                                                                                                 {/* Only count for delivered (seen by some but not all) - no tick */}
+//                                                                                                 {messageStatus === 'delivered' && (
+//                                                                                                     <span className="text-[10px] font-medium">
+//                                                                                                         Seen by {safeParseReadBy(message.read_by).length - 1}
+//                                                                                                     </span>
+//                                                                                                 )}
+
+//                                                                                                 {/* Blue double tick for seen by all */}
+//                                                                                                 {messageStatus === 'seen' && (
+//                                                                                                     <div className="flex items-center">
+//                                                                                                         <PiChecksBold className="text-green-600 -ml-1" />
+//                                                                                                     </div>
+//                                                                                                 )}
+//                                                                                             </>
+//                                                                                         )}
 //                                                                                     </div>
 //                                                                                 )}
 //                                                                             </div>
@@ -2563,7 +2932,7 @@ export default MentorGroup;
 //                                                     animate={{ opacity: 1 }}
 //                                                     className="flex flex-col items-center justify-center h-full text-center p-6 drop-shadow"
 //                                                 >
-//                                                     <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mb-4">
+//                                                     <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mb-4 drop-shadow">
 //                                                         <FaUserFriends className="text-3xl text-teal-700" />
 //                                                     </div>
 //                                                     <motion.div>
@@ -2621,7 +2990,7 @@ export default MentorGroup;
 //                                                     whileHover={{ scale: 1.05 }}
 //                                                     whileTap={{ scale: 0.95 }}
 //                                                     className={`p-2.5 rounded-full ${newMessage.trim() && !isSending && selectedGroup
-//                                                         ? 'bg-teal-700 text-white hover:bg-teal-800'
+//                                                         ? 'bg-gradient-to-b from-teal-800 to-gray-950 text-white hover:bg-gradient-to-br'
 //                                                         : 'bg-gray-300 text-gray-500 cursor-not-allowed'
 //                                                         } transition-colors shadow-md`}
 //                                                 >
@@ -2643,7 +3012,7 @@ export default MentorGroup;
 //                                     <div className="flex-1 flex items-center justify-center">
 //                                         <div className="text-center drop-shadow-md">
 //                                             <span className='hidden md:block'>
-//                                                 <div className="bg-teal-100 w-14 h-14 mx-auto flex items-center justify-center rounded-full mb-2">
+//                                                 <div className="bg-teal-100 w-14 h-14 mx-auto flex items-center justify-center rounded-full mb-2 drop-shadow">
 //                                                     <MdGroups className="text-4xl" />
 //                                                 </div>
 //                                             </span>
@@ -2697,3 +3066,4 @@ export default MentorGroup;
 // };
 
 // export default MentorGroup;
+
