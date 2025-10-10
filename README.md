@@ -118,6 +118,26 @@ A modern web application designed to streamline mentoring and communication betw
    │   │       │   └── DropdownList.jsx
    │   │       └── HeadAccess/
    │   │           └── HeadAccess.jsx
+   │   ├── Shared/
+   │   │   ├── ErrorPage/
+   │   │   │   └── ErrorPage.jsx
+   │   │   ├── Footer/
+   │   │   │   └── Footer.jsx
+   │   │   ├── Loading/
+   │   │   │   └── Loading.jsx
+   │   │   ├── MessageCom/
+   │   │   │   └── MessageComponent.jsx
+   │   │   ├── Navbar/
+   │   │   │   └── Navbar.jsx
+   │   │   ├── Notification/
+   │   │   │   └── Notification.jsx
+   │   │   └── ScrollToTop/
+   │   │       └── ScrollToTop.jsx
+   │   ├── WorkNeeds/
+   │   │   ├── CoursesGroup/
+   │   │   │   └── CoursesGroup.jsx
+   │   │   ├── CounsellingMessage.jsx
+   │   │   └── DemoForm.jsx
    │   ├── App.css
    │   ├── App.jsx
    │   ├── index.css
