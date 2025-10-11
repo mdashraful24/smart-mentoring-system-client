@@ -526,7 +526,7 @@ const AnnounceForm = () => {
                                     <div className="relative">
                                         <textarea
                                             {...register("announcement_text")}
-                                            rows="5"
+                                            rows="10"
                                             className="block w-full pl-3 pr-3 py-3 text-sm lg:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                             placeholder="Write your announcement details here..."
                                         ></textarea>
@@ -668,13 +668,13 @@ const AnnounceForm = () => {
                             </div>
                         </div>
 
-                        <div className="mb-4">
+                        <div className="mb-4 break-all">
                             <h4 className="font-bold">
                                 {formData.announcement_title || '[No title yet]'}
                             </h4>
                         </div>
 
-                        <div className="text-gray-800 mb-2 whitespace-pre-line">
+                        <div className="text-gray-800 mb-2 whitespace-pre-line break-all">
                             {formData.announcement_text ? (
                                 formData.announcement_text
                             ) : (

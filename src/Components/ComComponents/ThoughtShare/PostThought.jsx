@@ -370,7 +370,7 @@ const PostThought = () => {
                                     <div className="relative">
                                         <textarea
                                             {...register("content")}
-                                            rows="7"
+                                            rows="10"
                                             className="block w-full pl-3 pr-3 py-3 text-sm lg:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                             placeholder="Share your thoughts, ideas, or experiences..."
                                         ></textarea>
@@ -517,7 +517,7 @@ const PostThought = () => {
                             </div>
                         </div>
 
-                        <div className="text-sm whitespace-pre-line pt-3">
+                        <div className="text-sm whitespace-pre-line break-all pt-3">
                             {formData.content ? (
                                 formData.content
                             ) : (

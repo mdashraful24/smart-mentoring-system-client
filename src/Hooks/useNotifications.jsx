@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import useAuth from "./useAuth";
 import useDataFetch from "./useDataFetch";
-import { FaCalendarAlt, FaComments, FaHandshake } from "react-icons/fa";
+import { FaCalendarAlt, FaCalendarCheck, FaChalkboardTeacher, FaClipboardList, FaComments, FaFileAlt, FaHandshake, FaUsersCog } from "react-icons/fa";
 import { FaUserGroup } from "react-icons/fa6";
 import { SiCoursera } from "react-icons/si";
 
@@ -33,15 +33,39 @@ const useNotifications = () => {
             path: "/courseCounselling/requestFromMentor",
             color: "bg-amber-100 border-amber-100 text-amber-600",
             count: pendingRequest,
-            showForRoles: ['teacher']
+            showForRoles: ["teacher"],
+        },
+        {
+            title: "Request From Course T.",
+            icon: <FaChalkboardTeacher className="w-4 h-4" />,
+            path: "",
+            color: "bg-teal-100 border-teal-100 text-teal-600",
+            count: "",
+            showForRoles: ["teacher"],
+        },
+        {
+            title: "Request From Proctor",
+            icon: <FaUsersCog className="w-4 h-4" />,
+            path: "",
+            color: "bg-rose-100 border-rose-100 text-rose-600",
+            count: "",
+            showForRoles: ["teacher"],
+        },
+        {
+            title: "Course Teacher Meeting",
+            icon: <FaCalendarCheck className="w-4 h-4" />,
+            path: "",
+            color: "bg-lime-100 border-lime-100 text-lime-600",
+            count: "",
+            showForRoles: ["teacher"],
         },
         {
             title: "Course Counselling",
-            icon: <FaCalendarAlt className="w-4 h-4" />,
+            icon: <FaClipboardList className="w-4 h-4" />,
             path: "/courseCounselling/counselingHistory",
             color: "bg-purple-100 border-purple-100 text-purple-600",
             count: unreadMessageCount,
-            showForRoles: ['teacher']
+            showForRoles: ["teacher"],
         },
         {
             title: "Mentor Group",
@@ -49,17 +73,17 @@ const useNotifications = () => {
             path: "/advisorAccess/myMentoringGroup",
             color: "bg-indigo-100 border-indigo-100 text-indigo-600",
             count: unreadGroupMessagesCount,
-            showForRoles: ['teacher']
+            showForRoles: ["teacher"],
         },
 
         // Only show for students
         {
             title: "Counselling Reports",
-            icon: <FaCalendarAlt className="w-4 h-4" />,
+            icon: <FaFileAlt className="w-4 h-4" />,
             path: "/counsellingReports",
-            color: "bg-purple-100 border-purple-100 text-purple-600",
+            color: "bg-orange-100 border-orange-100 text-orange-600",
             count: unreadMessageCount,
-            showForRoles: ['student']
+            showForRoles: ["student"],
         },
         {
             title: "Mentor Group",
@@ -67,7 +91,15 @@ const useNotifications = () => {
             path: "/mentorGroup",
             color: "bg-indigo-100 border-indigo-100 text-indigo-600",
             count: unreadGroupMessagesCount,
-            showForRoles: ['student']
+            showForRoles: ["student"],
+        },
+        {
+            title: "Next Meeting",
+            icon: <FaCalendarAlt className="w-4 h-4" />,
+            path: "",
+            color: "bg-emerald-100 border-emerald-100 text-emerald-600",
+            count: "",
+            showForRoles: ["student"],
         },
 
         // Show for all users
@@ -75,9 +107,9 @@ const useNotifications = () => {
             title: "Courses Group",
             icon: <SiCoursera className="w-4 h-4" />,
             path: "/courses-group",
-            color: "bg-green-200 border-green-100 text-green-600",
+            color: "bg-green-100 border-green-100 text-green-600",
             count: unreadCoursesGroupMessagesCount,
-            showForRoles: ['teacher', 'student']
+            showForRoles: ["teacher", "student"],
         },
         {
             title: "Open Discussions",
@@ -85,7 +117,7 @@ const useNotifications = () => {
             path: "/open-discussion",
             color: "bg-blue-100 border-blue-100 text-blue-600",
             count: totalUnreadMessagesCount,
-            showForRoles: ['teacher', 'student']
+            showForRoles: ["teacher", "student"],
         },
     ];
 

@@ -194,7 +194,7 @@ const StudentMonitoring = () => {
                     </div>
 
                     {/* Buttons */}
-                    <div className="lg:w-7/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                         {/* First button */}
                         <button
                             onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
@@ -415,13 +415,14 @@ const StudentMonitoring = () => {
                         </div>
                     </div>
 
-                    {/* Academic & Financial */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Academic, Financial & Proctorial */}
+                    <h1 className='text-xl text-center font-semibold'>Summery</h1>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         {/* Summery of Academic info */}
                         <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
-                                    Summery of Academic Info
+                                    Academic Information
                                 </h3>
                             </div>
                             <div className="px-5 py-3">
@@ -481,6 +482,35 @@ const StudentMonitoring = () => {
                                     </div>
                                     <div className="grid grid-cols-2 gap-3">
                                         <dt className="text-sm">Other</dt>
+                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Summery of Proctorial Info */}
+                        <div className="bg-white overflow-hidden customized-shadow rounded-lg">
+                            <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
+                                <h3 className="font-semibold text-white">
+                                    Proctorial Information
+                                </h3>
+                            </div>
+                            <div className="px-5 py-3">
+                                <div className='space-y-2'>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm">Issus</dt>
+                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm">Issus</dt>
+                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm">Issus</dt>
+                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-3">
+                                        <dt className="text-sm">Issus</dt>
                                         <dd className="text-sm font-semibold">{displayData('')}</dd>
                                     </div>
                                 </div>

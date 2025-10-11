@@ -720,7 +720,7 @@ const ThoughtShare = () => {
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg"
+                        className="bg-red-50 border-l-4 border-red-500 text-red-700 font-medium p-4 mb-6 rounded-lg"
                     >
                         <div className="flex items-center gap-2">
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -730,7 +730,7 @@ const ThoughtShare = () => {
                         </div>
                         <button
                             onClick={handleRefresh}
-                            className="mt-2 px-4 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm rounded-lg transition-colors duration-200"
+                            className="mt-2 px-4 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm font-medium rounded-lg transition-colors duration-200"
                         >
                             Retry
                         </button>

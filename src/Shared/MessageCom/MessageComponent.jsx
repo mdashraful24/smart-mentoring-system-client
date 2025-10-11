@@ -4,8 +4,9 @@ import useAxiosSecure from "../../Hooks/useAxiosSecure";
 import { motion } from "framer-motion";
 import { FiSend } from "react-icons/fi";
 import { PiCheckBold, PiChecksBold } from "react-icons/pi";
-import { MdKeyboardArrowLeft } from "react-icons/md";
 import { format } from "date-fns";
+import { X } from "react-feather";
+import avatar from "../../assets/Users/default-avatar.jpg"
 
 const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCount }) => {
     const { user } = useContext(AuthContext);
@@ -20,6 +21,18 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
     const messagesContainerRef = useRef(null);
+
+    // Helper function to safely get display name
+    const getDisplayName = (userInfo) => {
+        if (!userInfo) return "Recipient";
+
+        const firstName = userInfo.first_name || "";
+        const lastName = userInfo.last_name || "";
+
+        const fullName = `${firstName} ${lastName}`.trim();
+
+        return fullName || "Recipient";
+    };
 
     // Generate a unique conversation ID for open discussions
     const generateConversationId = (email1, email2) => {
@@ -346,21 +359,21 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 {/* Left side: User info (avatar and name) */}
                 <div className="flex items-center gap-2">
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
-                            <img
-                                src={getAvatarUrl(receiverInfo)}
-                                alt={receiverInfo ? `${receiverInfo.first_name} ${receiverInfo.last_name}` : "Recipient"}
-                                className="w-full h-full object-cover"
-                                onError={(e) => {
-                                    e.target.src = `https://ui-avatars.com/api/?name=User&background=0D8ABC&color=fff`;
-                                }}
-                            />
+                        <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
+                                <img
+                                    src={getAvatarUrl(receiverInfo)}
+                                    alt={getDisplayName(receiverInfo)}
+                                    className="w-full h-full object-cover"
+                                    onError={(e) => {
+                                        e.target.src = avatar;
+                                    }}
+                                />
+                            </div>
+                            <h3 className="font-semibold">
+                                {getDisplayName(receiverInfo)}
+                            </h3>
                         </div>
-                        <h3 className="font-semibold">
-                            {receiverInfo
-                                ? `${receiverInfo.first_name} ${receiverInfo.last_name}`
-                                : "Recipient"}
-                        </h3>
                     </div>
                 </div>
 
@@ -368,9 +381,9 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                 {onClose && (
                     <button
                         onClick={onClose}
-                        className="text-white rounded-full hover:bg-[#075E54]"
+                        className="text-white p-1 rounded-full hover:bg-[#075E54]"
                     >
-                        <MdKeyboardArrowLeft className="text-3xl" />
+                        <X />
                     </button>
                 )}
             </div>
@@ -532,7 +545,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                             onFocus={handleInputFocus}
                             onBlur={handleInputBlur}
                             placeholder={!isInputFocused && !newMessage ? "Type a message" : ""}
-                            className="w-full border border-gray-400 rounded-full py-2 px-5 bg-white focus:outline-none focus:ring-1 focus:ring-teal-600"
+                            className="w-full border border-gray-400 rounded-full py-2 px-5 bg-white focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-gray-500"
                             disabled={isSending}
                         />
                     </div>

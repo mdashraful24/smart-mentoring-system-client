@@ -424,7 +424,7 @@ const AnnouncementEdit = () => {
                                         Announcement Details <span className="text-red-500">*</span>
                                     </label>
                                     <textarea
-                                        rows="6"
+                                        rows="10"
                                         placeholder="Update your announcement..."
                                         {...register("announcement_text", {
                                             required: "Announcement details is required",
@@ -578,7 +578,7 @@ const AnnouncementEdit = () => {
                                         exit={{ opacity: 0, height: 0 }}
                                         transition={{ duration: 0.3 }}
                                     >
-                                        <div className="prose max-w-none text-sm">
+                                        <div className="prose max-w-none text-sm break-all">
                                             <h4 className="text-teal-800">{watch('announcement_title') || "Your announcement title"}</h4>
                                             <div className="whitespace-pre-line text-gray-900 mt-2">
                                                 {watch('announcement_text') || "Your announcement content will appear here..."}

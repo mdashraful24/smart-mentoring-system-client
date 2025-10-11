@@ -176,7 +176,7 @@ const AnnouncementDetails = () => {
                         <div className="flex flex-row justify-between items-center gap-3 mt-3">
                             {announcement.priority && (
                                 <div>
-                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-semibold rounded-full capitalize 
+                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-bold rounded-full capitalize 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
                                                 'bg-green-100 text-green-700'
@@ -196,8 +196,8 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5 md:p-7">
-                        <div className="prose max-w-none text-gray-950 text-sm lg:text-base">
-                            <h4>Announcement Details:</h4>
+                        <div className="prose max-w-none text-black text-sm lg:text-base">
+                            {/* <h4>Announcement Details:</h4> */}
                             <div className="whitespace-pre-line leading-relaxed mb-6">
                                 {announcement.announcement_text}
                             </div>
