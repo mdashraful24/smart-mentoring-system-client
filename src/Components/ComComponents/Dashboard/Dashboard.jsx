@@ -18,7 +18,7 @@ const Dashboard = () => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
   const {
-    user, totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
+    user, totalStudentsCount, totalMentorsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
     lastMonthOpenDiscussionMessagesSentCount, lastMonthOpenDiscussionMessagesReceivedCount, lastMonthCounselingMessagesSentCount,
     lastMonthCounselingMessagesReceivedCount, lastMonthMentorRequestsToCounselCount, lastMonthMentorResponsesFromCounselCount,
   } = useDataFetch();
@@ -40,6 +40,7 @@ const Dashboard = () => {
     // Teacher-specific stats
     ...(isTeacher && {
       totalStudents: totalStudentsCount,
+      totalMentors: totalMentorsCount,
       studentsUnderMentor: underMentorshipCount,
       lastMonthCounselledStudents: lastMonthCounselledCount,
       lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
@@ -260,6 +261,14 @@ const Dashboard = () => {
                 <StatCard
                   title="Total Students"
                   value={stats.totalStudents}
+                  icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                  isVisible={isVisible}
+                />
+              }
+              {isHead &&
+                <StatCard
+                  title="Total Mentors"
+                  value={stats.totalMentors}
                   icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
                   isVisible={isVisible}
                 />

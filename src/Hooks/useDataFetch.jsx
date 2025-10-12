@@ -73,6 +73,18 @@ const useDataFetch = () => {
         enabled: !!user?.department
     });
 
+    // Total mentor count using the API endpoint
+    const { data: totalMentorsCount, isLoading: mentorsLoading, error: mentorsError, isError: mentorsIsError } = useQuery({
+        queryKey: ['totalMentors', user?.department],
+        queryFn: async () => {
+            const res = await axiosSecure.get('/mentor-count', {
+                params: { department: user?.department }
+            });
+            return res.data.count;
+        },
+        enabled: !!user?.department,
+    });
+
     // Under mentorship count
     const { data: underMentorshipData, isLoading: mentorshipLoading, error: mentorshipError, isError: mentorshipIsError } = useQuery({
         queryKey: ['underMentorship', user?.email],
@@ -222,7 +234,7 @@ const useDataFetch = () => {
         enabled: !!user?.email && !!user?.user_id,
     });
 
-    // In your unread messages queries, add:
+    // Unread messages queries
     const { data: unreadCount, isLoading: unreadLoading } = useQuery({
         queryKey: ['unreadMessages', user?.email],
         queryFn: async () => {
@@ -395,7 +407,7 @@ const useDataFetch = () => {
         staleTime: 5 * 60 * 1000, // 5 minutes - data stays fresh for 5 minutes
     });
 
-    // Unread mentor group messages - NOW USING useQuery groupId
+    // Unread mentor group messages
     const { data: unreadGroupMessagesCount, isLoading: groupUnreadLoading, error: groupUnreadError, isError: groupUnreadIsError } = useQuery({
         queryKey: ['unreadGroupMessages', user?.user_id, groupId],
         queryFn: async () => {
@@ -409,7 +421,7 @@ const useDataFetch = () => {
         enabled: !!user?.user_id && !!groupId,
     });
 
-    // Fetch course group ID using useQuery - UPDATED for course groups
+    // Fetch course group ID using useQuery
     const { data: courseGroupId, isLoading: courseGroupIdLoading, error: courseGroupIdError } = useQuery({
         queryKey: ['courseGroupId', user?.user_id, user?.role, user?.mentor_id],
         queryFn: async () => {
@@ -431,7 +443,7 @@ const useDataFetch = () => {
         staleTime: 5 * 60 * 1000, // 5 minutes - data stays fresh for 5 minutes
     });
 
-    // Unread course group messages - UPDATED for course groups
+    // Unread course group messages
     const { data: unreadCourseGroupMessagesCount, isLoading: courseGroupUnreadLoading, error: courseGroupUnreadError, isError: courseGroupUnreadIsError } = useQuery({
         queryKey: ['unreadCourseGroupMessages', user?.user_id, courseGroupId],
         queryFn: async () => {
@@ -452,6 +464,7 @@ const useDataFetch = () => {
         profileInitials,
         profileImage: userProfileImage || avatar,
         totalStudentsCount: totalStudentsCount || 0,
+        totalMentorsCount: totalMentorsCount || 0,
         underMentorshipCount: underMentorshipData || 0,
         lastMonthCounselledCount: lastMonthCounselledCount || 35,
         lastMonthGuardianMeetingsCount: lastMonthGuardianMeetingsCount || 7,
@@ -472,24 +485,24 @@ const useDataFetch = () => {
         // Handle Loading, error
         isProfileLoading: studentLoading,
 
-        // Add groupIdLoading to the main isLoading
+        // Updated isLoading to include mentorsLoading
         isLoading: unreadLoading || unreadMessagesLoading ||
-            mentorshipLoading || studentsLoading || counsellingLoading ||
+            mentorshipLoading || studentsLoading || mentorsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
             groupIdLoading || courseGroupIdLoading || courseGroupUnreadLoading,
 
-        // Add groupIdError to the main error
+        // Updated error to include mentorsError
         error: unreadMessagesError ||
-            mentorshipError || studentsError || counsellingError ||
+            mentorshipError || studentsError || mentorsError || counsellingError ||
             guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError ||
             groupIdError || courseGroupIdError || courseGroupUnreadError,
 
-        // Add groupIdError to the main isError
+        // Updated isError to include mentorsIsError
         isError: unreadMessagesIsError ||
-            mentorshipIsError || studentsIsError || counsellingIsError ||
+            mentorshipIsError || studentsIsError || mentorsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
             pendingRequestsIsError || studentIsError || groupUnreadIsError ||
             !!groupIdError || !!courseGroupIdError || courseGroupUnreadIsError,
