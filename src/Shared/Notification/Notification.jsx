@@ -31,7 +31,7 @@ const Notification = () => {
             >
                 <Bell />
                 {totalNotifications > 0 && (
-                    <span className="absolute -top-1 -right-0.5 bg-red-500 text-white text-xs font-medium rounded-full h-5 w-5 flex items-center justify-center">
+                    <span className="absolute -top-1 -right-0.5 bg-red-500 text-white text-sm font-semibold rounded-full h-5 w-5 flex items-center justify-center">
                         {formatNotificationCount(totalNotifications)}
                     </span>
                 )}
@@ -48,7 +48,7 @@ const Notification = () => {
                             duration: notificationHovered ? 0.2 : 0.3,
                             ease: notificationHovered ? "easeOut" : "easeInOut",
                         }}
-                        className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-gray-800 border border-teal-300 rounded-lg shadow-lg overflow-hidden z-50"
+                        className="absolute right-0 mt-2 w-72 bg-gradient-to-r from-teal-50 to-teal-100 text-black border border-teal-300 rounded-lg customized-shadow overflow-hidden z-50"
                         onMouseEnter={handleNotificationHover}
                         onMouseLeave={handleNotificationLeave}
                     >
@@ -67,7 +67,7 @@ const Notification = () => {
                                         <span className="font-medium italic">{link.title}</span>
                                     </span>
                                     {link.count > 0 && (
-                                        <span className="bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                                        <span className="bg-red-500 text-white text-sm rounded-full h-5 w-5 flex items-center justify-center">
                                             {formatNotificationCount(link.count)}
                                         </span>
                                     )}

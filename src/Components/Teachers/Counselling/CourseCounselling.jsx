@@ -10,6 +10,7 @@ import useDataFetch from "../../../Hooks/useDataFetch";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FaTimesCircle } from "react-icons/fa";
+import useHiddenFeatures from "../../../Hooks/useHiddenFeatures";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -210,7 +211,8 @@ const generateSeasonalSemesters = () => {
 const CourseCounselling = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
-    const { user, unreadMessageCount } = useDataFetch();
+    const { user, unreadMessageCount, pendingRequest } = useDataFetch();
+    const { isMentor } = useHiddenFeatures();
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
@@ -432,25 +434,32 @@ const CourseCounselling = () => {
 
             <div className="container mx-auto px-3">
                 {/* Two Counselling Button */}
-                <div className="flex flex-col md:flex-row justify-center gap-5 mb-5">
-                    <motion.button
-                        onClick={() => navigate('/courseCounselling/requestToMentor')}
-                        whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
-                    >
-                        <FiUser className="hidden md:block mr-2" />
-                        Counselling Request to Mentor
-                    </motion.button>
+                {isMentor &&
+                    <div className="flex flex-col md:flex-row justify-center gap-5 mb-5">
+                        <motion.button
+                            onClick={() => navigate('/courseCounselling/requestToMentor')}
+                            whileTap={{ scale: 0.98 }}
+                            className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
+                        >
+                            <FiUser className="hidden md:block mr-2" />
+                            Counselling Request to Mentor
+                        </motion.button>
 
-                    <motion.button
-                        onClick={() => navigate('/courseCounselling/requestFromMentor')}
-                        whileTap={{ scale: 0.98 }}
-                        className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
-                    >
-                        <FiUser className="hidden md:block mr-2" />
-                        Counselling Request from Mentor
-                    </motion.button>
-                </div>
+                        <motion.button
+                            onClick={() => navigate('/courseCounselling/requestFromMentor')}
+                            whileTap={{ scale: 0.98 }}
+                            className="relative px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-r from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
+                        >
+                            <FiUser className="hidden md:block mr-2" />
+                            Counselling Request from Mentor
+                            {pendingRequest > 0 && (
+                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-5 h-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                    {pendingRequest > 9 ? "9+" : pendingRequest}
+                                </span>
+                            )}
+                        </motion.button>
+                    </div>
+                }
 
                 {/* Error */}
                 {error && (

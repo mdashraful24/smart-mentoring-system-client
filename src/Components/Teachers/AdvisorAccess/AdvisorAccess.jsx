@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useContext, useState, useMemo, useRef } from 'react';
-import { FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot, FaChevronDown, FaChevronUp } from 'react-icons/fa';
+import { FaChalkboardTeacher, FaUserShield, FaCalendarAlt, FaSearch, FaRobot } from 'react-icons/fa';
 import { FaUserGroup } from "react-icons/fa6";
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -11,8 +11,7 @@ import CourseTeacher from './CourseTeacher/CourseTeacher';
 import ProctorOffice from './ProctorOffice/ProctorOffice';
 import SummaryDropdown from './SummaryDropdown';
 import useDataFetch from '../../../Hooks/useDataFetch';
-import aiRecommendationsData from '../../../data/ai-recommendations.json';
-import { X } from 'react-feather';
+import AIRecommendations from './AIRecommendations/AIRecommendations';
 
 const AdvisorAccess = () => {
     const { user } = useContext(AuthContext);
@@ -25,10 +24,9 @@ const AdvisorAccess = () => {
         proctorOfficeRef: false,
         nextMeetingRef: false,
         mentorGroupRef: false,
+        aiRecommendationsRef: false,
     });
-    const [showAIRecommendations, setShowAIRecommendations] = useState(false);
     const [expandedNotifications, setExpandedNotifications] = useState({});
-    const [readNotifications, setReadNotifications] = useState({});
     const navigate = useNavigate();
 
     // Refs for each section top scrolling
@@ -36,38 +34,7 @@ const AdvisorAccess = () => {
     const reqProctorOfficeRef = useRef(null);
     const stuNextMeetRef = useRef(null);
     const mentorGroupRef = useRef(null);
-
-    // AI Recommendation notifications data
-    const [aiRecommendations, setAiRecommendations] = useState(aiRecommendationsData.recommendations);
-
-    // Count unread notifications
-    const unreadCount = aiRecommendations.filter(rec => !rec.isRead).length;
-
-    const toggleNotificationExpand = (id) => {
-        setExpandedNotifications(prev => ({
-            ...prev,
-            [id]: !prev[id]
-        }));
-
-        // Mark as read when expanded
-        if (!expandedNotifications[id]) {
-            markAsRead(id);
-        }
-    };
-
-    const markAsRead = (id) => {
-        setAiRecommendations(prev =>
-            prev.map(rec =>
-                rec.id === id ? { ...rec, isRead: true } : rec
-            )
-        );
-    };
-
-    const markAllAsRead = () => {
-        setAiRecommendations(prev =>
-            prev.map(rec => ({ ...rec, isRead: true }))
-        );
-    };
+    const aiRecommendationsRef = useRef(null);
 
     const toggleSection = (section) => {
         setOpenSections(prev => ({
@@ -89,6 +56,9 @@ const AdvisorAccess = () => {
                     break;
                 case 'mentorGroupRef':
                     element = mentorGroupRef.current;
+                    break;
+                case 'aiRecommendationsRef':
+                    element = aiRecommendationsRef.current;
                     break;
                 default:
                     return;
@@ -260,25 +230,28 @@ const AdvisorAccess = () => {
                                 <FaUserGroup className="mr-2" />
                                 <span>Mentor Group</span>
                                 {unreadGroupMessagesCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-bold rounded-full h-5 w-5 flex items-center justify-center">
                                         {unreadGroupMessagesCount > 9 ? '9+' : unreadGroupMessagesCount}
                                     </span>
                                 )}
                             </button>
 
-                            {/* AI Recommendation Button */}
+                            {/* AI Recommendations Button */}
                             <button
-                                onClick={() => setShowAIRecommendations(true)}
-                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 relative
-                                    ${activeTab === 'aiRecommendation'
+                                onClick={() => {
+                                    setActiveTab('aiRecommendations');
+                                    toggleSection('aiRecommendationsRef');
+                                }}
+                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+                                    ${activeTab === 'aiRecommendations'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaRobot className="mr-2" />
                                 <span>AI Recommendation</span>
-                                {unreadCount > 0 && (
+                                {unreadGroupMessagesCount > 0 && (
                                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                                        {unreadCount}
+                                        {unreadGroupMessagesCount}
                                     </span>
                                 )}
                             </button>
@@ -383,85 +356,9 @@ const AdvisorAccess = () => {
                         )}
 
                         {/* AI Recommendations Modal */}
-                        {showAIRecommendations && (
-                            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-start justify-end z-50 p-4 pt-20">
-                                <div className="bg-white rounded-lg shadow-xl w-full max-w-md max-h-[70vh] overflow-hidden">
-                                    <div className="flex justify-between items-center p-3 border-b border-gray-200">
-                                        <h3 className="text-lg font-semibold text-teal-800">AI Recommendations</h3>
-                                        <div className="flex items-center gap-2">
-                                            <button
-                                                onClick={() => setShowAIRecommendations(false)}
-                                                className="p-1 hover:bg-gray-200 rounded-full ml-2"
-                                            >
-                                                <X size={24} />
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div className="overflow-y-auto max-h-[56vh] lg:max-h-[43vh] md:max-h-[49vh]">
-                                        {aiRecommendations.length === 0 ? (
-                                            <div className="p-4 text-center text-gray-500">
-                                                No recommendations at this time
-                                            </div>
-                                        ) : (
-                                            <div className="divide-y divide-gray-100">
-                                                {aiRecommendations.map((recommendation) => (
-                                                    <div
-                                                        key={recommendation.id}
-                                                        className={`p-3 transition-colors ${recommendation.isRead ? 'bg-white' : 'bg-blue-50'}`}
-                                                    >
-                                                        <div className="flex justify-between items-start mb-1">
-                                                            <span className={`text-xs font-medium px-2 py-1 rounded-full ${recommendation.priority === 'high'
-                                                                ? 'bg-red-100 text-red-800'
-                                                                : recommendation.priority === 'medium'
-                                                                    ? 'bg-yellow-100 text-yellow-800'
-                                                                    : 'bg-green-100 text-green-800'
-                                                                }`}>
-                                                                {recommendation.priority} priority
-                                                            </span>
-                                                            <span className="text-xs">
-                                                                {recommendation.date}
-                                                            </span>
-                                                        </div>
-
-                                                        <h4 className="font-semibold text-sm">
-                                                            {recommendation.studentName} ({recommendation.studentId})
-                                                        </h4>
-
-                                                        <p className="text-sm text-justify mt-1">
-                                                            {expandedNotifications[recommendation.id]
-                                                                ? recommendation.fullMessage
-                                                                : recommendation.shortMessage
-                                                            }
-                                                        </p>
-
-                                                        <div className="flex justify-between items-center mt-2">
-                                                            <button
-                                                                className="text-sm text-teal-700 font-medium flex items-center"
-                                                                onClick={() => toggleNotificationExpand(recommendation.id)}
-                                                            >
-                                                                {expandedNotifications[recommendation.id] ? (
-                                                                    <>Show less <FaChevronUp className="ml-1" /></>
-                                                                ) : (
-                                                                    <>View more <FaChevronDown className="ml-1" /></>
-                                                                )}
-                                                            </button>
-
-                                                            <button
-                                                                className="px-2 py-1 bg-gradient-to-r hover:bg-gradient-to-l from-teal-700 to-teal-900 text-white text-xs rounded transition-colors"
-                                                                onClick={() => {
-                                                                    setShowAIRecommendations(false);
-                                                                    navigate(`/advisorAccess/student-monitoring/${recommendation.studentId}`);
-                                                                }}
-                                                            >
-                                                                View Student
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
+                        {activeTab === 'aiRecommendations' && (
+                            <div ref={aiRecommendationsRef}>
+                                <AIRecommendations />
                             </div>
                         )}
                     </>

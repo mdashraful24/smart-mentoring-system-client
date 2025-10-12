@@ -9,7 +9,7 @@ import { Bot } from "lucide-react";
 
 const useNotifications = () => {
     const { user } = useAuth();
-    const { isHead, isMentor } = useHiddenFeatures();
+    const { isMentor } = useHiddenFeatures();
     const [notificationOpen, setNotificationOpen] = useState(false);
     const [notificationHovered, setNotificationHovered] = useState(false);
     const notificationRef = useRef(null);
@@ -34,22 +34,30 @@ const useNotifications = () => {
             ? [
                 {
                     title: "AI Recommendations",
-                    icon: <Bot className="w-4 h-4" />,
+                    icon: <Bot className="w-4 h-4 animate-bounce" />,
                     path: "",
                     color: "bg-gray-200",
-                    count: '',
+                    count: "",
+                    showForRoles: ["teacher"],
+                },
+                {
+                    title: "Mentor Group",
+                    icon: <FaUserGroup className="w-4 h-4" />,
+                    path: "/advisorAccess/myMentoringGroup",
+                    color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+                    count: unreadGroupMessagesCount,
+                    showForRoles: ["teacher"],
+                },
+                {
+                    title: "Request From Mentor",
+                    icon: <FaHandshake className="w-4 h-4" />,
+                    path: "/courseCounselling/requestFromMentor",
+                    color: "bg-amber-100 border-amber-100 text-amber-600",
+                    count: pendingRequest,
                     showForRoles: ["teacher"],
                 },
             ]
             : []),
-        {
-            title: "Request From Mentor",
-            icon: <FaHandshake className="w-4 h-4" />,
-            path: "/courseCounselling/requestFromMentor",
-            color: "bg-amber-100 border-amber-100 text-amber-600",
-            count: pendingRequest,
-            showForRoles: ["teacher"],
-        },
         {
             title: "Request From Course T.",
             icon: <FaChalkboardTeacher className="w-4 h-4" />,
@@ -82,18 +90,6 @@ const useNotifications = () => {
             count: unreadMessageCount,
             showForRoles: ["teacher"],
         },
-        ...(isMentor
-            ? [
-                {
-                    title: "Mentor Group",
-                    icon: <FaUserGroup className="w-4 h-4" />,
-                    path: "/advisorAccess/myMentoringGroup",
-                    color: "bg-indigo-100 border-indigo-100 text-indigo-600",
-                    count: unreadGroupMessagesCount,
-                    showForRoles: ["teacher"],
-                },
-            ]
-            : []),
 
         // Only show for students
         {
@@ -126,7 +122,7 @@ const useNotifications = () => {
             title: "Courses Group",
             icon: <SiCoursera className="w-4 h-4" />,
             path: "/courses-group",
-            color: "bg-green-100 border-green-100 text-green-600",
+            color: "bg-green-200 border-green-100 text-green-600",
             count: unreadCoursesGroupMessagesCount,
             showForRoles: ["teacher", "student"],
         },

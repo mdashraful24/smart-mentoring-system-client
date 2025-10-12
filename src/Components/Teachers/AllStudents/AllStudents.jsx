@@ -4,8 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { FaSearch, FaUserGraduate, FaUsers, FaFilter, FaUniversity, FaChevronDown } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import useAuth from "../../../../Hooks/useAuth";
-import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
+import useAuth from "../../../Hooks/useAuth";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { CircleCheck, X } from "lucide-react";
 import { GiCheckMark } from "react-icons/gi";
 
@@ -205,7 +205,7 @@ const AllStudents = () => {
                             <div>
                                 <p className="text-sm font-medium">Total Students</p>
                                 <p className="text-3xl font-bold">{stats.totalStudents}</p>
-                                <p className="text-xs mt-1">In department</p>
+                                {/* <p className="text-xs mt-1">In department</p> */}
                             </div>
                             <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
                                 <FaUsers className="text-xl text-blue-600" />
@@ -221,9 +221,8 @@ const AllStudents = () => {
                     >
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
-                                <p className="text-sm font-medium">With Mentors</p>
+                                <p className="text-sm font-medium">With Mentors <span>(<strong>{stats.mentorshipRate}%</strong> Mentorship Rate)</span></p>
                                 <p className="text-3xl font-bold">{stats.studentsWithMentors}</p>
-                                <p className="text-xs mt-1">{stats.mentorshipRate}% Mentorship Rate</p>
                             </div>
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
                                 <FaUserGraduate className="text-xl text-green-600" />
@@ -241,7 +240,7 @@ const AllStudents = () => {
                             <div>
                                 <p className="text-sm font-medium">Without Mentors</p>
                                 <p className="text-3xl font-bold">{stats.studentsWithoutMentors}</p>
-                                <p className="text-xs mt-1">Need assignment</p>
+                                {/* <p className="text-xs mt-1">Need assignment</p> */}
                             </div>
                             <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
                                 <FaUserGraduate className="text-xl text-amber-600" />
@@ -259,7 +258,7 @@ const AllStudents = () => {
                             <div>
                                 <p className="text-sm font-medium">Graduated</p>
                                 <p className="text-3xl font-bold">{stats.graduatedStudents}</p>
-                                <p className="text-xs mt-1">Alumni</p>
+                                {/* <p className="text-xs mt-1">Alumni</p> */}
                             </div>
                             <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
                                 <FaUserGraduate className="text-xl text-purple-600" />
@@ -269,11 +268,11 @@ const AllStudents = () => {
                 </div>
 
                 {/* Filters and Search */}
-                <div className="bg-white rounded-2xl customized-shadow p-5 mb-6">
+                <div className="max-w-5xl mx-auto bg-white rounded-2xl customized-shadow p-5">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         {/* Custom Semester Dropdown */}
                         <div className="relative" ref={dropdownRef}>
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block font-semibold mb-2">
                                 <FaFilter className="inline mr-2 text-teal-700" />
                                 Filter by Semester
                             </label>
@@ -309,11 +308,11 @@ const AllStudents = () => {
                                                         ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold"
                                                         : "hover:bg-teal-50/80 hover:font-medium text-gray-800"
                                                         }`}
-                                                    // whileHover={{ scale: 1.02 }}
-                                                    // whileTap={{ scale: 0.98 }}
-                                                    // initial={{ opacity: 0, x: -10 }}
-                                                    // animate={{ opacity: 1, x: 0 }}
-                                                    // transition={{ delay: index * 0.05 }}
+                                                // whileHover={{ scale: 1.02 }}
+                                                // whileTap={{ scale: 0.98 }}
+                                                // initial={{ opacity: 0, x: -10 }}
+                                                // animate={{ opacity: 1, x: 0 }}
+                                                // transition={{ delay: index * 0.05 }}
                                                 >
                                                     <span className="flex-grow">{semester}</span>
                                                     {selectedSemester === semester && (
@@ -331,7 +330,7 @@ const AllStudents = () => {
 
                         {/* Search Input */}
                         <div className="md:col-span-2">
-                            <label className="block text-sm font-semibold mb-2">
+                            <label className="block font-semibold mb-2">
                                 <FaSearch className="inline mr-2 text-teal-700" />
                                 Search Students
                             </label>
@@ -349,12 +348,12 @@ const AllStudents = () => {
                     </div>
 
                     {/* Active Filters */}
-                    <div className="flex flex-wrap gap-2 mt-4">
+                    <div className="flex flex-wrap gap-2">
                         {selectedSemester !== "All Semesters" && (
                             <motion.span
                                 initial={{ opacity: 0, scale: 0.8 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="inline-flex items-center px-4 py-2 rounded-full text-sm text-white font-semibold bg-gradient-to-bl from-teal-700 to-teal-900 shadow-md"
+                                className="mt-4 inline-flex items-center px-4 py-2 rounded-full text-sm text-white font-semibold bg-gradient-to-bl from-teal-700 to-teal-900 shadow-md"
                             >
                                 Semester: {selectedSemester}
                                 <button
@@ -370,7 +369,7 @@ const AllStudents = () => {
                             <motion.span
                                 initial={{ opacity: 0, scale: 0.8 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-bl from-blue-200 to-blue-300 shadow-md"
+                                className="mt-4 inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-bl from-blue-200 to-blue-300 shadow-md"
                             >
                                 Search: {searchTerm}
                                 <button
@@ -386,7 +385,7 @@ const AllStudents = () => {
                 </div>
 
                 {/* Students Table */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between my-4">
                     <h3 className="text-lg font-semibold mb-2 sm:mb-0">
                         Students List
                     </h3>
@@ -397,7 +396,7 @@ const AllStudents = () => {
                 </div>
 
                 <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                    <div className="overflow-x-auto max-h-[510px] overflow-y-auto">
+                    <div className="overflow-x-auto max-h-[525px] overflow-y-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 sticky top-0 z-10">
                                 <tr className="text-left text-sm text-white font-semibold uppercase tracking-wider">

@@ -40,7 +40,7 @@ import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
 import RoleBasedRoute from "./RoleBasedRoute";
 import MentorGroup from "../Components/Teachers/AdvisorAccess/MentorGroup/MentorGroup";
 import CoursesGroup from "../WorkNeeds/CoursesGroup/CoursesGroup";
-import AllStudents from "../Components/Teachers/AdvisorAccess/AllStudents/AllStudents";
+import AllStudents from "../Components/Teachers/AllStudents/AllStudents";
 
 const router = createBrowserRouter([
   {
