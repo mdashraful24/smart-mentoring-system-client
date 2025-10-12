@@ -4,9 +4,12 @@ import useDataFetch from "./useDataFetch";
 import { FaCalendarAlt, FaCalendarCheck, FaChalkboardTeacher, FaClipboardList, FaComments, FaFileAlt, FaHandshake, FaUsersCog } from "react-icons/fa";
 import { FaUserGroup } from "react-icons/fa6";
 import { SiCoursera } from "react-icons/si";
+import useHiddenFeatures from "./useHiddenFeatures";
+import { Bot } from "lucide-react";
 
 const useNotifications = () => {
     const { user } = useAuth();
+    const { isHead, isMentor } = useHiddenFeatures();
     const [notificationOpen, setNotificationOpen] = useState(false);
     const [notificationHovered, setNotificationHovered] = useState(false);
     const notificationRef = useRef(null);
@@ -27,6 +30,18 @@ const useNotifications = () => {
     // Base quick links configuration
     const baseQuickLinks = [
         // Only show for teachers
+        ...(isMentor
+            ? [
+                {
+                    title: "AI Recommendations",
+                    icon: <Bot className="w-4 h-4" />,
+                    path: "",
+                    color: "bg-gray-200",
+                    count: '',
+                    showForRoles: ["teacher"],
+                },
+            ]
+            : []),
         {
             title: "Request From Mentor",
             icon: <FaHandshake className="w-4 h-4" />,
@@ -67,14 +82,18 @@ const useNotifications = () => {
             count: unreadMessageCount,
             showForRoles: ["teacher"],
         },
-        {
-            title: "Mentor Group",
-            icon: <FaUserGroup className="w-4 h-4" />,
-            path: "/advisorAccess/myMentoringGroup",
-            color: "bg-indigo-100 border-indigo-100 text-indigo-600",
-            count: unreadGroupMessagesCount,
-            showForRoles: ["teacher"],
-        },
+        ...(isMentor
+            ? [
+                {
+                    title: "Mentor Group",
+                    icon: <FaUserGroup className="w-4 h-4" />,
+                    path: "/advisorAccess/myMentoringGroup",
+                    color: "bg-indigo-100 border-indigo-100 text-indigo-600",
+                    count: unreadGroupMessagesCount,
+                    showForRoles: ["teacher"],
+                },
+            ]
+            : []),
 
         // Only show for students
         {

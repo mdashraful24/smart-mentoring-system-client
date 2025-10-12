@@ -13,7 +13,7 @@ import AIRecommendations from "./Others/AIRecommendations";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
-  const { isTeacher, isStudent, isHead, isNotShow } = useHiddenFeatures();
+  const { isTeacher, isStudent, isMentor, isHead, isNotShow } = useHiddenFeatures();
   const [isVisible, setIsVisible] = useState(false);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -257,23 +257,23 @@ const Dashboard = () => {
           {/* Teacher-specific stats */}
           {isTeacher && (
             <>
-              {isHead &&
-                <StatCard
-                  title="Total Students"
-                  value={stats.totalStudents}
-                  icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-                  isVisible={isVisible}
-                />
-              }
-              {isHead &&
-                <StatCard
-                  title="Total Mentors"
-                  value={stats.totalMentors}
-                  icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-                  isVisible={isVisible}
-                />
-              }
-              {!isHead && !isNotShow &&
+              {isHead && (
+                <>
+                  <StatCard
+                    title="Total Students"
+                    value={stats.totalStudents}
+                    icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                    isVisible={isVisible}
+                  />
+                  <StatCard
+                    title="Total Mentors"
+                    value={stats.totalMentors}
+                    icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+                    isVisible={isVisible}
+                  />
+                </>
+              )}
+              {isMentor &&
                 <StatCard
                   title="Under Mentorship"
                   value={stats.studentsUnderMentor}
@@ -365,7 +365,7 @@ const Dashboard = () => {
           <TinyLineChart data={lineChartData} />
         </div>
 
-        {isTeacher &&
+        {isMentor &&
           <div className="pt-5">
             <AIRecommendations />
           </div>

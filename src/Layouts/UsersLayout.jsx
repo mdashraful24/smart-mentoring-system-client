@@ -8,7 +8,7 @@ import useHiddenFeatures from "../Hooks/useHiddenFeatures";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     // const { totalUnreadMessagesCount, unreadMessageCount } = useDataFetch();
-    const { isTeacher, isStudent, isHead, isAssociateHead, isProfileIncomplete } = useHiddenFeatures();
+    const { isTeacher, isStudent, isMentor, isHead, isAssociateHead, isProfileIncomplete } = useHiddenFeatures();
 
     return (
         <>
@@ -160,7 +160,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     </NavLink>
                                 </li>
                             }
-                            {!isHead &&
+                            {isMentor &&
                                 <li>
                                     <NavLink
                                         to="/advisorAccess"
