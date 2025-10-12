@@ -40,6 +40,7 @@ import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
 import RoleBasedRoute from "./RoleBasedRoute";
 import MentorGroup from "../Components/Teachers/AdvisorAccess/MentorGroup/MentorGroup";
 import CoursesGroup from "../WorkNeeds/CoursesGroup/CoursesGroup";
+import AllStudents from "../Components/Teachers/AdvisorAccess/AllStudents/AllStudents";
 
 const router = createBrowserRouter([
   {
@@ -160,6 +161,10 @@ const router = createBrowserRouter([
       {
         path: "associateHeadAccess",
         element: <PrivateRoute><TeacherRoute><AssociateHeadAccess /></TeacherRoute></PrivateRoute>
+      },
+      {
+        path: "allStudents",
+        element: <PrivateRoute><TeacherRoute><AllStudents /></TeacherRoute></PrivateRoute>
       },
       {
         path: "advisorAccess",

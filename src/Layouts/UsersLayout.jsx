@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 // import useDataFetch from "../Hooks/useDataFetch";
-import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends } from "react-icons/fa";
+import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends, FaSchool } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 import { SiCoursera } from "react-icons/si";
@@ -147,17 +147,32 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                     </NavLink>
                                 </li>
                             }
-                            <li>
-                                <NavLink
-                                    to="/advisorAccess"
-                                    onClick={closeMenu}
-                                    className={({ isActive }) =>
-                                        `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
-                                    }
-                                >
-                                    <FaUsers /> Advisor Access
-                                </NavLink>
-                            </li>
+                            {isTeacher && isHead &&
+                                <li>
+                                    <NavLink
+                                        to="/allStudents"
+                                        onClick={closeMenu}
+                                        className={({ isActive }) =>
+                                            `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        }
+                                    >
+                                        <FaSchool /> All Students
+                                    </NavLink>
+                                </li>
+                            }
+                            {!isHead &&
+                                <li>
+                                    <NavLink
+                                        to="/advisorAccess"
+                                        onClick={closeMenu}
+                                        className={({ isActive }) =>
+                                            `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"}`
+                                        }
+                                    >
+                                        <FaUsers /> Advisor Access
+                                    </NavLink>
+                                </li>
+                            }
                             <li className="relative">
                                 <NavLink
                                     to="/courseCounselling"
