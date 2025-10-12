@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FaSearch, FaUserGraduate, FaUsers, FaFilter, FaUniversity, FaChevronDown } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import useAuth from "../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import { CircleCheck, X } from "lucide-react";
@@ -11,6 +12,7 @@ import { GiCheckMark } from "react-icons/gi";
 const AllStudents = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedSemester, setSelectedSemester] = useState("All Semesters");
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -136,6 +138,11 @@ const AllStudents = () => {
         setSelectedSemester("All Semesters");
     };
 
+    // Handle student row click to navigate to StudentMonitoring
+    const handleStudentRowClick = (studentId) => {
+        navigate(`/allStudents/student-monitoring/${studentId}`);
+    };
+
     if (!userDepartment) {
         return (
             <div className="min-h-screen bg-gradient-to-br from-blue-50 to-teal-50 p-4 md:p-6 flex items-center justify-center">
@@ -182,7 +189,7 @@ const AllStudents = () => {
                 <title>Department Students | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
+            <h2 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
                 Manage and monitor all students within your department
             </h2>
 
@@ -194,7 +201,7 @@ const AllStudents = () => {
                         animate={{ opacity: 1, y: 0 }}
                         className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-blue-500 shadow-hover transition-all duration-300"
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Total Students</p>
                                 <p className="text-3xl font-bold">{stats.totalStudents}</p>
@@ -212,7 +219,7 @@ const AllStudents = () => {
                         transition={{ delay: 0.1 }}
                         className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-green-500 shadow-hover transition-all duration-300"
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">With Mentors</p>
                                 <p className="text-3xl font-bold">{stats.studentsWithMentors}</p>
@@ -230,7 +237,7 @@ const AllStudents = () => {
                         transition={{ delay: 0.2 }}
                         className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-amber-500 shadow-hover transition-all duration-300"
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Without Mentors</p>
                                 <p className="text-3xl font-bold">{stats.studentsWithoutMentors}</p>
@@ -248,7 +255,7 @@ const AllStudents = () => {
                         transition={{ delay: 0.3 }}
                         className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-purple-500 shadow-hover transition-all duration-300"
                     >
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Graduated</p>
                                 <p className="text-3xl font-bold">{stats.graduatedStudents}</p>
@@ -390,7 +397,7 @@ const AllStudents = () => {
                 </div>
 
                 <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                    <div className="overflow-x-auto max-h-[800px] overflow-y-auto">
+                    <div className="overflow-x-auto max-h-[510px] overflow-y-auto">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 sticky top-0 z-10">
                                 <tr className="text-left text-sm text-white font-semibold uppercase tracking-wider">
@@ -412,7 +419,8 @@ const AllStudents = () => {
                                             initial={{ opacity: 0 }}
                                             animate={{ opacity: 1 }}
                                             transition={{ delay: index * 0.05 }}
-                                            className="text-sm hover:bg-teal-50/50 transition-colors duration-200"
+                                            className="text-sm hover:bg-teal-50/50 transition-colors duration-200 cursor-pointer"
+                                            onClick={() => handleStudentRowClick(student.user_id || student.id)}
                                         >
                                             <td className="px-6 py-4 whitespace-nowrap">{index + 1}</td>
                                             <td className="px-6 py-4 whitespace-nowrap">

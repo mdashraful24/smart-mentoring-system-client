@@ -167,6 +167,10 @@ const router = createBrowserRouter([
         element: <PrivateRoute><TeacherRoute><AllStudents /></TeacherRoute></PrivateRoute>
       },
       {
+        path: "allStudents/student-monitoring/:studentId",
+        element: <PrivateRoute><TeacherRoute><StudentMonitoring /></TeacherRoute></PrivateRoute>
+      },
+      {
         path: "advisorAccess",
         element: <PrivateRoute><TeacherRoute><AdvisorAccess /></TeacherRoute></PrivateRoute>
       },

@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { IoArrowRedoCircle } from 'react-icons/io5';
 import { useState } from 'react';
+import useHiddenFeatures from '../../../../Hooks/useHiddenFeatures';
 
 // Helper function to display data or N/A if not available
 const displayData = (value) => {
@@ -36,6 +37,7 @@ const getSocialNetworkName = (url) => {
 const StudentMonitoring = () => {
     const { studentId } = useParams();
     const axiosSecure = useAxiosSecure();
+    const { isHead } = useHiddenFeatures();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -194,43 +196,45 @@ const StudentMonitoring = () => {
                     </div>
 
                     {/* Buttons */}
-                    <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                        {/* First button */}
-                        <button
-                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
+                    {!isHead &&
+                        <div className="lg:w-8/12 mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                            {/* First button */}
+                            <button
+                                onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-student/${studentId}`)}
+                                className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'registered'
-                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                    : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
-                        >
-                            Meeting with Student
-                            <IoArrowRedoCircle className="ml-2" />
-                        </button>
+                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
+                            >
+                                Meeting with Student
+                                <IoArrowRedoCircle className="ml-2" />
+                            </button>
 
-                        {/* Second button */}
-                        <button
-                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
+                            {/* Second button */}
+                            <button
+                                onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-guardian/${studentId}`)}
+                                className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-1 lg:col-span-1
                                 ${activeTab === 'proctorOffice'
-                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
-                        >
-                            Meeting with Guardian
-                            <IoArrowRedoCircle className="ml-2" />
-                        </button>
+                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
+                            >
+                                Meeting with Guardian
+                                <IoArrowRedoCircle className="ml-2" />
+                            </button>
 
-                        {/* Third button */}
-                        <button
-                            onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
-                            className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-2 lg:col-span-1
+                            {/* Third button */}
+                            <button
+                                onClick={() => navigate(`/advisorAccess/student-monitoring/meeting-course-teacher/${studentId}`)}
+                                className={`flex items-center justify-center p-2.5 font-semibold shadow rounded-md transition-all duration-300 md:col-span-2 lg:col-span-1
                                 ${activeTab === 'courseTeacher'
-                                    ? 'bg-teal-100 border border-teal-300 customized-shadow'
-                                : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
-                        >
-                            Meeting with Course Teacher
-                            <IoArrowRedoCircle className="ml-2" />
-                        </button>
-                    </div>
+                                        ? 'bg-teal-100 border border-teal-300 customized-shadow'
+                                        : 'bg-white hover:bg-teal-100 shadow-hover border border-gray-300 hover:border-none'}`}
+                            >
+                                Meeting with Course Teacher
+                                <IoArrowRedoCircle className="ml-2" />
+                            </button>
+                        </div>
+                    }
                 </div>
 
                 {/* Main Content */}
