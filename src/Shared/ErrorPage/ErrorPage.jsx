@@ -11,7 +11,7 @@ const ErrorPage = () => {
             </Helmet>
 
             {/* Animated Illustration */}
-            <div className="max-w-5xl">
+            <div className="max-w-4xl">
                 <Lottie animationData={errorAnimation} loop={true} />
             </div>
 
@@ -20,22 +20,22 @@ const ErrorPage = () => {
                 Go to{" "}
                 <Link
                     to="/"
-                    className="ml-1 text-teal-700 hover:text-teal-800 font-semibold underline"
+                    className="text-blue-700 hover:text-blue-800 hover:underline font-semibold"
                 >
                     Home
                 </Link>
             </div>
 
             {/* Support */}
-            <div className="font-medium">
+            <div className="text-sm md:text-base text-center">
                 Need help? Contact your academic advisor or visit our{" "}
                 <Link
                     to="https://daffodilvarsity.edu.bd/support-contact"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-teal-700 underline hover:text-teal-800 font-medium"
+                    className="text-blue-700 hover:text-blue-800 hover:underline"
                 >
-                    support page
+                    <strong>support page</strong>
                 </Link>
                 .
             </div>
