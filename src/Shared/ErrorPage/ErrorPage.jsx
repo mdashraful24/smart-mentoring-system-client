@@ -20,9 +20,9 @@ const ErrorPage = () => {
                 Go to{" "}
                 <Link
                     to="/"
-                    className="text-blue-700 hover:text-blue-800 hover:underline font-semibold"
+                    className="text-blue-700 hover:text-blue-800 hover:underline"
                 >
-                    Home
+                    <strong>Home</strong>
                 </Link>
             </div>
 
