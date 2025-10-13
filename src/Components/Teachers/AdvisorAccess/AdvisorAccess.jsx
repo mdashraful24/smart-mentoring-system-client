@@ -220,22 +220,6 @@ const AdvisorAccess = () => {
                                 <span>Student Next Meetings</span>
                             </button>
 
-                            <button
-                                onClick={handleMentorGroupClick}
-                                className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
-                                    ${activeTab === 'mentorGroup'
-                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
-                                        : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
-                            >
-                                <FaUserGroup className="mr-2" />
-                                <span>Mentor Group</span>
-                                {unreadGroupMessagesCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                                        {unreadGroupMessagesCount > 9 ? '9+' : unreadGroupMessagesCount}
-                                    </span>
-                                )}
-                            </button>
-
                             {/* AI Recommendations Button */}
                             <button
                                 onClick={() => {
@@ -252,6 +236,22 @@ const AdvisorAccess = () => {
                                 {unreadGroupMessagesCount > 0 && (
                                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                                         {unreadGroupMessagesCount}
+                                    </span>
+                                )}
+                            </button>
+
+                            <button
+                                onClick={handleMentorGroupClick}
+                                className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+                                    ${activeTab === 'mentorGroup'
+                                        ? 'bg-teal-100 border border-teal-500 customized-shadow'
+                                        : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
+                            >
+                                <FaUserGroup className="mr-2" />
+                                <span>Mentor Group</span>
+                                {unreadGroupMessagesCount > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                        {unreadGroupMessagesCount > 9 ? '9+' : unreadGroupMessagesCount}
                                     </span>
                                 )}
                             </button>
