@@ -199,7 +199,7 @@ const AllStudents = () => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-blue-500 shadow-hover transition-all duration-300"
+                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-blue-500 shadow-hover transition-all duration-300"
                     >
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
@@ -217,7 +217,7 @@ const AllStudents = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.1 }}
-                        className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-green-500 shadow-hover transition-all duration-300"
+                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-green-500 shadow-hover transition-all duration-300"
                     >
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
@@ -234,7 +234,7 @@ const AllStudents = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-amber-500 shadow-hover transition-all duration-300"
+                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-amber-500 shadow-hover transition-all duration-300"
                     >
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
@@ -252,12 +252,12 @@ const AllStudents = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
-                        className="bg-white rounded-2xl shadow-lg p-5 border-l-4 border-purple-500 shadow-hover transition-all duration-300"
+                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-purple-500 shadow-hover transition-all duration-300"
                     >
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Graduated</p>
-                                <p className="text-3xl font-bold">{stats.graduatedStudents}</p>
+                                <p className="text-3xl font-bold">{stats.graduatedStudents || "N/A"}</p>
                                 {/* <p className="text-xs mt-1">Alumni</p> */}
                             </div>
                             <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">

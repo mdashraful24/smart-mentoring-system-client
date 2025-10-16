@@ -5,8 +5,10 @@ import { useState, useCallback, useEffect, useRef } from "react";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaEdit, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
+import { FaEdit, FaHeart, FaLightbulb, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
 import { MdOutlineFileDownload } from "react-icons/md";
+import { FaHandsClapping } from "react-icons/fa6";
+import { BsEmojiAstonishedFill } from "react-icons/bs";
 import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
@@ -600,11 +602,10 @@ const ThoughtShare = () => {
     const getReactionIcon = (reactionType) => {
         switch (reactionType) {
             case 'like': return <FaThumbsUp className="text-blue-600" />;
-            case 'love': return '❤️';
-            case 'haha': return '😂';
-            case 'wow': return '😲';
-            case 'sad': return '😢';
-            case 'angry': return '😡';
+            case 'love': return <FaHeart className="text-red-600" />;
+            case 'celebrate': return <FaHandsClapping className="text-green-600" />;
+            case 'insightful': return <FaLightbulb className="text-yellow-500" />;
+            case 'wow': return <BsEmojiAstonishedFill className="text-sky-600" />;
             default: return <FaThumbsUp className="text-blue-600" />;
         }
     };
@@ -625,10 +626,9 @@ const ThoughtShare = () => {
         const counts = {
             like: 0,
             love: 0,
-            haha: 0,
+            celebrate: 0,
+            insightful: 0,
             wow: 0,
-            sad: 0,
-            angry: 0
         };
 
         thought.reactions.forEach(reaction => {
@@ -956,7 +956,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Action Buttons */}
-                                            <div className="flex justify-between lg:justify-around mt-3 border-y border-gray-100 py-4">
+                                            <div className="flex justify-between lg:justify-around mt-3 border-y border-gray-100 py-2">
                                                 <div className="relative">
                                                     <button
                                                         onClick={() => {
@@ -985,25 +985,24 @@ const ThoughtShare = () => {
                                                         }}
                                                         disabled={isReactionLoading}
                                                         data-thought-id={thought.id}
-                                                        className={`flex items-center gap-2 text-sm lg:text-base font-medium px-4 py-2 rounded-lg transition-colors ${userReaction
-                                                            ? userReaction.reaction === 'like' ? 'text-blue-600 bg-blue-50'
-                                                                : userReaction.reaction === 'love' ? 'text-red-600 bg-red-50'
-                                                                    : userReaction.reaction === 'haha' ? 'text-yellow-600 bg-yellow-50'
-                                                                        : userReaction.reaction === 'wow' ? 'text-yellow-600 bg-yellow-50'
-                                                                            : userReaction.reaction === 'sad' ? 'text-yellow-600 bg-yellow-50'
-                                                                                : userReaction.reaction === 'angry' ? 'text-red-600 bg-red-50'
-                                                                                    : 'text-gray-500 hover:bg-gray-100'
+                                                        className={`flex items-center gap-2 text-xl hover:bg-gray-100 font-medium px-3 py-2 rounded-lg transition-colors ${userReaction
+                                                            ? userReaction.reaction === 'like' ? 'text-blue-700 bg-blue-100'
+                                                                : userReaction.reaction === 'love' ? 'text-red-700 bg-red-100'
+                                                                    : userReaction.reaction === 'celebrate' ? 'text-green-700 bg-green-100'
+                                                                        : userReaction.reaction === 'wow' ? 'text-sky-700 bg-sky-50'
+                                                                            : userReaction.reaction === 'insightful' ? 'text-yellow-700 bg-yellow-50'
+                                                                                : 'text-gray-500 hover:bg-gray-100'
                                                             : 'hover:bg-gray-100'
                                                             } disabled:opacity-50`}
                                                     >
                                                         {isReactionLoading ? (
-                                                            <FaSpinner className="animate-spin" />
+                                                            <FaSpinner className="animate-spin text-lg" />
                                                         ) : userReaction ? (
                                                             getReactionIcon(userReaction.reaction)
                                                         ) : (
                                                             <FaThumbsUp />
                                                         )}
-                                                        <span>React</span>
+                                                        {/* <span>React</span> */}
                                                     </button>
 
                                                     {showReactionPicker[thought.id] && (
@@ -1024,70 +1023,108 @@ const ThoughtShare = () => {
                                                                 setReactionPickerTimeout(prev => ({ ...prev, [thought.id]: timeoutId }));
                                                             }}
                                                         >
+                                                            {/* LIKE */}
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'like')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+                                                                className="p-2"
+                                                                // className="p-2 hover:bg-blue-100 rounded-full transition-all duration-300 transform"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-blue-600 text-lg" />
                                                                 ) : (
-                                                                    <FaThumbsUp className="text-blue-600 text-lg transition-transform duration-300 hover:scale-125" />
+                                                                    <div className="relative group inline-block">
+                                                                        <FaThumbsUp
+                                                                            className="text-blue-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+                                                                        />
+                                                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                                                            Like
+                                                                        </div>
+                                                                    </div>
                                                                 )}
                                                             </button>
+
+                                                            {/* LOVE */}
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'love')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+                                                                className="p-2"
+                                                                // className="p-2 hover:bg-red-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-red-600 text-lg" />
                                                                 ) : (
-                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">❤️</span>
+                                                                    <div className="relative group inline-block">
+                                                                        <FaHeart
+                                                                            className="text-red-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+                                                                        />
+                                                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                                                            Love
+                                                                        </div>
+                                                                    </div>
                                                                 )}
                                                             </button>
+
+                                                            {/* CELEBRATE */}
                                                             <button
-                                                                onClick={() => handleReaction(thought.id, 'haha')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+                                                                onClick={() => handleReaction(thought.id, 'celebrate')}
+                                                                className="p-2"
+                                                                // className="p-2 hover:bg-green-100 rounded-full transition-all duration-300 transform hover:scale-150"
+                                                                disabled={isReactionLoading}
+                                                            >
+                                                                {isReactionLoading ? (
+                                                                    <FaSpinner className="animate-spin text-green-600 text-lg" />
+                                                                ) : (
+                                                                    <div className="relative group inline-block">
+                                                                        <FaHandsClapping
+                                                                            className="text-green-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+                                                                        />
+                                                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                                                            Celebrate
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </button>
+
+                                                            {/* INSIGHTFUL */}
+                                                            <button
+                                                                onClick={() => handleReaction(thought.id, 'insightful')}
+                                                                className="p-2"
+                                                                // className="p-2 hover:bg-yellow-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
                                                                 ) : (
-                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😂</span>
+                                                                    <div className="relative group inline-block">
+                                                                        <FaLightbulb
+                                                                            className="text-yellow-500 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+                                                                        />
+                                                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                                                            Insightful
+                                                                        </div>
+                                                                    </div>
                                                                 )}
                                                             </button>
-                                                            <button
-                                                                onClick={() => handleReaction(thought.id, 'sad')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
-                                                                disabled={isReactionLoading}
-                                                            >
-                                                                {isReactionLoading ? (
-                                                                    <FaSpinner className="animate-spin text-yellow-600 text-lg" />
-                                                                ) : (
-                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😢</span>
-                                                                )}
-                                                            </button>
+
+                                                            {/* WOW */}
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'wow')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+                                                                className="p-2"
+                                                                // className="p-2 hover:bg-sky-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
                                                                 ) : (
-                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😲</span>
-                                                                )}
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleReaction(thought.id, 'angry')}
-                                                                className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
-                                                                disabled={isReactionLoading}
-                                                            >
-                                                                {isReactionLoading ? (
-                                                                    <FaSpinner className="animate-spin text-red-600 text-lg" />
-                                                                ) : (
-                                                                    <span className="inline-block transition-all duration-300 transform hover:scale-125">😡</span>
+                                                                    <div className="relative group inline-block">
+                                                                        <BsEmojiAstonishedFill
+                                                                            className="text-sky-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+                                                                        />
+                                                                        <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+                                                                            Wow
+                                                                        </div>
+                                                                    </div>
                                                                 )}
                                                             </button>
                                                         </div>
@@ -1241,6 +1278,7 @@ export default ThoughtShare;
 
 
 
+
 // // 🔴 Reserve code
 // import { Helmet } from "react-helmet-async";
 // import { Link } from "react-router-dom";
@@ -1301,6 +1339,53 @@ export default ThoughtShare;
 //     }
 // };
 
+// // Helper function to get user avatar
+// const getImageSrc = (userItem) => {
+//     if (userItem?.image_data && userItem?.image_mimetype) {
+//         return `data:${userItem.image_mimetype};base64,${userItem.image_data}`;
+//     }
+//     const fullName = `${userItem?.first_name || ""} ${userItem?.last_name || ""}`.trim() || "User";
+//     return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0D8ABC&color=fff`;
+// };
+
+// // Helper function to compress image
+// const compressImage = async (base64Data, mimetype, maxDimension = 100, quality = 0.7) => {
+//     return new Promise((resolve) => {
+//         const img = new Image();
+//         img.src = base64Data;
+
+//         img.onload = () => {
+//             const canvas = document.createElement('canvas');
+//             const ctx = canvas.getContext('2d');
+
+//             // Calculate new dimensions
+//             let width = img.width;
+//             let height = img.height;
+
+//             if (width > height && width > maxDimension) {
+//                 height = (height * maxDimension) / width;
+//                 width = maxDimension;
+//             } else if (height > maxDimension) {
+//                 width = (width * maxDimension) / height;
+//                 height = maxDimension;
+//             }
+
+//             canvas.width = width;
+//             canvas.height = height;
+//             ctx.drawImage(img, 0, 0, width, height);
+
+//             // Get compressed base64
+//             const compressedBase64 = canvas.toDataURL(mimetype, quality);
+//             resolve(compressedBase64);
+//         };
+
+//         img.onerror = () => {
+//             console.warn("Image compression failed, using original");
+//             resolve(base64Data); // Fallback to original
+//         };
+//     });
+// };
+
 // // Custom hook for screen size detection
 // const useScreenSize = () => {
 //     const [screenSize, setScreenSize] = useState({
@@ -1339,9 +1424,9 @@ export default ThoughtShare;
 // };
 
 // // Helper function to generate base64 image URL
-// const getBase64ImageUrl = (imageData, mimetype) => {
-//     if (!imageData || !mimetype) return null;
-//     return `data:${mimetype};base64,${imageData}`;
+// const getBase64ImageUrl = (imageData) => {
+//     if (!imageData) return null;
+//     return imageData;
 // };
 
 // const ThoughtShare = () => {
@@ -1501,11 +1586,22 @@ export default ThoughtShare;
 //     // Mutation for adding a comment with optimistic updates
 //     const addCommentMutation = useMutation({
 //         mutationFn: async ({ thoughtId, comment }) => {
+//             let compressedImage = null;
+
+//             // Compress user image before sending
+//             if (user?.image_data && user?.image_mimetype) {
+//                 const fullImageUrl = `data:${user.image_mimetype};base64,${user.image_data}`;
+//                 compressedImage = await compressImage(fullImageUrl, user.image_mimetype, 80, 0.6);
+//             } else {
+//                 // Fallback to UI avatar if no user image
+//                 const fullName = `${user.first_name || ""} ${user.last_name || ""}`.trim() || "User";
+//                 compressedImage = `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0D8ABC&color=fff&size=80`;
+//             }
+
 //             const requestData = {
 //                 userId: user.user_id,
 //                 userName: `${user.first_name} ${user.last_name}`,
-//                 userImageData: user.image_data,
-//                 userImageMimetype: user.image_mimetype,
+//                 userImage: compressedImage,
 //                 comment: comment
 //             };
 
@@ -1527,8 +1623,7 @@ export default ThoughtShare;
 //                                     id: `temp-${Date.now()}`,
 //                                     user_id: user.user_id,
 //                                     user_name: `${user.first_name} ${user.last_name}`,
-//                                     user_image_data: user.image_data,
-//                                     user_image_mimetype: user.image_mimetype,
+//                                     user_image: getImageSrc(user),
 //                                     comment: variables.comment,
 //                                     created_at: new Date().toISOString(),
 //                                     updated_at: new Date().toISOString()
@@ -1907,7 +2002,7 @@ export default ThoughtShare;
 //                     <motion.div
 //                         initial={{ opacity: 0, y: -10 }}
 //                         animate={{ opacity: 1, y: 0 }}
-//                         className="bg-red-50 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg"
+//                         className="bg-red-50 border-l-4 border-red-500 text-red-700 font-medium p-4 mb-6 rounded-lg"
 //                     >
 //                         <div className="flex items-center gap-2">
 //                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1917,7 +2012,7 @@ export default ThoughtShare;
 //                         </div>
 //                         <button
 //                             onClick={handleRefresh}
-//                             className="mt-2 px-4 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm rounded-lg transition-colors duration-200"
+//                             className="mt-2 px-4 py-1.5 bg-red-100 hover:bg-red-200 text-red-700 text-sm font-medium rounded-lg transition-colors duration-200"
 //                         >
 //                             Retry
 //                         </button>
@@ -1983,7 +2078,7 @@ export default ThoughtShare;
 //                                 const isThoughtAuthor = isAuthor(thought);
 //                                 const isReactionLoading = reactionLoading[thought.id];
 //                                 const hasComments = thought.comments && thought.comments.length > 0;
-//                                 const authorImageUrl = getBase64ImageUrl(thought.author_image_data, thought.author_image_mimetype);
+//                                 const authorImageUrl = getBase64ImageUrl(thought.author_image);
 
 //                                 return (
 //                                     <motion.div
@@ -2140,14 +2235,6 @@ export default ThoughtShare;
 //                                                         {thought.comments_count} comments
 //                                                     </div>
 //                                                 )}
-//                                                 {/* {thought.comments_count > 0 && (
-//                                                     <button
-//                                                         onClick={() => toggleCommentsList(thought.id)}
-//                                                         className="transition-colors"
-//                                                     >
-//                                                         {thought.comments_count} comments
-//                                                     </button>
-//                                                 )} */}
 //                                             </div>
 
 //                                             {/* Action Buttons */}
@@ -2165,9 +2252,6 @@ export default ThoughtShare;
 //                                                             if (isLargeScreen) {
 //                                                                 setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }));
 //                                                             }
-
-//                                                             // // Show on hover for all screens
-//                                                             // setShowReactionPicker(prev => ({ ...prev, [thought.id]: true }));
 
 //                                                             // Clear any existing timeout
 //                                                             if (reactionPickerTimeout[thought.id]) {
@@ -2349,7 +2433,7 @@ export default ThoughtShare;
 //                                                                 ? thought.comments
 //                                                                 : thought.comments.slice(0, 3)
 //                                                             ).map(comment => {
-//                                                                 const commentImageUrl = getBase64ImageUrl(comment.user_image_data, comment.user_image_mimetype);
+//                                                                 const commentImageUrl = getBase64ImageUrl(comment.user_image);
 
 //                                                                 return (
 //                                                                     <div key={comment.id} className="flex gap-3 lg:gap-5 transition-shadow duration-300 rounded-lg p-1 md:px-3 md:py-1 hover:shadow-md">
