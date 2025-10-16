@@ -105,7 +105,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             </li>
                             <li>
                                 <NavLink
-                                    to={isTeacher ? "/advisorAccess/myMentoringGroup" : "/mentorGroup"}
+                                    to={isTeacher ? "/advisorAccess/my-mentoring-group" : "/mentorGroup"}
                                     onClick={closeMenu}
                                     className={({ isActive }) =>
                                         `flex items-center gap-2 text-lg hover:text-teal-300 ${isActive ? "text-teal-300 font-bold" : "text-white"

@@ -16,7 +16,6 @@ import CounsellingReports from "../Components/Students/CounsellingReports/Counse
 import CourseCounselling from "../Components/Teachers/Counselling/CourseCounselling";
 import CounselingHistory from "../Components/Teachers/Counselling/CounselingHistory";
 import HeadAccess from "../Components/Teachers/HeadAccess/HeadAccess";
-import AdvisorAccess from "../Components/Teachers/AdvisorAccess/AdvisorAccess";
 import StudentMonitoring from "../Components/Teachers/AdvisorAccess/StudentsMonitor/StudentMonitoring";
 import MeetingWithGuardian from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
@@ -41,6 +40,12 @@ import RoleBasedRoute from "./RoleBasedRoute";
 import MentorGroup from "../Components/Teachers/AdvisorAccess/MentorGroup/MentorGroup";
 import CoursesGroup from "../WorkNeeds/CoursesGroup/CoursesGroup";
 import AllStudents from "../Components/Teachers/AllStudents/AllStudents";
+import MentoringStudents from "../Components/Teachers/AdvisorAccess/MentoringStudents/MentoringStudents";
+import AdvisorAccessWrapper from "../Components/Teachers/AdvisorAccess/AdvisorAccessWrapper";
+import CourseTeacher from "../Components/Teachers/AdvisorAccess/CourseTeacher/CourseTeacher";
+import ProctorOffice from "../Components/Teachers/AdvisorAccess/ProctorOffice/ProctorOffice";
+import NextMeetings from "../Components/Teachers/AdvisorAccess/NextMeetings/NextMeetings";
+import AIRecommendationsTable from "../Components/Teachers/AdvisorAccess/AIRecommendations/AIRecommendations";
 
 const router = createBrowserRouter([
   {
@@ -100,18 +105,11 @@ const router = createBrowserRouter([
         element: <PrivateRoute><RoleBasedRoute><CoursesGroup /></RoleBasedRoute></PrivateRoute>
       },
 
-      // For Students
+      // Student routes
       {
         path: "mentorGroup",
         element: <PrivateRoute><RoleBasedRoute><MentorGroup /></RoleBasedRoute></PrivateRoute>
       },
-      // For Teachers
-      {
-        path: "advisorAccess/myMentoringGroup",
-        element: <PrivateRoute><RoleBasedRoute><MentorGroup /></RoleBasedRoute></PrivateRoute>
-      },
-
-      // Student routes
       {
         path: "counsellingReports",
         element: <PrivateRoute><StudentRoute><CounsellingReports /></StudentRoute></PrivateRoute>
@@ -172,7 +170,33 @@ const router = createBrowserRouter([
       },
       {
         path: "advisorAccess",
-        element: <PrivateRoute><TeacherRoute><AdvisorAccess /></TeacherRoute></PrivateRoute>
+        element: <PrivateRoute><TeacherRoute><AdvisorAccessWrapper /></TeacherRoute></PrivateRoute>,
+        children: [
+          {
+            path: "",
+            element: <MentoringStudents />
+          },
+          {
+            path: "course-teacher",
+            element: <CourseTeacher />
+          },
+          {
+            path: "proctor-office",
+            element: <ProctorOffice />
+          },
+          {
+            path: "next-meetings",
+            element: <NextMeetings />
+          },
+          {
+            path: "ai-recommendations",
+            element: <AIRecommendationsTable />
+          },
+        ]
+      },
+      {
+        path: "advisorAccess/my-mentoring-group",
+        element: <PrivateRoute><RoleBasedRoute><MentorGroup /></RoleBasedRoute></PrivateRoute>
       },
       {
         path: "advisorAccess/student-monitoring/:studentId",
