@@ -335,10 +335,10 @@ const ThoughtShare = () => {
             queryClient.setQueryData(['thoughts', user?.department], (old) => {
                 return old.map(thought => {
                     if (thought.id === variables.thoughtId) {
+                        // Add new comment at the beginning of the array instead of the end
                         return {
                             ...thought,
                             comments: [
-                                ...(thought.comments || []),
                                 {
                                     id: `temp-${Date.now()}`,
                                     user_id: user.user_id,
@@ -347,7 +347,8 @@ const ThoughtShare = () => {
                                     comment: variables.comment,
                                     created_at: new Date().toISOString(),
                                     updated_at: new Date().toISOString()
-                                }
+                                },
+                                ...(thought.comments || []) // Spread existing comments after the new one
                             ],
                             comments_count: (thought.comments_count || 0) + 1
                         };
