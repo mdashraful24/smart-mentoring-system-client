@@ -14,6 +14,7 @@ import Swal from "sweetalert2";
 import { debounce } from "lodash";
 import ThoughtSkeleton from "./ThoughtSkeleton";
 import { format, isValid } from "date-fns";
+import CommentsModal from "./CommentsModal";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -68,7 +69,7 @@ const getImageSrc = (userItem) => {
     return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0D8ABC&color=fff`;
 };
 
-// Helper function to compress image
+// Helper function to compress image (using old version logic)
 const compressImage = async (base64Data, mimetype, maxDimension = 100, quality = 0.7) => {
     return new Promise((resolve) => {
         const img = new Image();
@@ -164,9 +165,9 @@ const ThoughtShare = () => {
     const [showSkeletonOnRefresh, setShowSkeletonOnRefresh] = useState(false);
     const [reactionPickerTimeout, setReactionPickerTimeout] = useState({});
     const [showReactionDetails, setShowReactionDetails] = useState({});
-    const [expandedComments, setExpandedComments] = useState({});
     const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false);
     const [hasUserPosts, setHasUserPosts] = useState(false);
+    const [commentsModal, setCommentsModal] = useState({ isOpen: false, thought: null });
 
     // Refs for click outside detection
     const reactionPickerRefs = useRef({});
@@ -189,10 +190,12 @@ const ThoughtShare = () => {
             const thoughtsWithValidDates = response.data.map(thought => ({
                 ...thought,
                 updated_at: thought.updated_at || new Date().toISOString(),
-                comments: thought.comments?.map(comment => ({
-                    ...comment,
-                    updated_at: comment.updated_at || new Date().toISOString()
-                })) || []
+                comments: (thought.comments || [])
+                    .map(comment => ({
+                        ...comment,
+                        updated_at: comment.updated_at || new Date().toISOString()
+                    }))
+                    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)) // Sort comments newest first
             }));
 
             return thoughtsWithValidDates;
@@ -308,7 +311,7 @@ const ThoughtShare = () => {
         mutationFn: async ({ thoughtId, comment }) => {
             let compressedImage = null;
 
-            // Compress user image before sending
+            // Compress user image before sending (using old version logic)
             if (user?.image_data && user?.image_mimetype) {
                 const fullImageUrl = `data:${user.image_mimetype};base64,${user.image_data}`;
                 compressedImage = await compressImage(fullImageUrl, user.image_mimetype, 80, 0.6);
@@ -450,6 +453,33 @@ const ThoughtShare = () => {
         }
     });
 
+    // Open comments modal
+    const openCommentsModal = (thought) => {
+        setCommentsModal({ isOpen: true, thought });
+    };
+
+    // Close comments modal
+    const closeCommentsModal = () => {
+        setCommentsModal({ isOpen: false, thought: null });
+    };
+
+    // Handle comment submission from modal
+    const handleModalCommentSubmit = async (thoughtId, commentText) => {
+        return new Promise((resolve, reject) => {
+            addCommentMutation.mutate(
+                { thoughtId, comment: commentText },
+                {
+                    onSuccess: (data) => {
+                        resolve(data);
+                    },
+                    onError: (error) => {
+                        reject(error);
+                    }
+                }
+            );
+        });
+    };
+
     // Toggle comment section visibility - show only input field when clicking Comment button
     const toggleCommentInput = (thoughtId) => {
         setActiveCommentSections(prev => ({
@@ -486,14 +516,6 @@ const ThoughtShare = () => {
         }));
     };
 
-    // Toggle comments expansion
-    const toggleCommentsExpansion = (thoughtId) => {
-        setExpandedComments(prev => ({
-            ...prev,
-            [thoughtId]: !prev[thoughtId]
-        }));
-    };
-
     // Handle comment submission
     const handleCommentSubmit = (thoughtId, e) => {
         e.preventDefault();
@@ -517,7 +539,7 @@ const ThoughtShare = () => {
         setShowReactionPicker(prev => ({ ...prev, [thoughtId]: false }));
     };
 
-    // Add this function inside the ThoughtShare component, before the return statement
+    // Handle file download
     const handleFileDownload = async (thought) => {
         if (!thought.file_data || !thought.file_name) {
             showAlert.error("Error", "File not available for download");
@@ -640,6 +662,9 @@ const ThoughtShare = () => {
 
         return counts;
     };
+
+    // Get the latest thought data for the modal
+    const currentThought = thoughts.find(t => t.id === commentsModal.thought?.id) || commentsModal.thought;
 
     return (
         <div className='pt-20 pb-8 px-3 min-h-screen'>
@@ -825,16 +850,16 @@ const ThoughtShare = () => {
                                                         <div className="flex flex-wrap items-center gap-2">
                                                             <h3 className="font-semibold text-gray-800 truncate">{thought.author_name}</h3>
                                                             {thought.author_designation && (
-                                                                <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded-full whitespace-nowrap">
+                                                                <span className="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-semibold rounded-full whitespace-nowrap">
                                                                     {thought.author_designation}
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <p className="text-sm truncate mt-0.5">{thought.author_department}</p>
+                                                        <p className="text-sm font-medium truncate mt-0.5">{thought.author_department}</p>
                                                     </div>
                                                 </div>
                                                 <div className="flex justify-between items-center gap-2">
-                                                    <div className="text-sm whitespace-nowrap sm:text-right sm:pl-2">
+                                                    <div className="text-sm whitespace-nowrap sm:text-right sm:pl-2 font-medium">
                                                         {formatDateSafely(thought.updated_at)}
                                                     </div>
                                                     {isThoughtAuthor && (
@@ -859,7 +884,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
+                                            <div className="text-sm lg:text-base font-semibold whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
                                                 <div>
                                                     {thought.content}
                                                 </div>
@@ -897,7 +922,7 @@ const ThoughtShare = () => {
                                                                     .map(([reactionType, count], idx) => (
                                                                         <div
                                                                             key={idx}
-                                                                            className="w-5 h-5 rounded-full bg-gray-100 shadow-md flex items-center justify-center relative group"
+                                                                            className="w-5 h-5 rounded-full bg-gray-100 drop-shadow flex items-center justify-center relative group"
                                                                             title={`${count} ${reactionType} reaction${count > 1 ? 's' : ''}`}
                                                                         >
                                                                             {getReactionIcon(reactionType)}
@@ -922,7 +947,7 @@ const ThoughtShare = () => {
                                                             <span
                                                                 onClick={() => toggleReactionDetails(thought.id)}
                                                                 data-reaction-count={thought.id}
-                                                                className="ml-2 cursor-pointer hover:text-teal-800 transition-colors"
+                                                                className="ml-2 cursor-pointer text-teal-800 text-sm lg:text-base font-semibold transition-colors"
                                                             >
                                                                 {getReactionCountText(thought)}
                                                             </span>
@@ -935,11 +960,11 @@ const ThoughtShare = () => {
                                                                     <div className="space-y-2">
                                                                         {Object.entries(getIndividualReactionCounts(thought) || {}).map(([reaction, count]) => (
                                                                             count > 0 && (
-                                                                                <div key={reaction} className="flex items-center justify-between">
+                                                                                <div key={reaction} className="flex items-center justify-between drop-shadow">
                                                                                     <span className="flex items-center gap-2">
                                                                                         {getReactionIcon(reaction)}
                                                                                     </span>
-                                                                                    <span className="font-medium">{count}</span>
+                                                                                    <span className="font-semibold">{count}</span>
                                                                                 </div>
                                                                             )
                                                                         ))}
@@ -950,9 +975,12 @@ const ThoughtShare = () => {
                                                     )}
                                                 </div>
                                                 {thought.comments_count > 0 && (
-                                                    <div>
-                                                        {thought.comments_count} comments
-                                                    </div>
+                                                    <button
+                                                        onClick={() => openCommentsModal(thought)}
+                                                        className="text-teal-800 text-sm lg:text-base font-semibold cursor-pointer"
+                                                    >
+                                                        {thought.comments_count} comment{thought.comments_count !== 1 ? 's' : ''}
+                                                    </button>
                                                 )}
                                             </div>
 
@@ -986,7 +1014,7 @@ const ThoughtShare = () => {
                                                         }}
                                                         disabled={isReactionLoading}
                                                         data-thought-id={thought.id}
-                                                        className={`flex items-center gap-2 text-xl hover:bg-gray-100 font-medium px-3 py-2 rounded-lg transition-colors ${userReaction
+                                                        className={`flex items-center gap-2 text-xl hover:bg-gray-100 font-medium px-3 py-2 rounded-lg transition-colors drop-shadow ${userReaction
                                                             ? userReaction.reaction === 'like' ? 'text-blue-700 bg-blue-100'
                                                                 : userReaction.reaction === 'love' ? 'text-red-700 bg-red-100'
                                                                     : userReaction.reaction === 'celebrate' ? 'text-green-700 bg-green-100'
@@ -1003,7 +1031,6 @@ const ThoughtShare = () => {
                                                         ) : (
                                                             <FaThumbsUp />
                                                         )}
-                                                        {/* <span>React</span> */}
                                                     </button>
 
                                                     {showReactionPicker[thought.id] && (
@@ -1028,7 +1055,6 @@ const ThoughtShare = () => {
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'like')}
                                                                 className="p-2"
-                                                                // className="p-2 hover:bg-blue-100 rounded-full transition-all duration-300 transform"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
@@ -1049,7 +1075,6 @@ const ThoughtShare = () => {
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'love')}
                                                                 className="p-2"
-                                                                // className="p-2 hover:bg-red-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
@@ -1070,7 +1095,6 @@ const ThoughtShare = () => {
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'celebrate')}
                                                                 className="p-2"
-                                                                // className="p-2 hover:bg-green-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
@@ -1091,7 +1115,6 @@ const ThoughtShare = () => {
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'insightful')}
                                                                 className="p-2"
-                                                                // className="p-2 hover:bg-yellow-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
@@ -1112,7 +1135,6 @@ const ThoughtShare = () => {
                                                             <button
                                                                 onClick={() => handleReaction(thought.id, 'wow')}
                                                                 className="p-2"
-                                                                // className="p-2 hover:bg-sky-100 rounded-full transition-all duration-300 transform hover:scale-150"
                                                                 disabled={isReactionLoading}
                                                             >
                                                                 {isReactionLoading ? (
@@ -1135,7 +1157,7 @@ const ThoughtShare = () => {
                                                 {/* Comments Button */}
                                                 <button
                                                     onClick={() => toggleCommentInput(thought.id)}
-                                                    className="hidden md:flex items-center gap-2 text-sm lg:text-base px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                                    className="hidden md:flex items-center gap-2 text-sm lg:text-base font-semibold px-4 py-2 hover:bg-gray-100 rounded-lg transition-colors"
                                                 >
                                                     <FaRegComment />
                                                     <span>Comment</span>
@@ -1143,7 +1165,7 @@ const ThoughtShare = () => {
 
                                                 <button
                                                     onClick={() => toggleCommentInput(thought.id)}
-                                                    className="md:hidden hover:text-teal-700 text-sm lg:text-base font-medium flex items-center gap-1"
+                                                    className="md:hidden hover:text-teal-700 text-sm lg:text-base font-semibold flex items-center gap-1"
                                                 >
                                                     <FaRegComment />
                                                     <span>Comment</span>
@@ -1159,13 +1181,13 @@ const ThoughtShare = () => {
                                                             value={commentText}
                                                             onChange={(e) => setCommentText(e.target.value)}
                                                             placeholder="Write a comment..."
-                                                            className="block w-full pl-3 pr-3 py-2 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                            className="block w-full pl-3 pr-3 py-2.5 text-sm md:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                             disabled={addCommentMutation.isLoading}
                                                         />
                                                         <button
                                                             type="submit"
                                                             disabled={!commentText.trim() || addCommentMutation.isLoading || commentLoading[thought.id]}
-                                                            className="px-3 bg-gradient-to-t from-teal-800 to-gray-950 text-white rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
+                                                            className="px-3.5 bg-gradient-to-t from-teal-800 to-gray-950 text-white rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] hover:bg-teal-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1"
                                                         >
                                                             {commentLoading[thought.id] ? (
                                                                 <FaSpinner className="animate-spin" />
@@ -1180,15 +1202,12 @@ const ThoughtShare = () => {
                                             {/* Comments List (shown automatically when comments exist or when clicking comments count) */}
                                             {(activeCommentSections[thought.id] === "list" || hasComments) && (
                                                 <div className="pt-4">
-                                                    <h4 className="text-sm lg:text-base font-bold mb-4">All Comments</h4>
+                                                    <h4 className="text-sm lg:text-base font-bold mb-4">Recent Comments</h4>
 
                                                     {/* Comments List */}
                                                     {thought.comments && thought.comments.length > 0 ? (
                                                         <div className="space-y-4 mb-4">
-                                                            {(expandedComments[thought.id]
-                                                                ? thought.comments
-                                                                : thought.comments.slice(0, 3)
-                                                            ).map(comment => {
+                                                            {thought.comments.slice(0, 3).map(comment => {
                                                                 const commentImageUrl = getBase64ImageUrl(comment.user_image);
 
                                                                 return (
@@ -1203,11 +1222,11 @@ const ThoughtShare = () => {
                                                                             }}
                                                                         />
                                                                         <div className="flex-1">
-                                                                            <div className="flex justify-between items-start mb-1">
+                                                                            <div className="flex justify-between items-start">
                                                                                 <span className="text-xs lg:text-sm font-semibold">{comment.user_name}</span>
                                                                                 <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
                                                                             </div>
-                                                                            <p className="text-xs lg:text-sm font-medium">{comment.comment}</p>
+                                                                            <p className="text-xs lg:text-sm">{comment.comment}</p>
                                                                         </div>
                                                                     </div>
                                                                 );
@@ -1217,38 +1236,16 @@ const ThoughtShare = () => {
                                                         <p className="text-sm italic mb-4">No comments yet. Be the first to comment!</p>
                                                     )}
 
-                                                    <div className="flex items-center justify-between">
-                                                        {/* Add Comment Button */}
-                                                        <div>
+                                                    <div>
+                                                        {/* View All Comments Button */}
+                                                        {thought.comments.length > 3 && (
                                                             <button
-                                                                onClick={() => setActiveCommentSections(prev => ({ ...prev, [thought.id]: "input" }))}
-                                                                className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
+                                                                onClick={() => openCommentsModal(thought)}
+                                                                className="text-sm text-teal-800 font-semibold drop-shadow flex items-center gap-1"
                                                             >
-                                                                <FaRegComment className="text-xs" />
-                                                                Add a comment
+                                                                See more ({thought.comments.length - 3})
                                                             </button>
-                                                        </div>
-
-                                                        {/* Comments expanded */}
-                                                        <div>
-                                                            {thought.comments.length > 3 && !expandedComments[thought.id] && (
-                                                                <button
-                                                                    onClick={() => toggleCommentsExpansion(thought.id)}
-                                                                    className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
-                                                                >
-                                                                    See more ({thought.comments.length - 3})
-                                                                </button>
-                                                            )}
-
-                                                            {expandedComments[thought.id] && thought.comments.length > 3 && (
-                                                                <button
-                                                                    onClick={() => toggleCommentsExpansion(thought.id)}
-                                                                    className="text-sm text-teal-700 hover:text-teal-800 font-medium flex items-center gap-1"
-                                                                >
-                                                                    See less
-                                                                </button>
-                                                            )}
-                                                        </div>
+                                                        )}
                                                     </div>
                                                 </div>
                                             )}
@@ -1260,13 +1257,20 @@ const ThoughtShare = () => {
                     </div>
                 )}
             </div>
+
+            {/* Comments Modal */}
+            <CommentsModal
+                isOpen={commentsModal.isOpen}
+                onClose={closeCommentsModal}
+                thought={currentThought}
+                onAddComment={handleModalCommentSubmit}
+                currentUser={user}
+            />
         </div>
     );
 };
 
 export default ThoughtShare;
-
-
 
 
 
@@ -1288,8 +1292,10 @@ export default ThoughtShare;
 // import useAuth from "../../../Hooks/useAuth";
 // import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 // import { motion, AnimatePresence } from "framer-motion";
-// import { FaEdit, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
+// import { FaEdit, FaHeart, FaLightbulb, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
 // import { MdOutlineFileDownload } from "react-icons/md";
+// import { FaHandsClapping } from "react-icons/fa6";
+// import { BsEmojiAstonishedFill } from "react-icons/bs";
 // import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 // import Swal from "sweetalert2";
 // import { debounce } from "lodash";
@@ -1616,10 +1622,10 @@ export default ThoughtShare;
 //             queryClient.setQueryData(['thoughts', user?.department], (old) => {
 //                 return old.map(thought => {
 //                     if (thought.id === variables.thoughtId) {
+//                         // Add new comment at the beginning of the array instead of the end
 //                         return {
 //                             ...thought,
 //                             comments: [
-//                                 ...(thought.comments || []),
 //                                 {
 //                                     id: `temp-${Date.now()}`,
 //                                     user_id: user.user_id,
@@ -1628,7 +1634,8 @@ export default ThoughtShare;
 //                                     comment: variables.comment,
 //                                     created_at: new Date().toISOString(),
 //                                     updated_at: new Date().toISOString()
-//                                 }
+//                                 },
+//                                 ...(thought.comments || []) // Spread existing comments after the new one
 //                             ],
 //                             comments_count: (thought.comments_count || 0) + 1
 //                         };
@@ -1883,11 +1890,10 @@ export default ThoughtShare;
 //     const getReactionIcon = (reactionType) => {
 //         switch (reactionType) {
 //             case 'like': return <FaThumbsUp className="text-blue-600" />;
-//             case 'love': return '❤️';
-//             case 'haha': return '😂';
-//             case 'wow': return '😲';
-//             case 'sad': return '😢';
-//             case 'angry': return '😡';
+//             case 'love': return <FaHeart className="text-red-600" />;
+//             case 'celebrate': return <FaHandsClapping className="text-green-600" />;
+//             case 'insightful': return <FaLightbulb className="text-yellow-500" />;
+//             case 'wow': return <BsEmojiAstonishedFill className="text-sky-600" />;
 //             default: return <FaThumbsUp className="text-blue-600" />;
 //         }
 //     };
@@ -1908,10 +1914,9 @@ export default ThoughtShare;
 //         const counts = {
 //             like: 0,
 //             love: 0,
-//             haha: 0,
+//             celebrate: 0,
+//             insightful: 0,
 //             wow: 0,
-//             sad: 0,
-//             angry: 0
 //         };
 
 //         thought.reactions.forEach(reaction => {
@@ -2141,17 +2146,17 @@ export default ThoughtShare;
 //                                             </div>
 
 //                                             {/* Thought Content */}
-//                                             <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-3">
+//                                             <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
 //                                                 <div>
 //                                                     {thought.content}
 //                                                 </div>
 
-//                                                 {/* File Attachment - Add this section */}
-//                                                 <div className="flex justify-end">
-//                                                     {thought.file_name && thought.file_data && (
+//                                                 {/* File Attachment */}
+//                                                 {thought.file_name && thought.file_data && (
+//                                                     <div className="flex justify-end">
 //                                                         <button
 //                                                             onClick={() => handleFileDownload(thought)}
-//                                                             className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center gap-1"
+//                                                             className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-1"
 //                                                             title="Download file"
 //                                                         >
 //                                                             <MdOutlineFileDownload className="w-4 h-4" />
@@ -2159,8 +2164,8 @@ export default ThoughtShare;
 //                                                                 {Math.round(thought.file_size / 1024)} kb
 //                                                             </span>
 //                                                         </button>
-//                                                     )}
-//                                                 </div>
+//                                                     </div>
+//                                                 )}
 //                                             </div>
 
 //                                             {/* Reactions and Comments Count */}
@@ -2239,7 +2244,7 @@ export default ThoughtShare;
 //                                             </div>
 
 //                                             {/* Action Buttons */}
-//                                             <div className="flex justify-between lg:justify-around mt-3 border-y border-gray-100 py-4">
+//                                             <div className="flex justify-between lg:justify-around mt-3 border-y border-gray-100 py-2">
 //                                                 <div className="relative">
 //                                                     <button
 //                                                         onClick={() => {
@@ -2268,25 +2273,24 @@ export default ThoughtShare;
 //                                                         }}
 //                                                         disabled={isReactionLoading}
 //                                                         data-thought-id={thought.id}
-//                                                         className={`flex items-center gap-2 text-sm lg:text-base font-medium px-4 py-2 rounded-lg transition-colors ${userReaction
-//                                                             ? userReaction.reaction === 'like' ? 'text-blue-600 bg-blue-50'
-//                                                                 : userReaction.reaction === 'love' ? 'text-red-600 bg-red-50'
-//                                                                     : userReaction.reaction === 'haha' ? 'text-yellow-600 bg-yellow-50'
-//                                                                         : userReaction.reaction === 'wow' ? 'text-yellow-600 bg-yellow-50'
-//                                                                             : userReaction.reaction === 'sad' ? 'text-yellow-600 bg-yellow-50'
-//                                                                                 : userReaction.reaction === 'angry' ? 'text-red-600 bg-red-50'
-//                                                                                     : 'text-gray-500 hover:bg-gray-100'
+//                                                         className={`flex items-center gap-2 text-xl hover:bg-gray-100 font-medium px-3 py-2 rounded-lg transition-colors ${userReaction
+//                                                             ? userReaction.reaction === 'like' ? 'text-blue-700 bg-blue-100'
+//                                                                 : userReaction.reaction === 'love' ? 'text-red-700 bg-red-100'
+//                                                                     : userReaction.reaction === 'celebrate' ? 'text-green-700 bg-green-100'
+//                                                                         : userReaction.reaction === 'wow' ? 'text-sky-700 bg-sky-50'
+//                                                                             : userReaction.reaction === 'insightful' ? 'text-yellow-700 bg-yellow-50'
+//                                                                                 : 'text-gray-500 hover:bg-gray-100'
 //                                                             : 'hover:bg-gray-100'
 //                                                             } disabled:opacity-50`}
 //                                                     >
 //                                                         {isReactionLoading ? (
-//                                                             <FaSpinner className="animate-spin" />
+//                                                             <FaSpinner className="animate-spin text-lg" />
 //                                                         ) : userReaction ? (
 //                                                             getReactionIcon(userReaction.reaction)
 //                                                         ) : (
 //                                                             <FaThumbsUp />
 //                                                         )}
-//                                                         <span>React</span>
+//                                                         {/* <span>React</span> */}
 //                                                     </button>
 
 //                                                     {showReactionPicker[thought.id] && (
@@ -2307,70 +2311,108 @@ export default ThoughtShare;
 //                                                                 setReactionPickerTimeout(prev => ({ ...prev, [thought.id]: timeoutId }));
 //                                                             }}
 //                                                         >
+//                                                             {/* LIKE */}
 //                                                             <button
 //                                                                 onClick={() => handleReaction(thought.id, 'like')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+//                                                                 className="p-2"
+//                                                                 // className="p-2 hover:bg-blue-100 rounded-full transition-all duration-300 transform"
 //                                                                 disabled={isReactionLoading}
 //                                                             >
 //                                                                 {isReactionLoading ? (
 //                                                                     <FaSpinner className="animate-spin text-blue-600 text-lg" />
 //                                                                 ) : (
-//                                                                     <FaThumbsUp className="text-blue-600 text-lg transition-transform duration-300 hover:scale-125" />
+//                                                                     <div className="relative group inline-block">
+//                                                                         <FaThumbsUp
+//                                                                             className="text-blue-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+//                                                                         />
+//                                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+//                                                                             Like
+//                                                                         </div>
+//                                                                     </div>
 //                                                                 )}
 //                                                             </button>
+
+//                                                             {/* LOVE */}
 //                                                             <button
 //                                                                 onClick={() => handleReaction(thought.id, 'love')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+//                                                                 className="p-2"
+//                                                                 // className="p-2 hover:bg-red-100 rounded-full transition-all duration-300 transform hover:scale-150"
 //                                                                 disabled={isReactionLoading}
 //                                                             >
 //                                                                 {isReactionLoading ? (
 //                                                                     <FaSpinner className="animate-spin text-red-600 text-lg" />
 //                                                                 ) : (
-//                                                                     <span className="inline-block transition-all duration-300 transform hover:scale-125">❤️</span>
+//                                                                     <div className="relative group inline-block">
+//                                                                         <FaHeart
+//                                                                             className="text-red-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+//                                                                         />
+//                                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+//                                                                             Love
+//                                                                         </div>
+//                                                                     </div>
 //                                                                 )}
 //                                                             </button>
+
+//                                                             {/* CELEBRATE */}
 //                                                             <button
-//                                                                 onClick={() => handleReaction(thought.id, 'haha')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+//                                                                 onClick={() => handleReaction(thought.id, 'celebrate')}
+//                                                                 className="p-2"
+//                                                                 // className="p-2 hover:bg-green-100 rounded-full transition-all duration-300 transform hover:scale-150"
+//                                                                 disabled={isReactionLoading}
+//                                                             >
+//                                                                 {isReactionLoading ? (
+//                                                                     <FaSpinner className="animate-spin text-green-600 text-lg" />
+//                                                                 ) : (
+//                                                                     <div className="relative group inline-block">
+//                                                                         <FaHandsClapping
+//                                                                             className="text-green-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+//                                                                         />
+//                                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+//                                                                             Celebrate
+//                                                                         </div>
+//                                                                     </div>
+//                                                                 )}
+//                                                             </button>
+
+//                                                             {/* INSIGHTFUL */}
+//                                                             <button
+//                                                                 onClick={() => handleReaction(thought.id, 'insightful')}
+//                                                                 className="p-2"
+//                                                                 // className="p-2 hover:bg-yellow-100 rounded-full transition-all duration-300 transform hover:scale-150"
 //                                                                 disabled={isReactionLoading}
 //                                                             >
 //                                                                 {isReactionLoading ? (
 //                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
 //                                                                 ) : (
-//                                                                     <span className="inline-block transition-all duration-300 transform hover:scale-125">😂</span>
+//                                                                     <div className="relative group inline-block">
+//                                                                         <FaLightbulb
+//                                                                             className="text-yellow-500 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+//                                                                         />
+//                                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+//                                                                             Insightful
+//                                                                         </div>
+//                                                                     </div>
 //                                                                 )}
 //                                                             </button>
-//                                                             <button
-//                                                                 onClick={() => handleReaction(thought.id, 'sad')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
-//                                                                 disabled={isReactionLoading}
-//                                                             >
-//                                                                 {isReactionLoading ? (
-//                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
-//                                                                 ) : (
-//                                                                     <span className="inline-block transition-all duration-300 transform hover:scale-125">😢</span>
-//                                                                 )}
-//                                                             </button>
+
+//                                                             {/* WOW */}
 //                                                             <button
 //                                                                 onClick={() => handleReaction(thought.id, 'wow')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
+//                                                                 className="p-2"
+//                                                                 // className="p-2 hover:bg-sky-100 rounded-full transition-all duration-300 transform hover:scale-150"
 //                                                                 disabled={isReactionLoading}
 //                                                             >
 //                                                                 {isReactionLoading ? (
 //                                                                     <FaSpinner className="animate-spin text-yellow-600 text-lg" />
 //                                                                 ) : (
-//                                                                     <span className="inline-block transition-all duration-300 transform hover:scale-125">😲</span>
-//                                                                 )}
-//                                                             </button>
-//                                                             <button
-//                                                                 onClick={() => handleReaction(thought.id, 'angry')}
-//                                                                 className="p-2 hover:bg-gray-100 rounded-full transition-all duration-300 transform hover:scale-110"
-//                                                                 disabled={isReactionLoading}
-//                                                             >
-//                                                                 {isReactionLoading ? (
-//                                                                     <FaSpinner className="animate-spin text-red-600 text-lg" />
-//                                                                 ) : (
-//                                                                     <span className="inline-block transition-all duration-300 transform hover:scale-125">😡</span>
+//                                                                     <div className="relative group inline-block">
+//                                                                         <BsEmojiAstonishedFill
+//                                                                             className="text-sky-600 text-xl transition-transform duration-300 hover:scale-150 cursor-pointer"
+//                                                                         />
+//                                                                         <div className="absolute -top-8 left-1/2 -translate-x-1/2 bg-black text-white text-xs px-2 py-1 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+//                                                                             Wow
+//                                                                         </div>
+//                                                                     </div>
 //                                                                 )}
 //                                                             </button>
 //                                                         </div>

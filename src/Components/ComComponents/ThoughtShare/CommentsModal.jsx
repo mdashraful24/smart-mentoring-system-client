@@ -2,6 +2,45 @@ import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { FaPaperPlane, FaSpinner, FaTimes, FaRegComment } from "react-icons/fa";
 import { format, isValid } from "date-fns";
+import { X } from "lucide-react";
+
+// Compress image
+const compressImage = async (base64Data, mimetype, maxDimension = 100, quality = 0.7) => {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.src = base64Data;
+
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Calculate new dimensions
+            let width = img.width;
+            let height = img.height;
+
+            if (width > height && width > maxDimension) {
+                height = (height * maxDimension) / width;
+                width = maxDimension;
+            } else if (height > maxDimension) {
+                width = (width * maxDimension) / height;
+                height = maxDimension;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            ctx.drawImage(img, 0, 0, width, height);
+
+            // Get compressed base64
+            const compressedBase64 = canvas.toDataURL(mimetype, quality);
+            resolve(compressedBase64);
+        };
+
+        img.onerror = () => {
+            console.warn("Image compression failed, using original");
+            resolve(base64Data); // Fallback to original
+        };
+    });
+};
 
 // Safe date formatting function
 const formatDateSafely = (dateString, fallback = 'Recently') => {
@@ -9,9 +48,21 @@ const formatDateSafely = (dateString, fallback = 'Recently') => {
 
     try {
         const date = new Date(dateString);
-        return isValid(date) ? format(date, 'MMMM d, yyyy, h:mm a') : fallback;
+        return isValid(date) ? format(date, 'h:mm a') : fallback;
     } catch (error) {
         return fallback;
+    }
+};
+
+// Format date for grouping (just the date part)
+const formatDateForGrouping = (dateString) => {
+    if (!dateString) return 'Unknown Date';
+
+    try {
+        const date = new Date(dateString);
+        return isValid(date) ? format(date, 'MMMM d, yyyy') : 'Unknown Date';
+    } catch (error) {
+        return 'Unknown Date';
     }
 };
 
@@ -28,6 +79,21 @@ const isTempComment = (commentId) => {
     return idString.startsWith('temp-');
 };
 
+// Group comments by date
+const groupCommentsByDate = (comments) => {
+    const grouped = {};
+
+    comments.forEach(comment => {
+        const dateKey = formatDateForGrouping(comment.updated_at);
+        if (!grouped[dateKey]) {
+            grouped[dateKey] = [];
+        }
+        grouped[dateKey].push(comment);
+    });
+
+    return grouped;
+};
+
 const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) => {
     const [commentText, setCommentText] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -35,12 +101,11 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
     const [localCommentsCount, setLocalCommentsCount] = useState(0);
     const modalRef = useRef(null);
     const inputRef = useRef(null);
-    const commentsEndRef = useRef(null);
 
     // Update local state when thought prop changes
     useEffect(() => {
         if (thought) {
-            // Sort comments with NEWEST first (same as ThoughtShare), then reverse for display
+            // Sort comments with NEWEST first (for display at top)
             const sortedComments = (thought.comments || [])
                 .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
 
@@ -49,12 +114,8 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
         }
     }, [thought]);
 
-    // Scroll to bottom when comments change
-    useEffect(() => {
-        if (commentsEndRef.current) {
-            commentsEndRef.current.scrollIntoView({ behavior: "smooth" });
-        }
-    }, [localComments]);
+    // Group comments by date
+    const groupedComments = groupCommentsByDate(localComments);
 
     // Close modal on ESC key and focus input when opened
     useEffect(() => {
@@ -82,41 +143,60 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
         };
     }, [isOpen, onClose]);
 
-    // Close modal when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (modalRef.current && !modalRef.current.contains(event.target)) {
-                onClose();
-            }
-        };
+    // // Close modal when clicking outside
+    // useEffect(() => {
+    //     const handleClickOutside = (event) => {
+    //         if (modalRef.current && !modalRef.current.contains(event.target)) {
+    //             onClose();
+    //         }
+    //     };
 
-        if (isOpen) {
-            document.addEventListener('mousedown', handleClickOutside);
+    //     if (isOpen) {
+    //         document.addEventListener('mousedown', handleClickOutside);
+    //     }
+
+    //     return () => {
+    //         document.removeEventListener('mousedown', handleClickOutside);
+    //     };
+    // }, [isOpen, onClose]);
+
+    // Compress user image for comment
+    const getCompressedUserImage = async () => {
+        if (currentUser?.image_data && currentUser?.image_mimetype) {
+            try {
+                const fullImageUrl = `data:${currentUser.image_mimetype};base64,${currentUser.image_data}`;
+                const compressedImage = await compressImage(fullImageUrl, currentUser.image_mimetype, 80, 0.6);
+                return compressedImage;
+            } catch (error) {
+                console.warn("Image compression failed, using fallback:", error);
+            }
         }
 
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [isOpen, onClose]);
+        // Fallback to UI avatar
+        const fullName = `${currentUser?.first_name || ""} ${currentUser?.last_name || ""}`.trim() || "User";
+        return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=0D8ABC&color=fff&size=80`;
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (commentText.trim() && !isSubmitting && thought) {
             setIsSubmitting(true);
             try {
+                // Get compressed user image
+                const compressedUserImage = await getCompressedUserImage();
+
                 // Optimistically update the UI
                 const tempComment = {
                     id: `temp-${Date.now()}`,
                     user_id: currentUser?.user_id,
                     user_name: `${currentUser?.first_name} ${currentUser?.last_name}`,
-                    user_image: getBase64ImageUrl(currentUser?.image_data) || `https://ui-avatars.com/api/?name=${currentUser?.first_name}+${currentUser?.last_name}&background=0D8ABC&color=fff`,
+                    user_image: compressedUserImage,
                     comment: commentText.trim(),
                     created_at: new Date().toISOString(),
                     updated_at: new Date().toISOString()
                 };
 
-                // Add new comment at the BEGINNING of the array (newest first)
-                // This maintains the same order as ThoughtShare
+                // Add new comment at the TOP of the array (newest first)
                 setLocalComments(prev => [tempComment, ...prev]);
                 setLocalCommentsCount(prev => prev + 1);
 
@@ -153,84 +233,90 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                 ref={modalRef}
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                transition={{ duration: 0.3 }}
-                className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col"
+                className="bg-white rounded-xl max-w-2xl w-full max-h-[80vh] flex flex-col"
             >
                 {/* Modal Header */}
-                <div className="flex items-center justify-between p-6 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-gray-50">
+                <div className="flex items-center justify-between px-4 py-2 bg-gradient-to-r from-teal-100 to-gray-50 rounded-t-lg customized-shadow">
                     <div>
-                        <h2 className="text-xl font-bold text-gray-800">All Comments</h2>
-                        <p className="text-sm text-gray-600 mt-1">
-                            {localCommentsCount} comment{localCommentsCount !== 1 ? 's' : ''}
-                        </p>
+                        <h2 className="text-lg font-semibold">All Comments <strong>({localCommentsCount})</strong></h2>
                     </div>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-gray-200 rounded-full transition-colors duration-200"
+                        className="p-1 hover:bg-gray-200 rounded-full transition-colors duration-200"
                         aria-label="Close modal"
                     >
-                        <FaTimes className="w-5 h-5 text-gray-600 hover:text-gray-800" />
+                        <X className="" />
                     </button>
                 </div>
 
-                {/* Modal Body - Comments List */}
-                <div className="flex-1 overflow-y-auto p-6">
+                {/* Modal Body */}
+                <div className="flex-1 overflow-y-auto p-5 modal-body-scroll">
                     {localComments.length > 0 ? (
-                        <div className="space-y-4">
-                            {/* Reverse the display order so newest appears at bottom */}
-                            {[...localComments].reverse().map(comment => {
-                                const commentImageUrl = getBase64ImageUrl(comment.user_image);
-                                const tempComment = isTempComment(comment.id);
+                        <div className="space-y-6">
+                            {/* Display comments grouped by date */}
+                            {Object.entries(groupedComments).map(([date, comments]) => (
+                                <div key={date} className="space-y-4">
+                                    {/* Date Header */}
+                                    <div className="flex justify-end text-sm font-bold drop-shadow">
+                                        {date}
+                                    </div>
 
-                                return (
-                                    <motion.div
-                                        key={comment.id}
-                                        initial={{ opacity: 0, y: 10 }}
-                                        animate={{ opacity: 1, y: 0 }}
-                                        className={`flex gap-3 p-4 rounded-lg hover:bg-gray-50 transition-colors duration-200 border ${tempComment ? 'border-blue-200 bg-blue-50' : 'border-gray-100'
-                                            }`}
-                                    >
-                                        <img
-                                            src={commentImageUrl || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
-                                            alt={comment.user_name}
-                                            className="w-10 h-10 rounded-full object-cover border-2 border-gray-300 flex-shrink-0"
-                                            loading="lazy"
-                                            onError={(e) => {
-                                                e.target.src = `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`;
-                                            }}
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-start justify-between mb-2">
-                                                <span className="font-semibold text-gray-800 text-sm">{comment.user_name}</span>
-                                                <div className="flex items-center gap-2">
-                                                    {tempComment && (
-                                                        <FaSpinner className="animate-spin text-blue-500 text-xs" />
-                                                    )}
-                                                    <span className="text-xs text-gray-500 whitespace-nowrap ml-2">
-                                                        {formatDateSafely(comment.updated_at)}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <p className={`text-sm leading-relaxed p-2 rounded-md border ${tempComment
-                                                ? 'text-blue-700 bg-white border-blue-200'
-                                                : 'text-gray-700 bg-white border-gray-200'
-                                                }`}>
-                                                {comment.comment}
-                                            </p>
-                                        </div>
-                                    </motion.div>
-                                );
-                            })}
-                            <div ref={commentsEndRef} />
+                                    {/* Comments for this date */}
+                                    <div className="space-y-4">
+                                        {comments.map(comment => {
+                                            const commentImageUrl = getBase64ImageUrl(comment.user_image);
+                                            const tempComment = isTempComment(comment.id);
+
+                                            return (
+                                                <motion.div
+                                                    key={comment.id}
+                                                    initial={{ opacity: 0, y: 10 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    className={`flex gap-3 transition-colors duration-200 ${tempComment ? 'p-2 border border-blue-200 bg-blue-50 rounded-lg' : ''
+                                                        }`}
+                                                >
+                                                    <img
+                                                        src={commentImageUrl || `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`}
+                                                        alt={comment.user_name}
+                                                        className="w-10 h-10 rounded-full object-cover border-2 border-gray-300 flex-shrink-0 drop-shadow"
+                                                        loading="lazy"
+                                                        onError={(e) => {
+                                                            e.target.src = `https://ui-avatars.com/api/?name=${comment.user_name}&background=0D8ABC&color=fff`;
+                                                        }}
+                                                    />
+                                                    <div className="flex-1 min-w-0">
+                                                        <div className="flex items-start justify-between">
+                                                            <span className="font-semibold text-sm">{comment.user_name}</span>
+                                                            <div className="flex items-center gap-2">
+                                                                {tempComment && (
+                                                                    <FaSpinner className="animate-spin text-blue-500 text-xs" />
+                                                                )}
+                                                                <span className="text-xs font-medium whitespace-nowrap">
+                                                                    {formatDateSafely(comment.updated_at, 'Just now')}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <p className={`text-sm ${tempComment
+                                                            ? 'p-2 text-blue-700 bg-white border border-blue-200 rounded-md'
+                                                            : ''
+                                                            }`}>
+                                                            {comment.comment}
+                                                        </p>
+                                                    </div>
+                                                </motion.div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     ) : (
                         <div className="text-center py-12">
                             <div className="w-20 h-20 mx-auto mb-4 bg-gradient-to-r from-teal-100 to-blue-100 rounded-full flex items-center justify-center">
                                 <FaRegComment className="w-8 h-8 text-teal-600" />
                             </div>
-                            <h3 className="text-lg font-semibold text-gray-700 mb-2">No comments yet</h3>
-                            <p className="text-gray-500 text-sm max-w-sm mx-auto">
+                            <h3 className="text-lg font-semibold mb-2">No comments yet</h3>
+                            <p className="text-sm max-w-sm mx-auto">
                                 Be the first to share your thoughts on this post.
                             </p>
                         </div>
@@ -238,7 +324,7 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                 </div>
 
                 {/* Modal Footer - Comment Input */}
-                <div className="border-t border-gray-200 p-6 bg-gray-50">
+                <div className="border-t border-gray-300 p-3 bg-gray-100 rounded-b-lg customized-shadow">
                     <form onSubmit={handleSubmit} className="flex gap-3">
                         <input
                             ref={inputRef}
@@ -246,13 +332,13 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             placeholder="Write your comment here..."
-                            className="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-sm transition-all duration-200"
+                            className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent placeholder:text-gray-500"
                             disabled={isSubmitting}
                         />
                         <button
                             type="submit"
                             disabled={!commentText.trim() || isSubmitting}
-                            className="px-6 py-3 bg-gradient-to-r from-teal-600 to-teal-700 text-white rounded-lg hover:from-teal-700 hover:to-teal-800 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
+                            className="px-3 py-2 bg-gradient-to-t from-teal-800 to-gray-950 text-white rounded-lg hover:bg-gradient-to-tr disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
                         >
                             {isSubmitting ? (
                                 <FaSpinner className="animate-spin" />
