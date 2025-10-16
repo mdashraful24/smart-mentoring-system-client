@@ -858,17 +858,17 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-3">
+                                            <div className="text-sm lg:text-base whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
                                                 <div>
                                                     {thought.content}
                                                 </div>
 
-                                                {/* File Attachment - Add this section */}
-                                                <div className="flex justify-end">
-                                                    {thought.file_name && thought.file_data && (
+                                                {/* File Attachment */}
+                                                {thought.file_name && thought.file_data && (
+                                                    <div className="flex justify-end">
                                                         <button
                                                             onClick={() => handleFileDownload(thought)}
-                                                            className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-md transition-colors duration-200 flex items-center gap-1"
+                                                            className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-1"
                                                             title="Download file"
                                                         >
                                                             <MdOutlineFileDownload className="w-4 h-4" />
@@ -876,8 +876,8 @@ const ThoughtShare = () => {
                                                                 {Math.round(thought.file_size / 1024)} kb
                                                             </span>
                                                         </button>
-                                                    )}
-                                                </div>
+                                                    </div>
+                                                )}
                                             </div>
 
                                             {/* Reactions and Comments Count */}
