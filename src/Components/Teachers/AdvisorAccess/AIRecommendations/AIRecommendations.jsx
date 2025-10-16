@@ -124,7 +124,7 @@ const AIRecommendationsTable = () => {
     }
 
     return (
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200">
             {/* Header */}
             <div className="p-4 md:p-6 border-b border-gray-200">
                 <div className="flex justify-between items-center">
@@ -135,7 +135,7 @@ const AIRecommendationsTable = () => {
                         </p>
                     </div>
                     <div className="text-sm">
-                        Total: {aiRecommendations.length} recommendations
+                        Total: <strong>{aiRecommendations.length}</strong> recommendations
                     </div>
                 </div>
             </div>
