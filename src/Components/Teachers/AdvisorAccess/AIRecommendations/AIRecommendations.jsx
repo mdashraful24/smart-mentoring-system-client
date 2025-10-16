@@ -251,7 +251,7 @@ const AIRecommendationsTable = () => {
                             </div>
                             <button
                                 onClick={handleCloseModal}
-                                className="p-2 hover:bg-red-100 rounded-full transition-colors flex-shrink-0 ml-2"
+                                className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0 ml-2"
                             >
                                 <X size={20} className="w-6 h-6" />
                             </button>
@@ -260,20 +260,20 @@ const AIRecommendationsTable = () => {
                         {/* Modal Content */}
                         <div className="p-4 md:p-6 overflow-y-auto">
                             {/* Student Info */}
+                            <h4 className="font-medium mb-2">Student Information</h4>
                             <div className="bg-gray-50 rounded-lg p-4 mb-4">
-                                <h4 className="font-medium mb-2">Student Information</h4>
                                 <div className="grid grid-cols-2 gap-3 text-sm">
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Name:</span>
                                         <span className="font-medium truncate">{selectedRecommendation?.studentName}</span>
                                     </div>
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
-                                        <span>Student ID:</span>
+                                        <span>ID:</span>
                                         <span className="font-medium">{selectedRecommendation?.studentId}</span>
                                     </div>
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Priority:</span>
-                                        <span className={`w-16 rounded-full text-xs text-center font-medium capitalize ${getPriorityBadge(selectedRecommendation?.priority)}`}>
+                                        <span className={`w-16 rounded-full text-xs text-center font-semibold capitalize ${getPriorityBadge(selectedRecommendation?.priority)}`}>
                                             {selectedRecommendation?.priority}
                                         </span>
                                     </div>
@@ -288,7 +288,7 @@ const AIRecommendationsTable = () => {
                             <div className="mb-4 md:mb-6">
                                 <h4 className="font-semibold mb-3">AI Analysis</h4>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
-                                    <p className="text-sm leading-relaxed text-justify break-all">
+                                    <p className="text-sm font-medium leading-relaxed text-justify">
                                         {selectedRecommendation?.fullMessage}
                                     </p>
                                 </div>
@@ -356,10 +356,9 @@ const AIRecommendationsTable = () => {
                                 </button>
                                 <button
                                     onClick={() => handleViewStudent(selectedRecommendation?.studentId)}
-                                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br flex items-center justify-center gap-2 transition-all duration-200 transform hover:scale-105"
+                                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200 transform"
                                 >
                                     Student Details
-                                    <ChevronRight size={16} />
                                 </button>
                             </div>
                         </div>
