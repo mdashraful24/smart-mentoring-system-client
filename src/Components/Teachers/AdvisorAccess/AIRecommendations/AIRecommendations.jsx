@@ -10,6 +10,7 @@ const AIRecommendationsTable = () => {
     const [aiRecommendations, setAiRecommendations] = useState([]);
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [showModal, setShowModal] = useState(false);
+    const [isModalVisible, setIsModalVisible] = useState(false);
     const [loading, setLoading] = useState(true);
     const [sortConfig, setSortConfig] = useState({ key: 'date', direction: 'desc' });
 
@@ -30,6 +31,35 @@ const AIRecommendationsTable = () => {
 
         fetchAIRecommendations();
     }, []);
+
+    // Handle modal open with smooth transition
+    const handleViewDetails = (recommendation) => {
+        setSelectedRecommendation(recommendation);
+        setShowModal(true);
+
+        // Use setTimeout to ensure the modal element is in DOM before adding visible class
+        setTimeout(() => {
+            setIsModalVisible(true);
+        }, 10);
+
+        // Mark as read when viewed
+        if (!recommendation.isRead) {
+            setAiRecommendations(prev =>
+                prev.map(rec =>
+                    rec.id === recommendation.id ? { ...rec, isRead: true } : rec
+                )
+            );
+        }
+    };
+
+    // Handle modal close with smooth transition
+    const handleCloseModal = () => {
+        setIsModalVisible(false);
+        setTimeout(() => {
+            setShowModal(false);
+            setSelectedRecommendation(null);
+        }, 300);
+    };
 
     // Sort recommendations
     const sortedRecommendations = [...aiRecommendations].sort((a, b) => {
@@ -60,25 +90,12 @@ const AIRecommendationsTable = () => {
         });
     };
 
-    // Open modal with recommendation details
-    const handleViewDetails = (recommendation) => {
-        setSelectedRecommendation(recommendation);
-        setShowModal(true);
-
-        // Mark as read when viewed
-        if (!recommendation.isRead) {
-            setAiRecommendations(prev =>
-                prev.map(rec =>
-                    rec.id === recommendation.id ? { ...rec, isRead: true } : rec
-                )
-            );
-        }
-    };
-
     // Navigate to student page
     const handleViewStudent = (studentId) => {
-        setShowModal(false);
-        navigate(`/advisorAccess/student-monitoring/${studentId}`);
+        handleCloseModal();
+        setTimeout(() => {
+            navigate(`/advisorAccess/student-monitoring/${studentId}`);
+        }, 300);
     };
 
     // Get priority badge styles
@@ -145,7 +162,7 @@ const AIRecommendationsTable = () => {
                                 className="px-6 py-3 cursor-pointer"
                                 onClick={() => handleSort('priority')}
                             >
-                                <div className="flex items-center gap-1">
+                                <div className="flex justify-center items-center gap-1">
                                     Priority
                                     {sortConfig.key === 'priority' && (
                                         <span>{sortConfig.direction === 'asc' ? '↑' : '↓'}</span>
@@ -166,12 +183,9 @@ const AIRecommendationsTable = () => {
                                     )}
                                 </div>
                             </th>
-                            <th className="px-6 py-3">
+                            <th className="px-6 py-3 text-center">
                                 Status
                             </th>
-                            {/* <th className="px-6 py-3">
-                                Actions
-                            </th> */}
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
@@ -196,34 +210,24 @@ const AIRecommendationsTable = () => {
                                     <td className="px-6 py-3 font-medium">
                                         {recommendation.studentName}
                                     </td>
-                                    <td className="px-6 py-3 capitalize">
+                                    <td className="px-6 py-3 capitalize text-center">
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getPriorityBadge(recommendation.priority)}`}>
                                             {recommendation.priority}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-3 line-clamp-1 max-w-lg">
-                                        {recommendation.fullMessage}
+                                    <td className="px-6 py-3">
+                                        <div className="line-clamp-1 max-w-md truncate">
+                                            {recommendation.fullMessage}
+                                        </div>
                                     </td>
                                     <td className="px-6 py-3">
                                         {recommendation.date}
                                     </td>
-                                    <td className="px-6 py-3">
+                                    <td className="px-6 py-3 text-center">
                                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusBadge(recommendation.isRead)}`}>
                                             {recommendation.isRead ? 'Read' : 'New'}
                                         </span>
                                     </td>
-                                    {/* <td className="px-6 py-3 whitespace-nowrap text-sm font-medium">
-                                        <button
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                handleViewDetails(recommendation);
-                                            }}
-                                            className="text-teal-700 hover:text-teal-900 font-semibold flex items-center gap-1"
-                                        >
-                                            <Eye size={16} />
-                                            View Details
-                                        </button>
-                                    </td> */}
                                 </tr>
                             ))
                         )}
@@ -231,10 +235,10 @@ const AIRecommendationsTable = () => {
                 </table>
             </div>
 
-            {/* Details Modal */}
-            {showModal && selectedRecommendation && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-3">
-                    <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[80vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto">
+            {/* Details Modal with Smooth Transitions */}
+            {showModal && (
+                <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
+                    <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
                         {/* Modal Header */}
                         <div className="flex justify-between items-start p-4 md:p-6 border-b border-gray-200">
                             <div className="flex-1 min-w-0 break-all">
@@ -246,7 +250,7 @@ const AIRecommendationsTable = () => {
                                 </p>
                             </div>
                             <button
-                                onClick={() => setShowModal(false)}
+                                onClick={handleCloseModal}
                                 className="p-2 hover:bg-red-100 rounded-full transition-colors flex-shrink-0 ml-2"
                             >
                                 <X size={20} className="w-6 h-6" />
@@ -261,21 +265,21 @@ const AIRecommendationsTable = () => {
                                 <div className="grid grid-cols-2 gap-3 text-sm">
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Name:</span>
-                                        <span className="font-medium truncate">{selectedRecommendation.studentName}</span>
+                                        <span className="font-medium truncate">{selectedRecommendation?.studentName}</span>
                                     </div>
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Student ID:</span>
-                                        <span className="font-medium">{selectedRecommendation.studentId}</span>
+                                        <span className="font-medium">{selectedRecommendation?.studentId}</span>
                                     </div>
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Priority:</span>
-                                        <span className={`w-16 rounded-full text-xs text-center font-medium capitalize ${getPriorityBadge(selectedRecommendation.priority)}`}>
-                                            {selectedRecommendation.priority}
+                                        <span className={`w-16 rounded-full text-xs text-center font-medium capitalize ${getPriorityBadge(selectedRecommendation?.priority)}`}>
+                                            {selectedRecommendation?.priority}
                                         </span>
                                     </div>
                                     <div className="flex flex-col md:flex-row gap-1 md:gap-2">
                                         <span>Date:</span>
-                                        <span className="font-medium">{selectedRecommendation.date}</span>
+                                        <span className="font-medium">{selectedRecommendation?.date}</span>
                                     </div>
                                 </div>
                             </div>
@@ -285,7 +289,7 @@ const AIRecommendationsTable = () => {
                                 <h4 className="font-semibold mb-3">AI Analysis</h4>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
                                     <p className="text-sm leading-relaxed text-justify break-all">
-                                        {selectedRecommendation.fullMessage}
+                                        {selectedRecommendation?.fullMessage}
                                     </p>
                                 </div>
                             </div>
@@ -294,7 +298,7 @@ const AIRecommendationsTable = () => {
                             <div>
                                 <h4 className="font-semibold mb-3">Suggested Actions</h4>
                                 <div className="space-y-2">
-                                    {selectedRecommendation.priority === 'high' && (
+                                    {selectedRecommendation?.priority === 'high' && (
                                         <>
                                             <div className="flex items-start gap-2 text-sm">
                                                 <span className="text-red-600 mt-0.5 flex-shrink-0">•</span>
@@ -306,7 +310,7 @@ const AIRecommendationsTable = () => {
                                             </div>
                                         </>
                                     )}
-                                    {selectedRecommendation.priority === 'medium' && (
+                                    {selectedRecommendation?.priority === 'medium' && (
                                         <>
                                             <div className="flex items-start gap-2 text-sm">
                                                 <span className="text-yellow-600 mt-0.5 flex-shrink-0">•</span>
@@ -318,7 +322,7 @@ const AIRecommendationsTable = () => {
                                             </div>
                                         </>
                                     )}
-                                    {selectedRecommendation.priority === 'low' && (
+                                    {selectedRecommendation?.priority === 'low' && (
                                         <>
                                             <div className="flex items-start gap-2 text-sm">
                                                 <span className="text-green-600 mt-0.5 flex-shrink-0">•</span>
@@ -341,18 +345,18 @@ const AIRecommendationsTable = () => {
                         {/* Modal Footer */}
                         <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-4 md:p-6 border-t border-gray-200 bg-gray-50">
                             <div className="text-sm text-center">
-                                AI-generated recommendation • {selectedRecommendation.date}
+                                AI-generated recommendation • {selectedRecommendation?.date}
                             </div>
                             <div className="flex flex-row justify-between gap-3 w-full md:w-auto">
                                 <button
-                                    onClick={() => setShowModal(false)}
-                                    className="bg-[#ffffff] hover:bg-gray-100 px-4 py-2 text-sm font-semibold rounded-lg shadow-md border-2"
+                                    onClick={handleCloseModal}
+                                    className="bg-[#ffffff] hover:bg-gray-100 px-4 py-2 text-sm font-semibold rounded-lg shadow-md border-2 transition-colors duration-200"
                                 >
                                     Close
                                 </button>
                                 <button
-                                    onClick={() => handleViewStudent(selectedRecommendation.studentId)}
-                                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br flex items-center justify-center gap-2"
+                                    onClick={() => handleViewStudent(selectedRecommendation?.studentId)}
+                                    className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br flex items-center justify-center gap-2 transition-all duration-200 transform hover:scale-105"
                                 >
                                     Student Details
                                     <ChevronRight size={16} />
