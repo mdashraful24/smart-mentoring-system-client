@@ -1,11 +1,10 @@
-import { useContext } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { AuthContext } from '../../../Providers/AuthProviders';
+import useAuth from '../../../Hooks/useAuth';
 import useAxiosSecure from '../../../Hooks/useAxiosSecure';
 import AdvisorAccess from './AdvisorAccess';
 
 const AdvisorAccessWrapper = () => {
-    const { user } = useContext(AuthContext);
+    const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
 
     const { data: mentorStudents = [], isLoading: isLoadingStudents, isError: isErrorStudents } = useQuery({

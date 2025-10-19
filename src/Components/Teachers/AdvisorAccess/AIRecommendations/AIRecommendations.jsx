@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { X, ChevronRight } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import useAuth from '../../../../Hooks/useAuth';
 import aiRecommendationsData from '../../../../data/ai-recommendations.json';
 
 const AIRecommendationsTable = () => {
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     // State management
@@ -20,7 +22,14 @@ const AIRecommendationsTable = () => {
             try {
                 setLoading(true);
                 // Using imported JSON data
-                setAiRecommendations(aiRecommendationsData.recommendations || []);
+                const allRecommendations = aiRecommendationsData.recommendations || [];
+
+                // Filter recommendations to show only those where user_id matches mentorId
+                const filteredRecommendations = allRecommendations.filter(
+                    recommendation => recommendation.mentorId === user?.user_id
+                );
+
+                setAiRecommendations(filteredRecommendations);
             } catch (error) {
                 console.error('Error fetching AI recommendations:', error);
                 setAiRecommendations([]);
@@ -30,7 +39,7 @@ const AIRecommendationsTable = () => {
         };
 
         fetchAIRecommendations();
-    }, []);
+    }, [user?.user_id]); // Add user_id as dependency
 
     // Handle modal open with smooth transition
     const handleViewDetails = (recommendation) => {
@@ -61,24 +70,27 @@ const AIRecommendationsTable = () => {
         }, 300);
     };
 
-    // Sort recommendations
+    // Sort recommendations - High to Low priority and Read to bottom
     const sortedRecommendations = [...aiRecommendations].sort((a, b) => {
-        if (sortConfig.key === 'priority') {
-            const priorityOrder = { high: 3, medium: 2, low: 1 };
-            const aPriority = priorityOrder[a.priority] || 0;
-            const bPriority = priorityOrder[b.priority] || 0;
-
-            if (aPriority < bPriority) return sortConfig.direction === 'asc' ? -1 : 1;
-            if (aPriority > bPriority) return sortConfig.direction === 'asc' ? 1 : -1;
-            return 0;
+        // First sort by read status - unread first, read last
+        if (a.isRead !== b.isRead) {
+            return a.isRead ? 1 : -1;
         }
 
-        if (a[sortConfig.key] < b[sortConfig.key]) {
-            return sortConfig.direction === 'asc' ? -1 : 1;
+        // Then sort by priority - high to low
+        const priorityOrder = { high: 3, medium: 2, low: 1 };
+        const aPriority = priorityOrder[a.priority] || 0;
+        const bPriority = priorityOrder[b.priority] || 0;
+
+        if (aPriority > bPriority) return -1;
+        if (aPriority < bPriority) return 1;
+
+        // If same priority, sort by date (most recent first)
+        if (sortConfig.key === 'date') {
+            if (a.date < b.date) return sortConfig.direction === 'asc' ? -1 : 1;
+            if (a.date > b.date) return sortConfig.direction === 'asc' ? 1 : -1;
         }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-            return sortConfig.direction === 'asc' ? 1 : -1;
-        }
+
         return 0;
     });
 
@@ -124,7 +136,7 @@ const AIRecommendationsTable = () => {
     }
 
     return (
-        <div className="bg-white rounded-lg shadow-lg border border-gray-200">
+        <div className="bg-white rounded-lg shadow-lg border border-gray-200 pb-2">
             {/* Header */}
             <div className="p-4 md:p-6 border-b border-gray-200">
                 <div className="flex justify-between items-center">
@@ -141,7 +153,7 @@ const AIRecommendationsTable = () => {
             </div>
 
             {/* Table */}
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto max-h-[67vh]">
                 <table className="w-full">
                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider sticky top-0 z-10">
                         <tr>

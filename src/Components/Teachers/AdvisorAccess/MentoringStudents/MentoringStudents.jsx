@@ -1,4 +1,3 @@
-// MentoringStudents.jsx
 import { useState, useMemo } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import { useNavigate, useOutletContext } from 'react-router-dom';
@@ -42,12 +41,12 @@ const MentoringStudents = () => {
             </div>
 
             {filteredStudents.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">
+                <div className="text-center py-8">
                     {searchTerm ? 'No matching students found' : 'No students assigned for mentoring'}
                 </div>
             ) : (
                 <div className="overflow-x-auto">
-                    <div className="max-h-[500px] overflow-y-auto relative">
+                    <div className="max-h-[68vh] overflow-y-auto relative">
                         <table className="min-w-full divide-y divide-gray-200">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
