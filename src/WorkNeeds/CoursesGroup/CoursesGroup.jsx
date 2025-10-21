@@ -865,7 +865,7 @@ const CoursesGroup = () => {
             : "This is your course group where you can communicate with your teacher and fellow students. Start the conversation!"
         : "Select a course group to start chatting";
     const textNoCourses = "No Course Groups Available";
-    const subtextNoCourses = "You don't have any course groups assigned yet. Please contact your administrator or wait until you are assigned to course groups.";
+    const subtextNoCourses = "You don't have any courses assigned yet. Please contact your administrator or wait until you are assigned to courses.";
 
     // Show skeleton loading first when component opens
     if (showSkeleton) {
@@ -1037,14 +1037,15 @@ const CoursesGroup = () => {
             <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden bg-white">
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
-                    <div className="flex items-center drop-shadow">
-                        <Link
+                    <div className="flex items-center">
+                        {/* <Link
                             to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
                             className="hover:text-teal-300 transition-colors"
                             title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
                         >
                             <MdGroups className="text-4xl mr-3" />
-                        </Link>
+                        </Link> */}
+                        <MdGroups className="text-4xl mr-3" />
 
                         <div>
                             <h3 className="font-semibold">Courses Group</h3>
@@ -1188,7 +1189,7 @@ const CoursesGroup = () => {
                                                                     />
                                                                 </div>
                                                                 <div className="flex-1 min-w-0 overflow-hidden">
-                                                                    <div className='flex justify-between items-center gap-1'>
+                                                                    <div className='flex justify-between items-center gap-2'>
                                                                         <h4 className="font-semibold truncate">
                                                                             {group.group_name}
                                                                         </h4>
