@@ -1,0 +1,62 @@
+[
+    {
+        "cId": "C001",
+        "courseCode": "ICE 433",
+        "courseTitle": "Human Computer Interaction",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": [
+            "221-50-076",
+            "221-50-077",
+            "221-50-080",
+            "221-50-081",
+            "221-50-082"
+        ]
+    },
+    {
+        "cId": "C002",
+        "courseCode": "ICE 447",
+        "courseTitle": "Image Processing and Pattern Recognition",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": [
+            "221-50-076",
+            "221-50-077",
+            "221-50-080",
+            "221-50-081",
+            "221-50-082"
+        ]
+    },
+    {
+        "cId": "C003",
+        "courseCode": "ICE 431",
+        "courseTitle": "Mobile Application Development",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": [
+            "221-50-076",
+            "221-50-077",
+            "221-50-080",
+            "221-50-081",
+            "221-50-082"
+        ]
+    },
+    {
+        "cId": "C004",
+        "courseCode": "ICE 435",
+        "courseTitle": "Cloud Computing",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": [
+            "221-50-076",
+            "221-50-077",
+            "221-50-080",
+            "221-50-081",
+            "221-50-082"
+        ]
+    }
+]
