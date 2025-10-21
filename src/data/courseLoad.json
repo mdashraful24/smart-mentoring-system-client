@@ -31,32 +31,605 @@
     },
     {
         "cId": "C003",
+        "courseCode": "ICE 2245",
+        "courseTitle": "Artificial Intelligence and Neural Networks",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": []
+    },
+    {
+        "cId": "C004",
+        "courseCode": "ICE 323",
+        "courseTitle": "Machine Learning and Expert System",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": []
+    },
+    {
+        "cId": "C005",
+        "courseCode": "ICE 324",
+        "courseTitle": "Machine Learning and Expert System Lab",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": []
+    },
+    {
+        "cId": "C006",
+        "courseCode": "ICE 411",
+        "courseTitle": "Information Security and Cryptography",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": []
+    },
+    {
+        "cId": "C007",
+        "courseCode": "ICE 412",
+        "courseTitle": "Information Security and Cryptography Lab",
+        "courseTeacherId": "710002962",
+        "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "tIni": "DB",
+        "studentIds": []
+    },
+    {
+        "cId": "C008",
+        "courseCode": "ICE 321",
+        "courseTitle": "Computer Networks",
+        "courseTeacherId": "710000086",
+        "courseTeacherEmail": "akmfhaque@daffodilvarsity.edu.bd",
+        "tIni": "FH",
+        "studentIds": []
+    },
+    {
+        "cId": "C009",
+        "courseCode": "ICE 1143",
+        "courseTitle": "Structured Programming",
+        "courseTeacherId": "710000562",
+        "courseTeacherEmail": "arefin@diu.edu.bd",
+        "tIni": "TA",
+        "studentIds": []
+    },
+    {
+        "cId": "C010",
+        "courseCode": "ICE 1144",
+        "courseTitle": "Structured Programming Laboratory",
+        "courseTeacherId": "710000562",
+        "courseTeacherEmail": "arefin@diu.edu.bd",
+        "tIni": "TA",
+        "studentIds": []
+    },
+    {
+        "cId": "C011",
+        "courseCode": "ICE 413",
+        "courseTitle": "Wireless & Mobile Communication",
+        "courseTeacherId": "710000562",
+        "courseTeacherEmail": "arefin@diu.edu.bd",
+        "tIni": "TA",
+        "studentIds": []
+    },
+    {
+        "cId": "C012",
+        "courseCode": "ICE 315",
+        "courseTitle": "Microprocessor and Interfacing",
+        "courseTeacherId": "710000562",
+        "courseTeacherEmail": "arefin@diu.edu.bd",
+        "tIni": "TA",
+        "studentIds": []
+    },
+    {
+        "cId": "C013",
+        "courseCode": "ICE 316",
+        "courseTitle": "Microprocessor and Interfacing Laboratory",
+        "courseTeacherId": "710000562",
+        "courseTeacherEmail": "arefin@diu.edu.bd",
+        "tIni": "TA",
+        "studentIds": []
+    },
+    {
+        "cId": "C014",
+        "courseCode": "ICE 2141",
+        "courseTitle": "Signals and Communication Systems",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C015",
+        "courseCode": "ICE 2142",
+        "courseTitle": "Signals and Communication Systems Laboratory",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C016",
+        "courseCode": "BBA 101",
+        "courseTitle": "Engineering Project Management",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C017",
+        "courseCode": "ICE 325",
+        "courseTitle": "Embedded System Design",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C018",
+        "courseCode": "ICE 326",
+        "courseTitle": "Embedded System Design Laboratory",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C019",
+        "courseCode": "ICE 498",
+        "courseTitle": "Industrial Training II",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C020",
+        "courseCode": "ICE 439",
+        "courseTitle": "Digital Marketing",
+        "courseTeacherId": "710000933",
+        "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "tIni": "ZI",
+        "studentIds": []
+    },
+    {
+        "cId": "C021",
+        "courseCode": "GED 1012",
+        "courseTitle": "Art of Living and Engineering Ethics",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C022",
+        "courseCode": "ICE 417",
+        "courseTitle": "Optical Fiber Communication",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C023",
+        "courseCode": "ICE 2241",
+        "courseTitle": "Digital Logic Design",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C024",
+        "courseCode": "ICE 2242",
+        "courseTitle": "Digital Logic Design Lab",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C025",
+        "courseCode": "EEE 2143",
+        "courseTitle": "Electronic Devices and Circuits",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C026",
+        "courseCode": "EEE 2144",
+        "courseTitle": "Electronic Devices and Circuits Lab",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C027",
+        "courseCode": "AOL 0223111",
+        "courseTitle": "Art of Living and Engineering Ethics",
+        "courseTeacherId": "710002963",
+        "courseTeacherEmail": "sazzad.ete@diu.edu.bd",
+        "tIni": "MSY",
+        "studentIds": []
+    },
+    {
+        "cId": "C028",
+        "courseCode": "ICE 2145",
+        "courseTitle": "Data Structure and Algorithm",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": []
+    },
+    {
+        "cId": "C029",
+        "courseCode": "ICE 2146",
+        "courseTitle": "Data Structure and Algorithm Laboratory",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": []
+    },
+    {
+        "cId": "C030",
+        "courseCode": "ICE 2247",
+        "courseTitle": "Operating Systems",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": []
+    },
+    {
+        "cId": "C031",
+        "courseCode": "ICE 2248",
+        "courseTitle": "Operating Systems Laboratory",
+        "courseTeacherId": "710003358",
+        "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "tIni": "MAH",
+        "studentIds": []
+    },
+    {
+        "cId": "C032",
         "courseCode": "ICE 431",
         "courseTitle": "Mobile Application Development",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
         "tIni": "MAH",
-        "studentIds": [
-            "221-50-076",
-            "221-50-077",
-            "221-50-080",
-            "221-50-081",
-            "221-50-082"
-        ]
+        "studentIds": []
     },
     {
-        "cId": "C004",
+        "cId": "C033",
         "courseCode": "ICE 435",
         "courseTitle": "Cloud Computing",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
         "tIni": "MAH",
-        "studentIds": [
-            "221-50-076",
-            "221-50-077",
-            "221-50-080",
-            "221-50-081",
-            "221-50-082"
-        ]
+        "studentIds": []
+    },
+    {
+        "cId": "C034",
+        "courseCode": "0611-121",
+        "courseTitle": "Computer Fundamentals Sessional",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C035",
+        "courseCode": "ICE 2239",
+        "courseTitle": "Discrete Mathematics",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C036",
+        "courseCode": "ICE 496",
+        "courseTitle": "Industrial Training I",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C037",
+        "courseCode": "ICE 1247",
+        "courseTitle": "Object Oriented Programming",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C038",
+        "courseCode": "ICE 1248",
+        "courseTitle": "Object Oriented Programming Laboratory",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C039",
+        "courseCode": "MAT 2031",
+        "courseTitle": "Statistics",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C040",
+        "courseCode": "GED 1011",
+        "courseTitle": "History of Emergence of Bangladesh",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C041",
+        "courseCode": "0223-221",
+        "courseTitle": "Art of Living and Engineering Ethics",
+        "courseTeacherId": "710003433",
+        "courseTeacherEmail": "adnanpalash.ice@diu.edu.bd",
+        "tIni": "IAP",
+        "studentIds": []
+    },
+    {
+        "cId": "C042",
+        "courseCode": "SHS 0713-221",
+        "courseTitle": "Basic Electrical Engineering",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C043",
+        "courseCode": "SHS 0713-222",
+        "courseTitle": "Basic Electrical Engineering Sessional",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C044",
+        "courseCode": "ICE 311",
+        "courseTitle": "Digital Communication",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C045",
+        "courseCode": "ICE 312",
+        "courseTitle": "Digital Communication Laboratory",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C046",
+        "courseCode": "ICE 327",
+        "courseTitle": "Database Management System",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C047",
+        "courseCode": "ICE 328",
+        "courseTitle": "Database Management System Laboratory",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C048",
+        "courseCode": "GED 400",
+        "courseTitle": "Employability 360",
+        "courseTeacherId": "710003867",
+        "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "tIni": "SHS",
+        "studentIds": []
+    },
+    {
+        "cId": "C049",
+        "courseCode": "HUM 1000",
+        "courseTitle": "Functional Bangla for Engineers",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C050",
+        "courseCode": "EEE 1246",
+        "courseTitle": "Electrical Circuits Lab",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C051",
+        "courseCode": "0713-222",
+        "courseTitle": "Basic Electrical Engineering Sessional",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C052",
+        "courseCode": "0223-221",
+        "courseTitle": "Art of Living and Engineering Ethics",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C053",
+        "courseCode": "ICE 329",
+        "courseTitle": "Information Theory and Coding",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C054",
+        "courseCode": "ICE 2253",
+        "courseTitle": "Telecommunication Networks",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C055",
+        "courseCode": "ICE 498",
+        "courseTitle": "Industrial Training II",
+        "courseTeacherId": "710003866",
+        "courseTeacherEmail": "amit.ice@diu.edu.bd",
+        "tIni": "AKP",
+        "studentIds": []
+    },
+    {
+        "cId": "C056",
+        "courseCode": "0611-121",
+        "courseTitle": "Computer Fundamentals Sessional",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C057",
+        "courseCode": "MAT 2137",
+        "courseTitle": "Engineering Mathematics",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C058",
+        "courseCode": "ICE 3148",
+        "courseTitle": "Digital Signal Processing Laboratory",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C059",
+        "courseCode": "ICE 3143",
+        "courseTitle": "Numerical Analysis",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C060",
+        "courseCode": "ICE 1141",
+        "courseTitle": "Computer Fundamentals",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C061",
+        "courseCode": "ICE 3147",
+        "courseTitle": "Digital Signal Processing",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C062",
+        "courseCode": "ICE 3148",
+        "courseTitle": "Digital Signal Processing Laboratory",
+        "courseTeacherId": "710003732",
+        "courseTeacherEmail": "tasnia.ice@diu.edu.bd",
+        "tIni": "RT",
+        "studentIds": []
+    },
+    {
+        "cId": "C063",
+        "courseCode": "0611-121",
+        "courseTitle": "Computer Fundamentals Sessional",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C064",
+        "courseCode": "0713-221",
+        "courseTitle": "Basic Electrical Engineering",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C065",
+        "courseCode": "0713-222",
+        "courseTitle": "Basic Electrical Engineering Sessional",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C066",
+        "courseCode": "ICE 3140",
+        "courseTitle": "Simulation and Modeling",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C067",
+        "courseCode": "ICE 415",
+        "courseTitle": "Microwave Engineering",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C068",
+        "courseCode": "ICE 416",
+        "courseTitle": "Microwave Engineering Laboratory",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
+    },
+    {
+        "cId": "C069",
+        "courseCode": "EEE 1245",
+        "courseTitle": "Electrical Circuits",
+        "courseTeacherId": "710003745",
+        "courseTeacherEmail": "orin.ice@diu.edu.bd",
+        "tIni": "TNO",
+        "studentIds": []
     }
 ]
