@@ -82,7 +82,7 @@ const Navbar = () => {
             >
               <button
                 onClick={toggleMenuClick}
-                className="text-white hover:bg-teal-800 rounded p-1 transition-colors"
+                className="text-white p-1.5"
                 aria-label="Open menu"
                 aria-expanded={isOpen}
                 title='Open menu'

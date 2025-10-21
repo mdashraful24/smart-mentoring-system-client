@@ -216,7 +216,7 @@ const AIRecommendations = () => {
 
             <div className="flex items-start">
                 {/* Y-axis labels */}
-                <div className="flex flex-col gap-y-1 justify-evenly mr-3 h-[114px] mt-5">
+                <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-3 h-[114px] mt-5">
                     {weeks.map((day) => (
                         <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
                             {day}
