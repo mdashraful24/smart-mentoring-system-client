@@ -9,21 +9,6 @@ const useDataFetch = () => {
     const { user } = useContext(AuthContext);
     const axiosSecure = useAxiosSecure();
 
-    // Fetch all users first
-    const { data: allUsers = [], isLoading: usersLoading } = useQuery({
-        queryKey: ['all-users'],
-        queryFn: async () => {
-            try {
-                const response = await axiosSecure.get('/users');
-                return response.data;
-            } catch (error) {
-                console.error('Error fetching users:', error);
-                return [];
-            }
-        },
-        staleTime: 5 * 60 * 1000,
-    });
-
     // User profile fetch
     const { data: studentData, isLoading: studentLoading, error: studentError, isError: studentIsError } = useQuery({
         queryKey: ['user', user?.email],
@@ -410,84 +395,47 @@ const useDataFetch = () => {
         enabled: !!user?.user_id && !!groupId,
     });
 
-    // Helper function to get user's courses
-    const getUserCourses = () => {
-        if (!user || allUsers.length === 0) return [];
-
-        const userCourses = [];
-        const seenCourses = new Set();
-
-        courseLoad.forEach(course => {
-            const courseKey = `${course.courseCode}-${course.courseTeacherId}`;
-
-            if (seenCourses.has(courseKey)) return;
-            seenCourses.add(courseKey);
-
-            // Check if user is the course teacher
-            if (user.user_id === course.courseTeacherId) {
-                const teacherData = allUsers.find(u => u.user_id === course.courseTeacherId && u.role === 'teacher');
-                userCourses.push({
-                    ...course,
-                    cId: course.cId,
-                    group_name: `${course.courseCode} - ${course.courseTitle}`,
-                    role: 'teacher',
-                    teacher: teacherData || {
-                        user_id: course.courseTeacherId,
-                        first_name: course.tIni || 'Teacher',
-                        last_name: '',
-                        email: course.courseTeacherEmail,
-                        role: 'teacher'
-                    }
-                });
-            }
-            // Check if user is a student in this course
-            else if (course.studentIds && course.studentIds.includes(user.user_id)) {
-                const studentData = allUsers.find(u => u.user_id === user.user_id && u.role === 'student');
-                if (studentData) {
-                    const teacherData = allUsers.find(u => u.user_id === course.courseTeacherId && u.role === 'teacher');
-                    userCourses.push({
-                        ...course,
-                        cId: course.cId,
-                        group_name: `${course.courseCode} - ${course.courseTitle}`,
-                        role: 'student',
-                        student: studentData,
-                        teacher: teacherData || {
-                            user_id: course.courseTeacherId,
-                            first_name: course.tIni || 'Teacher',
-                            last_name: '',
-                            email: course.courseTeacherEmail,
-                            role: 'teacher'
-                        }
-                    });
-                }
-            }
-        });
-
-        return userCourses;
-    };
-
     // Fetch course groups using useQuery
     const { data: courseGroups = [], isLoading: courseGroupsLoading, error: courseGroupsError } = useQuery({
-        queryKey: ['courseGroups', user?.user_id, user?.role, user?.mentor_id, allUsers],
+        queryKey: ['courseGroups', user?.user_id, user?.role],
         queryFn: async () => {
-            if (!user || allUsers.length === 0) return [];
+            if (!user) return [];
 
             try {
-                // Get user's courses from courseLoad.json
-                const userCourses = getUserCourses();
+                const userCourses = [];
+                const seenCourses = new Set();
+
+                courseLoad.forEach(course => {
+                    const courseKey = `${course.courseCode}-${course.courseTeacherId}`;
+                    if (seenCourses.has(courseKey)) return;
+                    seenCourses.add(courseKey);
+
+                    // For teachers - they teach this course
+                    if (user.user_id === course.courseTeacherId) {
+                        userCourses.push({
+                            ...course,
+                            cId: course.cId,
+                            group_name: `${course.courseCode} - ${course.courseTitle}`,
+                            role: 'teacher'
+                        });
+                    }
+                    // For students - they're enrolled in this course
+                    else if (course.studentIds && course.studentIds.includes(user.user_id)) {
+                        userCourses.push({
+                            ...course,
+                            cId: course.cId,
+                            group_name: `${course.courseCode} - ${course.courseTitle}`,
+                            role: 'student'
+                        });
+                    }
+                });
 
                 if (userCourses.length === 0) return [];
 
                 const groups = [];
-
                 for (const course of userCourses) {
-                    let targetTeacherId = course.courseTeacherId;
-                    let courseCode = course.courseCode;
-
                     try {
-                        // Use the new endpoint that includes course_code
-                        const response = await axiosSecure.get(`/course-group/${targetTeacherId}/${courseCode}`);
-
+                        const response = await axiosSecure.get(`/course-group/${course.courseTeacherId}/${course.courseCode}`);
                         if (response.data) {
                             groups.push({
                                 ...response.data,
@@ -496,24 +444,21 @@ const useDataFetch = () => {
                                 course_code: course.courseCode,
                                 course_title: course.courseTitle,
                                 course_teacher_id: course.courseTeacherId,
-                                role: course.role,
-                                teacher: course.teacher
+                                role: course.role
                             });
                         }
                     } catch (error) {
                         console.error(`Error fetching group for ${course.courseCode}:`, error);
-                        // Continue with other courses even if one fails
                     }
                 }
-
                 return groups;
             } catch (error) {
                 console.error('Error fetching course groups:', error);
                 throw error;
             }
         },
-        enabled: !!user && allUsers.length > 0,
-        staleTime: 5 * 60 * 1000, // 5 minutes
+        enabled: !!user,
+        staleTime: 5 * 60 * 1000,
     });
 
     // Unread course group messages
@@ -545,7 +490,7 @@ const useDataFetch = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroups && courseGroups.length > 0,
-        refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
+        refetchInterval: 1000, // Refetch every 30 seconds for real-time updates
     });
 
     return {
@@ -580,22 +525,22 @@ const useDataFetch = () => {
         // Handle Loading, error
         isProfileLoading: studentLoading,
 
-        // Updated isLoading to include mentorsLoading and course groups loading
+        // Updated isLoading
         isLoading: unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || mentorsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
-            groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || usersLoading,
+            groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading,
 
-        // Updated error to include mentorsError and course groups error
+        // Updated error
         error: unreadMessagesError ||
             mentorshipError || studentsError || mentorsError || counsellingError ||
             guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError ||
             groupIdError || courseGroupsError,
 
-        // Updated isError to include mentorsIsError and course groups error
+        // Updated isError
         isError: unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || mentorsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
@@ -605,6 +550,16 @@ const useDataFetch = () => {
 };
 
 export default useDataFetch;
+
+
+
+
+
+
+
+
+
+
 
 
 
