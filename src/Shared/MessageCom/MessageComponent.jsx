@@ -545,7 +545,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     transition={{ delay: 0.05 }}
                                     className={`flex mb-2 ${isCurrentUser ? 'justify-end' : 'justify-start'} items-start gap-2`}
                                 >
-                                    {showAvatar && (
+                                    {/* {showAvatar && (
                                         <div className="flex flex-col items-center gap-1 flex-shrink-0">
                                             <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
                                                 <img
@@ -562,7 +562,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                 />
                                             </div>
                                         </div>
-                                    )}
+                                    )} */}
 
                                     {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
@@ -595,16 +595,19 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                     >
                                                         {/* Message source indicator and sender name */}
                                                         <div className="flex items-center justify-between gap-2 mb-1">
-                                                            {!isCurrentUser && isFirstInGroup && (
-                                                                <span className="font-medium text-xs text-gray-700">
+                                                            {/* {!isCurrentUser && isFirstInGroup && (
+                                                                <span className="font-medium text-xs text-gray-500">
                                                                     {message.sender_name || receiverInfo?.first_name || "Sender"}
                                                                 </span>
                                                             )}
                                                             {isCurrentUser && isFirstInGroup && (
-                                                                <span className="font-medium text-xs text-gray-700">
+                                                                <span className="font-medium text-xs text-gray-500">
                                                                     You
                                                                 </span>
-                                                            )}
+                                                            )} */}
+                                                            <span className="font-medium text-xs text-gray-500">
+                                                                {isCurrentUser ? "You" : message.sender_name}
+                                                            </span>
                                                             <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${isFromCounseling ? 'bg-blue-200 text-blue-700' : 'bg-green-200 text-green-800'}`}>
                                                                 {isFromCounseling ? 'Counseling' : 'Open Discussion'}
                                                             </span>

@@ -661,8 +661,8 @@ const OpenDiscussion = () => {
                                         <p className="text-xs font-medium capitalize">
                                             {selectedUser ? (
                                                 <>
-                                                    {selectedUser.role} • {selectedUser.user_id}
-                                                    {selectedUser.department && ` • ${selectedUser.department}`}
+                                                    {selectedUser.user_id} • {selectedUser.designation}
+                                                    {/* {selectedUser.department && ` • ${selectedUser.department}`} */}
                                                 </>
                                             ) : (
                                                 "User Role • User Id"
@@ -733,7 +733,7 @@ const OpenDiscussion = () => {
                                                         transition={{ delay: 0.05 }}
                                                         className={`lg:max-w-6xl mx-auto mb-2 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-start gap-2`}
                                                     >
-                                                        {showAvatar && (
+                                                        {/* {showAvatar && (
                                                             <div className="flex flex-col items-center gap-1 flex-shrink-0">
                                                                 <img
                                                                     src={getImageSrc({ user_id: item.sender_id, first_name: item.sender_name })}
@@ -744,7 +744,7 @@ const OpenDiscussion = () => {
                                                                     }}
                                                                 />
                                                             </div>
-                                                        )}
+                                                        )} */}
 
                                                         {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
@@ -781,7 +781,7 @@ const OpenDiscussion = () => {
                                                                         >
                                                                             {/* Message source indicator and sender name */}
                                                                             <div className="flex items-center justify-between gap-2 mb-1">
-                                                                                <span className="font-medium text-xs text-gray-700">
+                                                                                <span className="font-medium text-xs text-gray-500">
                                                                                     {isCurrentUser ? "You" : message.sender_name}
                                                                                 </span>
                                                                                 <span
