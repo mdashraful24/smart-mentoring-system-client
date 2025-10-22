@@ -176,7 +176,7 @@ const Navbar = () => {
         />
       )}
 
-      {/* Mobile Menu - Only shown when user is logged in */}
+      {/* Only shown when user is logged in */}
       {user && (
         <motion.div
           initial={{ x: '-100%' }}
@@ -186,7 +186,7 @@ const Navbar = () => {
             ease: isHovered ? 'easeOut' : 'easeInOut',
             duration: isHovered ? 0.2 : 0.3,
           }}
-          className="fixed top-0 left-0 h-screen w-[18.5rem] bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+          className="fixed top-0 left-0 h-screen w-[18.6rem] bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
           onMouseEnter={handleMenuHover}
           onMouseLeave={handleMenuLeave}
           aria-modal="true"
@@ -205,7 +205,7 @@ const Navbar = () => {
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            <ul className="space-y-5 p-4">
+            <ul className="space-y-5 p-4 pt-2.5">
               <UsersLayout
                 user={user}
                 handleLogout={handleLogout}

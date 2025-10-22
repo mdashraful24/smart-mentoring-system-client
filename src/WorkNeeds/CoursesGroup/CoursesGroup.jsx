@@ -452,7 +452,7 @@ const CoursesGroup = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroup && courseGroup.length > 0,
-        refetchInterval: 30000, // Refetch every 30 seconds for real-time updates
+        refetchInterval: 1000, // Refetch every 30 seconds for real-time updates
     });
 
     // Get group members for selected group
