@@ -9,12 +9,14 @@ import { FaEdit, FaHeart, FaLightbulb, FaPaperPlane, FaRegComment, FaSpinner, Fa
 import { MdOutlineFileDownload } from "react-icons/md";
 import { FaHandsClapping } from "react-icons/fa6";
 import { BsEmojiAstonishedFill } from "react-icons/bs";
-import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
+import { FolderDown, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
 import ThoughtSkeleton from "./ThoughtSkeleton";
 import { format, isValid } from "date-fns";
 import CommentsModal from "./CommentsModal";
+import { ImFolderDownload } from "react-icons/im";
+import { RiFolderDownloadFill } from "react-icons/ri";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -884,7 +886,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base font-semibold whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
+                                            <div className="text-sm lg:text-base font-medium whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
                                                 <div>
                                                     {thought.content}
                                                 </div>
@@ -892,7 +894,7 @@ const ThoughtShare = () => {
                                                 {/* File Attachment */}
                                                 {thought.file_name && thought.file_data && (
                                                     <div className="flex justify-end">
-                                                        <button
+                                                        {/* <button
                                                             onClick={() => handleFileDownload(thought)}
                                                             className="px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white text-xs font-medium rounded-lg transition-colors duration-200 flex items-center gap-1"
                                                             title="Download file"
@@ -901,6 +903,14 @@ const ThoughtShare = () => {
                                                             <span>
                                                                 {Math.round(thought.file_size / 1024)} kb
                                                             </span>
+                                                        </button> */}
+
+                                                        <button
+                                                            onClick={() => handleFileDownload(thought)}
+                                                            className="hover:scale-105"
+                                                            title={`Download file ${Math.round(thought.file_size / 1024)} kb`}
+                                                        >
+                                                            <ImFolderDownload className="w-6 h-6 text-teal-900" />
                                                         </button>
                                                     </div>
                                                 )}
