@@ -12,9 +12,11 @@ const AIRecommendations = () => {
     // Generate dates for the last year (365 days)
     const generateDateRange = () => {
         const dates = [];
-        const endDate = new Date(); // Today
+        const endDate = new Date();
+        endDate.setDate(endDate.getDate() + 1); // Adds days
+
         const startDate = new Date();
-        startDate.setDate(startDate.getDate() - 48); // 48 days ago (48 because we include today)
+        startDate.setDate(startDate.getDate() - 49); // 48 days ago (48 because we include today)
 
         const current = new Date(startDate);
 

@@ -6,17 +6,16 @@ import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion, AnimatePresence } from "framer-motion";
 import { FaEdit, FaHeart, FaLightbulb, FaPaperPlane, FaRegComment, FaSpinner, FaThumbsUp, FaTrash } from "react-icons/fa";
-import { MdOutlineFileDownload } from "react-icons/md";
 import { FaHandsClapping } from "react-icons/fa6";
 import { BsEmojiAstonishedFill } from "react-icons/bs";
-import { FolderDown, RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
+import { RefreshCw, ShieldCheck, SquarePen } from "lucide-react";
 import Swal from "sweetalert2";
 import { debounce } from "lodash";
 import ThoughtSkeleton from "./ThoughtSkeleton";
 import { format, isValid } from "date-fns";
 import CommentsModal from "./CommentsModal";
 import { ImFolderDownload } from "react-icons/im";
-import { RiFolderDownloadFill } from "react-icons/ri";
+import useDataFetch from "../../../Hooks/useDataFetch";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -155,6 +154,7 @@ const getBase64ImageUrl = (imageData) => {
 const ThoughtShare = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
+    const { profileImage } = useDataFetch();
     const queryClient = useQueryClient();
     const { isLargeScreen } = useScreenSize();
     const [commentText, setCommentText] = useState("");
@@ -886,7 +886,7 @@ const ThoughtShare = () => {
                                             </div>
 
                                             {/* Thought Content */}
-                                            <div className="text-sm lg:text-base font-medium whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-5">
+                                            <div className="text-sm lg:text-base font-medium whitespace-pre-line bg-gray-100 p-4 rounded-lg space-y-3">
                                                 <div>
                                                     {thought.content}
                                                 </div>
