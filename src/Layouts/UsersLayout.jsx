@@ -97,20 +97,21 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             )}
 
             {isMentor && (
-                <li>
-                    <NavLink to="/advisorAccess" onClick={closeMenu} className={navItemClass}>
-                        <FaUsers className="text-lg" />
-                        <span>Advisor Access</span>
-                    </NavLink>
-                </li>
+                <>
+                    <li>
+                        <NavLink to="/advisorAccess" onClick={closeMenu} className={navItemClass}>
+                            <FaUsers className="text-lg" />
+                            <span>Advisor Access</span>
+                        </NavLink>
+                    </li>
+                    <li>
+                        <NavLink to="/courseCounselling" onClick={closeMenu} className={navItemClass}>
+                            <FaHeadset className="text-lg" />
+                            <span>Course Counselling</span>
+                        </NavLink>
+                    </li>
+                </>
             )}
-
-            <li>
-                <NavLink to="/courseCounselling" onClick={closeMenu} className={navItemClass}>
-                    <FaHeadset className="text-lg" />
-                    <span>Course Counselling</span>
-                </NavLink>
-            </li>
 
             <li>
                 <NavLink to="/announcement" onClick={closeMenu} className={navItemClass}>
@@ -180,7 +181,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     {(isTeacher || isStudent) && renderProfileSection()}
 
                     {/* Profile Update Section */}
-                    {isStudent && renderProfileUpdateSection()}
+                    {isStudent || isTeacher && renderProfileUpdateSection()}
 
                     {/* Role-specific Sections */}
                     {user.role === "student" && renderStudentSpecificItems()}
