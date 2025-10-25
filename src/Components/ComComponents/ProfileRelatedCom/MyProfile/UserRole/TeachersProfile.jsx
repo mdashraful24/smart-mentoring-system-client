@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaEnvelope, FaPhone, FaUniversity } from 'react-icons/fa';
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
+import { BookText } from 'lucide-react';
 
 const GradientCard = ({ children, className = '' }) => (
     <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg customized-shadow overflow-hidden ${className}`}>
@@ -14,7 +15,7 @@ const GradientCard = ({ children, className = '' }) => (
 );
 
 const SectionHeader = ({ title, icon }) => (
-    <div className="px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950">
+    <div className="px-4 py-2 bg-gradient-to-b from-teal-900 to-gray-950">
         <div className="flex items-center">
             <span className="text-white mr-3">{icon}</span>
             <h3 className="text-lg font-semibold text-white">{title}</h3>
@@ -122,7 +123,7 @@ const TeachersProfile = () => {
                                     onClick={() => setShowImageModal(true)}
                                 >
                                     <img
-                                        className="w-40 h-40 rounded-full object-cover border-4 border-white customized-shadow"
+                                        className="w-52 h-52 rounded-full object-cover border-4 border-white customized-shadow"
                                         src={getImageSrc()}
                                         alt={`${profileData.first_name} ${profileData.last_name}`}
                                         loading="lazy"
@@ -140,8 +141,11 @@ const TeachersProfile = () => {
                                 <h2 className="text-xl md:text-2xl font-bold text-center">
                                     {profileData.first_name} {profileData.last_name}
                                 </h2>
-                                <p className="text-blue-800 font-medium mt-1 capitalize">
+                                <p className="text-blue-800 font-medium text-center my-1 capitalize">
                                     {profileData.designation || 'Teacher'}
+                                </p>
+                                <p className="font-medium text-center capitalize">
+                                    {profileData.department || 'N/A'}
                                 </p>
 
                                 <div className="mt-6 w-full">
@@ -172,8 +176,8 @@ const TeachersProfile = () => {
 
                     <div className="space-y-6">
                         <GradientCard>
-                            <SectionHeader title="Personal Information" icon={<FaEnvelope />} />
-                            <div className="grid grid-cols-1 md:grid-cols-3">
+                            <SectionHeader title="Others Information" icon={<BookText />} />
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                                 <InfoItem
                                     label="Full Name"
                                     value={`${profileData.first_name || ''} ${profileData.last_name || ''}`.trim() || "Not specified"}
