@@ -14,7 +14,7 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const { user, logOut } = useContext(AuthContext);
-  const { isProfileLoading, profileImage, profileName, profileInitials } = useDataFetch();
+  const { isLoading, profileImage, profileName, profileInitials } = useDataFetch();
   const navigate = useNavigate();
   const menuHoverTimeoutRef = useRef(null);
 
@@ -118,7 +118,7 @@ const Navbar = () => {
               <Notification />
 
               {/* User Profile */}
-              {isProfileLoading ? (
+              {isLoading ? (
                 <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-200 flex items-center justify-center">
                   <motion.div
                     animate={{ rotate: 360 }}

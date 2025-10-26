@@ -19,6 +19,7 @@ const useNotifications = () => {
         totalUnreadMessagesCount,
         unreadMessageCount,
         pendingRequest,
+        totalUnreadRequestFromMentorCount,
         unreadGroupMessagesCount,
         unreadCoursesGroupMessagesCount,
     } = useDataFetch();
@@ -46,6 +47,14 @@ const useNotifications = () => {
                     path: "/advisorAccess/my-mentoring-group",
                     color: "bg-indigo-100 border-indigo-100 text-indigo-600",
                     count: unreadGroupMessagesCount,
+                    showForRoles: ["teacher"],
+                },
+                {
+                    title: "Request to Mentor",
+                    icon: <FaHandshake className="w-4 h-4" />,
+                    path: "/courseCounselling/requestToMentor/historyToMentor",
+                    color: "bg-amber-100 border-amber-100 text-amber-600",
+                    count: totalUnreadRequestFromMentorCount,
                     showForRoles: ["teacher"],
                 },
                 {

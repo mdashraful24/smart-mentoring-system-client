@@ -118,6 +118,44 @@ const HistoryToMentor = () => {
         enabled: !!expandedRow
     });
 
+    // Fetch unread counts for all histories
+    const { data: unreadCounts = {} } = useQuery({
+        queryKey: ['unread-counts', histories.map(h => h.id)],
+        queryFn: async () => {
+            if (histories.length === 0) return {};
+
+            const counts = {};
+            // Fetch unread count for each history item
+            for (const history of histories) {
+                try {
+                    const res = await axiosSecure.get(`/requests-from-mentor/unread-count-by-request/${history.id}`);
+                    counts[history.id] = res.data.unread_count;
+                } catch (error) {
+                    console.error(`Error fetching unread count for request ${history.id}:`, error);
+                    counts[history.id] = 0;
+                }
+            }
+            return counts;
+        },
+        enabled: histories.length > 0
+    });
+
+    // Mutation to mark response as read
+    const { mutate: markResponseAsRead } = useMutation({
+        mutationFn: async (responseId) => {
+            const res = await axiosSecure.patch(`/requests-from-mentor/${responseId}/read`);
+            return res.data;
+        },
+        onSuccess: () => {
+            // Invalidate and refetch the responses data and unread counts
+            queryClient.invalidateQueries(['counselling-responses']);
+            queryClient.invalidateQueries(['unread-counts']);
+        },
+        onError: (error) => {
+            console.error('Error marking response as read:', error);
+        }
+    });
+
     // Update mutation with local state handling
     const { mutate: updateRequest, isLoading: isUpdating } = useMutation({
         mutationFn: async (updatedData) => {
@@ -219,8 +257,19 @@ const HistoryToMentor = () => {
     };
 
     const toggleRowExpansion = (id, e) => {
+        // If expanding a row and there's a response that's unread, mark it as read
+        if (expandedRow !== id && responsesData[id] && !responsesData[id].is_read) {
+            markResponseAsRead(responsesData[id].id);
+        }
         setExpandedRow(expandedRow === id ? null : id);
     };
+
+    // Effect to automatically mark response as read when expanded row has unread response
+    useEffect(() => {
+        if (expandedRow && responsesData[expandedRow] && !responsesData[expandedRow].is_read) {
+            markResponseAsRead(responsesData[expandedRow].id);
+        }
+    }, [expandedRow, responsesData, markResponseAsRead]);
 
     const handleEditClick = (request) => {
         setEditingRequest({ ...request });
@@ -352,14 +401,14 @@ const HistoryToMentor = () => {
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white font-bold tracking-wider uppercase sticky top-0 z-10">
                             <tr>
-                                <th className="px-3 py-3 border-b">Student Id</th>
-                                <th className="px-3 py-3 border-b">Student Name</th>
+                                <th className="px-3 py-3 border-b">ID</th>
+                                <th className="px-3 py-3 border-b">Name</th>
                                 <th className="px-3 py-3 border-b">Email</th>
                                 <th className="px-3 py-3 border-b">Phone</th>
-                                <th className="px-3 py-3 border-b">Department</th>
-                                <th className="px-3 py-3 border-b">Semester</th>
+                                {/* <th className="px-3 py-3 border-b">Department</th> */}
+                                {/* <th className="px-3 py-3 border-b">Semester</th> */}
                                 <th className="px-3 py-3 border-b">Reason</th>
                                 <th className="px-3 py-3 border-b">Status</th>
                                 <th className="px-3 py-3 text-center border-b">Action</th>
@@ -371,7 +420,7 @@ const HistoryToMentor = () => {
                                     <td colSpan="10" className="text-center py-8">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
-                                            <span className="ml-3">Searching...</span>
+                                            {/* <span className="ml-3">Searching...</span> */}
                                         </div>
                                     </td>
                                 </tr>
@@ -380,22 +429,32 @@ const HistoryToMentor = () => {
                                     <React.Fragment key={history.id}>
                                         <tr
                                             className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
-                                                ? 'bg-teal-50 border-l-4 border-teal-500'
+                                                ? 'bg-teal-50 border-l-4 border-teal-700'
                                                 : 'bg-white hover:bg-teal-50'
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
-                                            <td className="px-3 py-3 border-b font-medium text-teal-800">{history.student_id}</td>
+                                            <td className="px-3 py-3 border-b font-semibold text-teal-800">
+                                                <div className="relative inline-flex items-center">
+                                                    <span>{history.student_id}</span>
+                                                    {/* Show unread count badge */}
+                                                    {unreadCounts[history.id] > 0 && (
+                                                        <span className="absolute -top-1.5 -right-2 w-3 h-3 bg-red-500 rounded-full animate-bounce">
+                                                            {/* {unreadCounts[history.id]} */}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
                                             <td className="px-3 py-3 border-b font-medium">{history.student_name}</td>
                                             <td className="px-3 py-3 border-b">{history.student_email}</td>
                                             <td className="px-3 py-3 border-b">{history.student_phone}</td>
-                                            <td className="px-3 py-3 border-b">{history.student_department}</td>
-                                            <td className="px-3 py-3 border-b">
-                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800">
+                                            {/* <td className="px-3 py-3 border-b">{history.student_department}</td> */}
+                                            {/* <td className="px-3 py-3 border-b">
+                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
                                                     {history.student_semester}
                                                 </span>
-                                            </td>
-                                            <td className="px-3 py-3 border-b">{history.counselling_reason}</td>
+                                            </td> */}
+                                            <td className="px-3 py-3 border-b font-semibold">{history.counselling_reason}</td>
                                             <td className="px-3 py-3 border-b">
                                                 {history.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800">
@@ -488,18 +547,32 @@ const HistoryToMentor = () => {
                                                                 {/* Display mentor's response if available */}
                                                                 {responsesData[history.id] && (
                                                                     <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
-                                                                        <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                        <div className="flex items-center justify-between mb-3">
+                                                                            <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
+                                                                            <div className="flex items-center gap-2">
+                                                                                {!responsesData[history.id].is_read && (
+                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800 font-semibold">
+                                                                                        New
+                                                                                    </span>
+                                                                                )}
+                                                                                {/* {unreadCounts[history.id] > 0 && (
+                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 font-semibold">
+                                                                                        {unreadCounts[history.id]} unread
+                                                                                    </span>
+                                                                                )} */}
+                                                                            </div>
+                                                                        </div>
                                                                         <div className="flex items-start space-x-2">
                                                                             <div className="flex-shrink-0">
                                                                                 <FiMessageSquare className="h-5 w-5 text-teal-600" />
                                                                             </div>
                                                                             <div className="flex-1 min-w-0">
-                                                                                <p className="whitespace-pre-wrap">
+                                                                                <p className="whitespace-pre-wrap font-medium">
                                                                                     {responsesData[history.id].counselling_details}
                                                                                 </p>
-                                                                                <p className="text-xs text-gray-700 mt-2">
+                                                                                <p className="text-xs mt-2">
                                                                                     {/* Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)} */}
-                                                                                    Responded on: {format(new Date(responsesData[history.id].created_at), 'MMMM d, yyyy - h:mm a')}
+                                                                                    Responded on: {format(new Date(responsesData[history.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
                                                                                 </p>
                                                                             </div>
                                                                         </div>
@@ -568,7 +641,21 @@ const HistoryToMentor = () => {
                                                                 {/* Display mentor's response if available */}
                                                                 {responsesData[history.id] && (
                                                                     <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
-                                                                        <h4 className="font-bold text-teal-800 mb-3">Mentor's Response:</h4>
+                                                                        <div className="flex items-center justify-between mb-3">
+                                                                            <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
+                                                                            <div className="flex items-center gap-2">
+                                                                                {!responsesData[history.id].is_read && (
+                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800 font-semibold">
+                                                                                        New
+                                                                                    </span>
+                                                                                )}
+                                                                                {/* {unreadCounts[history.id] > 0 && (
+                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 font-semibold">
+                                                                                        {unreadCounts[history.id]} unread
+                                                                                    </span>
+                                                                                )} */}
+                                                                            </div>
+                                                                        </div>
                                                                         <div className="flex items-start space-x-3">
                                                                             <div className="flex-shrink-0">
                                                                                 <FiMessageSquare className="h-5 w-5 text-teal-600" />
@@ -769,3 +856,4 @@ const HistoryToMentor = () => {
 }
 
 export default HistoryToMentor;
+
