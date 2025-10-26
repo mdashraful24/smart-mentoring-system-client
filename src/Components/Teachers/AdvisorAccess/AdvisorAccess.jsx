@@ -45,7 +45,7 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                 ) : (
                     <>
                         {/* Navigation Buttons */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-5 mb-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 mb-6">
                             <button
                                 onClick={() => handleNavigation('', 'mentoring')}
                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
@@ -92,7 +92,7 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
 
                             <button
                                 onClick={() => handleNavigation('ai-recommendations', 'aiRecommendations')}
-                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+                                className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'aiRecommendations'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -116,7 +116,7 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                                 <FaUserGroup className="mr-2" />
                                 <span>Mentor Group</span>
                                 {unreadGroupMessagesCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-bold rounded-full h-5 w-5 flex items-center justify-center">
+                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                                         {unreadGroupMessagesCount > 9 ? '9+' : unreadGroupMessagesCount}
                                     </span>
                                 )}
@@ -225,7 +225,7 @@ export default AdvisorAccess;
 //                             {/* ... buttons remain the same ... */}
 //                             <button
 //                                 onClick={() => handleNavigation('', 'mentoring')}
-//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'mentoring'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -236,7 +236,7 @@ export default AdvisorAccess;
 
 //                             <button
 //                                 onClick={() => handleNavigation('course-teacher', 'courseTeacher')}
-//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'courseTeacher'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -247,7 +247,7 @@ export default AdvisorAccess;
 
 //                             <button
 //                                 onClick={() => handleNavigation('proctor-office', 'proctorOffice')}
-//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'proctorOffice'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -258,7 +258,7 @@ export default AdvisorAccess;
 
 //                             <button
 //                                 onClick={() => handleNavigation('next-meetings', 'nextMeeting')}
-//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'nextMeeting'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -269,7 +269,7 @@ export default AdvisorAccess;
 
 //                             <button
 //                                 onClick={() => handleNavigation('ai-recommendations', 'aiRecommendations')}
-//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'aiRecommendations'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
@@ -285,7 +285,7 @@ export default AdvisorAccess;
 
 //                             <button
 //                                 onClick={() => handleNavigation('my-mentoring-group', 'mentorGroup')}
-//                                 className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+//                                 className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300
 //                                     ${activeTab === 'mentorGroup'
 //                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
 //                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
