@@ -495,19 +495,24 @@ const AnnouncementsList = () => {
                                                                     </div>
                                                                     <div>
                                                                         <div className="prose prose-sm max-w-none lg:-mt-7">
-                                                                            <h4 className="text-teal-900">Full Content:</h4>
+                                                                            <strong className="text-teal-900">Full Content:</strong>
                                                                             <div className="whitespace-pre-line leading-relaxed text-gray-900">
                                                                                 {announcement.announcement_text}
                                                                             </div>
                                                                         </div>
+
                                                                         {announcement.file_name &&
                                                                             <div>
-                                                                                <div className="flex items-center mt-4 rounded-lg">
+                                                                                <div className="flex items-center rounded-lg my-3">
                                                                                     <FaFile className="w-4 h-4 text-teal-700 mr-2" />
                                                                                     <span className="text-sm font-medium text-teal-800">{announcement.file_name}</span>
                                                                                 </div>
                                                                             </div>
                                                                         }
+
+                                                                        <div>
+                                                                            <p><span className="font-semibold">Expiration Date:</span> {format(new Date(announcement?.last_date), 'MMMM d, yyyy')}</p>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
