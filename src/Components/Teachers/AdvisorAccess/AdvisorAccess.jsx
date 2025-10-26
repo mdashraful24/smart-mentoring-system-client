@@ -99,11 +99,11 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                             >
                                 <FaRobot className="mr-2" />
                                 <span>AI Recommendation</span>
-                                {unreadGroupMessagesCount > 0 && (
+                                {/* {unreadGroupMessagesCount > 0 && (
                                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
                                         {unreadGroupMessagesCount}
                                     </span>
-                                )}
+                                )} */}
                             </button>
 
                             <button
