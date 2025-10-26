@@ -34,18 +34,33 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
         </li>
     );
 
-    const renderProfileUpdateSection = () => (
-        <li>
-            <NavLink
-                to={isProfileIncomplete ? "/userInfoForm" : "/userProfileEdit"}
-                onClick={closeMenu}
-                className={navItemClass}
-            >
-                <FaUserEdit className="text-lg" />
-                <span>{isProfileIncomplete ? "Profile Update" : "Profile Edit"}</span>
-            </NavLink>
-        </li>
-    );
+    const renderProfileUpdateSection = () => {
+        // For teachers, always show "Edit Profile" regardless of profile completion status
+        if (isTeacher) {
+            return (
+                <li>
+                    <NavLink to="/userProfileEdit" onClick={closeMenu} className={navItemClass}>
+                        <FaUserEdit className="text-lg" />
+                        <span>Edit Profile</span>
+                    </NavLink>
+                </li>
+            );
+        }
+
+        // For students, show both route
+        return (
+            <li>
+                <NavLink
+                    to={isProfileIncomplete ? "/userInfoForm" : "/userProfileEdit"}
+                    onClick={closeMenu}
+                    className={navItemClass}
+                >
+                    <FaUserEdit className="text-lg" />
+                    <span>{isProfileIncomplete ? "Profile Update" : "Edit Profile"}</span>
+                </NavLink>
+            </li>
+        );
+    };
 
     const renderStudentSpecificItems = () => (
         <>
@@ -181,7 +196,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     {(isTeacher || isStudent) && renderProfileSection()}
 
                     {/* Profile Update Section */}
-                    {isStudent || isTeacher && renderProfileUpdateSection()}
+                    {(isStudent || isTeacher) && renderProfileUpdateSection()}
 
                     {/* Role-specific Sections */}
                     {user.role === "student" && renderStudentSpecificItems()}

@@ -203,16 +203,10 @@ const TeacherInfoEdit = () => {
         return base64Data ? `data:${mimeType};base64,${base64Data}` : '';
     };
 
-    // Birth date related effect
+    // Effect to set initial data
     useEffect(() => {
         if (initialStudentData) {
-            const formattedData = {
-                ...initialStudentData,
-                date_of_birth: initialStudentData.date_of_birth
-                    ? formatDateForInput(initialStudentData.date_of_birth)
-                    : ''
-            };
-            setStudent(formattedData);
+            setStudent(initialStudentData);
 
             // Set image previews from base64 data
             if (initialStudentData.image_data && initialStudentData.image_mimetype) {
@@ -301,7 +295,6 @@ const TeacherInfoEdit = () => {
             newErrors.email = 'Invalid email format';
         }
         if (!student.phone_number?.trim()) newErrors.phoneNumber = 'Phone number is required';
-        if (!student.date_of_birth) newErrors.dateOfBirth = 'Date of birth is required';
 
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
@@ -472,7 +465,7 @@ const TeacherInfoEdit = () => {
 
         const fieldsToCompare = [
             'first_name', 'last_name', 'nick_name', 'email', 'phone_number',
-            'date_of_birth', 'gender', 'blood_group', 'marital_status', 'role',
+            'gender', 'blood_group', 'marital_status', 'role',
             'department', 'designation', 'fathers_name', 'fathers_number',
             'fathers_occupation', 'mothers_name', 'mothers_number',
             'mothers_occupation', 'local_guardian_name', 'local_guardian_number',
@@ -482,12 +475,6 @@ const TeacherInfoEdit = () => {
         ];
 
         return fieldsToCompare.some(field => {
-            if (field === 'date_of_birth') {
-                const formattedInitialDate = initialStudentData.date_of_birth
-                    ? formatDateForInput(initialStudentData.date_of_birth)
-                    : '';
-                return student[field] !== formattedInitialDate;
-            }
             return student[field] !== initialStudentData[field];
         }) || profileImageFile || nidFile;
     };
@@ -625,13 +612,7 @@ const TeacherInfoEdit = () => {
 
     // Handle Form Reset
     const handleReset = () => {
-        const formattedData = {
-            ...initialStudentData,
-            date_of_birth: initialStudentData.date_of_birth
-                ? formatDateForInput(initialStudentData.date_of_birth)
-                : ''
-        };
-        setStudent(formattedData);
+        setStudent(initialStudentData);
 
         // Reset image previews
         if (initialStudentData.image_data && initialStudentData.image_mimetype) {
@@ -652,13 +633,6 @@ const TeacherInfoEdit = () => {
 
         setErrors({});
     };
-
-    // Date Formatter
-    function formatDateForInput(dateString) {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        return date.toISOString().split('T')[0];
-    }
 
     // Loading Spinner
     if (!user || isLoading) {
@@ -923,6 +897,7 @@ const TeacherInfoEdit = () => {
 };
 
 export default TeacherInfoEdit;
+
 
 
 
