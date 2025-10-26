@@ -227,6 +227,7 @@ const DeptHead = () => {
     // Cancel button disable
     const hasInput = studentId || selectedReason || requestsTitle || requestsDetails || submitting;
 
+    // UPDATED HANDLE SUBMIT FUNCTION
     const handleSubmit = async (e) => {
         e.preventDefault();
 
@@ -247,22 +248,11 @@ const DeptHead = () => {
                 student_phone: studentData?.phone_number,
                 student_semester: studentData?.semester,
                 student_department: studentData?.department,
-                mentor_id: studentData?.mentor_id,
-                mentor_name: studentData?.mentor_name,
-                mentor_email: studentData?.mentor_email,
-                mentor_phone: studentData?.mentor_phone,
-                mentor_designation: studentData?.mentor_designation,
-                mentor_department: studentData?.mentor_department,
-
-                // mentor_id: "null",
-                // mentor_name: "null",
-                // mentor_email: "null",
-                // mentor_phone: "null",
-
-                deptHead_id: studentData?.mentor_id,
-                deptHead_name: studentData?.mentor_name,
-                deptHead_email: studentData?.mentor_email,
-                deptHead_phone: studentData?.mentor_phone,
+                deptHead_id: user?.user_id || user?.id,
+                deptHead_name: `${user?.first_name} ${user?.last_name}`,
+                deptHead_email: user?.email,
+                deptHead_phone: user?.phone_number,
+                deptHead_designation: user?.designation,
                 proctor_id: user?.user_id || user?.id,
                 proctor_name: `${user?.first_name} ${user?.last_name}`,
                 proctor_email: user?.email,
@@ -270,10 +260,13 @@ const DeptHead = () => {
                 proctor_designation: user?.designation,
                 query_reason: selectedReason,
                 query_title: requestsTitle,
-                query_details: requestsDetails
+                query_details: requestsDetails,
+                status: 'pending'
             };
 
-            await axiosSecure.post("/requests-from-proctor", requestData);
+            // console.log("Request data: ", requestData);
+
+            await axiosSecure.post("/head/requests-from-proctor", requestData);
             showAlert.success("Success!", "Request submitted successfully!");
             refetchRequests();
 
@@ -397,7 +390,7 @@ const DeptHead = () => {
                                             }`}
                                     >
                                         {studentData ? (
-                                            // Student found - show student and mentor information
+                                            // Student found - show student information
                                             <>
                                                 <div className="mb-3 pb-1 border-b border-teal-500 italic">
                                                     <h4 className="font-semibold text-teal-800 text-center">
@@ -438,27 +431,21 @@ const DeptHead = () => {
 
                                                 <div className="mb-3 mt-3.5 pb-1 border-b border-teal-500 italic">
                                                     <h4 className="font-semibold text-teal-800 text-center">
-                                                        Dept. Head Information
+                                                        Your Information (Dept. Head)
                                                     </h4>
                                                 </div>
                                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm font-medium italic break-all">
                                                     <div>
                                                         <p className="pb-0.5 text-xs">Name</p>
-                                                        <p className={`font-semibold ${studentData?.mentor_name ? "text-teal-800" : "text-red-600"}`}>
-                                                            {studentData?.mentor_name || "Not found"}
-                                                        </p>
+                                                        <p className="text-teal-800 font-semibold">{`${user?.first_name} ${user?.last_name}`}</p>
                                                     </div>
                                                     <div>
-                                                        <p className="pb-0.5 text-xs">Id</p>
-                                                        <p className={`font-semibold ${studentData?.mentor_id ? "text-teal-800" : "text-red-600"}`}>
-                                                            {studentData?.mentor_id || "Not found"}
-                                                        </p>
+                                                        <p className="pb-0.5 text-xs">ID</p>
+                                                        <p className="text-teal-800 font-semibold">{user?.user_id || user?.id}</p>
                                                     </div>
                                                     <div>
                                                         <p className="pb-0.5 text-xs">Email</p>
-                                                        <p className={`font-semibold ${studentData?.mentor_email ? "text-teal-800" : "text-red-600"}`}>
-                                                            {studentData?.mentor_email || "Not found"}
-                                                        </p>
+                                                        <p className="text-teal-800 font-semibold">{user?.email}</p>
                                                     </div>
                                                 </div>
                                                 <div className="italic">
@@ -467,20 +454,6 @@ const DeptHead = () => {
                                                         {studentData?.department || "Not found"}
                                                     </p>
                                                 </div>
-
-                                                {/* Show warning if critical data is missing */}
-                                                {(!studentData?.mentor_name || !studentData?.mentor_email || !studentData?.mentor_id) && (
-                                                    <div className="md:col-span-3 mt-4 p-2 bg-amber-50 border border-amber-200 rounded-lg italic">
-                                                        <div className="flex items-center text-amber-700">
-                                                            <FiAlertTriangle className="h-4 w-4 mr-2 flex-shrink-0" />
-                                                            <p className="text-sm">
-                                                                {!studentData?.mentor_name && !studentData?.mentor_email || !studentData?.mentor_id
-                                                                    ? "Department head data not found. Please contact the administration."
-                                                                    : "Department head information is incomplete."}
-                                                            </p>
-                                                        </div>
-                                                    </div>
-                                                )}
                                             </>
                                         ) : (
                                             // Student not found - show error message
@@ -547,7 +520,7 @@ const DeptHead = () => {
                                         onFocus={() => setIsTitleFocused(true)}
                                         onBlur={() => setIsTitleFocused(false)}
                                         className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isTitleFocused && requestsTitle === "" ? "Enter a title for Mentoring Request" : ""}
+                                        placeholder={!isTitleFocused && requestsTitle === "" ? "Enter a title for Department Head Request" : ""}
                                     />
                                 </div>
                             </div>
@@ -568,7 +541,7 @@ const DeptHead = () => {
                                         onFocus={() => setIsDetailsFocused(true)}
                                         onBlur={() => setIsDetailsFocused(false)}
                                         className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
-                                        placeholder={!isDetailsFocused && requestsDetails === "" ? "Describe mentoring request in detail" : ""}
+                                        placeholder={!isDetailsFocused && requestsDetails === "" ? "Describe department head request in detail" : ""}
                                     />
                                 </div>
                             </div>
@@ -753,18 +726,20 @@ const DeptHead = () => {
                                                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
-                                                                        <p><span className="font-semibold">Student ID:</span> {request.student_id}</p>
-                                                                        <p><span className="font-semibold">Student Name:</span> {request.student_name}</p>
-                                                                        <p><span className="font-semibold">Student Email:</span> {request.student_email}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
                                                                         <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
-                                                                        <p><span className="font-semibold">Mentor ID:</span> {request.mentor_id}</p>
-                                                                        <p><span className="font-semibold">Mentor Name:</span> {request.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Mentor Email:</span> {request.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Mentor Phone:</span> {request.mentor_phone}</p>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">Department Head Details:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {request.depthead_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.depthead_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {request.depthead_designation}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.depthead_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.depthead_phone}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
@@ -792,18 +767,20 @@ const DeptHead = () => {
                                                                 <div className="grid grid-cols-1 gap-4">
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
-                                                                        <p><span className="font-semibold">Student ID:</span> {request.student_id}</p>
-                                                                        <p><span className="font-semibold">Student Name:</span> {request.student_name}</p>
-                                                                        <p><span className="font-semibold">Student Email:</span> {request.student_email}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
                                                                         <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
-                                                                        <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
-                                                                        <p><span className="font-semibold">Mentor ID:</span> {request.mentor_id}</p>
-                                                                        <p><span className="font-semibold">Mentor Name:</span> {request.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Mentor Email:</span> {request.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Mentor Phone:</span> {request.mentor_phone}</p>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">Department Head Details:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {request.deptHead_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.deptHead_name}</p>
+                                                                        <p><span className="font-semibold">Designation:</span> {request.depthead_designation}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.deptHead_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.deptHead_phone}</p>
+                                                                        <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>

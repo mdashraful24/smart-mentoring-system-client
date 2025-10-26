@@ -71,7 +71,6 @@ const showAlert = {
             title: title,
             text: text,
             icon: 'warning',
-            // background: '#fffbeb',
             color: '#78350f',
             iconColor: '#d97706',
             confirmButtonText: 'Got it!',
@@ -102,7 +101,6 @@ const showAlert = {
             title: title,
             text: text,
             icon: 'error',
-            // background: '#fef2f2',
             color: '#9f1d24',
             iconColor: '#dc2626',
             confirmButtonText: 'Try again',
@@ -202,7 +200,6 @@ const Mentor = () => {
 
             const timer = setTimeout(() => {
                 if (foundStudent) {
-                    // Handle null/undefined names properly
                     const firstName = foundStudent.first_name || '';
                     const lastName = foundStudent.last_name || '';
                     const fullName = [firstName, lastName].filter(name => name && name.trim()).join(' ').trim();
@@ -253,10 +250,6 @@ const Mentor = () => {
                 mentor_phone: studentData?.mentor_phone,
                 mentor_designation: studentData?.mentor_designation,
                 mentor_department: studentData?.mentor_department,
-                deptHead_id: "null",
-                deptHead_name: "null",
-                deptHead_email: "null",
-                deptHead_phone: "null",
                 proctor_id: user?.user_id || user?.id,
                 proctor_name: `${user?.first_name} ${user?.last_name}`,
                 proctor_email: user?.email,
@@ -264,12 +257,13 @@ const Mentor = () => {
                 proctor_designation: user?.designation,
                 query_reason: selectedReason,
                 query_title: requestsTitle,
-                query_details: requestsDetails
+                query_details: requestsDetails,
+                status: 'pending'
             };
 
-            console.log("Request data: ", requestData)
+            // console.log("Request data: ", requestData);
 
-            await axiosSecure.post("/requests-from-proctor", requestData);
+            await axiosSecure.post("/mentor/requests-from-proctor", requestData);
             showAlert.success("Success!", "Request submitted successfully!");
             refetchRequests();
 
@@ -749,9 +743,9 @@ const Mentor = () => {
                                                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
-                                                                        <p><span className="font-semibold">Student ID:</span> {request.student_id}</p>
-                                                                        <p><span className="font-semibold">Student Name:</span> {request.student_name}</p>
-                                                                        <p><span className="font-semibold">Student Email:</span> {request.student_email}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
                                                                         <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
@@ -790,18 +784,18 @@ const Mentor = () => {
                                                                 <div className="grid grid-cols-1 gap-4">
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
-                                                                        <p><span className="font-semibold">Student ID:</span> {request.student_id}</p>
-                                                                        <p><span className="font-semibold">Student Name:</span> {request.student_name}</p>
-                                                                        <p><span className="font-semibold">Student Email:</span> {request.student_email}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.student_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.student_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.student_email}</p>
                                                                         <p><span className="font-semibold">Semester:</span> {request.student_semester}</p>
                                                                         <p><span className="font-semibold">Department:</span> {request.student_department}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
-                                                                        <p><span className="font-semibold">Mentor ID:</span> {request.mentor_id}</p>
-                                                                        <p><span className="font-semibold">Mentor Name:</span> {request.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Mentor Email:</span> {request.mentor_email}</p>
-                                                                        <p><span className="font-semibold">Mentor Phone:</span> {request.mentor_phone}</p>
+                                                                        <p><span className="font-semibold">ID:</span> {request.mentor_id}</p>
+                                                                        <p><span className="font-semibold">Name:</span> {request.mentor_name}</p>
+                                                                        <p><span className="font-semibold">Email:</span> {request.mentor_email}</p>
+                                                                        <p><span className="font-semibold">Phone:</span> {request.mentor_phone}</p>
                                                                     </div>
                                                                     <div className="space-y-1.5">
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
