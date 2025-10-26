@@ -175,7 +175,7 @@ const ThoughtShare = () => {
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [itemsPerPage, setItemsPerPage] = useState(5);
     const [showPageDropdown, setShowPageDropdown] = useState(false);
     const [showItemsPerPageDropdown, setShowItemsPerPageDropdown] = useState(false);
 
@@ -244,7 +244,7 @@ const ThoughtShare = () => {
     const currentThoughts = filteredThoughts.slice(startIndex, endIndex);
 
     // Available items per page options
-    const itemsPerPageOptions = [5, 10, 15, 20, 25];
+    const itemsPerPageOptions = [5, 10, 15, 20, 25, 50];
 
     // Initialize active comment sections when thoughts load
     useEffect(() => {
@@ -1350,7 +1350,7 @@ const ThoughtShare = () => {
                                                     <button
                                                         key={option}
                                                         onClick={() => handleItemsPerPageChange(option)}
-                                                        className={`block w-full text-center px-3 py-2 text-sm hover:bg-teal-100 transition-colors ${itemsPerPage === option ? 'bg-teal-100 text-teal-800 font-medium' : ''
+                                                        className={`block w-full text-center px-3 py-2 text-sm hover:bg-teal-100 transition-colors ${itemsPerPage === option ? 'bg-teal-100 text-teal-800 font-semibold' : ''
                                                             }`}
                                                     >
                                                         {option}
@@ -1401,7 +1401,7 @@ const ThoughtShare = () => {
                                                         <button
                                                             key={page}
                                                             onClick={() => goToPage(page)}
-                                                            className={`block w-full text-left px-4 py-2 text-sm hover:bg-teal-100 transition-colors ${currentPage === page ? 'bg-teal-100 text-teal-800 font-medium' : ''
+                                                            className={`block w-full text-left px-4 py-2 text-sm hover:bg-teal-100 transition-colors ${currentPage === page ? 'bg-teal-100 text-teal-800 font-semibold' : ''
                                                                 }`}
                                                         >
                                                             Page {page}
