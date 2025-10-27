@@ -157,7 +157,7 @@ const StudentProfile = () => {
                 Student Profile
             </h2>
 
-            <div className="max-w-7xl mx-auto px-3 lg:px-0">
+            <div className="max-w-7xl mx-auto px-3">
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
                     {/* Profile Card */}
                     <div className="lg:col-span-1">
