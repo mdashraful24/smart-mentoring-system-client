@@ -43,6 +43,7 @@ const HistoryToMentor = () => {
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [isTyping, setIsTyping] = useState(false);
     const [expandedRow, setExpandedRow] = useState(null);
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [editingRequest, setEditingRequest] = useState(null);
     const [originalRequest, setOriginalRequest] = useState(null);
@@ -58,6 +59,18 @@ const HistoryToMentor = () => {
         "Career Guidance",
         "Other"
     ];
+
+    // Check screen size on mount and resize
+    useEffect(() => {
+        const checkScreenSize = () => {
+            setIsSmallScreen(window.innerWidth < 768);
+        };
+
+        checkScreenSize();
+        window.addEventListener('resize', checkScreenSize);
+
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
 
     // // Prevent body scrolling when modal is open
     // useEffect(() => {
@@ -374,7 +387,7 @@ const HistoryToMentor = () => {
     return (
         <div className="pt-16 pb-8 min-h-screen">
             <Helmet>
-                <title>Counseling Request History | Smart Mentoring System</title>
+                <title>Counseling Request History | Counselling Request To Mentor | Smart Mentoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-1 shadow-md">
@@ -487,8 +500,8 @@ const HistoryToMentor = () => {
                                         {expandedRow === history.id && (
                                             <tr className="bg-teal-50">
                                                 <td
-                                                    colSpan={10}
-                                                    className="px-3 py-3 border hidden md:table-cell lg:table-cell"
+                                                    colSpan={isSmallScreen ? "4" : "9"}
+                                                    className="px-3 py-3 border"
                                                 >
                                                     <motion.div
                                                         initial={{ opacity: 0, height: 0 }}
@@ -573,99 +586,6 @@ const HistoryToMentor = () => {
                                                                                 <p className="text-xs mt-2">
                                                                                     {/* Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)} */}
                                                                                     Responded on: {format(new Date(responsesData[history.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                )}
-                                                            </div>
-                                                        </motion.div>
-                                                    </motion.div>
-                                                </td>
-                                                <td
-                                                    colSpan={4}
-                                                    className="px-3 py-3 border table-cell sm:hidden"
-                                                >
-                                                    <motion.div
-                                                        initial={{ opacity: 0, height: 0 }}
-                                                        animate={{ opacity: 1, height: 'auto' }}
-                                                        transition={{ duration: 0.2 }}
-                                                        className="overflow-hidden"
-                                                    >
-                                                        <motion.div
-                                                            initial={{ opacity: 0, height: 0 }}
-                                                            animate={{ opacity: 1, height: 'auto' }}
-                                                            transition={{ duration: 0.2 }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <div className="grid grid-cols-1 gap-4">
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Student Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {history.student_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
-                                                                            {history.student_email}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_email}`} className="text-blue-700 hover:underline">
-                                                                            {history.student_phone}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Semester:</span> {history.student_semester}</p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.student_department}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Mentor Information:</h4>
-                                                                        <p><span className="font-semibold">ID:</span> {history.mentor_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
-                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
-                                                                            {history.mentor_email}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="text-blue-700 hover:underline">
-                                                                            {history.mentor_phone}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
-                                                                        <p><span className="font-semibold">Reason:</span> {history.counselling_reason}</p>
-                                                                        <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
-                                                                        <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p>
-                                                                        {history.updated_at && (
-                                                                            <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(history.updated_at)} at {formatBangladeshTime(history.updated_at)}</p>
-                                                                        )}
-                                                                    </div>
-                                                                </div>
-
-                                                                {/* Display mentor's response if available */}
-                                                                {responsesData[history.id] && (
-                                                                    <div className="mt-6 p-4 bg-teal-50 rounded-lg border border-teal-200">
-                                                                        <div className="flex items-center justify-between mb-3">
-                                                                            <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
-                                                                            <div className="flex items-center gap-2">
-                                                                                {!responsesData[history.id].is_read && (
-                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800 font-semibold">
-                                                                                        New
-                                                                                    </span>
-                                                                                )}
-                                                                                {/* {unreadCounts[history.id] > 0 && (
-                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800 font-semibold">
-                                                                                        {unreadCounts[history.id]} unread
-                                                                                    </span>
-                                                                                )} */}
-                                                                            </div>
-                                                                        </div>
-                                                                        <div className="flex items-start space-x-3">
-                                                                            <div className="flex-shrink-0">
-                                                                                <FiMessageSquare className="h-5 w-5 text-teal-600" />
-                                                                            </div>
-                                                                            <div className="flex-1 min-w-0">
-                                                                                <p className="text-sm text-gray-700 whitespace-pre-wrap">
-                                                                                    {responsesData[history.id].counselling_details}
-                                                                                </p>
-                                                                                <p className="text-xs mt-2">
-                                                                                    Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)}
                                                                                 </p>
                                                                             </div>
                                                                         </div>

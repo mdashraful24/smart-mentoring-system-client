@@ -1,4 +1,4 @@
-import React, { useContext, useState, useRef } from "react";
+import React, { useContext, useState, useRef, useEffect } from "react";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import { Helmet } from "react-helmet-async";
@@ -38,12 +38,25 @@ const CounsellingRequestFromMentor = () => {
     const { user } = useContext(AuthContext);
     const [sortOption, setSortOption] = useState('recent');
     const [expandedRow, setExpandedRow] = useState(null);
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [responseRequest, setResponseRequest] = useState(null);
     const [originalRequest, setOriginalRequest] = useState(null);
     const [responseDetails, setResponseDetails] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const tableRef = useRef(null);
+
+    // Check screen size on mount and resize
+    useEffect(() => {
+        const checkScreenSize = () => {
+            setIsSmallScreen(window.innerWidth < 768);
+        };
+
+        checkScreenSize();
+        window.addEventListener('resize', checkScreenSize);
+
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
 
     // // Prevent body scrolling when modal is open
     // useEffect(() => {
@@ -505,7 +518,10 @@ const CounsellingRequestFromMentor = () => {
 
                                         {expandedRow === request.id && (
                                             <tr className="bg-teal-50">
-                                                <td colSpan={9} className="px-3 py-3 border">
+                                                <td
+                                                    colSpan={isSmallScreen ? "4" : "9"}
+                                                    className="px-3 py-3 border"
+                                                >
                                                     <motion.div
                                                         initial={{ opacity: 0, height: 0 }}
                                                         animate={{ opacity: 1, height: 'auto' }}
@@ -547,11 +563,11 @@ const CounsellingRequestFromMentor = () => {
                                                                     <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
                                                                     <p><span className="font-semibold">Request Date:
                                                                         {/* </span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)} */}
-                                                                    </span> {format(new Date(request.request_date), 'MMMM d, yyyy - h:mm a')}
+                                                                    </span> {format(new Date(request.request_date), "MMMM d, yyyy 'at' h:mm a")}
                                                                     </p>
                                                                     {request.updated_at && (
                                                                         // <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
-                                                                        <p><span className="font-semibold">Last Updated:</span> {format(new Date(request.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Last Updated:</span> {format(new Date(request.updated_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                     )}
                                                                 </div>
                                                             </div>
@@ -565,12 +581,12 @@ const CounsellingRequestFromMentor = () => {
                                                                             <FiMessageSquare className="h-5 w-5 text-teal-600" />
                                                                         </div>
                                                                         <div className="flex-1 min-w-0">
-                                                                            <p className="whitespace-pre-wrap">
+                                                                            <p className="font-medium whitespace-pre-wrap">
                                                                                 {responsesData[request.id].counselling_details}
                                                                             </p>
                                                                             <p className="text-xs mt-2">
                                                                                 {/* Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)} */}
-                                                                                Responded on: {format(new Date(responsesData[request.id].created_at), 'MMMM d, yyyy - h:mm a')}
+                                                                                <span className="font-medium">Responded on:</span> {format(new Date(responsesData[request.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
                                                                             </p>
                                                                         </div>
                                                                     </div>
@@ -700,4 +716,3 @@ const CounsellingRequestFromMentor = () => {
 };
 
 export default CounsellingRequestFromMentor;
-

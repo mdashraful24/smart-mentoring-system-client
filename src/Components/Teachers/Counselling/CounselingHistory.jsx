@@ -18,7 +18,20 @@ const CounselingHistory = () => {
   const [selectedConversation, setSelectedConversation] = useState(null);
   const [unreadCounts, setUnreadCounts] = useState({});
   const [expandedRow, setExpandedRow] = useState(null);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
   const tableRef = useRef(null);
+
+  // Check screen size on mount and resize
+      useEffect(() => {
+          const checkScreenSize = () => {
+              setIsSmallScreen(window.innerWidth < 768);
+          };
+  
+          checkScreenSize();
+          window.addEventListener('resize', checkScreenSize);
+  
+          return () => window.removeEventListener('resize', checkScreenSize);
+      }, []);
 
   // // Prevent body scrolling when modal is open
   // useEffect(() => {
@@ -166,10 +179,10 @@ const CounselingHistory = () => {
           <table className="w-full text-sm text-left border border-gray-200">
             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
               <tr>
-                <th className="px-3 py-3 border">Student Id</th>
-                <th className="px-3 py-3 border">Student Name</th>
+                <th className="px-3 py-3 border">ID</th>
+                <th className="px-3 py-3 border">Name</th>
                 <th className="px-3 py-3 border">Email</th>
-                <th className="px-3 py-3 border">Phone</th>
+                {/* <th className="px-3 py-3 border">Phone</th> */}
                 <th className="px-3 py-3 border">Department</th>
                 <th className="px-3 py-3 border">Semester</th>
                 <th className="px-3 py-3 border">Reason</th>
@@ -200,7 +213,7 @@ const CounselingHistory = () => {
                       <td className="px-3 py-2 border font-medium">{history.student_user_id}</td>
                       <td className="px-3 py-2 border font-medium">{history.student_name}</td>
                       <td className="px-3 py-2 border">{history.student_email}</td>
-                      <td className="px-3 py-2 border">{history.student_phone}</td>
+                      {/* <td className="px-3 py-2 border">{history.student_phone}</td> */}
                       <td className="px-3 py-2 border">{history.student_department}</td>
                       <td className="px-3 py-2 border">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
@@ -273,10 +286,10 @@ const CounselingHistory = () => {
 
                     {expandedRow === history.id && (
                       <tr className="bg-teal-50">
-                        {/* Content for large screens */}
+                        {/* Content for all screens */}
                         <td
-                          colSpan={10}
-                          className="px-3 py-3 border hidden md:table-cell"
+                          colSpan={isSmallScreen ? "3" : "9"}
+                          className="px-3 py-3 border"
                         >
                           <motion.div
                             initial={{ opacity: 0, height: 0 }}
@@ -310,52 +323,7 @@ const CounselingHistory = () => {
                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                  </div>
-                                </div>
-                              </div>
-                            </motion.div>
-                          </motion.div>
-                        </td>
-
-                        {/* Content for small screens */}
-                        <td
-                          colSpan={4}
-                          className="px-3 py-3 border table-cell sm:hidden"
-                        >
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
-                            <motion.div
-                              initial={{ opacity: 0, height: 0 }}
-                              animate={{ opacity: 1, height: 'auto' }}
-                              transition={{ duration: 0.2 }}
-                              className="overflow-hidden"
-                            >
-                              <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                <div className="grid grid-cols-1 gap-4">
-                                  <div className="space-y-1">
-                                    <h4 className="font-bold text-teal-800">Student Information:</h4>
-                                    <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
-                                    <p><span className="font-semibold">Name:</span> {history.student_name}</p>
-                                    <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
-                                      {history.student_email}
-                                    </a></p>
-                                    <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
-                                      {history.student_phone}
-                                    </a></p>
-                                    <p><span className="font-semibold">Semester:</span> {history.semester}</p>
-                                    <p><span className="font-semibold">Department:</span> {history.student_department}</p>
-                                  </div>
-                                  <div className="space-y-1">
-                                    <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
-                                    <p><span className="font-semibold">Reason:</span> {history.reason}</p>
-                                    <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
-                                    <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                    <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                   </div>
                                 </div>
                               </div>
