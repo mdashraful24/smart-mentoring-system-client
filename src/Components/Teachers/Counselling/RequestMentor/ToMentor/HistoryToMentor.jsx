@@ -137,20 +137,19 @@ const HistoryToMentor = () => {
         queryFn: async () => {
             if (histories.length === 0) return {};
 
-            const counts = {};
-            // Fetch unread count for each history item
-            for (const history of histories) {
-                try {
-                    const res = await axiosSecure.get(`/requests-from-mentor/unread-count-by-request/${history.id}`);
-                    counts[history.id] = res.data.unread_count;
-                } catch (error) {
-                    console.error(`Error fetching unread count for request ${history.id}:`, error);
-                    counts[history.id] = 0;
-                }
-            }
-            return counts;
+            const responses = await Promise.all(
+                histories.map(h =>
+                    axiosSecure
+                        .get(`/requests-from-mentor/unread-count-by-request/${h.id}`)
+                        .then(res => [h.id, res.data.unread_count])
+                        .catch(() => [h.id, 0])
+                )
+            );
+
+            return Object.fromEntries(responses);
         },
-        enabled: histories.length > 0
+        enabled: histories.length > 0,
+        refetchInterval: 5000,
     });
 
     // Mutation to mark response as read
@@ -676,7 +675,7 @@ const HistoryToMentor = () => {
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 exit={{ opacity: 0, y: -10 }}
                                                                 transition={{ duration: 0.2 }}
-                                                                className="absolute z-10 mt-1 w-full h-52 bg-white border border-teal-600 rounded-lg shadow-lg overflow-y-auto"
+                                                                className="absolute z-10 mt-1 w-full h-52 bg-white border border-teal-600 rounded-lg customized-shadow overflow-y-auto"
                                                             >
                                                                 {reasons.map((reason) => (
                                                                     <li

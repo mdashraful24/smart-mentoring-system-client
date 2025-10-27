@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import recommends from "../../../../data/ai-recommendations.json";
 import useAuth from "../../../../Hooks/useAuth";
+import { format, subDays, addDays, startOfWeek, isSameDay, eachDayOfInterval } from 'date-fns';
 
 const AIRecommendations = () => {
     const { user } = useAuth();
@@ -9,36 +10,20 @@ const AIRecommendations = () => {
     const [monthLabels, setMonthLabels] = useState([]);
     const [totalContributions, setTotalContributions] = useState(0);
 
-    // Generate dates for the last year (365 days)
+    // Generate dates for the last 50 days (7 weeks)
     const generateDateRange = () => {
-        const dates = [];
         const endDate = new Date();
-        endDate.setDate(endDate.getDate() + 1); // Adds days
+        const startDate = subDays(endDate, 50); // 50 days ago (inclusive of today)
 
-        const startDate = new Date();
-        startDate.setDate(startDate.getDate() - 49); // 48 days ago (48 because we include today)
-
-        const current = new Date(startDate);
-
-        while (current <= endDate) {
-            const month = current.toLocaleDateString('en-US', { month: 'short' });
-            const day = current.getDate();
-            const weekDay = current.getDay();
-
-            dates.push({
-                date: current.toISOString().split('T')[0],
-                display: `${month} ${day}`,
-                month,
-                day,
-                weekDay,
-                timestamp: current.getTime(),
-                isPlaceholder: false
-            });
-
-            current.setDate(current.getDate() + 1);
-        }
-
-        return dates;
+        return eachDayOfInterval({ start: startDate, end: endDate }).map(date => ({
+            date: format(date, 'yyyy-MM-dd'),
+            display: format(date, 'MMM d'),
+            month: format(date, 'MMM'),
+            day: date.getDate(),
+            weekDay: date.getDay(),
+            timestamp: date.getTime(),
+            isPlaceholder: false
+        }));
     };
 
     // Group dates by week (each column represents a week)
@@ -46,11 +31,9 @@ const AIRecommendations = () => {
         const weeksMap = new Map();
 
         dates.forEach(dateObj => {
-            // Create a week key based on the date
-            const weekStart = new Date(dateObj.timestamp);
-            weekStart.setDate(weekStart.getDate() - weekStart.getDay()); // Start of week (Sunday)
-
-            const weekKey = weekStart.toISOString().split('T')[0];
+            // Create a week key based on the start of week (Saturday)
+            const weekStart = startOfWeek(new Date(dateObj.timestamp), { weekStartsOn: 0 });
+            const weekKey = format(weekStart, 'yyyy-MM-dd');
 
             if (!weeksMap.has(weekKey)) {
                 weeksMap.set(weekKey, []);
@@ -58,12 +41,12 @@ const AIRecommendations = () => {
             weeksMap.get(weekKey).push(dateObj);
         });
 
-        // Sort each week's days from Sunday to Saturday and ensure exactly 7 days per week
+        // Sort each week's days from Saturday to Friday and ensure exactly 7 days per week
         const weeksArray = Array.from(weeksMap.values()).map(week => {
-            // Sort by day of week (0=Sunday to 6=Saturday)
+            // Sort by day of week (0=Saturday to 6=Friday)
             const sortedWeek = week.sort((a, b) => a.weekDay - b.weekDay);
 
-            // Ensure we have exactly 7 days (Sunday to Saturday)
+            // Ensure we have exactly 7 days (Saturday to Friday)
             const fullWeek = [];
 
             for (let i = 0; i < 7; i++) {
@@ -71,13 +54,13 @@ const AIRecommendations = () => {
                 if (dayInWeek) {
                     fullWeek.push(dayInWeek);
                 } else {
-                    // This shouldn't happen with full year data, but just in case
-                    const placeholderDate = new Date(sortedWeek[0].timestamp);
-                    placeholderDate.setDate(placeholderDate.getDate() + (i - sortedWeek[0].weekDay));
+                    // Create placeholder date
+                    const weekStartDate = new Date(sortedWeek[0].timestamp);
+                    const placeholderDate = addDays(weekStartDate, i - sortedWeek[0].weekDay);
                     fullWeek.push({
-                        date: placeholderDate.toISOString().split('T')[0],
-                        display: `${placeholderDate.toLocaleDateString('en-US', { month: 'short' })} ${placeholderDate.getDate()}`,
-                        month: placeholderDate.toLocaleDateString('en-US', { month: 'short' }),
+                        date: format(placeholderDate, 'yyyy-MM-dd'),
+                        display: format(placeholderDate, 'MMM d'),
+                        month: format(placeholderDate, 'MMM'),
                         day: placeholderDate.getDate(),
                         weekDay: i,
                         timestamp: placeholderDate.getTime(),
@@ -162,26 +145,21 @@ const AIRecommendations = () => {
 
     const getColorIntensity = (count) => {
         if (count === 0) return 'bg-gray-100';
-        if (count === 1) return 'bg-green-200';
-        if (count === 2) return 'bg-green-300';
-        if (count === 3) return 'bg-green-400';
-        return 'bg-green-500';
+        if (count <= 5) return 'bg-green-200';
+        if (count <= 10) return 'bg-green-400';
+        if (count <= 15) return 'bg-green-600';
+        return 'bg-green-800';
     };
 
     const getTooltipText = (date, count) => {
-        const formattedDate = new Date(date).toLocaleDateString('en-US', {
-            // weekday: 'long',
-            month: 'long',
-            day: 'numeric',
-            // year: 'numeric'
-        });
+        const formattedDate = format(new Date(date), 'MMMM d, yyyy');
 
         if (count === 0) {
             return `No recommendations on ${formattedDate}`;
         } else if (count === 1) {
             return `1 recommendation on ${formattedDate}`;
         } else {
-            return `${count} recommendations on ${formattedDate}.`;
+            return `${count} recommendations on ${formattedDate}`;
         }
     };
 
