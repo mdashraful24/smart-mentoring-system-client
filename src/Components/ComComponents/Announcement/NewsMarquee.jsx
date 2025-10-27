@@ -72,11 +72,11 @@ const NewsMarquee = () => {
                                 }`}
                         >
                             <span className='text-lg font-semibold hover:underline'>{announcement.announcement_title}</span>
-                            {announcement.created_at && (
+                            {/* {announcement.created_at && (
                                 <span className="text-xs text-black font-medium ml-2">
                                     ({new Date(announcement.created_at).toLocaleDateString()})
                                 </span>
-                            )}
+                            )} */}
                         </span>
                         {index < announcements.length - 1 && (
                             <span>•</span>
@@ -89,4 +89,3 @@ const NewsMarquee = () => {
 };
 
 export default NewsMarquee;
-

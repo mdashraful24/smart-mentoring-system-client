@@ -30,12 +30,12 @@ const AnnouncementDetails = () => {
         if (announcement?.updated_at && updated > created) {
             return {
                 // label: 'Last Updated',
-                value: format(updated, 'MMMM d, yyyy - h:mm a'),
+                value: format(updated, "MMMM d, yyyy 'at' h:mm a"),
             };
         }
         return {
             // label: 'Created At',
-            value: format(created, 'MMMM d, yyyy - h:mm a'),
+            value: format(created, "MMMM d, yyyy 'at' h:mm a"),
         };
     };
 
@@ -162,15 +162,15 @@ const AnnouncementDetails = () => {
                 <div className="bg-white rounded-xl customized-shadow overflow-hidden"> {/* shadow-[4px_4px_4px_4px_#bebebe,-8px_-8px_8px_8px_#ffffff] */}
                     {/* Header Section */}
                     <div className={`p-5 border-b ${priorityBadge.bg}`}>
-                        <h1 className="text-lg lg:text-2xl font-bold mb-3 leading-tight">
+                        <h1 className="text-lg lg:text-2xl font-bold mb-1 leading-tight">
                             {announcement.announcement_title}
                         </h1>
                         <div className="flex flex-wrap items-center text-sm capitalize">
-                            <span className="font-semibold mr-2">Announced:</span>
+                            <strong className="mr-2">Announced:</strong>
                             <span className='font-medium'>{announcement.announcer_name}</span>
-                            <span ><Dot /></span>
+                            <strong ><Dot /></strong>
                             <span className='font-medium'>{announcement.announcer_designation}</span>
-                            <span ><Dot /></span>
+                            <strong ><Dot /></strong>
                             <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>
                         <div className="flex flex-row justify-between items-center gap-3 mt-3">
@@ -186,7 +186,7 @@ const AnnouncementDetails = () => {
                                     </span>
                                 </div>
                             )}
-                            <span className="inline-flex items-center text-sm font-medium">
+                            <span className="inline-flex items-center text-xs md:text-sm font-medium">
                                 <FiClock className="mr-1" />
                                 {recentTime.value}
                                 {/* {recentTime.label}: {recentTime.value} */}
@@ -195,10 +195,10 @@ const AnnouncementDetails = () => {
                     </div>
 
                     {/* Content Section */}
-                    <div className="p-5 md:p-7">
+                    <div className="p-5">
                         <div className="prose max-w-none text-black text-sm lg:text-base">
                             {/* <h4>Announcement Details:</h4> */}
-                            <div className="whitespace-pre-line leading-relaxed mb-6">
+                            <div className="whitespace-pre-line leading-relaxed font-medium mb-6">
                                 {announcement.announcement_text}
                             </div>
 
