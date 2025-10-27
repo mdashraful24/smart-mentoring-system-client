@@ -368,7 +368,7 @@ const MeetingWithGuardian = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Meeting With Guardian | Smart Mentoring System</title>
+                <title>Meeting With Guardian | Student Monitoring | Advisor Access | Smart Mentoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
@@ -769,7 +769,7 @@ const MeetingWithGuardian = () => {
                         </div>
                     ) : filteredMeetings.length === 0 ? (
                         <div className="text-center py-12">
-                            <svg className="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="mx-auto h-12 w-12 text-teal-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                             <h4 className="mt-2 text-lg font-medium">
@@ -785,7 +785,7 @@ const MeetingWithGuardian = () => {
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
-                                    className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                    className="mt-4 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br focus:ring-1 focus:outline-none focus:ring-teal-300 dark:focus:ring-teal-800 font-medium rounded-lg text-sm px-4 py-2 text-center"
                                 >
                                     Clear Search
                                 </button>
@@ -829,7 +829,10 @@ const MeetingWithGuardian = () => {
 
                                                 {expandedRow === meeting.id && (
                                                     <tr className="bg-teal-50">
-                                                        <td colSpan="6" className="px-3 py-3 border">
+                                                        <td
+                                                            colSpan={isMobile ? "3" : "6"}
+                                                            className="px-3 py-3 border"
+                                                        >
                                                             <motion.div
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
@@ -845,12 +848,12 @@ const MeetingWithGuardian = () => {
                                                                             <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                         <div>
                                                                             <div>
                                                                                 <h4 className="font-bold text-teal-800 mb-1">Remarks:</h4>
-                                                                                <p className="text-gray-700 whitespace-pre-line">
+                                                                                <p className="whitespace-pre-line">
                                                                                     {meeting.remarks || 'No remarks provided'}
                                                                                 </p>
                                                                             </div>
@@ -875,7 +878,6 @@ const MeetingWithGuardian = () => {
 };
 
 export default MeetingWithGuardian;
-
 
 
 

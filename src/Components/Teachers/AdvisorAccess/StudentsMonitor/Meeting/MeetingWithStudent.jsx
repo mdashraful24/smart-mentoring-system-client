@@ -11,6 +11,7 @@ import useAuth from "../../../../../Hooks/useAuth";
 import Swal from "sweetalert2";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
+import { ArrowDownToLine } from "lucide-react";
 
 const MeetingWithStudent = () => {
     const { user } = useAuth();
@@ -23,6 +24,23 @@ const MeetingWithStudent = () => {
     const [previewFile, setPreviewFile] = useState(null);
     const fileInputRef = useRef(null);
     const [expandedRow, setExpandedRow] = useState(null);
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+    // Check screen size on mount and resize
+    useEffect(() => {
+        const checkScreenSize = () => {
+            setIsSmallScreen(window.innerWidth < 768);
+        };
+
+        // Initial check
+        checkScreenSize();
+
+        // Add event listener
+        window.addEventListener('resize', checkScreenSize);
+
+        // Cleanup
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
 
     // React Hook Form initialization
     const {
@@ -378,7 +396,7 @@ const MeetingWithStudent = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Meeting With Student | Smart Mentoring System</title>
+                <title>Meeting With Student | Student Monitoring | Advisor Access | Smart Mentoring System</title>
             </Helmet>
 
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
@@ -727,7 +745,7 @@ const MeetingWithStudent = () => {
                         </div>
                     ) : filteredMeetings.length === 0 ? (
                         <div className="text-center py-12">
-                            <svg className="mx-auto h-12 w-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="mx-auto h-12 w-12 text-teal-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                             <h4 className="mt-2 text-lg font-medium">
@@ -743,7 +761,7 @@ const MeetingWithStudent = () => {
                             {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
-                                    className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                    className="mt-4 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br focus:ring-1 focus:outline-none focus:ring-teal-300 dark:focus:ring-teal-800 font-medium rounded-lg text-sm px-4 py-2 text-center"
                                 >
                                     Clear Search
                                 </button>
@@ -774,7 +792,7 @@ const MeetingWithStudent = () => {
                                                         }`}
                                                     onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                                 >
-                                                    <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                    <td className={`px-6 py-3 whitespace-nowrap font-semibold ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
                                                         }`}>{index + 1}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
@@ -791,7 +809,7 @@ const MeetingWithStudent = () => {
                                                                     e.stopPropagation();
                                                                     handleDownloadFile(meeting.id, meeting.file_name);
                                                                 }}
-                                                                className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
+                                                                className="text-teal-800 flex items-center gap-1"
                                                             >
                                                                 <FaDownload />
                                                                 <span className="font-semibold">Download</span>
@@ -802,7 +820,10 @@ const MeetingWithStudent = () => {
 
                                                 {expandedRow === meeting.id && (
                                                     <tr className="bg-teal-50">
-                                                        <td colSpan="6" className="px-3 py-3 border">
+                                                        <td
+                                                            colSpan={isSmallScreen ? "3" : "6"}
+                                                            className="px-3 py-3 border"
+                                                        >
                                                             <motion.div
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
@@ -811,19 +832,19 @@ const MeetingWithStudent = () => {
                                                                 className="overflow-hidden"
                                                             >
                                                                 <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                    <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                    <h4 className="font-bold text-teal-800 mb-1">Student Meeting Details:</h4>
                                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                                         <div className="space-y-1.5">
-                                                                            <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
+                                                                            <p><span className="font-semibold">ID:</span> {meeting.student_id}</p>
                                                                             <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                         <div>
                                                                             <div>
                                                                                 <h4 className="font-bold text-teal-800 mb-1">Full Remarks:</h4>
-                                                                                <p className="text-gray-700 whitespace-pre-line">
+                                                                                <p className="whitespace-pre-line">
                                                                                     {meeting.remarks || 'No remarks provided'}
                                                                                 </p>
                                                                             </div>
@@ -835,10 +856,12 @@ const MeetingWithStudent = () => {
                                                                                             e.stopPropagation();
                                                                                             handleDownloadFile(meeting.id, meeting.file_name);
                                                                                         }}
-                                                                                        className="inline-flex items-center px-3 py-1 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm"
+                                                                                        className="inline-flex items-center gap-1 p-1 bg-teal-800 text-white rounded-lg text-xs focus:ring-1 focus:outline-none focus:ring-teal-300 dark:focus:ring-teal-800"
+                                                                                        title={meeting.file_name}
                                                                                     >
-                                                                                        <FaDownload className="mr-2" />
-                                                                                        {meeting.file_name} ({formatFileSize(meeting.file_size)})
+                                                                                        <ArrowDownToLine className="w-4 h-4" />
+                                                                                        {/* <FaDownload className="mr-2" /> */}
+                                                                                        ({formatFileSize(meeting.file_size)})
                                                                                     </button>
                                                                                 </div>
                                                                             )}

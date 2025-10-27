@@ -119,7 +119,7 @@ const StudentMonitoring = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Student Monitoring | Student Monitoring</title>
+                <title>Student Monitoring | Advisor Access | Smart Mentoring System</title>
             </Helmet>
 
             {/* Title */}
@@ -131,7 +131,7 @@ const StudentMonitoring = () => {
                 <div className="mb-8">
                     {/* Header with breadcrumb and actions */}
                     <nav className='hidden md:block mb-5'>
-                        <div className="flex items-center text-sm font-medium">
+                        <div className="flex items-center text-sm font-semibold">
                             <button
                                 onClick={() => navigate(-1)}
                                 className="flex items-center text-blue-600 hover:text-blue-800"
@@ -167,7 +167,7 @@ const StudentMonitoring = () => {
                                             ? `${combinedData.first_name} ${combinedData.last_name}`
                                             : displayData(combinedData.name)}
                                     </h1>
-                                    <span className="inline-flex items-center text-sm text-blue-700 font-medium px-2.5 py-0.5 rounded-full bg-blue-100">
+                                    <span className="inline-flex items-center text-sm text-blue-800 font-semibold px-2.5 py-0.5 rounded-full bg-blue-100">
                                         ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>
                                 </div>
@@ -178,16 +178,16 @@ const StudentMonitoring = () => {
                                         ? `${combinedData.first_name} ${combinedData.last_name}`
                                         : displayData(combinedData.name)}
                                 </h1>
-                                <div className="flex flex-wrap justify-center gap-2 mt-1 md:mt-3 text-sm font-medium">
-                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full text-blue-700 bg-blue-100">
+                                <div className="flex flex-wrap justify-center gap-2 mt-1 md:mt-3 text-sm font-semibold">
+                                    <span className="hidden md:block items-center px-2.5 py-0.5 rounded-full text-blue-800 bg-blue-100">
                                         ID: {displayData(combinedData.id || combinedData.user_id)}
                                     </span>
-                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-green-700 bg-green-100">
-                                        {displayData(combinedData.department || 'Computer Science')}
+                                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-green-800 text-center bg-green-100">
+                                        {displayData(combinedData.department || 'N/A')}
                                     </span>
                                     {combinedData.cgpa && (
-                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-purple-700 bg-purple-100">
-                                            CGPA: {displayData(combinedData.cgpa)}
+                                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-purple-800 bg-purple-100">
+                                            CGPA: {displayData(combinedData.cgpa) || "0"}
                                         </span>
                                     )}
                                 </div>
@@ -240,7 +240,7 @@ const StudentMonitoring = () => {
                 {/* Main Content */}
                 <div className='grid grid-cols-1 gap-6'>
                     {/* Personal Information */}
-                    <div className="bg-white overflow-hidden customized-shadow rounded-lg">
+                    <div className="bg-white overflow-hidden customized-shadow rounded-lg break-all">
                         <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                             <h3 className="font-semibold text-white">
                                 Personal Information
@@ -329,7 +329,7 @@ const StudentMonitoring = () => {
                                 )}
                                 {nidImageDataUrl && (
                                     <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">NID/Birth Certificate</dt>
+                                        <dt className="text-sm">NID / Birth Certificate</dt>
                                         <dd className="text-sm font-semibold">
                                             <a
                                                 href={nidImageDataUrl}
@@ -420,103 +420,100 @@ const StudentMonitoring = () => {
                     </div>
 
                     {/* Academic, Financial & Proctorial */}
-                    <h1 className='text-xl text-center font-semibold'>Summery</h1>
+                    <h1 className="text-xl text-center font-semibold">
+                        Academic, Financial & Proctorial Summary
+                    </h1>
+
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                        {/* Summery of Academic info */}
+                        {/* Academic Information */}
                         <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Academic Information
                                 </h3>
                             </div>
-                            <div className="px-5 py-3">
-                                <div className='space-y-2'>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Cumulative Credit Taken</dt>
-                                        <dd className="text-sm font-semibold">{displayData(combinedData.coursetoken || '0')}</dd>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Credit Completed</dt>
-                                        <dd className="text-sm font-semibold">{displayData(combinedData.credits || '0')}</dd>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">CGPA</dt>
-                                        <dd className="text-sm font-semibold">{displayData(combinedData.cgpa)}</dd>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Mentor Name</dt>
-                                        <dd className="text-sm font-semibold">{displayData(combinedData.mentor_name || 'Not assigned')}</dd>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Mentor Email</dt>
-                                        <dd className="text-sm font-semibold">
-                                            <a href={`mailto:${displayData(combinedData.mentor_email)}`} className="text-blue-600 hover:underline">
-                                                {displayData(combinedData.mentor_email)}
-                                            </a>
-                                        </dd>
-                                    </div>
-                                    <div className='grid grid-cols-2 gap-3'>
-                                        <dt className="text-sm">Student Category</dt>
-                                        <dd className="text-sm font-semibold">N/A</dd>
-                                    </div>
+                            <div className="px-5 py-3 space-y-2">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Cumulative Credits Taken</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.coursetoken || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Credits Completed</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.credits || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Cumulative GPA (CGPA)</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.cgpa)}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Assigned Mentor</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.mentor_name || 'Not Assigned')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Mentor Email</dt>
+                                    <dd className="text-sm font-semibold">
+                                        <a href={`mailto:${displayData(combinedData.mentor_email)}`} className="text-blue-600 hover:underline">
+                                            {displayData(combinedData.mentor_email)}
+                                        </a>
+                                    </dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Student Category</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.student_category || 'Regular' || 'N/A')}</dd>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Summery of Financial Info */}
+                        {/* Financial Information */}
                         <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Financial Information
                                 </h3>
                             </div>
-                            <div className="px-5 py-3">
-                                <div className='space-y-2'>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Payable</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Paid</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Due</dt>
-                                        <dd className="text-sm font-semibold">{displayData(combinedData.due)}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Other</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
+                            <div className="px-5 py-3 space-y-2">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Total Payable Amount</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.payable || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Total Amount Paid</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.paid || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Outstanding Dues</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.due || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Other Charges / Adjustments</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.other || 'N/A')}</dd>
                                 </div>
                             </div>
                         </div>
 
-                        {/* Summery of Proctorial Info */}
+                        {/* Proctorial Information */}
                         <div className="bg-white overflow-hidden customized-shadow rounded-lg">
                             <div className="bg-gradient-to-b from-teal-900 to-gray-950 px-5 py-2 border-b border-gray-200">
                                 <h3 className="font-semibold text-white">
                                     Proctorial Information
                                 </h3>
                             </div>
-                            <div className="px-5 py-3">
-                                <div className='space-y-2'>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Issus</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Issus</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Issus</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
-                                    <div className="grid grid-cols-2 gap-3">
-                                        <dt className="text-sm">Issus</dt>
-                                        <dd className="text-sm font-semibold">{displayData('')}</dd>
-                                    </div>
+                            <div className="px-5 py-3 space-y-2">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Disciplinary Records</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.disciplinary_issues || 'None')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Counselling Sessions Attended</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.sessions_attended || '0')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Mentor Feedback</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.mentor_feedback || 'N/A')}</dd>
+                                </div>
+                                <div className="grid grid-cols-2 gap-3">
+                                    <dt className="text-sm">Remarks / Notes</dt>
+                                    <dd className="text-sm font-semibold">{displayData(combinedData.proctorial_remarks || 'N/A')}</dd>
                                 </div>
                             </div>
                         </div>
