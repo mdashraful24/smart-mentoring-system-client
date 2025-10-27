@@ -211,7 +211,7 @@ const generateSeasonalSemesters = () => {
 const CourseCounselling = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
-    const { user, unreadMessageCount, pendingRequest } = useDataFetch();
+    const { user, unreadMessageCount, pendingRequest, totalUnreadRequestFromMentorCount } = useDataFetch();
     const { isMentor } = useHiddenFeatures();
     const navigate = useNavigate();
 
@@ -439,10 +439,15 @@ const CourseCounselling = () => {
                         <motion.button
                             onClick={() => navigate('/courseCounselling/requestToMentor')}
                             whileTap={{ scale: 0.98 }}
-                            className="px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
+                            className="relative px-5 py-2.5 font-semibold flex justify-center items-center rounded-lg bg-white text-teal-700 cursor-pointer border border-teal-500 hover:bg-gradient-to-l from-teal-700 to-teal-950 hover:text-white shadow-md transition-all duration-300"
                         >
                             <FiUser className="hidden md:block mr-2" />
                             Counselling Request to Mentor
+                            {totalUnreadRequestFromMentorCount > 0 && (
+                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-5 h-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
+                                    {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount}
+                                </span>
+                            )}
                         </motion.button>
 
                         <motion.button
