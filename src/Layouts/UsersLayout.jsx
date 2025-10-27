@@ -1,12 +1,14 @@
 import { NavLink } from "react-router-dom";
-import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends } from "react-icons/fa";
+import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends, FaChevronUp, FaChevronDown, FaRegCalendarAlt } from "react-icons/fa";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 import { SiCoursera } from "react-icons/si";
 import useHiddenFeatures from "../Hooks/useHiddenFeatures";
+import { useState } from "react";
 
 const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const { isTeacher, isStudent, isMentor, isHead, isAssociateHead, isProfileIncomplete } = useHiddenFeatures();
+    const [isMeetingOpen, setIsMeetingOpen] = useState(false);
 
     const navItemClass = ({ isActive }) =>
         `flex items-center gap-3 px-4 py-2 text-lg rounded-lg transition-all duration-100 ${isActive
@@ -69,6 +71,44 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     <FaFileAlt className="text-lg" />
                     <span>Counselling Reports</span>
                 </NavLink>
+            </li>
+            <li>
+                <button
+                    onClick={() => setIsMeetingOpen(!isMeetingOpen)}
+                    className="flex items-center gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100"
+                >
+                    <FaFileAlt className="text-lg" />
+                    <span>Meeting</span>
+                    <span className="ml-auto">
+                        {isMeetingOpen ? "▲" : "▼"}
+                    </span>
+                </button>
+
+                {/* Dropdown items */}
+                {isMeetingOpen && (
+                    <ul className="ml-6 mt-2 space-y-2">
+                        <li>
+                            <NavLink
+                                to="/with-mentor"
+                                onClick={closeMenu}
+                                className={navItemClass}
+                            >
+                                <FaUserTie className="text-lg" />
+                                <span>With Mentor</span>
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink
+                                to="/next"
+                                onClick={closeMenu}
+                                className={navItemClass}
+                            >
+                                <FaRegCalendarAlt className="text-lg" />
+                                <span>Next Meeting</span>
+                            </NavLink>
+                        </li>
+                    </ul>
+                )}
             </li>
             <li>
                 <NavLink

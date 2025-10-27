@@ -46,6 +46,8 @@ import CourseTeacher from "../Components/Teachers/AdvisorAccess/CourseTeacher/Co
 import ProctorOffice from "../Components/Teachers/AdvisorAccess/ProctorOffice/ProctorOffice";
 import NextMeetings from "../Components/Teachers/AdvisorAccess/NextMeetings/NextMeetings";
 import AIRecommendationsTable from "../Components/Teachers/AdvisorAccess/AIRecommendations/AIRecommendations";
+import WithMentor from "../Components/Students/Meetings/WithMentor/WithMentor";
+import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextMeeting";
 
 const router = createBrowserRouter([
   {
@@ -113,6 +115,14 @@ const router = createBrowserRouter([
       {
         path: "counsellingReports",
         element: <PrivateRoute><StudentRoute><CounsellingReports /></StudentRoute></PrivateRoute>
+      },
+      {
+        path: "with-mentor",
+        element: <PrivateRoute><StudentRoute><WithMentor /></StudentRoute></PrivateRoute>
+      },
+      {
+        path: "next",
+        element: <PrivateRoute><StudentRoute><MyNextMeeting /></StudentRoute></PrivateRoute>
       },
 
       // Others Officials

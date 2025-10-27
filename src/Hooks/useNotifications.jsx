@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import useAuth from "./useAuth";
 import useDataFetch from "./useDataFetch";
-import { FaCalendarAlt, FaCalendarCheck, FaChalkboardTeacher, FaClipboardList, FaComments, FaFileAlt, FaHandshake, FaUsersCog } from "react-icons/fa";
+import { FaCalendarAlt, FaCalendarCheck, FaChalkboardTeacher, FaClipboardList, FaComments, FaFileAlt, FaHandshake, FaUsersCog, FaUserTie } from "react-icons/fa";
 import { FaPersonDotsFromLine, FaUserGroup } from "react-icons/fa6";
 import { SiCoursera } from "react-icons/si";
 import useHiddenFeatures from "./useHiddenFeatures";
@@ -22,6 +22,7 @@ const useNotifications = () => {
         totalUnreadRequestFromMentorCount,
         unreadGroupMessagesCount,
         unreadCoursesGroupMessagesCount,
+        totalPendingMeetingsCount,
     } = useDataFetch();
 
     const formatNotificationCount = (count) => {
@@ -118,6 +119,14 @@ const useNotifications = () => {
             showForRoles: ["student"],
         },
         {
+            title: "Mentor Meetings",
+            icon: <FaUserTie className="w-4 h-4" />,
+            path: "/with-mentor",
+            color: "bg-amber-100 border-amber-100 text-amber-600",
+            count: totalPendingMeetingsCount,
+            showForRoles: ["student"],
+        },
+        {
             title: "Next Meeting",
             icon: <FaCalendarAlt className="w-4 h-4" />,
             path: "",
@@ -131,7 +140,7 @@ const useNotifications = () => {
             title: "Courses Group",
             icon: <SiCoursera className="w-4 h-4" />,
             path: "/courses-group",
-            color: "bg-green-200 border-green-100 text-green-600",
+            color: "bg-slate-200 border-slate-100",
             count: unreadCoursesGroupMessagesCount,
             showForRoles: ["teacher", "student"],
         },

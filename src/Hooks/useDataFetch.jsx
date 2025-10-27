@@ -208,6 +208,16 @@ const useDataFetch = () => {
         enabled: !!user?.email && !!user?.user_id,
     });
 
+    // Total pending meetings count for student
+    const { data: totalPendingMeetingsCount, isLoading: pendingMeetingsLoading, error: pendingMeetingsError, isError: pendingMeetingsIsError } = useQuery({
+        queryKey: ['totalPendingMeetings', user?.user_id],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/student-meetings/${user?.user_id}/pending-count`);
+            return res.data.pending_count;
+        },
+        enabled: !!user?.user_id && user?.role === 'student',
+    });
+
     // Unread messages queries
     const { data: unreadCount, isLoading: unreadLoading } = useQuery({
         queryKey: ['unreadMessages', user?.email],
@@ -532,6 +542,7 @@ const useDataFetch = () => {
         totalUnreadRequestFromMentorCount: totalUnreadNotificationsCount || 0,
         unreadGroupMessagesCount: unreadGroupMessagesCount || 0,
         unreadCoursesGroupMessagesCount: unreadCourseGroupMessagesCount || 0,
+        totalPendingMeetingsCount: totalPendingMeetingsCount || 0,
 
         // Course groups data for components that need it
         courseGroups,
@@ -546,20 +557,21 @@ const useDataFetch = () => {
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
-            groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || unreadNotificationsLoading,
+            groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
+            pendingMeetingsLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
             counsellingError || guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupsError ||
-            unreadNotificationsError,
+            unreadNotificationsError || pendingMeetingsError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
             mentorshipIsError || studentsIsError || mentorsIsError || counsellingIsError ||
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
             pendingRequestsIsError || studentIsError || groupUnreadIsError ||
-            !!groupIdError || !!courseGroupsError || unreadNotificationsIsError,
+            !!groupIdError || !!courseGroupsError || unreadNotificationsIsError || pendingMeetingsIsError,
     };
 };
 
