@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import useAuth from "./useAuth";
 import useDataFetch from "./useDataFetch";
 import { FaCalendarAlt, FaCalendarCheck, FaChalkboardTeacher, FaClipboardList, FaComments, FaFileAlt, FaHandshake, FaUsersCog } from "react-icons/fa";
-import { FaUserGroup } from "react-icons/fa6";
+import { FaPersonDotsFromLine, FaUserGroup } from "react-icons/fa6";
 import { SiCoursera } from "react-icons/si";
 import useHiddenFeatures from "./useHiddenFeatures";
 import { Bot } from "lucide-react";
@@ -59,9 +59,9 @@ const useNotifications = () => {
                 },
                 {
                     title: "Request From Mentor",
-                    icon: <FaHandshake className="w-4 h-4" />,
+                    icon: <FaPersonDotsFromLine className="w-4 h-4" />,
                     path: "/courseCounselling/requestFromMentor",
-                    color: "bg-amber-100 border-amber-100 text-amber-600",
+                    color: "bg-orange-100 border-orange-100 text-orange-700",
                     count: pendingRequest,
                     showForRoles: ["teacher"],
                 },
