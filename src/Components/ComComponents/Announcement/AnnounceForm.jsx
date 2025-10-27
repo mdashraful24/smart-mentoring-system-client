@@ -307,6 +307,7 @@ const AnnounceForm = () => {
                     reset();
                     setUploadedFile(null);
                     navigate('/dashboard');
+                    window.location.reload(true);
                 });
             } else {
                 setError("Failed to post announcement");

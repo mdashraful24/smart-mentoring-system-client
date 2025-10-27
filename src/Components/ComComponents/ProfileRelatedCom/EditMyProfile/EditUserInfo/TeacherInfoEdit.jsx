@@ -251,6 +251,7 @@ const TeacherInfoEdit = () => {
                 }
             }).then(() => {
                 navigate('/');
+                window.location.reload(true);
             });
         },
         onError: (error) => {

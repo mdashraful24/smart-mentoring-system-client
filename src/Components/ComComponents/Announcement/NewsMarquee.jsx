@@ -20,7 +20,8 @@ const NewsMarquee = () => {
             }
         },
         staleTime: 5 * 60 * 1000,
-        retry: 2
+        retry: 2,
+        refetchInterval: 1000,
     });
 
     // Filter announcements based on user's department matching announcer_department

@@ -204,6 +204,7 @@ const EditStudentInfo = () => {
                 }
             }).then(() => {
                 navigate('/');
+                window.location.reload(true);
             });
         },
         onError: (error) => {

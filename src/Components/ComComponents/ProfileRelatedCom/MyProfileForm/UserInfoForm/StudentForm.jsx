@@ -432,6 +432,7 @@ const StudentForm = () => {
             }).then(() => {
                 setAllFieldsFilled(true);
                 navigate("/");
+                window.location.reload(true);
             });
 
         } catch (error) {

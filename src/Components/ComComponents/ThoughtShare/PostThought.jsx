@@ -250,6 +250,7 @@ const PostThought = () => {
                         reset();
                         setUploadedFile(null);
                         navigate('/thought-share');
+                        window.location.reload(true);
                     });
             } else {
                 setError("Failed to share your thought");
