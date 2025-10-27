@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import aiRecommendationsData from '../../../../data/ai-recommendations.json';
+import { Helmet } from 'react-helmet-async';
 
 const AIRecommendationsTable = () => {
     const { user } = useAuth();
@@ -137,6 +138,10 @@ const AIRecommendationsTable = () => {
 
     return (
         <div className="bg-white rounded-lg shadow-lg border border-gray-200 pb-2">
+            <Helmet>
+                <title>AI Recommendations | Advisor Access | Smart Mentoring System</title>
+            </Helmet>
+
             {/* Header */}
             <div className="p-4 md:p-6 border-b border-gray-200">
                 <div className="flex justify-between items-center">

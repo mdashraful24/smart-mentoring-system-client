@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { FaSearch } from 'react-icons/fa';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
@@ -24,6 +25,10 @@ const MentoringStudents = () => {
 
     return (
         <div className="bg-white p-4 rounded-lg customized-shadow">
+            <Helmet>
+                <title>Mentoring Students | Advisor Access | Smart Mentoring System</title>
+            </Helmet>
+
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
                 <h2 className="text-lg font-semibold">Mentoring Student List</h2>
                 <div className="relative w-full md:max-w-xs">

@@ -830,7 +830,7 @@ const MentorGroup = () => {
     if (showSkeleton) {
         return (
             <div>
-                <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+                <Helmet><title>Mentor Group | Advisor Access | Smart Mentoring System</title></Helmet>
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
@@ -896,7 +896,7 @@ const MentorGroup = () => {
     if (isStudentWithoutMentor) {
         return (
             <div>
-                <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+                <Helmet><title>Mentor Group | Advisor Access | Smart Mentoring System</title></Helmet>
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center gap-3">
@@ -960,7 +960,7 @@ const MentorGroup = () => {
     return (
         <div>
             <Helmet>
-                <title>Mentor Groups | Smart Mentoring System</title>
+                <title>Mentor Groups | Advisor Access | Smart Mentoring System</title>
             </Helmet>
 
             {/* Show send popup */}
@@ -3067,4 +3067,3 @@ export default MentorGroup;
 // };
 
 // export default MentorGroup;
-
