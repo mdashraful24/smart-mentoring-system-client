@@ -166,7 +166,10 @@ const AnnouncementEdit = () => {
             queryClient.invalidateQueries(['announcement', id]);
             queryClient.invalidateQueries(['announcer-announcements']);
             showAlert.success("Success!", "Announcement updated successfully!");
-            setTimeout(() => navigate('/announcements-list'), 2000);
+            setTimeout(() => {
+                navigate('/announcements-list');
+                window.location.reload();
+            }, 2000);
         },
         onError: error => {
             showAlert.error("Error", error?.response?.data?.error || error?.response?.data?.message || 'Failed to update announcement');

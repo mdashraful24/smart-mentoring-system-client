@@ -4,7 +4,7 @@ import useAxiosSecure from '../../../Hooks/useAxiosSecure';
 import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown, FiDownload } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Helmet } from 'react-helmet-async';
-import { Dot } from 'lucide-react';
+import { Dot, Download } from 'lucide-react';
 
 const AnnouncementDetails = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -196,23 +196,23 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5">
-                        <div className="prose max-w-none text-black text-sm lg:text-base">
+                        <div className="prose max-w-none text-black text-sm lg:text-base text-justify">
                             {/* <h4>Announcement Details:</h4> */}
-                            <div className="whitespace-pre-line leading-relaxed font-medium mb-6">
+                            <div className="whitespace-pre-line leading-relaxed font-medium">
                                 {announcement.announcement_text}
                             </div>
 
                             {/* File Attachment Section */}
                             {announcement.file_name && announcement.file_data && (
-                                <div className="mt-6 flex justify-end">
+                                <div className="mt-5 flex justify-end">
                                     <div>
                                         <button
                                             onClick={handleDownload}
-                                            className="flex items-center font-semibold px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-md transition-colors duration-300 text-sm"
+                                            className="flex items-center font-semibold px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-md transition-colors duration-300 text-sm hover:scale-105"
                                             title={announcement.file_name}
                                         >
-                                            <FiDownload className="mr-1" />
-                                            {formatFileSize(announcement.file_size)}
+                                            <Download className="w-5 h-5" />
+                                            {/* {formatFileSize(announcement.file_size)} */}
                                         </button>
                                     </div>
                                 </div>

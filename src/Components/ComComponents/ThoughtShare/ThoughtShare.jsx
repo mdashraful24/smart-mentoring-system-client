@@ -965,7 +965,7 @@ const ThoughtShare = () => {
                                                                 className="hover:scale-105"
                                                                 title={`Download file ${Math.round(thought.file_size / 1024)} kb`}
                                                             >
-                                                                <ImFolderDownload className="w-6 h-6 text-teal-900" />
+                                                                <ImFolderDownload className="w-7 h-7 text-teal-900" />
                                                             </button>
                                                         </div>
                                                     )}
