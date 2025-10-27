@@ -538,10 +538,10 @@ const useDataFetch = () => {
         // courseGroupsLoading,
 
         // Handle Loading, error
-        // isProfileLoading: studentLoading,
+        isProfileLoading: studentLoading,
 
         // Updated isLoading
-        isLoading: studentLoading || unreadLoading || unreadMessagesLoading ||
+        isLoading: unreadLoading || unreadMessagesLoading ||
             mentorshipLoading || studentsLoading || mentorsLoading || counsellingLoading ||
             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
