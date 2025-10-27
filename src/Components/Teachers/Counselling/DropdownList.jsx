@@ -8,6 +8,11 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
     // Function to determine if an item should be highlighted
     const isHighlighted = (item) => highlightItem && item === highlightItem;
 
+    // Sort items to show selected value first when dropdown is visible
+    const sortedItems = isVisible && selectedValue
+        ? [selectedValue, ...items.filter(item => item !== selectedValue)]
+        : items;
+
     return (
         <AnimatePresence>
             {isVisible && (
@@ -37,7 +42,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                         </div>
                         <div className="overflow-y-auto flex-1">
                             <div className="p-2">
-                                {items.map((item, index) => (
+                                {sortedItems.map((item, index) => (
                                     <motion.div
                                         key={item}
                                         onClick={() => {
