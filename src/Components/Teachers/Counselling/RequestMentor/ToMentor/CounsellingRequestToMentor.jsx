@@ -210,7 +210,8 @@ const CounsellingRequestToMentor = () => {
         "Motivational Talk",
         "Career Building",
         "Payment Due",
-        "Extracurricular Activities"
+        "Extracurricular Activities",
+        "Others"
     ];
 
     const semesters = generateSeasonalSemesters();

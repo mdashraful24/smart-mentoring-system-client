@@ -52,12 +52,17 @@ const HistoryToMentor = () => {
     const tableRef = useRef(null);
 
     const reasons = [
-        "Academic Performance",
+        "Result",
         "Registration",
+        "Attendance",
+        "Class Monitoring",
+        "Academic Discussion",
+        "Personal Dialogue",
+        "Motivational Talk",
+        "Career Building",
+        "Payment Due",
         "Extracurricular Activities",
-        "Personal Issues",
-        "Career Guidance",
-        "Other"
+        "Others"
     ];
 
     // Check screen size on mount and resize
@@ -384,29 +389,34 @@ const HistoryToMentor = () => {
     }
 
     return (
-        <div className="pt-16 pb-8 min-h-screen">
+        <div className="pt-20 pb-8 min-h-screen">
             <Helmet>
-                <title>Counseling Request History | Counselling Request To Mentor | Smart Mentoring System</title>
+                <title>List of Counseling Request To Mentor | Counselling Request To Mentor | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-1 shadow-md">
-                Counseling Request History
-            </h2>
-
             <div className="px-3">
-                {/* Search Box */}
-                <div className="flex justify-end mb-3">
-                    <div className="relative w-full md:max-w-xs">
-                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <FaSearch className="text-gray-500" />
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
+                        <h3 className="text-xl font-bold text-teal-800">
+                            List of Counseling Request To Mentor
+                        </h3>
+                    </div>
+
+                    {/* Search Box */}
+                    <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className="relative w-full">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <FaSearch className="text-gray-600" />
+                            </div>
+                            <input
+                                type="text"
+                                value={searchText}
+                                onChange={handleSearchChange}
+                                placeholder="Search name, ID or semesters..."
+                                className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
+                            />
                         </div>
-                        <input
-                            type="text"
-                            value={searchText}
-                            onChange={handleSearchChange}
-                            placeholder="Search name, ID or semesters..."
-                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
-                        />
                     </div>
                 </div>
 
@@ -440,23 +450,15 @@ const HistoryToMentor = () => {
                                 histories.map((history) => (
                                     <React.Fragment key={history.id}>
                                         <tr
-                                            className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
+                                            className={`cursor-pointer ${expandedRow === history.id
                                                 ? 'bg-teal-50 border-l-4 border-teal-700'
-                                                : 'bg-white hover:bg-teal-50'
+                                                : `bg-white hover:bg-teal-50 ${unreadCounts[history.id] > 0
+                                                    ? 'border-l-4 border-red-600 shadow-md'
+                                                    : 'border-l-4 border-transparent'}`
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
-                                            <td className="px-3 py-3 border-b font-semibold text-teal-800">
-                                                <div className="relative inline-flex items-center">
-                                                    <span>{history.student_id}</span>
-                                                    {/* Show unread count badge */}
-                                                    {unreadCounts[history.id] > 0 && (
-                                                        <span className="absolute -top-1.5 -right-2 w-3 h-3 bg-red-500 rounded-full animate-bounce">
-                                                            {/* {unreadCounts[history.id]} */}
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </td>
+                                            <td className="px-3 py-3 border-b font-semibold text-teal-800">{history.student_id}</td>
                                             <td className="px-3 py-3 border-b font-medium">{history.student_name}</td>
                                             <td className="px-3 py-3 border-b">{history.student_email}</td>
                                             <td className="px-3 py-3 border-b">{history.student_phone}</td>
@@ -474,9 +476,19 @@ const HistoryToMentor = () => {
                                                     </span>
                                                 )}
                                                 {history.status === 'approved' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
-                                                        Completed
-                                                    </span>
+                                                    <div className="relative inline-flex items-center">
+                                                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${unreadCounts[history.id] > 0 ? 'bg-green-100 ring-1 ring-green-300' : 'bg-green-100'} text-green-800`}>
+                                                            Completed
+                                                        </span>
+                                                        {unreadCounts[history.id] > 0 && (
+                                                            <motion.span
+                                                                initial={{ scale: 0 }}
+                                                                animate={{ scale: 1 }}
+                                                                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full"
+                                                                title={`${unreadCounts[history.id]} unread response${unreadCounts[history.id] > 1 ? 's' : ''}`}
+                                                            />
+                                                        )}
+                                                    </div>
                                                 )}
                                             </td>
                                             <td className="px-3 py-1 text-center border-b">
@@ -775,4 +787,5 @@ const HistoryToMentor = () => {
 }
 
 export default HistoryToMentor;
+
 
