@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { ArrowDownToLine } from "lucide-react";
+import { Download } from "lucide-react";
 import useAuth from "../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
@@ -221,7 +221,7 @@ const WithMentor = () => {
 
             <div className="px-3">
                 {/* Table Section */}
-                <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4">
+                <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
@@ -234,12 +234,12 @@ const WithMentor = () => {
                         <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
                                 <div className="absolute left-3 top-3 flex items-center cursor-pointer">
-                                    <FaSearch className="text-gray-500" />
+                                    <FaSearch className="text-gray-600" />
                                 </div>
                                 <input
                                     type="text"
                                     placeholder="Search by semester, reason, or student..."
-                                    className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                    className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -325,7 +325,7 @@ const WithMentor = () => {
                                                             ) : '-'}
                                                         </td>
                                                         <td className="px-6 py-3 text-center">
-                                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${statusBadge.color}`}>
+                                                            <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${statusBadge.color}`}>
                                                                 {statusBadge.text}
                                                             </span>
                                                         </td>
@@ -337,6 +337,7 @@ const WithMentor = () => {
                                                                         handleDownloadFile(meeting.id, meeting.file_name);
                                                                     }}
                                                                     className="text-teal-800 flex items-center gap-1"
+                                                                    title={meeting.file_name}
                                                                 >
                                                                     <FaDownload />
                                                                     <span className="font-semibold">Download</span>
@@ -359,7 +360,7 @@ const WithMentor = () => {
                                                                     className="overflow-hidden"
                                                                 >
                                                                     <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                                                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                                                                             <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Student Information:</h4>
                                                                                 <div>
@@ -403,13 +404,15 @@ const WithMentor = () => {
                                                                                 </div>
                                                                                 <div>
                                                                                     <span className="font-semibold">Status:</span>
-                                                                                    <span className={`ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${statusBadge.color}`}>
+                                                                                    <span className={`ml-2 inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${statusBadge.color}`}>
                                                                                         {statusBadge.text}
                                                                                     </span>
                                                                                 </div>
                                                                                 <div>
                                                                                     <span className="font-semibold">Created at:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}
                                                                                 </div>
+                                                                            </div>
+                                                                            <div className="space-y-2">
                                                                                 {meeting.file_name && (
                                                                                     <div>
                                                                                         <h5 className="font-semibold text-teal-800 mb-1">Attachment:</h5>
@@ -418,11 +421,11 @@ const WithMentor = () => {
                                                                                                 e.stopPropagation();
                                                                                                 handleDownloadFile(meeting.id, meeting.file_name);
                                                                                             }}
-                                                                                            className="inline-flex items-center gap-1 p-1 bg-teal-800 text-white rounded-lg text-sm hover:bg-teal-700 transition-colors"
+                                                                                            className="relative inline-flex items-center gap-1 p-2 rounded-lg bg-black/10 backdrop-blur-md text-sm font-semibold shadow-md hover:bg-teal-500/20 hover:shadow-lg"
                                                                                             title={meeting.file_name}
                                                                                         >
-                                                                                            <ArrowDownToLine className="w-4 h-4" />
-                                                                                            Download
+                                                                                            <Download className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
+                                                                                            <span>Download</span>
                                                                                         </button>
                                                                                     </div>
                                                                                 )}

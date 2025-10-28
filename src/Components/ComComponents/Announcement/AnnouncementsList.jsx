@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { FaSearch, FaTimes, FaChevronDown, FaCheck, FaFile } from "react-icons/fa";
+import { FaSearch, FaTimes, FaChevronDown, FaFile } from "react-icons/fa";
 import { GiCheckMark } from "react-icons/gi";
 import React, { useState, useMemo } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -261,13 +261,13 @@ const AnnouncementsList = () => {
                                         <button
                                             onClick={() => setDropdownOpen(!dropdownOpen)}
                                             className={`w-full flex items-center justify-between px-4 py-2 rounded-md text-left border 
-                                            ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-500'
+                                            ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-600'
                                                     : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
                                                         : 'bg-white'} transition-all duration-200 
                                                 `}
                                         >
                                             {priorityFilter ? (
-                                                <span className="capitalize">{priorityFilter} Priority</span>
+                                                <span className="capitalize font-medium">{priorityFilter} Priority</span>
                                             ) : (
                                                 <span>Filter by priority</span>
                                             )}
@@ -339,12 +339,12 @@ const AnnouncementsList = () => {
                                 <div className="w-full md:w-8/12 lg:w-6/12">
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                            <FaSearch className="text-gray-500" />
+                                            <FaSearch className="text-gray-600" />
                                         </div>
                                         <input
                                             type="text"
                                             placeholder="Search by announcements title or priority"
-                                            className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-600"
+                                            className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                             value={searchTerm}
                                             onChange={(e) => setSearchTerm(e.target.value)}
                                         />
@@ -376,7 +376,7 @@ const AnnouncementsList = () => {
                         </div>
                     ) : announcements.length === 0 ? (
                         <div className="text-center py-12">
-                            <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg className="mx-auto h-12 w-12 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                             <h4 className="mt-2 text-lg font-medium text-gray-900">
@@ -392,7 +392,7 @@ const AnnouncementsList = () => {
                             {(searchTerm || priorityFilter) && (
                                 <button
                                     onClick={clearFilters}
-                                    className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                    className="mt-4 p-2 bg-gradient-to-r from-teal-700 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-sm text-white font-medium rounded-lg"
                                 >
                                     Clear All Filters
                                 </button>
@@ -494,9 +494,9 @@ const AnnouncementsList = () => {
                                                                         <p><span className="font-semibold">Last Updated:</span> {format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
                                                                     </div>
                                                                     <div>
-                                                                        <div className="prose prose-sm max-w-none lg:-mt-7">
+                                                                        <div className="max-w-none lg:-mt-7">
                                                                             <strong className="text-teal-900">Full Content:</strong>
-                                                                            <div className="whitespace-pre-line leading-relaxed text-gray-900">
+                                                                            <div className="whitespace-pre-line leading-relaxed text-gray-900 mt-1 text-justify">
                                                                                 {announcement.announcement_text}
                                                                             </div>
                                                                         </div>

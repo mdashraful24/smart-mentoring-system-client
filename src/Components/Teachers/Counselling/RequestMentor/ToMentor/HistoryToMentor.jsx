@@ -9,6 +9,7 @@ import { FaCheck, FaEdit, FaSearch, FaTimesCircle } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
+import { GiCheckMark } from "react-icons/gi";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -630,14 +631,14 @@ const HistoryToMentor = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3"
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-start md:items-center justify-center z-50 p-3"
                     >
                         <motion.div
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.95 }}
+                            initial={{ opacity: 0, scale: 0.95, y: isSmallScreen ? -50 : 0 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: isSmallScreen ? -50 : 0 }}
                             transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto"
+                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto mt-4 md:mt-0"
                         >
                             <div className="p-4 md:p-6 overflow-hidden">
                                 <div className="flex justify-between items-center mb-3">
@@ -649,7 +650,7 @@ const HistoryToMentor = () => {
                                                 icon: <FaEdit className="text-blue-600 text-lg" />
                                             });
                                         }}
-                                        className="p-0.5 md:p-1 hover:bg-gray-300 rounded-full transition"
+                                        className="p-1 hover:bg-gray-300 rounded-full transition hover:scale-110"
                                     >
                                         <FiX className="h-5 w-5" />
                                     </button>
@@ -664,12 +665,11 @@ const HistoryToMentor = () => {
                                                     <button
                                                         type="button"
                                                         onClick={() => setIsReasonOpen(!isReasonOpen)}
-                                                        // onBlur={() => setTimeout(() => setIsReasonOpen(false), 200)}
-                                                        className={` w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
-                                                                ${isReasonOpen ? 'border-teal-600 ring-1 ring-teal-500'
+                                                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
+                                        ${isReasonOpen ? 'border-teal-600 ring-1 ring-teal-500'
                                                                 : 'border-teal-600'} ${editingRequest ? 'bg-white'
                                                                     : 'bg-white'} transition-all duration-200 
-                                                            `}
+                                            `}
                                                     >
                                                         <span>{editingRequest.counselling_reason}</span>
                                                         <motion.div
@@ -689,27 +689,50 @@ const HistoryToMentor = () => {
                                                                 transition={{ duration: 0.2 }}
                                                                 className="absolute z-10 mt-1 w-full h-52 bg-white border border-teal-600 rounded-lg customized-shadow overflow-y-auto"
                                                             >
-                                                                {reasons.map((reason) => (
-                                                                    <li
-                                                                        key={reason}
-                                                                        className={`px-4 py-2 cursor-pointer hover:bg-teal-50 flex items-center justify-between ${editingRequest.counselling_reason === reason
-                                                                            ? "bg-teal-50 text-teal-800"
-                                                                            : "text-gray-800"
-                                                                            }`}
-                                                                        onClick={() => {
-                                                                            setEditingRequest(prev => ({
-                                                                                ...prev,
-                                                                                counselling_reason: reason
-                                                                            }));
-                                                                            setIsReasonOpen(false);
-                                                                        }}
-                                                                    >
-                                                                        {reason}
-                                                                        {editingRequest.counselling_reason === reason && (
-                                                                            <FaCheck className="h-4 w-4 text-teal-600" />
-                                                                        )}
-                                                                    </li>
-                                                                ))}
+                                                                {/* Show selected reason first */}
+                                                                {reasons
+                                                                    .filter(reason => reason === editingRequest.counselling_reason)
+                                                                    .map((reason) => (
+                                                                        <li
+                                                                            key={reason}
+                                                                            className="px-4 py-2 cursor-pointer bg-teal-50 text-teal-900 font-semibold hover:bg-teal-100 flex items-center justify-between"
+                                                                            onClick={() => {
+                                                                                setEditingRequest(prev => ({
+                                                                                    ...prev,
+                                                                                    counselling_reason: reason
+                                                                                }));
+                                                                                setIsReasonOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            <span className="flex-grow">{reason}</span>
+                                                                            {reason === reason && (
+                                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                                </span>
+                                                                            )}
+                                                                        </li>
+                                                                    ))
+                                                                }
+
+                                                                {/* Show other reasons */}
+                                                                {reasons
+                                                                    .filter(reason => reason !== editingRequest.counselling_reason)
+                                                                    .map((reason) => (
+                                                                        <li
+                                                                            key={reason}
+                                                                            className="px-4 py-2 cursor-pointer hover:bg-teal-50/80 hover:font-semibold"
+                                                                            onClick={() => {
+                                                                                setEditingRequest(prev => ({
+                                                                                    ...prev,
+                                                                                    counselling_reason: reason
+                                                                                }));
+                                                                                setIsReasonOpen(false);
+                                                                            }}
+                                                                        >
+                                                                            {reason}
+                                                                        </li>
+                                                                    ))
+                                                                }
                                                             </motion.ul>
                                                         )}
                                                     </AnimatePresence>
@@ -733,7 +756,7 @@ const HistoryToMentor = () => {
                                                     name="counselling_details"
                                                     value={editingRequest.counselling_details}
                                                     onChange={handleInputChange}
-                                                    rows="4"
+                                                    rows={isSmallScreen ? "3" : "4"}
                                                     className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white resize-none"
                                                 />
                                             </div>
@@ -748,19 +771,19 @@ const HistoryToMentor = () => {
                                                         icon: <FaTimesCircle className="text-red-600 text-lg" />
                                                     });
                                                 }}
-                                                whileHover={{ scale: 1.03 }}
+                                                whileHover={{ scale: 1.02 }}
                                                 whileTap={{ scale: 0.97 }}
-                                                className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50 transition"
+                                                className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50"
                                             >
                                                 Cancel
                                             </motion.button>
 
                                             <motion.button
                                                 type="submit"
-                                                whileHover={{ scale: 1.03 }}
+                                                whileHover={{ scale: 1.02 }}
                                                 whileTap={{ scale: 0.97 }}
                                                 disabled={isSaving}
-                                                className="px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700 transition disabled:opacity-50"
+                                                className="px-4 py-2 bg-gradient-to-r from-teal-700 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-sm text-white font-semibold rounded-lg disabled:opacity-50"
                                             >
                                                 {isSaving ? (
                                                     <>
@@ -787,5 +810,4 @@ const HistoryToMentor = () => {
 }
 
 export default HistoryToMentor;
-
 

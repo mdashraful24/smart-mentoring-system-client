@@ -3,6 +3,7 @@ import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachome
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 import { SiCoursera } from "react-icons/si";
+import { RiFileList3Fill } from "react-icons/ri";
 import useHiddenFeatures from "../Hooks/useHiddenFeatures";
 import { useState } from "react";
 
@@ -77,11 +78,13 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     onClick={() => setIsMeetingOpen(!isMeetingOpen)}
                     className="flex items-center gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100"
                 >
-                    <FaFileAlt className="text-lg" />
-                    <span>Meetings</span>
-                    <span className="ml-auto">
-                        {isMeetingOpen ? "▲" : "▼"}
-                    </span>
+                    <RiFileList3Fill className="text-lg" />
+                    <div className="flex gap-1">
+                        <span>Meetings</span>
+                        <span className="ml-auto">
+                            {isMeetingOpen ? "▲" : "▼"}
+                        </span>
+                    </div>
                 </button>
 
                 {/* Dropdown items */}

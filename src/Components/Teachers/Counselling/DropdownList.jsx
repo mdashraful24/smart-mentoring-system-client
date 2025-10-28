@@ -64,7 +64,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                                     >
                                         <span className="flex-grow">{item}</span>
                                         {selectedValue === item && (
-                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
                                                 <GiCheckMark className="h-4 w-4 text-teal-600" />
                                             </span>
                                         )}
