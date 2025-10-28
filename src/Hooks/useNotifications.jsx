@@ -18,6 +18,7 @@ const useNotifications = () => {
     const {
         totalUnreadMessagesCount,
         unreadMessageCount,
+        totalPendingCounsellingReportsCount,
         pendingRequest,
         totalUnreadRequestFromMentorCount,
         unreadGroupMessagesCount,
@@ -108,7 +109,7 @@ const useNotifications = () => {
             icon: <FaFileAlt className="w-4 h-4" />,
             path: "/counsellingReports",
             color: "bg-orange-100 border-orange-100 text-orange-600",
-            count: unreadMessageCount,
+            count: (unreadMessageCount || 0) + (totalPendingCounsellingReportsCount || 0),
             showForRoles: ["student"],
         },
         {

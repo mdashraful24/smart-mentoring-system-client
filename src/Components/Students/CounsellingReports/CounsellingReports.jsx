@@ -13,6 +13,7 @@ const CounsellingReports = () => {
     const [selectedConversation, setSelectedConversation] = useState(null);
     const [unreadCounts, setUnreadCounts] = useState({});
     const [expandedRow, setExpandedRow] = useState(null);
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
     const tableRef = useRef(null);
 
     // // Close expanded row when clicking outside
@@ -29,12 +30,35 @@ const CounsellingReports = () => {
     //     };
     // }, [expandedRow]);
 
+    // Check screen size on mount and resize
+    useEffect(() => {
+        const checkScreenSize = () => {
+            setIsSmallScreen(window.innerWidth < 768);
+        };
+
+        checkScreenSize();
+        window.addEventListener('resize', checkScreenSize);
+
+        return () => window.removeEventListener('resize', checkScreenSize);
+    }, []);
+
+    // Function to update status to read
+    const updateStatusToRead = async (counselingId) => {
+        try {
+            await axiosSecure.patch(`/student-counseling-history/${counselingId}/status`);
+            // Refetch to get updated data
+            refetch();
+        } catch (error) {
+            console.error("Error updating status to read:", error);
+        }
+    };
+
     const { data: histories = [], isLoading, isError, refetch } = useQuery({
         queryKey: ['studentCounselingHistory', user?.email],
         queryFn: async () => {
             const [historyRes, conversationsRes] = await Promise.all([
                 axiosSecure.get(`/student-counseling-history/${user.email}`),
-                axiosSecure.get(`/messages/${user.email}`) // /conversations/ {if any problem then use this api}
+                axiosSecure.get(`/messages/${user.email}`)
             ]);
 
             // Create mapping of unread counts by mentor_email and counseling_id
@@ -62,12 +86,19 @@ const CounsellingReports = () => {
         refetch();
     };
 
-    const toggleRowExpansion = (id, e) => {
+    const toggleRowExpansion = async (id, history, e) => {
         // Prevent closing when clicking on message button
         if (e.target.closest('.message-button')) {
             return;
         }
-        setExpandedRow(expandedRow === id ? null : id);
+
+        const newExpandedRow = expandedRow === id ? null : id;
+        setExpandedRow(newExpandedRow);
+
+        // If expanding a row and it has pending status, update to read
+        if (newExpandedRow === id && history.status === 'pending') {
+            await updateStatusToRead(id);
+        }
     };
 
     if (!user || isLoading) {
@@ -101,8 +132,9 @@ const CounsellingReports = () => {
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
                             <tr>
+                                <th className="px-3 py-3 border">Mentor ID</th>
                                 <th className="px-3 py-3 border">Mentor Name</th>
                                 <th className="px-3 py-3 border">Mentor Email</th>
                                 <th className="px-3 py-3 border">Mentor Phone</th>
@@ -110,13 +142,14 @@ const CounsellingReports = () => {
                                 <th className="px-3 py-3 border">Reason</th>
                                 <th className="px-3 py-3 border">Session</th>
                                 <th className="px-3 py-3 border">Request Date</th>
-                                <th className="px-4 py-3 border">Message</th>
+                                <th className="px-3 py-3 border text-center">Status</th>
+                                <th className="px-4 py-3 border text-center">Message</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan="8" className="text-center py-8">
+                                    <td colSpan="9" className="text-center py-8">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                         </div>
@@ -129,9 +162,10 @@ const CounsellingReports = () => {
                                             className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
                                                 ? 'bg-teal-50 border-l-4 border-teal-800'
                                                 : 'bg-white hover:bg-teal-50'
-                                                }`}
-                                            onClick={(e) => toggleRowExpansion(history.id, e)}
+                                                } ${history.status === 'pending' ? 'border-l-4 border-red-600' : ''}`}
+                                            onClick={(e) => toggleRowExpansion(history.id, history, e)}
                                         >
+                                            <td className="px-3 py-2 border font-medium">{history.mentor_user_id}</td>
                                             <td className="px-3 py-2 border font-medium">{history.mentor_name}</td>
                                             <td className="px-3 py-2 border">{history.mentor_email}</td>
                                             <td className="px-3 py-2 border">{history.mentor_phone}</td>
@@ -141,7 +175,15 @@ const CounsellingReports = () => {
                                             <td className="px-3 py-2 border">
                                                 {format(new Date(history.created_at), "MMMM d, yyyy")}
                                             </td>
-                                            <td className="px-3 py-2 border">
+                                            <td className="px-3 py-2 border text-center">
+                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${history.status === 'pending'
+                                                    ? 'bg-orange-100 text-orange-800 border border-orange-300'
+                                                    : 'bg-green-100 text-green-800 border border-green-300'
+                                                    }`}>
+                                                    {history.status === 'pending' ? 'Pending' : 'Accepted'}
+                                                </span>
+                                            </td>
+                                            <td className="px-3 py-2 border text-center">
                                                 <div className="relative inline-block message-button">
                                                     <button
                                                         onClick={(e) => {
@@ -166,8 +208,11 @@ const CounsellingReports = () => {
                                         </tr>
                                         {expandedRow === history.id && (
                                             <tr className="bg-teal-50">
-                                                {/* Content for large screens */}
-                                                <td colSpan="10" className="px-3 py-0 border hidden md:table-cell">
+                                                {/* Content for all screens */}
+                                                <td
+                                                    colSpan={isSmallScreen ? "3" : "9"}
+                                                    className="px-3 border"
+                                                >
                                                     <AnimatePresence>
                                                         <motion.div
                                                             initial={{ opacity: 0, height: 0 }}
@@ -196,43 +241,15 @@ const CounsellingReports = () => {
                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
                                                                         <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </motion.div>
-                                                    </AnimatePresence>
-                                                </td>
-
-                                                {/* Content for small screens */}
-                                                <td colSpan="4" className="px-3 py-0 border table-cell sm:hidden">
-                                                    <AnimatePresence>
-                                                        <motion.div
-                                                            initial={{ opacity: 0, height: 0 }}
-                                                            animate={{ opacity: 1, height: 'auto' }}
-                                                            transition={{ duration: 0.2 }}
-                                                            className="overflow-hidden py-3"
-                                                        >
-                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Mentor Information:</h4>
-                                                                        <p><span className="font-semibold">Employee ID:</span> {history.mentor_user_id}</p>
-                                                                        <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
-                                                                        <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
-                                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
-                                                                            {history.mentor_email}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Phone:</span> <a href={`mailto:${history.mentor_phone}`} className="text-blue-700">
-                                                                            {history.mentor_phone}
-                                                                        </a></p>
-                                                                        <p><span className="font-semibold">Department:</span> {history.mentor_department}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
-                                                                        <p><span className="font-semibold">Reason:</span> {history.reason}</p>
-                                                                        <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
-                                                                        <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-                                                                        <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        <p>
+                                                                            <span className="font-semibold">Status:</span>
+                                                                            <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${history.status === 'pending'
+                                                                                ? 'bg-orange-100 text-orange-800 border border-orange-300'
+                                                                                : 'bg-green-100 text-green-800 border border-green-300'
+                                                                                }`}>
+                                                                                {history.status === 'pending' ? 'Pending' : 'Accepted'}
+                                                                            </span>
+                                                                        </p>
                                                                     </div>
                                                                 </div>
                                                             </div>
