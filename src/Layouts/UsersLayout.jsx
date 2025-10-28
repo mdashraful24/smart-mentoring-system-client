@@ -78,7 +78,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     className="flex items-center gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100"
                 >
                     <FaFileAlt className="text-lg" />
-                    <span>Meeting</span>
+                    <span>Meetings</span>
                     <span className="ml-auto">
                         {isMeetingOpen ? "▲" : "▼"}
                     </span>
@@ -104,7 +104,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                                 className={navItemClass}
                             >
                                 <FaRegCalendarAlt className="text-lg" />
-                                <span>Next Meeting</span>
+                                <span>Next Meetings</span>
                             </NavLink>
                         </li>
                     </ul>

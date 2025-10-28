@@ -186,7 +186,7 @@ const MyNextMeeting = () => {
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                             <h3 className="text-xl font-bold text-teal-800">
-                                My Next Meetings
+                                List of Next Meetings with Mentor
                             </h3>
                         </div>
 
@@ -245,18 +245,18 @@ const MyNextMeeting = () => {
                         </div>
                     ) : (
                         <div className="overflow-y-auto">
-                            <div className="max-h-[630px] overflow-y-auto">
+                            <div className="max-h-[700px] overflow-y-auto">
                                 <table className="min-w-full text-sm border border-gray-200">
-                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
+                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
                                             <th className="px-6 py-3">Mentor ID</th>
                                             <th className="px-6 py-3">Mentor Name</th>
-                                            <th className="px-6 py-3">Email</th>
+                                            <th className="px-6 py-3">Mentor Email</th>
                                             <th className="px-6 py-3">Title</th>
                                             <th className="px-6 py-3">Reason</th>
                                             <th className="px-6 py-3">Next Meeting Date</th>
-                                            <th className="px-6 py-3">Status</th>
+                                            <th className="px-6 py-3 text-center">Status</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gray-200">
@@ -284,7 +284,7 @@ const MyNextMeeting = () => {
                                                                 : 'N/A'
                                                             }
                                                         </td>
-                                                        <td className="px-6 py-3">
+                                                        <td className="px-6 py-3 text-center">
                                                             <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${statusBadge.color}`}>
                                                                 {statusBadge.text}
                                                             </span>

@@ -226,7 +226,7 @@ const WithMentor = () => {
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                             <h3 className="text-xl font-bold text-teal-800">
-                                List of All Meetings
+                                List of Meetings with Mentor
                             </h3>
                         </div>
 
@@ -285,18 +285,18 @@ const WithMentor = () => {
                         </div>
                     ) : (
                         <div className="overflow-y-auto">
-                            <div className="max-h-[630px] overflow-y-auto">
+                            <div className="max-h-[700px] overflow-y-auto">
                                 <table className="min-w-full text-sm border border-gray-200">
-                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
+                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
-                                            <th className="px-6 py-3">ID</th>
-                                            <th className="px-6 py-3">Name</th>
-                                            <th className="px-6 py-3">Email</th>
+                                            <th className="px-6 py-3">Mentor ID</th>
+                                            <th className="px-6 py-3">Mentor Name</th>
+                                            <th className="px-6 py-3">Mentor Email</th>
                                             <th className="px-6 py-3">Title</th>
                                             <th className="px-6 py-3">Reason</th>
                                             <th className="px-6 py-3">Remarks</th>
-                                            <th className="px-6 py-3">Status</th>
+                                            <th className="px-6 py-3 text-center">Status</th>
                                             <th className="px-6 py-3">Attachment</th>
                                         </tr>
                                     </thead>
@@ -324,7 +324,7 @@ const WithMentor = () => {
                                                                 <span className="line-clamp-1">{meeting.remarks}</span>
                                                             ) : '-'}
                                                         </td>
-                                                        <td className="px-6 py-3">
+                                                        <td className="px-6 py-3 text-center">
                                                             <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${statusBadge.color}`}>
                                                                 {statusBadge.text}
                                                             </span>
