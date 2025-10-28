@@ -18,6 +18,70 @@ const WithMentor = () => {
     const [expandedRow, setExpandedRow] = useState(null);
     const [isSmallScreen, setIsSmallScreen] = useState(false);
 
+    // SWAL Alert Configurations
+    const showAlert = {
+        warning: (title, text) => {
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'warning',
+                color: '#78350f',
+                iconColor: '#d97706',
+                confirmButtonText: 'Got it!',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-amber-500 to-amber-600
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-[#d97706]',
+                    htmlContainer: 'text-base',
+                },
+                backdrop: `
+                    rgba(251,191,36,0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
+        },
+        error: (title, text) => {
+            Swal.fire({
+                title: title,
+                text: text,
+                icon: 'error',
+                color: '#9f1d24',
+                iconColor: '#dc2626',
+                confirmButtonText: 'Try again',
+                width: '32rem',
+                padding: '2rem',
+                customClass: {
+                    confirmButton: `
+                        bg-gradient-to-r from-red-500 to-red-600 text-sm md:text-base
+                        text-white font-medium px-4 py-2 rounded-lg shadow-md hover:shadow-lg
+                        transition-all duration-300 focus:outline-none focus:ring-2
+                        focus:ring-red-600 focus:ring-opacity-50
+                    `,
+                    popup: 'rounded-2xl shadow-xl border border-white/30',
+                    icon: 'scale-90 md:scale-100',
+                    title: 'text-xl md:text-2xl font-bold text-[#dc2626]',
+                    htmlContainer: 'text-base',
+                },
+                backdrop: `
+                    rgba(226, 55, 68, 0.1)
+                    center top
+                    no-repeat
+                `,
+                buttonsStyling: false
+            });
+        }
+    };
+
     // Check screen size on mount and resize
     useEffect(() => {
         const checkScreenSize = () => {
@@ -64,30 +128,10 @@ const WithMentor = () => {
             document.body.removeChild(a);
         } catch (error) {
             console.error('Error downloading file:', error);
-            Swal.fire({
-                title: 'Download Failed!',
-                text: 'Could not download the file. Please try again later.',
-                icon: 'error',
-                iconColor: '#d33',
-                confirmButtonColor: '#d33',
-                confirmButtonText: 'OK',
-                backdrop: `
-                    url("/images/confetti-teal.svg")
-                    rgba(248,113,113,0.1)
-                    no-repeat
-                    center top
-                `,
-                customClass: {
-                    popup: 'rounded-xl shadow-xl border border-white/30',
-                    icon: 'scale-90 md:scale-100',
-                    title: 'text-xl md:text-2xl font-bold text-red-600',
-                    htmlContainer: 'text-base',
-                    confirmButton: `
-                        bg-red-600 text-white font-medium py-2 px-4 rounded-md
-                        shadow-md hover:shadow-lg transition-all duration-300
-                    `,
-                }
-            });
+            showAlert.error(
+                'Download Failed!',
+                'Could not download the file. Please try again later.'
+            );
         }
     };
 
@@ -95,13 +139,17 @@ const WithMentor = () => {
     const updateStatus = async (meetingId) => {
         try {
             await axiosSecure.patch(`/student-meetings/${meetingId}/status`, {
-                status: 'accepted'
+                status: 'read'
             });
 
             // Invalidate and refetch the query to update the UI
             queryClient.invalidateQueries(['mentorMeetings', user?.user_id]);
         } catch (error) {
             console.error('Error updating status:', error);
+            showAlert.error(
+                'Update Failed!',
+                'Could not update the meeting status. Please try again later.'
+            );
         }
     };
 
@@ -109,8 +157,17 @@ const WithMentor = () => {
     const { data: meetings = [], isLoading, isError } = useQuery({
         queryKey: ['mentorMeetings', user?.user_id],
         queryFn: async () => {
-            const response = await axiosSecure.get(`/student-meetings/${user?.user_id}`);
-            return response.data;
+            try {
+                const response = await axiosSecure.get(`/student-meetings/${user?.user_id}`);
+                return response.data;
+            } catch (error) {
+                console.error('Error fetching meetings:', error);
+                showAlert.error(
+                    'Load Failed!',
+                    'Could not load your meetings. Please try again later.'
+                );
+                throw error;
+            }
         },
         refetchOnWindowFocus: false,
         enabled: !!user?.user_id
@@ -143,7 +200,7 @@ const WithMentor = () => {
     // Get status badge color and text
     const getStatusBadge = (status) => {
         switch (status) {
-            case 'accepted':
+            case 'read':
                 return { color: 'bg-green-100 text-green-800 font-semibold', text: 'Accepted' };
             case 'pending':
                 return { color: 'bg-orange-100 text-orange-800 font-semibold', text: 'Pending' };
