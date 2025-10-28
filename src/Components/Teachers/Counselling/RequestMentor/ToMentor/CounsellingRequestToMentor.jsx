@@ -173,7 +173,7 @@ const CounsellingRequestToMentor = () => {
     const location = useLocation();
     const axiosSecure = useAxiosSecure();
     const { user } = useContext(AuthContext);
-    const { pendingRequest } = useDataFetch();
+    const { totalUnreadRequestFromMentorCount } = useDataFetch();
     const navigate = useNavigate();
 
     // Scroll to top on component mount and route change
@@ -709,11 +709,11 @@ const CounsellingRequestToMentor = () => {
                     >
                         <FiClock className="mr-2" />
                         View Counselling History
-                        {/* {pendingRequest > 0 && (
-                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-5 h-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                {pendingRequest > 9 ? "9+" : pendingRequest}
+                        {totalUnreadRequestFromMentorCount > 0 && (
+                            <span className="absolute -top-1 -right-1 bg-red-600 text-white text-sm font-semibold rounded-full w-4 h-4 flex items-center justify-center transform transition-transform group-hover:scale-110 animate-ping">
+                                {/* {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount} */}
                             </span>
-                        )} */}
+                        )}
                     </motion.button>
                 </div>
             </div>

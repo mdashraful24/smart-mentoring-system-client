@@ -438,16 +438,16 @@ const CounsellingRequestFromMentor = () => {
             <div className="px-3">
                 <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
                             <tr>
                                 <th className="px-3 py-3 border-b">Student Id</th>
                                 <th className="px-3 py-3 border-b">Student Name</th>
-                                <th className="px-3 py-3 border-b">Email</th>
-                                <th className="px-3 py-3 border-b">Department</th>
+                                <th className="px-3 py-3 border-b">Student Email</th>
+                                <th className="px-3 py-3 border-b">Student Department</th>
                                 <th className="px-3 py-3 border-b">Semester</th>
                                 <th className="px-3 py-3 border-b">Reason</th>
                                 <th className="px-3 py-3 border-b">Request Date</th>
-                                <th className="px-3 py-3 border-b">Status</th>
+                                <th className="px-3 py-3 border-b text-center">Status</th>
                                 <th className="px-3 py-3 text-center border-b">Action</th>
                             </tr>
                         </thead>
@@ -473,7 +473,7 @@ const CounsellingRequestFromMentor = () => {
                                             className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
                                                 ? 'bg-teal-50 border-l-4 border-teal-500'
                                                 : 'bg-white hover:bg-teal-50'
-                                                }`}
+                                                } ${request.status === 'pending' ? 'border-l-4 border-red-600' : ''}`}
                                             onClick={(e) => handleRowClick(request, e)}
                                         >
                                             <td className="px-3 py-3 border-b text-teal-700 font-medium">{request.student_id}</td>
@@ -490,9 +490,9 @@ const CounsellingRequestFromMentor = () => {
                                                 {/* {formatBangladeshDate(request.request_date || request.updated_at)} */}
                                                 {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
                                             </td>
-                                            <td className="px-3 py-3 border-b font-semibold">
+                                            <td className="px-3 py-3 border-b font-semibold text-center">
                                                 {request.status === 'pending' && (
-                                                    <span className="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-800">
+                                                    <span className="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-800 ring-1 ring-yellow-300">
                                                         Pending
                                                     </span>
                                                 )}

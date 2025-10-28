@@ -444,8 +444,8 @@ const CourseCounselling = () => {
                             <FiUser className="hidden md:block mr-2" />
                             Counselling Request to Mentor
                             {totalUnreadRequestFromMentorCount > 0 && (
-                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-5 h-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                    {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount}
+                                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-sm font-semibold rounded-full w-4 h-4 flex items-center justify-center transform transition-transform group-hover:scale-110 animate-ping">
+                                    {/* {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount} */}
                                 </span>
                             )}
                         </motion.button>
@@ -458,8 +458,8 @@ const CourseCounselling = () => {
                             <FiUser className="hidden md:block mr-2" />
                             Counselling Request from Mentor
                             {pendingRequest > 0 && (
-                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-5 h-5 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                    {pendingRequest > 9 ? "9+" : pendingRequest}
+                                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-sm font-semibold rounded-full w-4 h-4 flex items-center justify-center transform transition-transform group-hover:scale-110 animate-ping">
+                                    {/* {pendingRequest > 9 ? "9+" : pendingRequest} */}
                                 </span>
                             )}
                         </motion.button>
@@ -780,8 +780,8 @@ const CourseCounselling = () => {
                         <FiClock className="mr-2" />
                         View Counselling History
                         {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0 -right-0 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110">
-                                {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center transform transition-transform group-hover:scale-110 animate-ping">
+                                {/* {unreadMessageCount > 9 ? "9+" : unreadMessageCount} */}
                             </span>
                         )}
                     </motion.button>
