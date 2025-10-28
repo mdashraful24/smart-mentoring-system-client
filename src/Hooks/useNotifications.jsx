@@ -23,6 +23,7 @@ const useNotifications = () => {
         unreadGroupMessagesCount,
         unreadCoursesGroupMessagesCount,
         totalPendingMeetingsCount,
+        totalPendingNextMeetingsCount,
     } = useDataFetch();
 
     const formatNotificationCount = (count) => {
@@ -129,9 +130,9 @@ const useNotifications = () => {
         {
             title: "Next Meeting",
             icon: <FaCalendarAlt className="w-4 h-4" />,
-            path: "",
+            path: "/next",
             color: "bg-emerald-100 border-emerald-100 text-emerald-600",
-            count: "",
+            count: totalPendingNextMeetingsCount,
             showForRoles: ["student"],
         },
 
