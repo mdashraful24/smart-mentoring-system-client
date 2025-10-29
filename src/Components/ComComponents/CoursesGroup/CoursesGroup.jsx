@@ -1519,7 +1519,7 @@ const CoursesGroup = () => {
                                                                     key={`welcome-char-${i}`}
                                                                     initial={{ opacity: 0 }}
                                                                     animate={{ opacity: 1 }}
-                                                                    transition={{ duration: 0.1, delay: i * 0.05 }}
+                                                                    // transition={{ duration: 0.1, delay: i * 0.05 }}
                                                                 >
                                                                     {char}
                                                                 </motion.span>
@@ -1531,7 +1531,7 @@ const CoursesGroup = () => {
                                                                     key={`welcome-subtext-char-${i}`}
                                                                     initial={{ opacity: 0 }}
                                                                     animate={{ opacity: 1 }}
-                                                                    transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
+                                                                    // transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
                                                                 >
                                                                     {char}
                                                                 </motion.span>
