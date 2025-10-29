@@ -66,7 +66,7 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            'Course Advising', ' ',
+            // 'Course Advising', ' ',
             'Request To Mentor', ' ',
             'Response From Mentor', ' ',
             'Guardian Meetings', ' ',
@@ -80,7 +80,7 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                lastMonthCounselledCount, ' ',
+                // lastMonthCounselledCount, ' ',
                 lastMonthMentorRequestsToCounselCount, ' ',
                 lastMonthMentorResponsesFromCounselCount, ' ',
                 lastMonthGuardianMeetingsCount, ' ',
@@ -101,7 +101,7 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            'Course Advising', ' ',
+            // 'Course Advising', ' ',
             'Request To Mentor', ' ',
             'Response From Mentor', ' ',
             'Guardian Meetings',
@@ -111,7 +111,7 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                lastMonthCounselledCount, ' ',
+                // lastMonthCounselledCount, ' ',
                 lastMonthMentorRequestsToCounselCount, ' ',
                 lastMonthMentorResponsesFromCounselCount, ' ',
                 lastMonthGuardianMeetingsCount,
@@ -190,7 +190,7 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+          // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
@@ -204,7 +204,7 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+          // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
@@ -287,12 +287,12 @@ const Dashboard = () => {
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}
               />
-              <StatCard
+              {/* <StatCard
                 title="Course Advising (30d)"
                 value={stats.lastMonthCounselledStudents}
                 icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
                 isVisible={isVisible}
-              />
+              /> */}
               <StatCard
                 title="Guardian Meeting (30d)"
                 value={stats.lastMonthGuardianMeetings}
