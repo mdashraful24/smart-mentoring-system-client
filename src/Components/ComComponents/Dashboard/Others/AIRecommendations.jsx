@@ -370,7 +370,7 @@ const AIRecommendations = () => {
                     <div className="text-sm font-semibold truncate">
                         Select Year:
                     </div>
-                    <div className="flex lg:flex-col gap-2">
+                    <div className="flex lg:flex-col gap-2.5">
                         {availableYears.map(year => {
                             const hasData = hasYearData(year);
                             const isCurrentYear = year === new Date().getFullYear();
@@ -413,9 +413,9 @@ const AIRecommendations = () => {
                     ].map((item, index) => (
                         <div key={index} className="flex flex-col items-center gap-1" title={item.title}>
                             <div
-                                className={`w-3 h-3 md:w-3.5 md:h-3.5 lg:w-4 lg:h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow`}
+                                className={`w-4 h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow`}
                             ></div>
-                            <span className="text-[0.8rem]">{item.label}</span>
+                            <span className="text-sm">{item.label}</span>
                         </div>
                     ))}
                 </div>
