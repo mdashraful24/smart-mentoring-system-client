@@ -164,7 +164,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+    <div className="min-h-screen md:flex md:items-center md:justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden pt-20 md:pt-0">
       <Helmet>
         <title>Login | Smart Mentoring System</title>
       </Helmet>
@@ -220,8 +220,8 @@ const Login = () => {
               <div className="relative group my-10">
                 <label
                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
-                    ? "-top-4 text-teal-700 font-medium"
-                    : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    ? "-top-4 text-teal-800 font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-800 group-focus-within:font-semibold"
                     }`}
                 >
                   Enter your registered email
@@ -275,7 +275,7 @@ const Login = () => {
                 <label
                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
                     ? "-top-3 text-teal-700 font-medium"
-                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
                     }`}
                 >
                   Employee or Student ID
@@ -294,7 +294,7 @@ const Login = () => {
                     <FaUser className="ml-2 group-focus-within:text-teal-700" />
                   </div>
                   <div
-                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+                    className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
                       }`}
                   ></div>
                 </div>
@@ -305,7 +305,7 @@ const Login = () => {
                 <label
                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${email
                     ? "-top-3 text-teal-700 font-medium"
-                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
                     }`}
                 >
                   Email
@@ -324,7 +324,7 @@ const Login = () => {
                     <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
                   </div>
                   <div
-                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" ? "w-full" : "w-0"
+                    className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" ? "w-full" : "w-0"
                       }`}
                   ></div>
                 </div>
@@ -335,7 +335,7 @@ const Login = () => {
                 <label
                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${password
                     ? "-top-3 text-teal-700 font-medium"
-                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-700 group-focus-within:font-medium"
+                    : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
                     }`}
                 >
                   Password
@@ -365,7 +365,7 @@ const Login = () => {
                     </button>
                   </div>
                   <div
-                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" ? "w-full" : "w-0"
+                    className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" ? "w-full" : "w-0"
                       }`}
                   ></div>
                 </div>
