@@ -38,7 +38,7 @@ import PostThought from "../Components/ComComponents/ThoughtShare/PostThought";
 import EditThought from "../Components/ComComponents/ThoughtShare/EditThought";
 import RoleBasedRoute from "./RoleBasedRoute";
 import MentorGroup from "../Components/Teachers/AdvisorAccess/MentorGroup/MentorGroup";
-import CoursesGroup from "../WorkNeeds/CoursesGroup/CoursesGroup";
+import CoursesGroup from "../Components/ComComponents/CoursesGroup/CoursesGroup";
 import AllStudents from "../Components/Teachers/AllStudents/AllStudents";
 import MentoringStudents from "../Components/Teachers/AdvisorAccess/MentoringStudents/MentoringStudents";
 import AdvisorAccessWrapper from "../Components/Teachers/AdvisorAccess/AdvisorAccessWrapper";

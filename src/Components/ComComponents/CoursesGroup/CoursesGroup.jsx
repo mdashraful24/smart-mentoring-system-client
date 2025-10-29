@@ -9,14 +9,13 @@ import { MdGroups } from 'react-icons/md';
 import { format, isToday } from "date-fns";
 import { toast } from 'react-hot-toast';
 import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import avatar from "../../assets/Users/default-avatar.jpg";
-import { Link } from 'react-router-dom';
-import useAuth from '../../Hooks/useAuth';
-import useAxiosSecure from '../../Hooks/useAxiosSecure';
-import useDataFetch from '../../Hooks/useDataFetch';
-import Notification from '../../Shared/Notification/Notification';
-import MessageSkeleton from '../../Components/ComComponents/OpenDiscussion/MessageSkeleton';
-import courseLoad from '../../data/courseLoad.json';
+import avatar from "../../../assets/Users/default-avatar.jpg";
+import useAuth from '../../../Hooks/useAuth';
+import useAxiosSecure from '../../../Hooks/useAxiosSecure';
+import useDataFetch from '../../../Hooks/useDataFetch';
+import Notification from '../../../Shared/Notification/Notification';
+import MessageSkeleton from '../OpenDiscussion/MessageSkeleton';
+import courseLoad from '../../../data/courseLoad.json';
 
 // Debounce utility function
 const debounce = (func, wait) => {
