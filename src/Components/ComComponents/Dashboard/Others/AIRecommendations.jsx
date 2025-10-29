@@ -325,7 +325,7 @@ const AIRecommendations = () => {
                                         </div>
 
                                         {/* Heatmap grid */}
-                                        <div className="flex gap-1.5 min-w-max pl-1 pb-1">
+                                        <div className="flex gap-1.5 min-w-max pl-1 pr-1 pb-1">
                                             {heatmapGrid.map((week, weekIndex) => (
                                                 <div key={weekIndex} className="flex flex-col gap-1.5 drop-shadow">
                                                     {week.map((dateObj, dayIndex) => {
@@ -370,7 +370,7 @@ const AIRecommendations = () => {
                     <div className="text-sm font-semibold truncate">
                         Select Year:
                     </div>
-                    <div className="flex lg:flex-col gap-2.5">
+                    <div className="flex lg:flex-col gap-2 md:gap-x-4 lg:gap-2.5">
                         {availableYears.map(year => {
                             const hasData = hasYearData(year);
                             const isCurrentYear = year === new Date().getFullYear();
