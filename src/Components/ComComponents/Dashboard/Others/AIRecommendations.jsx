@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import recommends from "../../../../data/ai-recommendations.json";
 import useAuth from "../../../../Hooks/useAuth";
-import { format, subDays, addDays, startOfWeek, isSameDay, eachDayOfInterval } from 'date-fns';
+import { format, subDays, addDays, startOfWeek, eachDayOfInterval, startOfMonth, subYears } from 'date-fns';
 
 const AIRecommendations = () => {
     const { user } = useAuth();
@@ -9,11 +9,30 @@ const AIRecommendations = () => {
     const [weeks, setWeeks] = useState([]);
     const [monthLabels, setMonthLabels] = useState([]);
     const [totalContributions, setTotalContributions] = useState(0);
+    const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+    const [availableYears, setAvailableYears] = useState([]);
+    const [heatmapContainer, setHeatmapContainer] = useState(null);
 
-    // Generate dates for the last 50 days (7 weeks)
-    const generateDateRange = () => {
-        const endDate = new Date();
-        const startDate = subDays(endDate, 50); // 50 days ago (inclusive of today)
+    // Get available years - current year plus up to 3 previous years
+    const getAvailableYears = () => {
+        const currentYear = new Date().getFullYear();
+        const years = [currentYear];
+
+        // Add previous 3 years
+        for (let i = 1; i <= 3; i++) {
+            years.push(currentYear - i);
+        }
+
+        return years;
+    };
+
+    // Generate dates for exactly 1 year (365 days) for the selected year
+    const generateDateRange = (year = selectedYear) => {
+        const endDate = year === new Date().getFullYear()
+            ? new Date()
+            : new Date(year, 11, 31); // Dec 31 of selected year
+
+        const startDate = subDays(endDate, 365); // 364 days back to get 365 days total
 
         return eachDayOfInterval({ start: startDate, end: endDate }).map(date => ({
             date: format(date, 'yyyy-MM-dd'),
@@ -22,7 +41,8 @@ const AIRecommendations = () => {
             day: date.getDate(),
             weekDay: date.getDay(),
             timestamp: date.getTime(),
-            isPlaceholder: false
+            isPlaceholder: false,
+            year: date.getFullYear()
         }));
     };
 
@@ -31,7 +51,7 @@ const AIRecommendations = () => {
         const weeksMap = new Map();
 
         dates.forEach(dateObj => {
-            // Create a week key based on the start of week (Saturday)
+            // Create a week key based on the start of week (Sunday)
             const weekStart = startOfWeek(new Date(dateObj.timestamp), { weekStartsOn: 0 });
             const weekKey = format(weekStart, 'yyyy-MM-dd');
 
@@ -41,12 +61,12 @@ const AIRecommendations = () => {
             weeksMap.get(weekKey).push(dateObj);
         });
 
-        // Sort each week's days from Saturday to Friday and ensure exactly 7 days per week
+        // Sort each week's days from Sunday to Saturday and ensure exactly 7 days per week
         const weeksArray = Array.from(weeksMap.values()).map(week => {
-            // Sort by day of week (0=Saturday to 6=Friday)
+            // Sort by day of week (0=Sunday to 6=Saturday)
             const sortedWeek = week.sort((a, b) => a.weekDay - b.weekDay);
 
-            // Ensure we have exactly 7 days (Saturday to Friday)
+            // Ensure we have exactly 7 days (Sunday to Saturday)
             const fullWeek = [];
 
             for (let i = 0; i < 7; i++) {
@@ -64,7 +84,8 @@ const AIRecommendations = () => {
                         day: placeholderDate.getDate(),
                         weekDay: i,
                         timestamp: placeholderDate.getTime(),
-                        isPlaceholder: true
+                        isPlaceholder: true,
+                        year: placeholderDate.getFullYear()
                     });
                 }
             }
@@ -79,35 +100,49 @@ const AIRecommendations = () => {
     const generateMonthLabels = (heatmapGrid) => {
         if (!heatmapGrid.length) return [];
 
-        const monthMap = new Map();
+        const monthPositions = [];
+        const seenMonths = new Set();
 
-        // Get unique months from the heatmap grid
-        heatmapGrid.forEach(week => {
-            week.forEach(dayObj => {
-                if (!dayObj.isPlaceholder) {
-                    const monthKey = dayObj.month;
-                    if (!monthMap.has(monthKey)) {
-                        monthMap.set(monthKey, dayObj);
-                    }
+        // Find the position of the first week of each month
+        heatmapGrid.forEach((week, weekIndex) => {
+            // Check if this week contains the start of a new month
+            const firstNonPlaceholderDay = week.find(day => !day.isPlaceholder);
+            if (firstNonPlaceholderDay) {
+                const date = new Date(firstNonPlaceholderDay.timestamp);
+                const monthKey = format(date, 'yyyy-MM');
+                const isFirstWeekOfMonth = date.getDate() <= 7;
+
+                if (isFirstWeekOfMonth && !seenMonths.has(monthKey)) {
+                    seenMonths.add(monthKey);
+                    monthPositions.push({
+                        month: format(date, 'MMM'),
+                        weekIndex: weekIndex
+                    });
                 }
-            });
+            }
         });
 
-        // Convert to array and sort by timestamp
-        const months = Array.from(monthMap.values()).sort((a, b) => a.timestamp - b.timestamp);
+        // Create labels array with proper spacing
+        const labels = Array(heatmapGrid.length).fill('');
 
-        // Return month labels (like "Jan", "Feb", etc.)
-        return months.map(monthObj => monthObj.month);
+        // Place month labels at their respective positions
+        monthPositions.forEach(({ month, weekIndex }) => {
+            if (weekIndex < labels.length) {
+                labels[weekIndex] = month;
+            }
+        });
+
+        return labels;
     };
 
-    // Count recommendations by date from JSON data for the current mentor
-    const countRecommendationsByDate = () => {
+    // Count recommendations by date from JSON data for the current mentor and selected year
+    const countRecommendationsByDate = (year = selectedYear) => {
         const counts = {};
         let total = 0;
 
-        // Filter recommendations for the current logged-in mentor
+        // Filter recommendations for the current logged-in mentor and selected year
         const mentorRecommendations = recommends.recommendations.filter(
-            rec => rec.mentorId === user?.user_id
+            rec => rec.mentorId === user?.user_id && new Date(rec.date).getFullYear() === year
         );
 
         // Count recommendations for each date
@@ -120,18 +155,45 @@ const AIRecommendations = () => {
         return { counts, total };
     };
 
+    // Check if a year has any data (for display purposes only)
+    const hasYearData = (year) => {
+        if (!user?.user_id) return false;
+
+        const mentorRecommendations = recommends.recommendations.filter(
+            rec => rec.mentorId === user?.user_id && new Date(rec.date).getFullYear() === year
+        );
+
+        return mentorRecommendations.length > 0;
+    };
+
+    // Scroll heatmap to show today (right side) on medium and small screens
+    const scrollToToday = () => {
+        if (heatmapContainer) {
+            heatmapContainer.scrollLeft = heatmapContainer.scrollWidth;
+        }
+    };
+
     useEffect(() => {
         const generateContributions = () => {
             if (!user?.user_id) return;
 
-            const { counts: contribData, total } = countRecommendationsByDate();
-            const dates = generateDateRange();
+            const years = getAvailableYears();
+            setAvailableYears(years);
+
+            // Set selected year to current year if not already set
+            if (!selectedYear) {
+                setSelectedYear(years[0]);
+                return;
+            }
+
+            const { counts: contribData, total } = countRecommendationsByDate(selectedYear);
+            const dates = generateDateRange(selectedYear);
 
             setContributions(contribData);
             setTotalContributions(total);
 
             // Full week day names for y-axis (always show all 7 days)
-            const weekDays = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
             setWeeks(weekDays);
 
             // Generate the heatmap grid first, then generate month labels from it
@@ -141,7 +203,27 @@ const AIRecommendations = () => {
         };
 
         generateContributions();
-    }, [user]);
+    }, [user, selectedYear]);
+
+    // Scroll to today when heatmap container is available and on medium/small screens
+    useEffect(() => {
+        const handleResize = () => {
+            // Check if screen width is medium or small (less than 1024px)
+            if (window.innerWidth < 1024) {
+                setTimeout(scrollToToday, 100);
+            }
+        };
+
+        // Initial scroll
+        handleResize();
+
+        // Add resize listener
+        window.addEventListener('resize', handleResize);
+
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [heatmapContainer, selectedYear]);
 
     const getColorIntensity = (count) => {
         if (count === 0) return 'bg-gray-100';
@@ -165,11 +247,16 @@ const AIRecommendations = () => {
 
     // Generate the heatmap grid data (weeks as columns, days as rows)
     const generateHeatmapGrid = () => {
-        const dates = generateDateRange();
+        const dates = generateDateRange(selectedYear);
         return groupDatesByWeek(dates);
     };
 
     const heatmapGrid = generateHeatmapGrid();
+
+    // Handle year selection
+    const handleYearSelect = (year) => {
+        setSelectedYear(year);
+    };
 
     // Show loading or no data message if user is not logged in or has no data
     if (!user?.user_id) {
@@ -190,51 +277,102 @@ const AIRecommendations = () => {
                     <p className="text-sm">Visualization of your daily AI-generated recommendations</p>
                 </div>
                 <div className="text-right">
-                    <p><strong>{totalContributions}</strong> recommendations in the last year</p>
+                    <p><strong>{totalContributions}</strong> recommendations in {selectedYear}</p>
                 </div>
             </div>
 
-            <div className="flex items-start">
-                {/* Y-axis labels */}
-                <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-3 h-[114px] mt-5">
-                    {weeks.map((day) => (
-                        <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
-                            {day}
-                        </div>
-                    ))}
-                </div>
-
-                <div className="flex-1 overflow-hidden">
-                    {/* X-axis labels */}
-                    <div className="flex mb-1 min-w-max gap-x-8 pl-1">
-                        {monthLabels.map((label, index) => (
-                            <div key={`${label}-${index}`} className="text-sm font-medium drop-shadow min-w-[30px]">
-                                {label}
+            <div className="flex flex-col lg:flex-row justify-between gap-5 lg:gap-10">
+                <div className="flex items-start">
+                    {/* Y-axis labels */}
+                    <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-3 h-[114px] mt-5">
+                        {weeks.map((day) => (
+                            <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
+                                {day}
                             </div>
                         ))}
                     </div>
 
-                    {/* Heatmap grid */}
-                    <div className="overflow-x-auto pb-2">
-                        <div className="flex gap-1 min-w-max">
-                            {heatmapGrid.map((week, weekIndex) => (
-                                <div key={weekIndex} className="flex flex-col gap-1">
-                                    {week.map((dateObj, dayIndex) => {
-                                        const count = contributions[dateObj.date] || 0;
-                                        return (
-                                            <div
-                                                key={dateObj.date}
-                                                className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
-                                                title={getTooltipText(dateObj.date, count)}
-                                            />
-                                        );
-                                    })}
+                    <div className="flex-1 overflow-hidden">
+                        {/* X-axis labels */}
+                        <div className="flex mb-1 min-w-max pl-1">
+                            {monthLabels.map((label, index) => (
+                                <div key={`${label}-${index}`} className="text-sm font-medium drop-shadow min-w-[1.15rem]">
+                                    {label}
                                 </div>
                             ))}
                         </div>
+
+                        {/* Heatmap grid */}
+                        <div
+                            ref={setHeatmapContainer}
+                            className="overflow-x-auto pb-2"
+                        >
+                            <div className="flex gap-1 min-w-max">
+                                {heatmapGrid.map((week, weekIndex) => (
+                                    <div key={weekIndex} className="flex flex-col gap-1">
+                                        {week.map((dateObj, dayIndex) => {
+                                            const count = contributions[dateObj.date] || 0;
+                                            return (
+                                                <div
+                                                    key={dateObj.date}
+                                                    className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
+                                                    title={getTooltipText(dateObj.date, count)}
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Year Selector */}
+                <div className="flex lg:flex-col justify-between lg:justify-start items-center gap-1">
+                    <div className="text-sm font-semibold truncate">
+                        Select Year:
+                    </div>
+                    <div className="flex lg:flex-col gap-2">
+                        {availableYears.map(year => {
+                            const hasData = hasYearData(year);
+                            const isCurrentYear = year === new Date().getFullYear();
+
+                            return (
+                                <button
+                                    key={year}
+                                    onClick={() => handleYearSelect(year)}
+                                    className={`px-3 py-1 text-sm font-medium rounded-md transition-all duration-200 ${selectedYear === year
+                                        ? 'bg-green-600 text-white shadow-md'
+                                        : 'bg-gray-100 hover:bg-green-200 hover:shadow-sm'
+                                        }`}
+                                    title={hasData ? `View ${year} recommendations` : `No recommendations data for ${year}`}
+                                >
+                                    {year}
+                                    {isCurrentYear && <span className="ml-1 text-xs">●</span>}
+                                </button>
+                            );
+                        })}
                     </div>
                 </div>
             </div>
+
+            {/* Scroll indicator for mobile */}
+            <div className="lg:hidden flex justify-center items-center gap-2 mt-4 text-sm font-medium">
+                <span>← Scroll to see older dates</span>
+            </div>
+
+            {/* Empty state for years with no data */}
+            {totalContributions === 0 && (
+                <div className="max-w-[37rem] w-full mx-auto text-sm text-red-800 text-center p-2 mt-4 bg-red-100 rounded-lg">
+                    <p>
+                        No recommendations found for {selectedYear}.
+                        {selectedYear === new Date().getFullYear() ?
+                            " Start generating AI recommendations to see your activity!" :
+                            " This year doesn't have any recommendation data."
+                        }
+                    </p>
+                </div>
+            )}
 
             {/* Legend */}
             <div className="flex justify-center md:justify-end mt-5 gap-6 font-medium border-t border-gray-200 pt-5">
@@ -260,7 +398,8 @@ const AIRecommendations = () => {
 
             {/* Usage guidance */}
             <div className="text-sm text-center font-medium mt-3">
-                Hover over squares to see details
+                Hover over squares to see details <strong>•</strong> Click on years to switch between them
+                <span className="lg:hidden inline-block ml-2"><strong>•</strong> Scroll horizontally to navigate</span>
             </div>
         </div>
     );
@@ -274,44 +413,37 @@ export default AIRecommendations;
 
 
 
-// // Reserve code
+
+
+
+
+// // Reserve Code
 // import { useEffect, useState } from "react";
+// import recommends from "../../../../data/ai-recommendations.json";
+// import useAuth from "../../../../Hooks/useAuth";
+// import { format, subDays, addDays, startOfWeek, eachDayOfInterval, startOfMonth } from 'date-fns';
 
 // const AIRecommendations = () => {
+//     const { user } = useAuth();
 //     const [contributions, setContributions] = useState({});
 //     const [weeks, setWeeks] = useState([]);
 //     const [monthLabels, setMonthLabels] = useState([]);
 //     const [totalContributions, setTotalContributions] = useState(0);
 
-//     // Generate dates for the last 17 weeks
+//     // Generate dates for exactly 1 year (365 days) ending today
 //     const generateDateRange = () => {
-//         const dates = [];
-//         const today = new Date();
+//         const endDate = new Date();
+//         const startDate = subDays(endDate, 365);
 
-//         // Start from 16 weeks ago
-//         const startDate = new Date(today);
-//         startDate.setDate(today.getDate() - (16 * 7));
-
-//         const current = new Date(startDate);
-
-//         while (current <= today) {
-//             const month = current.toLocaleDateString('en-US', { month: 'short' });
-//             const day = current.getDate();
-//             const weekDay = current.getDay();
-
-//             dates.push({
-//                 date: current.toISOString().split('T')[0],
-//                 display: `${month} ${day}`,
-//                 month,
-//                 day,
-//                 weekDay,
-//                 timestamp: current.getTime()
-//             });
-
-//             current.setDate(current.getDate() + 1);
-//         }
-
-//         return dates;
+//         return eachDayOfInterval({ start: startDate, end: endDate }).map(date => ({
+//             date: format(date, 'yyyy-MM-dd'),
+//             display: format(date, 'MMM d'),
+//             month: format(date, 'MMM'),
+//             day: date.getDate(),
+//             weekDay: date.getDay(),
+//             timestamp: date.getTime(),
+//             isPlaceholder: false
+//         }));
 //     };
 
 //     // Group dates by week (each column represents a week)
@@ -319,11 +451,9 @@ export default AIRecommendations;
 //         const weeksMap = new Map();
 
 //         dates.forEach(dateObj => {
-//             // Create a week key based on the date
-//             const weekStart = new Date(dateObj.timestamp);
-//             weekStart.setDate(weekStart.getDate() - weekStart.getDay()); // Start of week (Sunday)
-
-//             const weekKey = weekStart.toISOString().split('T')[0];
+//             // Create a week key based on the start of week (Sunday)
+//             const weekStart = startOfWeek(new Date(dateObj.timestamp), { weekStartsOn: 0 });
+//             const weekKey = format(weekStart, 'yyyy-MM-dd');
 
 //             if (!weeksMap.has(weekKey)) {
 //                 weeksMap.set(weekKey, []);
@@ -344,14 +474,13 @@ export default AIRecommendations;
 //                 if (dayInWeek) {
 //                     fullWeek.push(dayInWeek);
 //                 } else {
-//                     // Create a placeholder for missing days
-//                     const lastDate = sortedWeek[sortedWeek.length - 1];
-//                     const placeholderDate = new Date(lastDate.timestamp);
-//                     placeholderDate.setDate(placeholderDate.getDate() + (i - lastDate.weekDay));
+//                     // Create placeholder date
+//                     const weekStartDate = new Date(sortedWeek[0].timestamp);
+//                     const placeholderDate = addDays(weekStartDate, i - sortedWeek[0].weekDay);
 //                     fullWeek.push({
-//                         date: placeholderDate.toISOString().split('T')[0],
-//                         display: `${placeholderDate.toLocaleDateString('en-US', { month: 'short' })} ${placeholderDate.getDate()}`,
-//                         month: placeholderDate.toLocaleDateString('en-US', { month: 'short' }),
+//                         date: format(placeholderDate, 'yyyy-MM-dd'),
+//                         display: format(placeholderDate, 'MMM d'),
+//                         month: format(placeholderDate, 'MMM'),
 //                         day: placeholderDate.getDate(),
 //                         weekDay: i,
 //                         timestamp: placeholderDate.getTime(),
@@ -366,43 +495,71 @@ export default AIRecommendations;
 //         return weeksArray.sort((a, b) => a[0].timestamp - b[0].timestamp);
 //     };
 
-//     // Generate month labels with dates (like "Sep 2")
+//     // Generate month labels for the heatmap
 //     const generateMonthLabels = (heatmapGrid) => {
 //         if (!heatmapGrid.length) return [];
 
-//         // Create a map to store the first occurrence of each month with its date
-//         const monthMap = new Map();
+//         const monthPositions = [];
+//         const seenMonths = new Set();
 
-//         // Iterate through all weeks and days to find the first occurrence of each month
-//         heatmapGrid.forEach(week => {
-//             week.forEach(dayObj => {
-//                 if (!dayObj.isPlaceholder) {
-//                     const monthKey = dayObj.month;
-//                     if (!monthMap.has(monthKey)) {
-//                         monthMap.set(monthKey, dayObj);
-//                     }
+//         // Find the position of the first week of each month
+//         heatmapGrid.forEach((week, weekIndex) => {
+//             // Check if this week contains the start of a new month
+//             const firstNonPlaceholderDay = week.find(day => !day.isPlaceholder);
+//             if (firstNonPlaceholderDay) {
+//                 const date = new Date(firstNonPlaceholderDay.timestamp);
+//                 const monthKey = format(date, 'yyyy-MM');
+//                 const isFirstWeekOfMonth = date.getDate() <= 7;
+
+//                 if (isFirstWeekOfMonth && !seenMonths.has(monthKey)) {
+//                     seenMonths.add(monthKey);
+//                     monthPositions.push({
+//                         month: format(date, 'MMM'),
+//                         weekIndex: weekIndex
+//                     });
 //                 }
-//             });
+//             }
 //         });
 
-//         return Array.from(monthMap.values())
-//             .sort((a, b) => a.timestamp - b.timestamp)
-//             .map(monthObj => monthObj.display);
+//         // Create labels array with proper spacing
+//         const labels = Array(heatmapGrid.length).fill('');
+
+//         // Place month labels at their respective positions
+//         monthPositions.forEach(({ month, weekIndex }) => {
+//             if (weekIndex < labels.length) {
+//                 labels[weekIndex] = month;
+//             }
+//         });
+
+//         return labels;
+//     };
+
+//     // Count recommendations by date from JSON data for the current mentor
+//     const countRecommendationsByDate = () => {
+//         const counts = {};
+//         let total = 0;
+
+//         // Filter recommendations for the current logged-in mentor
+//         const mentorRecommendations = recommends.recommendations.filter(
+//             rec => rec.mentorId === user?.user_id
+//         );
+
+//         // Count recommendations for each date
+//         mentorRecommendations.forEach(rec => {
+//             const date = rec.date;
+//             counts[date] = (counts[date] || 0) + 1;
+//             total++;
+//         });
+
+//         return { counts, total };
 //     };
 
 //     useEffect(() => {
 //         const generateContributions = () => {
-//             const dates = generateDateRange();
-//             const contribData = {};
-//             let total = 0;
+//             if (!user?.user_id) return;
 
-//             // Generate mock contributions for each date
-//             dates.forEach(dateObj => {
-//                 // Random contributions between 0-20
-//                 const count = Math.floor(Math.random() * 21);
-//                 contribData[dateObj.date] = count;
-//                 total += count;
-//             });
+//             const { counts: contribData, total } = countRecommendationsByDate();
+//             const dates = generateDateRange();
 
 //             setContributions(contribData);
 //             setTotalContributions(total);
@@ -418,24 +575,26 @@ export default AIRecommendations;
 //         };
 
 //         generateContributions();
-//     }, []);
+//     }, [user]);
 
 //     const getColorIntensity = (count) => {
 //         if (count === 0) return 'bg-gray-100';
-//         if (count < 5) return 'bg-green-200';
-//         if (count < 10) return 'bg-green-400';
-//         if (count < 15) return 'bg-green-600';
+//         if (count <= 5) return 'bg-green-200';
+//         if (count <= 10) return 'bg-green-400';
+//         if (count <= 15) return 'bg-green-600';
 //         return 'bg-green-800';
 //     };
 
 //     const getTooltipText = (date, count) => {
-//         const formattedDate = new Date(date).toLocaleDateString('en-US', {
-//             // weekday: 'long',
-//             month: 'long',
-//             day: 'numeric',
-//             // year: 'numeric'
-//         });
-//         return `${count} recommendations on ${formattedDate}`;
+//         const formattedDate = format(new Date(date), 'MMMM d, yyyy');
+
+//         if (count === 0) {
+//             return `No recommendations on ${formattedDate}`;
+//         } else if (count === 1) {
+//             return `1 recommendation on ${formattedDate}`;
+//         } else {
+//             return `${count} recommendations on ${formattedDate}`;
+//         }
 //     };
 
 //     // Generate the heatmap grid data (weeks as columns, days as rows)
@@ -446,12 +605,23 @@ export default AIRecommendations;
 
 //     const heatmapGrid = generateHeatmapGrid();
 
+//     // Show loading or no data message if user is not logged in or has no data
+//     if (!user?.user_id) {
+//         return (
+//             <div className="bg-white rounded-xl shadow-md border border-gray-100 p-4 md:p-6">
+//                 <div className="text-center py-8">
+//                     <p className="text-gray-500">Please log in to view your recommendations activity.</p>
+//                 </div>
+//             </div>
+//         );
+//     }
+
 //     return (
 //         <div className="bg-white rounded-xl shadow-md border border-gray-100 p-4 md:p-6">
 //             <div className="flex justify-between gap-3 mb-6 break-all">
 //                 <div>
 //                     <h3 className="md:text-lg font-semibold">SMS Recommendations Activity</h3>
-//                     <p className="text-sm">Visualization of daily AI-generated recommendations</p>
+//                     <p className="text-sm">Visualization of your daily AI-generated recommendations</p>
 //                 </div>
 //                 <div className="text-right">
 //                     <p><strong>{totalContributions}</strong> recommendations in the last year</p>
@@ -460,7 +630,7 @@ export default AIRecommendations;
 
 //             <div className="flex items-start">
 //                 {/* Y-axis labels */}
-//                 <div className="flex flex-col gap-y-1 justify-evenly mr-3 h-[114px] mt-5">
+//                 <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-3 h-[114px] mt-5">
 //                     {weeks.map((day) => (
 //                         <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
 //                             {day}
@@ -470,9 +640,9 @@ export default AIRecommendations;
 
 //                 <div className="flex-1 overflow-hidden">
 //                     {/* X-axis labels */}
-//                     <div className="flex justify-between mb-1 min-w-max gap-2">
+//                     <div className="flex mb-1 min-w-max pl-1">
 //                         {monthLabels.map((label, index) => (
-//                             <div key={`${label}-${index}`} className="text-sm font-medium drop-shadow">
+//                             <div key={`${label}-${index}`} className="text-sm font-medium drop-shadow min-w-[1.15rem]">
 //                                 {label}
 //                             </div>
 //                         ))}
@@ -482,13 +652,13 @@ export default AIRecommendations;
 //                     <div className="overflow-x-auto pb-2">
 //                         <div className="flex gap-1 min-w-max">
 //                             {heatmapGrid.map((week, weekIndex) => (
-//                                 <div key={weekIndex} className="flex flex-col gap-[0.34rem]">
+//                                 <div key={weekIndex} className="flex flex-col gap-1">
 //                                     {week.map((dateObj, dayIndex) => {
 //                                         const count = contributions[dateObj.date] || 0;
 //                                         return (
 //                                             <div
 //                                                 key={dateObj.date}
-//                                                 className={`w-3.5 h-3.5 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-110 hover:shadow-sm ${dateObj.isPlaceholder ? 'opacity-20' : 'cursor-pointer'}`}
+//                                                 className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
 //                                                 title={getTooltipText(dateObj.date, count)}
 //                                             />
 //                                         );
