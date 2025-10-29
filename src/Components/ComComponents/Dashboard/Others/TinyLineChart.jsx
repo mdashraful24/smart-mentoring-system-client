@@ -99,7 +99,7 @@ const TinyLineChart = ({ data }) => {
 
     return (
         <div className="bg-white rounded-xl shadow-md border border-gray-100 p-4 md:p-6">
-            <div className="flex justify-between items-center mb-4">
+            <div className="flex justify-between items-center mb-4 drop-shadow">
                 <h3 className="md:text-lg font-semibold">Statistic of Mentoring</h3>
             </div>
             <div className="h-80">
