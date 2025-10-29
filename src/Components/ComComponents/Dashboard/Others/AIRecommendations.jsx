@@ -294,7 +294,7 @@ const AIRecommendations = () => {
             <div className="flex flex-col lg:flex-row justify-between gap-5 lg:gap-10">
                 <div className="flex items-start">
                     {/* Y-axis labels */}
-                    <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-3 h-[114px] mt-5">
+                    <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-1.5 mt-5">
                         {weeks.map((day) => (
                             <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
                                 {day}
@@ -303,35 +303,41 @@ const AIRecommendations = () => {
                     </div>
 
                     <div className="flex-1 overflow-hidden">
-                        {/* X-axis labels */}
-                        <div className="flex mb-1 min-w-max pl-1">
-                            {monthLabels.map((label, index) => (
-                                <div key={`${label}-${index}`} className="text-sm font-medium drop-shadow min-w-[1.15rem]">
-                                    {label}
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Heatmap grid */}
+                        {/* Combined scrollable container for both month labels and heatmap */}
                         <div
                             ref={setHeatmapContainer}
-                            className="overflow-x-auto pb-2"
+                            className="overflow-x-auto"
                         >
-                            <div className="flex gap-1 min-w-max">
-                                {heatmapGrid.map((week, weekIndex) => (
-                                    <div key={weekIndex} className="flex flex-col gap-1">
-                                        {week.map((dateObj, dayIndex) => {
-                                            const count = contributions[dateObj.date] || 0;
-                                            return (
-                                                <div
-                                                    key={dateObj.date}
-                                                    className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
-                                                    title={getTooltipText(dateObj.date, count)}
-                                                />
-                                            );
-                                        })}
-                                    </div>
-                                ))}
+                            <div className="min-w-max">
+                                {/* X-axis labels */}
+                                <div className="flex mb-1 pl-1">
+                                    {monthLabels.map((label, index) => (
+                                        <div
+                                            key={`${label}-${index}`}
+                                            className="text-sm font-medium drop-shadow min-w-[1.15rem] flex-shrink-0"
+                                        >
+                                            {label}
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Heatmap grid */}
+                                <div className="flex gap-1 min-w-max">
+                                    {heatmapGrid.map((week, weekIndex) => (
+                                        <div key={weekIndex} className="flex flex-col gap-1">
+                                            {week.map((dateObj, dayIndex) => {
+                                                const count = contributions[dateObj.date] || 0;
+                                                return (
+                                                    <div
+                                                        key={dateObj.date}
+                                                        className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
+                                                        title={getTooltipText(dateObj.date, count)}
+                                                    />
+                                                );
+                                            })}
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         </div>
                     </div>
