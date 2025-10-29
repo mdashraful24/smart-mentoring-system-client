@@ -46,13 +46,13 @@ const AIRecommendations = () => {
         }));
     };
 
-    // Group dates by week (each column represents a week)
+    // Group dates by week (each column represents a week) - Saturday to Friday
     const groupDatesByWeek = (dates) => {
         const weeksMap = new Map();
 
         dates.forEach(dateObj => {
-            // Create a week key based on the start of week (Sunday)
-            const weekStart = startOfWeek(new Date(dateObj.timestamp), { weekStartsOn: 0 });
+            // Create a week key based on the start of week (Saturday)
+            const weekStart = startOfWeek(new Date(dateObj.timestamp), { weekStartsOn: 6 });
             const weekKey = format(weekStart, 'yyyy-MM-dd');
 
             if (!weeksMap.has(weekKey)) {
@@ -61,28 +61,38 @@ const AIRecommendations = () => {
             weeksMap.get(weekKey).push(dateObj);
         });
 
-        // Sort each week's days from Sunday to Saturday and ensure exactly 7 days per week
+        // Sort each week's days from Saturday to Friday and ensure exactly 7 days per week
         const weeksArray = Array.from(weeksMap.values()).map(week => {
-            // Sort by day of week (0=Sunday to 6=Saturday)
-            const sortedWeek = week.sort((a, b) => a.weekDay - b.weekDay);
+            // Sort by day of week
+            const sortedWeek = week.sort((a, b) => {
+                // Map days to new order: Saturday=0, Sunday=1, Monday=2, ..., Friday=6
+                const aDay = (a.weekDay + 1) % 7;
+                const bDay = (b.weekDay + 1) % 7;
+                return aDay - bDay;
+            });
 
-            // Ensure we have exactly 7 days (Sunday to Saturday)
+            // Ensure we have exactly 7 days (Saturday to Friday)
             const fullWeek = [];
 
             for (let i = 0; i < 7; i++) {
-                const dayInWeek = sortedWeek.find(day => day.weekDay === i);
+                // Convert back to actual day of week: 0=Saturday, 1=Sunday, 2=Monday, ..., 6=Friday
+                const targetDayOfWeek = (i + 6) % 7;
+                const dayInWeek = sortedWeek.find(day => day.weekDay === targetDayOfWeek);
+
                 if (dayInWeek) {
                     fullWeek.push(dayInWeek);
                 } else {
                     // Create placeholder date
                     const weekStartDate = new Date(sortedWeek[0].timestamp);
-                    const placeholderDate = addDays(weekStartDate, i - sortedWeek[0].weekDay);
+                    // Calculate the target date for this position in the week
+                    const daysToAdd = (targetDayOfWeek - sortedWeek[0].weekDay + 7) % 7;
+                    const placeholderDate = addDays(weekStartDate, daysToAdd);
                     fullWeek.push({
                         date: format(placeholderDate, 'yyyy-MM-dd'),
                         display: format(placeholderDate, 'MMM d'),
                         month: format(placeholderDate, 'MMM'),
                         day: placeholderDate.getDate(),
-                        weekDay: i,
+                        weekDay: targetDayOfWeek,
                         timestamp: placeholderDate.getTime(),
                         isPlaceholder: true,
                         year: placeholderDate.getFullYear()
@@ -192,8 +202,8 @@ const AIRecommendations = () => {
             setContributions(contribData);
             setTotalContributions(total);
 
-            // Full week day names for y-axis (always show all 7 days)
-            const weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            // Week day names for y-axis (Saturday to Friday)
+            const weekDays = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
             setWeeks(weekDays);
 
             // Generate the heatmap grid first, then generate month labels from it
