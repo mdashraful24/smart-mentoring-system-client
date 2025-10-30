@@ -35,7 +35,7 @@ const NewsMarquee = () => {
 
     if (isLoading) {
         return (
-            <div className="py-2 text-lg text-center text-blue-600 font-medium">
+            <div className="w-full py-2 text-lg text-center text-blue-600 font-medium">
                 Loading announcements...
             </div>
         );
@@ -43,7 +43,7 @@ const NewsMarquee = () => {
 
     if (isError) {
         return (
-            <div className="py-2 text-lg text-center text-red-600 font-medium">
+            <div className="w-full py-2 text-lg text-center text-red-600 font-medium">
                 {error.message || 'Failed to load announcements'}
             </div>
         );
@@ -51,7 +51,7 @@ const NewsMarquee = () => {
 
     if (!announcements || announcements.length === 0) {
         return (
-            <div className="py-2 text-lg text-center font-medium">
+            <div className="w-full py-2 text-lg text-center font-medium">
                 No announcements available for your department
             </div>
         );
@@ -61,28 +61,38 @@ const NewsMarquee = () => {
         <Marquee speed={80} gradient={true} gradientWidth={20} pauseOnHover>
             <div className='py-2'>
                 <span>•</span>
-                {announcements.map((announcement, index) => (
-                    <span key={announcement.id || index}>
-                        <span
-                            onClick={() => handleAnnouncementClick(announcement.id)}
-                            className={`mx-5 cursor-pointer 
-                                ${announcement.priority === 'urgent' ? 'text-red-600' :
-                                    announcement.priority === 'high' ? 'text-blue-600' :
-                                        'text-green-700'
-                                }`}
-                        >
-                            <span className='text-lg font-semibold hover:underline'>{announcement.announcement_title}</span>
-                            {/* {announcement.created_at && (
-                                <span className="text-xs text-black font-medium ml-2">
-                                    ({new Date(announcement.created_at).toLocaleDateString()})
-                                </span>
-                            )} */}
+                {announcements.map((announcement, index) => {
+                    // Check if announcement is new (user hasn't read it yet)
+                    const isNewAnnouncement = user && announcement.announcer_id !== user.user_id &&
+                        (!announcement.read_by ||
+                            !announcement.read_by.includes(user.user_id?.toString()));
+
+                    return (
+                        <span key={announcement.id || index} className="relative inline-block">
+                            <span
+                                onClick={() => handleAnnouncementClick(announcement.id)}
+                                className={`mx-5 cursor-pointer relative inline-flex items-center gap-2
+                                    ${announcement.priority === 'urgent' ? 'text-red-600' :
+                                        announcement.priority === 'high' ? 'text-blue-600' :
+                                            'text-green-700'
+                                    }`}
+                            >
+                                <span className='text-lg font-semibold hover:underline'>{announcement.announcement_title}</span>
+                                {isNewAnnouncement && (
+                                    <span className="px-1 py-0.5 -mt-5 text-[0.6rem] font-bold text-white bg-teal-800 rounded-full">NEW</span>
+                                )}
+                                {/* {announcement.created_at && (
+                                    <span className="text-xs text-black font-medium ml-2">
+                                        ({new Date(announcement.created_at).toLocaleDateString()})
+                                    </span>
+                                )} */}
+                            </span>
+                            {index < announcements.length - 1 && (
+                                <span>•</span>
+                            )}
                         </span>
-                        {index < announcements.length - 1 && (
-                            <span>•</span>
-                        )}
-                    </span>
-                ))}
+                    );
+                })}
             </div>
         </Marquee>
     );
@@ -167,7 +177,7 @@ export default NewsMarquee;
 //                     <span key={announcement.id || index}>
 //                         <span
 //                             onClick={() => handleAnnouncementClick(announcement.id)}
-//                             className={`mx-5 cursor-pointer 
+//                             className={`mx-5 cursor-pointer
 //                                 ${announcement.priority === 'urgent' ? 'text-red-600' :
 //                                     announcement.priority === 'high' ? 'text-blue-600' :
 //                                         'text-green-700'

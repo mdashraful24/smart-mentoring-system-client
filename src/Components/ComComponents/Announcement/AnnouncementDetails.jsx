@@ -1,15 +1,34 @@
 import { useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import useAxiosSecure from '../../../Hooks/useAxiosSecure';
-import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown, FiDownload } from 'react-icons/fi';
+import { FiClock, FiAlertTriangle, FiArrowUp, FiArrowDown } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Helmet } from 'react-helmet-async';
 import { Dot, Download } from 'lucide-react';
+import useAuth from '../../../Hooks/useAuth';
+import { useEffect } from 'react';
 
 const AnnouncementDetails = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
     const { id } = useParams();
     const axiosSecure = useAxiosSecure();
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
+
+    // Mutation to mark announcement as read
+    const markAsReadMutation = useMutation({
+        mutationFn: async () => {
+            const response = await axiosSecure.put(`/announcements/${id}/read`, {
+                user_id: user?.user_id
+            });
+            return response.data;
+        },
+        onSuccess: () => {
+            // Optionally invalidate or refetch announcements to update the UI
+            queryClient.invalidateQueries(['announcements']);
+            queryClient.invalidateQueries(['announcement', id]);
+        }
+    });
 
     const { data: announcement, isLoading, isError, error } = useQuery({
         queryKey: ['announcement', id],
@@ -23,6 +42,18 @@ const AnnouncementDetails = () => {
         }
     });
 
+    // Automatically mark as read when component mounts and user is available
+    useEffect(() => {
+        if (user?.user_id && announcement && !isLoading) {
+            // Check if user hasn't already read this announcement
+            const hasRead = announcement.read_by?.includes(user.user_id);
+            if (!hasRead) {
+                markAsReadMutation.mutate();
+            }
+        }
+    }, [user?.user_id, announcement, isLoading, id]);
+
+    // Rest of your existing functions remain the same...
     const getMostRecentTime = () => {
         const created = new Date(announcement?.created_at);
         const updated = new Date(announcement?.updated_at);

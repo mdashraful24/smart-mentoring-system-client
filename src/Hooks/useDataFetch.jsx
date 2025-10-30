@@ -538,6 +538,20 @@ const useDataFetch = () => {
         refetchInterval: 1000, // Refetch every 1 seconds for real-time updates
     });
 
+    // Total unread announcements count
+    const { data: totalUnreadAnnouncementsCount, isLoading: unreadAnnouncementsLoading, error: unreadAnnouncementsError, isError: unreadAnnouncementsIsError } = useQuery({
+        queryKey: ['totalUnreadAnnouncements', user?.user_id],
+        queryFn: async () => {
+            if (!user?.user_id) return 0;
+
+            const res = await axiosSecure.get(`/announcements/unread/${user.user_id}`);
+            return res.data.unread_count || 0;
+        },
+        enabled: !!user?.user_id,
+        staleTime: 1000,
+        refetchInterval: 1000,
+    });
+
     return {
         user,
         // student: studentData,
@@ -566,6 +580,7 @@ const useDataFetch = () => {
         totalPendingMeetingsCount: totalPendingMeetingsCount || 0,
         totalPendingNextMeetingsCount: totalPendingNextMeetingsCount || 0,
         totalPendingCounsellingReportsCount: totalPendingCounsellingReportsCount || 0,
+        totalUnreadAnnouncementsCount: totalUnreadAnnouncementsCount || 0,
 
         // Course groups data for components that need it
         courseGroups,
@@ -581,14 +596,15 @@ const useDataFetch = () => {
             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
             groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
-            pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading,
+            pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
+            unreadAnnouncementsLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
             counsellingError || guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupsError ||
             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
-            pendingCounsellingReportsError,
+            pendingCounsellingReportsError || unreadAnnouncementsError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
@@ -596,7 +612,7 @@ const useDataFetch = () => {
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
             pendingRequestsIsError || studentIsError || groupUnreadIsError || !!groupIdError ||
             !!courseGroupsError || unreadNotificationsIsError || pendingMeetingsIsError ||
-            pendingNextMeetingsIsError || pendingCounsellingReportsIsError,
+            pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError,
     };
 };
 
