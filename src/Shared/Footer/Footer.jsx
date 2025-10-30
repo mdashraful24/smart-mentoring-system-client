@@ -1,7 +1,13 @@
+import useAuth from "../../Hooks/useAuth";
+
 const Footer = () => {
+    const { user } = useAuth();
+
+    if (!user) return null;
+
     return (
         <div className="p-2 bg-gradient-to-tr from-teal-950 to-gray-900 text-white text-center flex flex-col justify-center gap-1">
-            <h2 className='text-base font-extrabold'>Smart Mentoring System</h2>
+            <h2 className="text-base font-extrabold">Smart Mentoring System</h2>
             <p className="text-xs">&copy; {new Date().getFullYear()}. All rights reserved.</p>
             <p className="text-xs">Designed, Developed and Maintained by student of ICE, DIU.</p>
         </div>
