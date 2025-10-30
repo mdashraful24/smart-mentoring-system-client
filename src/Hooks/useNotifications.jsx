@@ -154,6 +154,14 @@ const useNotifications = () => {
             count: totalUnreadMessagesCount,
             showForRoles: ["teacher", "student"],
         },
+        {
+            title: "Announcements / Notices",
+            icon: <FaComments className="w-4 h-4" />,
+            path: "/dashboard",
+            color: "bg-red-100 border-red-100 text-red-600",
+            count: "",
+            showForRoles: ["teacher", "student"],
+        },
     ];
 
     const filteredQuickLinks = user

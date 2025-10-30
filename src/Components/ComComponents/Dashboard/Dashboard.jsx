@@ -243,12 +243,16 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div className="min-h-screen pt-16 pb-8">
+    <div className="min-h-screen pt-32 pb-8">
       <Helmet>
         <title>Dashboard | Smart Mentoring System</title>
       </Helmet>
 
-      <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
+      {/* Marquee */}
+      <div className="fixed top-16 left-0 w-full z-40 bg-white/90 backdrop-blur-md shadow-md drop-shadow flex items-center">
+        <h4 className="hidden lg:block uppercase bg-gradient-to-br from-red-600 to-gray-950 text-white font-semibold px-4 py-2.5 shadow-sm">
+          Announcements:
+        </h4>
         <NewsMarquee />
       </div>
 
@@ -385,8 +389,7 @@ export default Dashboard;
 
 
 
-
-
+// // Reserve Code
 // import { useEffect, useState } from "react";
 // import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate } from "react-icons/fa";
 // import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
@@ -402,19 +405,34 @@ export default Dashboard;
 // ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 // const Dashboard = () => {
-//   const { isTeacher, isStudent, isHead, isNotShow } = useHiddenFeatures();
+//   const { isTeacher, isStudent, isMentor, isHead, isNotShow } = useHiddenFeatures();
 //   const [isVisible, setIsVisible] = useState(false);
+//   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+
 //   const {
-//     user, totalStudentsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
+//     user, totalStudentsCount, totalMentorsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
 //     lastMonthOpenDiscussionMessagesSentCount, lastMonthOpenDiscussionMessagesReceivedCount, lastMonthCounselingMessagesSentCount,
 //     lastMonthCounselingMessagesReceivedCount, lastMonthMentorRequestsToCounselCount, lastMonthMentorResponsesFromCounselCount,
 //   } = useDataFetch();
+
+//   // Handle window resize
+//   useEffect(() => {
+//     const handleResize = () => {
+//       setWindowWidth(window.innerWidth);
+//     };
+
+//     window.addEventListener('resize', handleResize);
+//     return () => window.removeEventListener('resize', handleResize);
+//   }, []);
+
+//   const isMediumLargeScreen = windowWidth >= 768;
 
 //   // Prepare stats based on user role
 //   const stats = {
 //     // Teacher-specific stats
 //     ...(isTeacher && {
 //       totalStudents: totalStudentsCount,
+//       totalMentors: totalMentorsCount,
 //       studentsUnderMentor: underMentorshipCount,
 //       lastMonthCounselledStudents: lastMonthCounselledCount,
 //       lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
@@ -432,78 +450,184 @@ export default Dashboard;
 //     }),
 //   };
 
-//   // Prepare counseling data for chart based on user role
-//   const counselingData = {
-//     labels: isTeacher ? [
-//       'Course Counselling', ' ',
-//       'Course Advising', ' ',
-//       'Request To Mentor', ' ',
-//       'Response From Mentor', ' ',
-//       'Guardian Meetings', ' ',
-//       'Messages Sent (CC)', ' ',
-//       'Messages Received (CC)', ' ',
-//       'Messages Sent (OD)', ' ',
-//       'Messages Received (OD)',
-//     ] : [
-//       'Course Counselling', ' ',
-//       'Guardian Meetings', ' ',
-//       'Messages Sent (CC)', ' ',
-//       'Messages Received (CC)', ' ',
-//       'Messages Sent (OD)', ' ',
-//       'Messages Received (OD)',
-//     ],
-//     datasets: [
-//       {
-//         label: 'Monthly Activities',
-//         data: isTeacher ? [
-//           lastMonthCounselledCount, ' ',
-//           lastMonthCounselledCount, ' ',
-//           lastMonthMentorRequestsToCounselCount, ' ',
-//           lastMonthMentorResponsesFromCounselCount, ' ',
-//           lastMonthGuardianMeetingsCount, ' ',
-//           lastMonthCounselingMessagesSentCount, ' ',
-//           lastMonthCounselingMessagesReceivedCount, ' ',
-//           lastMonthOpenDiscussionMessagesSentCount, ' ',
-//           lastMonthOpenDiscussionMessagesReceivedCount,
-//         ] : [
-//           lastMonthCounselledCount, ' ',
-//           lastMonthGuardianMeetingsCount, ' ',
-//           lastMonthCounselingMessagesSentCount, ' ',
-//           lastMonthCounselingMessagesReceivedCount, ' ',
-//           lastMonthOpenDiscussionMessagesSentCount, ' ',
-//           lastMonthOpenDiscussionMessagesReceivedCount,
-//         ],
-//         backgroundColor: isTeacher ? [
-//           '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
-//         ] : [
-//           '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF', null, '#FB923C',
-//         ],
-//         borderRadius: 6
+//   // Prepare counseling data for chart based on user role and screen size
+//   const getCounselingData = () => {
+//     if (isTeacher) {
+//       if (isMediumLargeScreen) {
+//         // Medium & Large screens - show all datasets
+//         return {
+//           labels: [
+//             'Course Counselling', ' ',
+//             // 'Course Advising', ' ',
+//             'Request To Mentor', ' ',
+//             'Response From Mentor', ' ',
+//             'Guardian Meetings', ' ',
+//             'Messages Sent (CC)', ' ',
+//             'Messages Received (CC)', ' ',
+//             'Messages Sent (OD)', ' ',
+//             'Messages Received (OD)',
+//           ],
+//           datasets: [
+//             {
+//               label: 'Monthly Activities',
+//               data: [
+//                 lastMonthCounselledCount, ' ',
+//                 // lastMonthCounselledCount, ' ',
+//                 lastMonthMentorRequestsToCounselCount, ' ',
+//                 lastMonthMentorResponsesFromCounselCount, ' ',
+//                 lastMonthGuardianMeetingsCount, ' ',
+//                 lastMonthCounselingMessagesSentCount, ' ',
+//                 lastMonthCounselingMessagesReceivedCount, ' ',
+//                 lastMonthOpenDiscussionMessagesSentCount, ' ',
+//                 lastMonthOpenDiscussionMessagesReceivedCount,
+//               ],
+//               backgroundColor: [
+//                 '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
+//               ],
+//               borderRadius: 6
+//             }
+//           ]
+//         };
+//       } else {
+//         // Small screens - show limited datasets
+//         return {
+//           labels: [
+//             'Course Counselling', ' ',
+//             // 'Course Advising', ' ',
+//             'Request To Mentor', ' ',
+//             'Response From Mentor', ' ',
+//             'Guardian Meetings',
+//           ],
+//           datasets: [
+//             {
+//               label: 'Monthly Activities',
+//               data: [
+//                 lastMonthCounselledCount, ' ',
+//                 // lastMonthCounselledCount, ' ',
+//                 lastMonthMentorRequestsToCounselCount, ' ',
+//                 lastMonthMentorResponsesFromCounselCount, ' ',
+//                 lastMonthGuardianMeetingsCount,
+//               ],
+//               backgroundColor: [
+//                 '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF'
+//               ],
+//               borderRadius: 6
+//             }
+//           ]
+//         };
 //       }
-//     ]
+//     } else {
+//       // Student data
+//       if (isMediumLargeScreen) {
+//         return {
+//           labels: [
+//             'Course Counselling', ' ',
+//             'Guardian Meetings', ' ',
+//             'Messages Sent (CC)', ' ',
+//             'Messages Received (CC)', ' ',
+//             'Messages Sent (OD)', ' ',
+//             'Messages Received (OD)',
+//           ],
+//           datasets: [
+//             {
+//               label: 'Monthly Activities',
+//               data: [
+//                 lastMonthCounselledCount, ' ',
+//                 lastMonthGuardianMeetingsCount, ' ',
+//                 lastMonthCounselingMessagesSentCount, ' ',
+//                 lastMonthCounselingMessagesReceivedCount, ' ',
+//                 lastMonthOpenDiscussionMessagesSentCount, ' ',
+//                 lastMonthOpenDiscussionMessagesReceivedCount,
+//               ],
+//               backgroundColor: [
+//                 '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF', null, '#FB923C',
+//               ],
+//               borderRadius: 6
+//             }
+//           ]
+//         };
+//       } else {
+//         return {
+//           labels: [
+//             'Course Counselling', ' ',
+//             'Guardian Meetings', ' ',
+//             'Messages Received (CC)', ' ',
+//             'Messages Received (OD)',
+//           ],
+//           datasets: [
+//             {
+//               label: 'Monthly Activities',
+//               data: [
+//                 lastMonthCounselledCount, ' ',
+//                 lastMonthGuardianMeetingsCount, ' ',
+//                 lastMonthCounselingMessagesReceivedCount, ' ',
+//                 lastMonthOpenDiscussionMessagesReceivedCount,
+//               ],
+//               backgroundColor: [
+//                 '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8'
+//               ],
+//               borderRadius: 6
+//             }
+//           ]
+//         };
+//       }
+//     }
 //   };
 
-//   // Line chart data based on user role
-//   const lineChartData = isTeacher ? [
-//     { name: '', sessions: 0 },
-//     { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-//     { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
-//     { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
-//     { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
-//     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
-//     { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
-//     { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
-//     { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
-//     { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
-//   ] : [
-//     { name: '', sessions: 0 },
-//     { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-//     { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
-//     { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
-//     { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
-//     { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
-//     { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
-//   ];
+//   // Line chart data based on user role and screen size
+//   const getLineChartData = () => {
+//     if (isTeacher) {
+//       if (isMediumLargeScreen) {
+//         // Medium & Large screens - show all data
+//         return [
+//           { name: '', sessions: 0 },
+//           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
+//           // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+//           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
+//           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+//           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+//           { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+//           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+//           { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+//           { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
+//         ];
+//       } else {
+//         // Small screens - show limited data
+//         return [
+//           { name: '', sessions: 0 },
+//           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
+//           // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+//           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
+//           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+//           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+//         ];
+//       }
+//     } else {
+//       // Student data
+//       if (isMediumLargeScreen) {
+//         return [
+//           { name: '', sessions: 0 },
+//           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
+//           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+//           { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+//           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+//           { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+//           { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
+//         ];
+//       } else {
+//         return [
+//           { name: '', sessions: 0 },
+//           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
+//           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+//           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+//           { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
+//         ];
+//       }
+//     }
+//   };
+
+//   const counselingData = getCounselingData();
+//   const lineChartData = getLineChartData();
 
 //   useEffect(() => {
 //     setIsVisible(true);
@@ -525,15 +649,23 @@ export default Dashboard;
 //           {/* Teacher-specific stats */}
 //           {isTeacher && (
 //             <>
-//               {isHead &&
-//                 <StatCard
-//                   title="Total Students"
-//                   value={stats.totalStudents}
-//                   icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
-//                   isVisible={isVisible}
-//                 />
-//               }
-//               {!isHead && !isNotShow &&
+//               {isHead && (
+//                 <>
+//                   <StatCard
+//                     title="Total Students"
+//                     value={stats.totalStudents}
+//                     icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+//                     isVisible={isVisible}
+//                   />
+//                   <StatCard
+//                     title="Total Mentors"
+//                     value={stats.totalMentors}
+//                     icon={<FaUserGraduate className="w-6 h-6 text-teal-300" />}
+//                     isVisible={isVisible}
+//                   />
+//                 </>
+//               )}
+//               {isMentor &&
 //                 <StatCard
 //                   title="Under Mentorship"
 //                   value={stats.studentsUnderMentor}
@@ -547,12 +679,12 @@ export default Dashboard;
 //                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
 //                 isVisible={isVisible}
 //               />
-//               <StatCard
+//               {/* <StatCard
 //                 title="Course Advising (30d)"
 //                 value={stats.lastMonthCounselledStudents}
 //                 icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
 //                 isVisible={isVisible}
-//               />
+//               /> */}
 //               <StatCard
 //                 title="Guardian Meeting (30d)"
 //                 value={stats.lastMonthGuardianMeetings}
@@ -625,7 +757,7 @@ export default Dashboard;
 //           <TinyLineChart data={lineChartData} />
 //         </div>
 
-//         {isTeacher &&
+//         {isMentor &&
 //           <div className="pt-5">
 //             <AIRecommendations />
 //           </div>
