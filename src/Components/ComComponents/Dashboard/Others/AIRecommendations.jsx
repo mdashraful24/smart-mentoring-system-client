@@ -12,18 +12,41 @@ const AIRecommendations = () => {
     const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
     const [availableYears, setAvailableYears] = useState([]);
     const [heatmapContainer, setHeatmapContainer] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
 
     // Get available years - current year plus up to 3 previous years
     const getAvailableYears = () => {
-        const currentYear = new Date().getFullYear();
-        const years = [currentYear];
+        if (!user?.user_id) return [];
 
-        // Add previous 3 years
-        for (let i = 1; i <= 3; i++) {
-            years.push(currentYear - i);
+        // Get all years that have data for the current mentor
+        const mentorRecommendations = recommends.recommendations.filter(
+            rec => rec.mentorId === user?.user_id
+        );
+
+        // Extract unique years from recommendations
+        let yearsWithData = [...new Set(
+            mentorRecommendations.map(rec => new Date(rec.date).getFullYear())
+        )].sort((a, b) => b - a); // Sort descending (newest first)
+
+        const currentYear = new Date().getFullYear();
+
+        // Always include current year even if no data
+        if (!yearsWithData.includes(currentYear)) {
+            yearsWithData.unshift(currentYear);
         }
 
-        return years;
+        // Take only the 4 most recent years (current + up to 3 previous)
+        // This will include years with gaps if they are within the 4 most recent
+        const recentYears = yearsWithData.filter(year => year >= currentYear - 3);
+
+        // If we have less than 4 years in the recent range, add the next available ones
+        if (recentYears.length < 4) {
+            const olderYears = yearsWithData.filter(year => year < currentYear - 3)
+                .slice(0, 4 - recentYears.length);
+            return [...recentYears, ...olderYears].sort((a, b) => b - a);
+        }
+
+        return recentYears.sort((a, b) => b - a);
     };
 
     // Generate dates for exactly 1 year (365 days) for the selected year
@@ -187,12 +210,14 @@ const AIRecommendations = () => {
         const generateContributions = () => {
             if (!user?.user_id) return;
 
+            setIsLoading(true); // Start loading
+
             const years = getAvailableYears();
             setAvailableYears(years);
 
-            // Set selected year to current year if not already set
-            if (!selectedYear) {
-                setSelectedYear(years[0]);
+            // Set selected year to current year if not already set or if current year is not in available years
+            if (!selectedYear || !years.includes(selectedYear)) {
+                setSelectedYear(years[0] || new Date().getFullYear());
                 return;
             }
 
@@ -210,6 +235,11 @@ const AIRecommendations = () => {
             const heatmapGrid = groupDatesByWeek(dates);
             const labels = generateMonthLabels(heatmapGrid);
             setMonthLabels(labels);
+
+            // Simulate loading completion
+            setTimeout(() => {
+                setIsLoading(false);
+            }, 100);
         };
 
         generateContributions();
@@ -237,9 +267,9 @@ const AIRecommendations = () => {
 
     const getColorIntensity = (count) => {
         if (count === 0) return 'bg-gray-100';
-        if (count <= 5) return 'bg-green-200';
-        if (count <= 10) return 'bg-green-400';
-        if (count <= 15) return 'bg-green-600';
+        if (count <= 10) return 'bg-green-200';
+        if (count <= 20) return 'bg-green-400';
+        if (count <= 30) return 'bg-green-600';
         return 'bg-green-800';
     };
 
@@ -263,9 +293,12 @@ const AIRecommendations = () => {
 
     const heatmapGrid = generateHeatmapGrid();
 
-    // Handle year selection
+    // Handle year selection - only allow clicking on different years
     const handleYearSelect = (year) => {
-        setSelectedYear(year);
+        if (year !== selectedYear) {
+            setSelectedYear(year);
+            setIsLoading(true); // Set loading when year changes
+        }
     };
 
     // Show loading or no data message if user is not logged in or has no data
@@ -293,7 +326,58 @@ const AIRecommendations = () => {
 
             <div className="flex flex-col lg:flex-row justify-between lg:justify-center gap-4 lg:gap-10">
                 {/* Heatmap container */}
-                {totalContributions > 0 ? (
+                {isLoading ? (
+                    // Loading state for heatmap
+                    <div className="w-full max-w-7xl">
+                        <div className="flex items-start">
+                            {/* Y-axis labels */}
+                            <div className="flex flex-col gap-y-[0.43rem] justify-evenly mr-1.5 mt-5">
+                                {['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((day) => (
+                                    <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
+                                        {day}
+                                    </div>
+                                ))}
+                            </div>
+
+                            <div className="flex-1 overflow-hidden">
+                                <div className="overflow-x-auto">
+                                    <div className="min-w-max">
+                                        {/* X-axis labels loading */}
+                                        <div className="flex mb-1 pl-1">
+                                            {['Jan', '', '', '', '', 'Feb', '', '', '', 'Mar', '', '', '', '', 'Apr', '', '', '', 'May', '', '', '', '', 'Jun', '', '', '', 'Jul', '', '', '', '', 'Aug', '', '', '', '', 'Sep', '', '', '', 'Oct', '', '', '', 'Nov', '', '', '', 'Dec'].map((month, index) => (
+                                                <div
+                                                    key={index}
+                                                    className="text-sm font-medium drop-shadow min-w-[1.3rem] flex-shrink-0"
+                                                >
+                                                    {month}
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {/* Heatmap grid loading */}
+                                        <div className="flex gap-1.5 min-w-max pl-1 pr-1 pb-1">
+                                            {Array.from({ length: 52 }).map((_, weekIndex) => (
+                                                <div key={weekIndex} className="flex flex-col gap-1.5 drop-shadow">
+                                                    {Array.from({ length: 7 }).map((_, dayIndex) => (
+                                                        <div
+                                                            key={dayIndex}
+                                                            className="w-4 h-4 bg-gray-100 rounded-sm animate-pulse"
+                                                        />
+                                                    ))}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Loading message */}
+                        <div className="block lg:hidden text-center mt-1 text-sm">
+                            Loading recommendations data...
+                        </div>
+                    </div>
+                ) : totalContributions > 0 ? (
                     <div className="w-full max-w-7xl">
                         <div className="flex items-start">
                             {/* Y-axis labels */}
@@ -374,16 +458,18 @@ const AIRecommendations = () => {
                         {availableYears.map(year => {
                             const hasData = hasYearData(year);
                             const isCurrentYear = year === new Date().getFullYear();
+                            const isSelected = year === selectedYear;
 
                             return (
                                 <button
                                     key={year}
                                     onClick={() => handleYearSelect(year)}
-                                    className={`px-3 py-1 text-sm font-medium rounded-md transition-all duration-200 ${selectedYear === year
-                                        ? 'bg-green-600 text-white customized-shadow'
-                                        : 'bg-gray-100 hover:bg-green-200 drop-shadow hover:shadow-sm'
+                                    className={`px-3 py-1 text-sm font-medium rounded-md transition-all duration-200 ${isSelected
+                                        ? 'bg-green-600 text-white customized-shadow cursor-default'
+                                        : 'bg-gray-100 hover:bg-green-200 drop-shadow hover:shadow-sm cursor-pointer'
                                         }`}
-                                    title={hasData ? `View ${year} recommendations` : `No recommendations data for ${year}`}
+                                    title={isSelected ? `Currently viewing ${year}` : (hasData ? `View ${year} recommendations` : `No recommendations data for ${year}`)}
+                                    disabled={isSelected}
                                 >
                                     {year}
                                     {isCurrentYear && <span className="ml-1 text-sm animate-pulse">●</span>}
@@ -406,10 +492,10 @@ const AIRecommendations = () => {
                     {/* Each legend item */}
                     {[
                         { color: 'bg-gray-100 border border-gray-200', label: '0', title: 'No recommendations' },
-                        { color: 'bg-green-200', label: '1-5', title: 'Low recommendations' },
-                        { color: 'bg-green-400', label: '5-10', title: 'Moderate recommendations' },
-                        { color: 'bg-green-600', label: '10-15', title: 'High recommendations' },
-                        { color: 'bg-green-800', label: '15-25+', title: 'Very high recommendations' },
+                        { color: 'bg-green-200', label: '1-10', title: 'Low recommendations' },
+                        { color: 'bg-green-400', label: '10-20', title: 'Moderate recommendations' },
+                        { color: 'bg-green-600', label: '20-30', title: 'High recommendations' },
+                        { color: 'bg-green-800', label: '30+', title: 'Very high recommendations' },
                     ].map((item, index) => (
                         <div key={index} className="flex flex-col items-center gap-1" title={item.title}>
                             <div
@@ -725,7 +811,7 @@ export default AIRecommendations;
 
 //     return (
 //         <div className="bg-white rounded-xl shadow-md border border-gray-100 p-4 md:p-6">
-//             <div className="mb-3 md:mb-5">
+//             <div className="mb-3 md:mb-5 drop-shadow">
 //                 <div>
 //                     <h3 className="md:text-lg font-semibold">SMS Recommendations Activity</h3>
 //                     <div className="md:flex justify-between items-center gap-3">
@@ -737,70 +823,84 @@ export default AIRecommendations;
 
 //             <div className="flex flex-col lg:flex-row justify-between lg:justify-center gap-4 lg:gap-10">
 //                 {/* Heatmap container */}
-//                 <div>
-//                     <div className="flex items-start">
-//                         {/* Y-axis labels */}
-//                         <div className="flex flex-col gap-y-[0.28rem] justify-evenly mr-1.5 mt-5">
-//                             {weeks.map((day) => (
-//                                 <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
-//                                     {day}
-//                                 </div>
-//                             ))}
-//                         </div>
-
-//                         <div className="flex-1 overflow-hidden">
-//                             {/* Combined scrollable container for both month labels and heatmap */}
-//                             <div
-//                                 ref={setHeatmapContainer}
-//                                 className="overflow-x-auto"
-//                             >
-//                                 <div className="min-w-max">
-//                                     {/* X-axis labels */}
-//                                     <div className="flex mb-1 pl-1">
-//                                         {monthLabels.map((label, index) => (
-//                                             <div
-//                                                 key={`${label}-${index}`}
-//                                                 className="text-sm font-medium drop-shadow min-w-[1.15rem] flex-shrink-0"
-//                                             >
-//                                                 {label}
-//                                             </div>
-//                                         ))}
+//                 {totalContributions > 0 ? (
+//                     <div className="w-full max-w-7xl">
+//                         <div className="flex items-start">
+//                             {/* Y-axis labels */}
+//                             <div className="flex flex-col gap-y-[0.43rem] justify-evenly mr-1.5 mt-5">
+//                                 {weeks.map((day) => (
+//                                     <div key={day} className="text-sm h-4 w-8 flex items-center justify-end font-medium drop-shadow">
+//                                         {day}
 //                                     </div>
+//                                 ))}
+//                             </div>
 
-//                                     {/* Heatmap grid */}
-//                                     <div className="flex gap-1 min-w-max">
-//                                         {heatmapGrid.map((week, weekIndex) => (
-//                                             <div key={weekIndex} className="flex flex-col gap-1">
-//                                                 {week.map((dateObj, dayIndex) => {
-//                                                     const count = contributions[dateObj.date] || 0;
-//                                                     return (
-//                                                         <div
-//                                                             key={dateObj.date}
-//                                                             className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
-//                                                             title={getTooltipText(dateObj.date, count)}
-//                                                         />
-//                                                     );
-//                                                 })}
-//                                             </div>
-//                                         ))}
+//                             <div className="flex-1 overflow-hidden">
+//                                 {/* Combined scrollable container for both month labels and heatmap */}
+//                                 <div
+//                                     ref={setHeatmapContainer}
+//                                     className="overflow-x-auto"
+//                                 >
+//                                     <div className="min-w-max">
+//                                         {/* X-axis labels */}
+//                                         <div className="flex mb-1 pl-1">
+//                                             {monthLabels.map((label, index) => (
+//                                                 <div
+//                                                     key={`${label}-${index}`}
+//                                                     className="text-sm font-medium drop-shadow min-w-[1.3rem] flex-shrink-0"
+//                                                 >
+//                                                     {label}
+//                                                 </div>
+//                                             ))}
+//                                         </div>
+
+//                                         {/* Heatmap grid */}
+//                                         <div className="flex gap-1.5 min-w-max pl-1 pr-1 pb-1">
+//                                             {heatmapGrid.map((week, weekIndex) => (
+//                                                 <div key={weekIndex} className="flex flex-col gap-1.5 drop-shadow">
+//                                                     {week.map((dateObj, dayIndex) => {
+//                                                         const count = contributions[dateObj.date] || 0;
+//                                                         return (
+//                                                             <div
+//                                                                 key={dateObj.date}
+//                                                                 className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
+//                                                                 title={getTooltipText(dateObj.date, count)}
+//                                                             />
+//                                                         );
+//                                                     })}
+//                                                 </div>
+//                                             ))}
+//                                         </div>
 //                                     </div>
 //                                 </div>
 //                             </div>
 //                         </div>
-//                     </div>
 
-//                     {/* Scroll indicator for mobile */}
-//                     <div className="lg:hidden flex justify-center items-center gap-2 mt-1 text-xs font-medium">
-//                         <span>← Scroll to see older dates</span>
+//                         {/* Scroll indicator for mobile */}
+//                         <div className="lg:hidden flex justify-center items-center gap-2 mt-1 text-xs font-medium">
+//                             <span>← Scroll to see older dates</span>
+//                         </div>
 //                     </div>
-//                 </div>
+//                 ) : (
+//                     <div className="w-full max-w-7xl lg:pt-[4.5rem]">
+//                         <div className="max-w-[37rem] w-full mx-auto text-sm text-red-800 text-center p-2 bg-red-100 rounded-lg customized-shadow mb-2 lg:mb-0">
+//                             <p className="drop-shadow">
+//                                 No recommendations found for {selectedYear}.
+//                                 {selectedYear === new Date().getFullYear() ?
+//                                     " Start generating AI recommendations to see your activity!" :
+//                                     " This year doesn't have any recommendation data."
+//                                 }
+//                             </p>
+//                         </div>
+//                     </div>
+//                 )}
 
 //                 {/* Year Selector */}
-//                 <div className="flex lg:flex-col justify-between lg:justify-start items-center gap-1">
+//                 <div className="w-full max-w-full lg:w-0 flex lg:flex-col justify-between lg:justify-start items-center gap-2 drop-shadow">
 //                     <div className="text-sm font-semibold truncate">
 //                         Select Year:
 //                     </div>
-//                     <div className="flex lg:flex-col gap-2">
+//                     <div className="flex lg:flex-col gap-2 md:gap-x-4 lg:gap-2.5">
 //                         {availableYears.map(year => {
 //                             const hasData = hasYearData(year);
 //                             const isCurrentYear = year === new Date().getFullYear();
@@ -810,13 +910,13 @@ export default AIRecommendations;
 //                                     key={year}
 //                                     onClick={() => handleYearSelect(year)}
 //                                     className={`px-3 py-1 text-sm font-medium rounded-md transition-all duration-200 ${selectedYear === year
-//                                         ? 'bg-green-600 text-white shadow-md'
-//                                         : 'bg-gray-100 hover:bg-green-200 hover:shadow-sm'
+//                                         ? 'bg-green-600 text-white customized-shadow'
+//                                         : 'bg-gray-100 hover:bg-green-200 drop-shadow hover:shadow-sm'
 //                                         }`}
 //                                     title={hasData ? `View ${year} recommendations` : `No recommendations data for ${year}`}
 //                                 >
 //                                     {year}
-//                                     {isCurrentYear && <span className="ml-1 text-xs">●</span>}
+//                                     {isCurrentYear && <span className="ml-1 text-sm animate-pulse">●</span>}
 //                                 </button>
 //                             );
 //                         })}
@@ -824,21 +924,8 @@ export default AIRecommendations;
 //                 </div>
 //             </div>
 
-//             {/* Empty state for years with no data */}
-//             {totalContributions === 0 && (
-//                 <div className="max-w-[37rem] w-full mx-auto text-sm text-red-800 text-center p-2 mt-5 bg-red-100 rounded-lg">
-//                     <p>
-//                         No recommendations found for {selectedYear}.
-//                         {selectedYear === new Date().getFullYear() ?
-//                             " Start generating AI recommendations to see your activity!" :
-//                             " This year doesn't have any recommendation data."
-//                         }
-//                     </p>
-//                 </div>
-//             )}
-
 //             {/* Legend */}
-//             <div className="flex justify-center lg:justify-between mt-5 gap-6 font-medium border-t border-gray-200 pt-5">
+//             <div className="flex justify-center lg:justify-between mt-5 gap-6 font-medium border-t border-gray-200 pt-5 drop-shadow rounded-t-lg">
 //                 {/* Usage guidance */}
 //                 <div className="hidden lg:block text-sm text-center font-medium">
 //                     Hover over squares to see details<strong className="mx-1.5">•</strong>Click on years to switch between them
@@ -856,9 +943,9 @@ export default AIRecommendations;
 //                     ].map((item, index) => (
 //                         <div key={index} className="flex flex-col items-center gap-1" title={item.title}>
 //                             <div
-//                                 className={`w-3 h-3 md:w-3.5 md:h-3.5 lg:w-4 lg:h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow-md`}
+//                                 className={`w-4 h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow`}
 //                             ></div>
-//                             <span className="text-[0.8rem] drop-shadow">{item.label}</span>
+//                             <span className="text-sm">{item.label}</span>
 //                         </div>
 //                     ))}
 //                 </div>

@@ -249,7 +249,7 @@ const Dashboard = () => {
       </Helmet>
 
       {/* Marquee */}
-      <div className="fixed top-16 left-0 w-full z-40 bg-white/90 backdrop-blur-md shadow-md drop-shadow flex items-center">
+      <div className="fixed top-16 left-0 w-full z-40 bg-white/90 backdrop-blur-xl shadow-md drop-shadow flex items-center">
         <h4 className="hidden lg:block uppercase bg-gradient-to-br from-red-600 to-gray-950 text-white font-semibold px-4 py-2.5 shadow-sm">
           Announcements:
         </h4>
