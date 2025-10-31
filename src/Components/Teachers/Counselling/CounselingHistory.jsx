@@ -205,7 +205,7 @@ const CounselingHistory = () => {
                   <React.Fragment key={history.id}>
                     <tr
                       className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
-                        ? 'bg-teal-50 border-l-4 border-teal-500'
+                        ? 'bg-teal-50 border-l-4 border-teal-700'
                         : 'bg-white hover:bg-teal-50'
                         }`}
                       onClick={(e) => toggleRowExpansion(history.id, e)}

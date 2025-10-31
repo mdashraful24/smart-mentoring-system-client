@@ -170,6 +170,13 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     </li>
                 </>
             )}
+            
+            <li>
+                <NavLink to="/request-to-course-teacher" onClick={closeMenu} className={navItemClass}>
+                    <SiCoursera className="text-lg" />
+                    <span>Request to Course T.</span>
+                </NavLink>
+            </li>
 
             <li>
                 <NavLink to="/announcement" onClick={closeMenu} className={navItemClass}>

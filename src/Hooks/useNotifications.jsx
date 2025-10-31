@@ -77,12 +77,20 @@ const useNotifications = () => {
                     count: "",
                     showForRoles: ["teacher"],
                 },
+                {
+                    title: "Request From Course T.",
+                    icon: <FaChalkboardTeacher className="w-4 h-4" />,
+                    path: "/advisorAccess/course-teacher",
+                    color: "bg-teal-100 border-teal-100 text-teal-600",
+                    count: "",
+                    showForRoles: ["teacher"],
+                },
             ]
             : []),
         {
-            title: "Request From Course T.",
+            title: "Request to Course T.",
             icon: <FaChalkboardTeacher className="w-4 h-4" />,
-            path: "/advisorAccess/course-teacher",
+            path: "/request-to-course-teacher",
             color: "bg-teal-100 border-teal-100 text-teal-600",
             count: "",
             showForRoles: ["teacher"],
