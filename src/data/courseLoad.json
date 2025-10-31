@@ -5,6 +5,7 @@
         "courseTitle": "Human Computer Interaction",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": [
             "221-50-076",
@@ -32,6 +33,7 @@
         "courseTitle": "Image Processing and Pattern Recognition",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": [
             "221-50-076",
@@ -72,6 +74,7 @@
         "courseTitle": "Artificial Intelligence and Neural Networks",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": []
     },
@@ -81,6 +84,7 @@
         "courseTitle": "Machine Learning and Expert System",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": []
     },
@@ -90,6 +94,7 @@
         "courseTitle": "Machine Learning and Expert System Lab",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": []
     },
@@ -99,6 +104,7 @@
         "courseTitle": "Information Security and Cryptography",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": []
     },
@@ -108,6 +114,7 @@
         "courseTitle": "Information Security and Cryptography Lab",
         "courseTeacherId": "710002962",
         "courseTeacherEmail": "dipto.ete@diu.edu.bd",
+        "name": "Dipto Biswas",
         "tIni": "DB",
         "studentIds": []
     },
@@ -117,6 +124,7 @@
         "courseTitle": "Computer Networks",
         "courseTeacherId": "710000086",
         "courseTeacherEmail": "akmfhaque@daffodilvarsity.edu.bd",
+        "name": "Professor Dr. A. K. M. Fazlul Haque",
         "tIni": "FH",
         "studentIds": [
             "0242310005171001",
@@ -164,6 +172,7 @@
         "courseTitle": "Structured Programming",
         "courseTeacherId": "710000562",
         "courseTeacherEmail": "arefin@diu.edu.bd",
+        "name": "Mr. Md. Taslim Arefin",
         "tIni": "TA",
         "studentIds": []
     },
@@ -173,6 +182,7 @@
         "courseTitle": "Structured Programming Laboratory",
         "courseTeacherId": "710000562",
         "courseTeacherEmail": "arefin@diu.edu.bd",
+        "name": "Mr. Md. Taslim Arefin",
         "tIni": "TA",
         "studentIds": []
     },
@@ -182,6 +192,7 @@
         "courseTitle": "Wireless & Mobile Communication",
         "courseTeacherId": "710000562",
         "courseTeacherEmail": "arefin@diu.edu.bd",
+        "name": "Mr. Md. Taslim Arefin",
         "tIni": "TA",
         "studentIds": []
     },
@@ -191,6 +202,7 @@
         "courseTitle": "Microprocessor and Interfacing",
         "courseTeacherId": "710000562",
         "courseTeacherEmail": "arefin@diu.edu.bd",
+        "name": "Mr. Md. Taslim Arefin",
         "tIni": "TA",
         "studentIds": []
     },
@@ -200,6 +212,7 @@
         "courseTitle": "Microprocessor and Interfacing Laboratory",
         "courseTeacherId": "710000562",
         "courseTeacherEmail": "arefin@diu.edu.bd",
+        "name": "Mr. Md. Taslim Arefin",
         "tIni": "TA",
         "studentIds": []
     },
@@ -209,6 +222,7 @@
         "courseTitle": "Signals and Communication Systems",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -218,6 +232,7 @@
         "courseTitle": "Signals and Communication Systems Laboratory",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -227,6 +242,7 @@
         "courseTitle": "Engineering Project Management",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -236,6 +252,7 @@
         "courseTitle": "Embedded System Design",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -245,6 +262,7 @@
         "courseTitle": "Embedded System Design Laboratory",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -254,6 +272,7 @@
         "courseTitle": "Industrial Training I",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": []
     },
@@ -263,6 +282,7 @@
         "courseTitle": "Digital Marketing",
         "courseTeacherId": "710000933",
         "courseTeacherEmail": "zahirete@daffodilvarsity.edu.bd",
+        "name": "Engr. Md. Zahirul Islam",
         "tIni": "ZI",
         "studentIds": [
             "221-50-080",
@@ -352,6 +372,7 @@
         "courseTitle": "Data Structure and Algorithm",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": []
     },
@@ -361,6 +382,7 @@
         "courseTitle": "Data Structure and Algorithm Laboratory",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": []
     },
@@ -370,6 +392,7 @@
         "courseTitle": "Operating Systems",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": []
     },
@@ -379,6 +402,7 @@
         "courseTitle": "Operating Systems Laboratory",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": []
     },
@@ -388,6 +412,7 @@
         "courseTitle": "Mobile Application Development",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": [
             "221-50-076",
@@ -428,6 +453,7 @@
         "courseTitle": "Cloud Computing",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": [
             "221-50-076",
@@ -540,6 +566,7 @@
         "courseTitle": "Basic Electrical Engineering",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -549,6 +576,7 @@
         "courseTitle": "Basic Electrical Engineering Sessional",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -558,6 +586,7 @@
         "courseTitle": "Digital Communication",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -567,6 +596,7 @@
         "courseTitle": "Digital Communication Laboratory",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -576,6 +606,7 @@
         "courseTitle": "Database Management System",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -585,6 +616,7 @@
         "courseTitle": "Database Management System Laboratory",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": []
     },
@@ -594,6 +626,7 @@
         "courseTitle": "Employability 360",
         "courseTeacherId": "710003867",
         "courseTeacherEmail": "sakaid.ice@diu.edu.bd",
+        "name": "Md. Sakaid Hosain Shakir",
         "tIni": "SHS",
         "studentIds": [
             "221-50-076",
@@ -688,6 +721,7 @@
         "courseTitle": "Industrial Training II",
         "courseTeacherId": "710003358",
         "courseTeacherEmail": "hakim.ice@diu.edu.bd",
+        "name": "Mr. Md. Azizul Hakim",
         "tIni": "MAH",
         "studentIds": [
             "221-50-076",
