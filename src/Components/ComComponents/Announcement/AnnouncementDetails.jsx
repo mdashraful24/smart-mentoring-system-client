@@ -156,7 +156,7 @@ const AnnouncementDetails = () => {
                     <p className="text-gray-600 mb-6">{error.message}</p>
                     <button
                         onClick={() => window.location.reload()}
-                        className="px-6 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors duration-300"
+                        className="px-6 py-2 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-lg transition-colors duration-300"
                     >
                         Retry
                     </button>
@@ -227,7 +227,7 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5">
-                        <div className="prose max-w-none text-black text-sm lg:text-base text-justify">
+                        <div className="prose max-w-none text-black text-sm lg:text-base">
                             {/* <h4>Announcement Details:</h4> */}
                             <div className="whitespace-pre-line leading-relaxed font-medium">
                                 {announcement.announcement_text}
