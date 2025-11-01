@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import { FaSignInAlt, FaUserEdit, FaUserGraduate, FaChalkboardTeacher, FaTachometerAlt, FaHeadset, FaFileAlt, FaUsers, FaComments, FaUserShield, FaUserTie, FaSignOutAlt, FaUserFriends, FaChevronUp, FaChevronDown, FaRegCalendarAlt } from "react-icons/fa";
+import { FiUserCheck } from "react-icons/fi";
 import { MdAnnouncement, MdEditDocument } from "react-icons/md";
 import { LuBrain } from "react-icons/lu";
 import { SiCoursera } from "react-icons/si";
@@ -173,8 +174,8 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             
             <li>
                 <NavLink to="/request-to-course-teacher" onClick={closeMenu} className={navItemClass}>
-                    <SiCoursera className="text-lg" />
-                    <span>Request to Course T.</span>
+                    <FiUserCheck className="text-lg" />
+                    <span>Instructor Requests</span>
                 </NavLink>
             </li>
 

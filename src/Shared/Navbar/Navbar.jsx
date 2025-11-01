@@ -186,7 +186,7 @@ const Navbar = () => {
             ease: isHovered ? 'easeOut' : 'easeInOut',
             duration: isHovered ? 0.2 : 0.3,
           }}
-          className="fixed top-0 left-0 h-screen w-[18.6rem] bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+          className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
           onMouseEnter={handleMenuHover}
           onMouseLeave={handleMenuLeave}
           aria-modal="true"
