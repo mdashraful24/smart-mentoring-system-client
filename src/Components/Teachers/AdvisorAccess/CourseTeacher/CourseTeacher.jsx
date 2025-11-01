@@ -218,6 +218,22 @@ const CourseTeacher = () => {
         }
     });
 
+    // React Query Mutation for updating request status on expand
+    const expandRequestMutation = useMutation({
+        mutationFn: async (requestData) => {
+            const response = await axiosSecure.patch(`/requests-from-course-teacher/${requestData.requestId}/expand`, {
+                status: requestData.status
+            });
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries(['courseTeacherRequests', user?.email]);
+        },
+        onError: (error) => {
+            console.error("Error updating request on expand:", error);
+        }
+    });
+
     // Reset form function
     const resetForm = () => {
         setStudentId("");
@@ -278,7 +294,48 @@ const CourseTeacher = () => {
         request.request_reason?.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    // Fetch all students (unchanged)
+    // Get status badge color
+    const getStatusBadge = (status) => {
+        const statusConfig = {
+            pending: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Pending' },
+            accepted: { color: 'bg-green-100 text-green-800 border-green-200', label: 'Accepted & Responded' },
+            rejected: { color: 'bg-red-100 text-red-800 border-red-200', label: 'Rejected' },
+            completed: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: 'Completed' }
+        };
+
+        const config = statusConfig[status] || statusConfig.pending;
+        return (
+            <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
+                {config.label}
+            </span>
+        );
+    };
+
+    const toggleRowExpansion = (id) => {
+        if (expandedRow !== id) {
+            const requestToExpand = requestsData.find(request => request.id === id);
+
+            if (requestToExpand) {
+                // Only update status if current status is 'accepted' and not already 'completed'
+                if (requestToExpand.status === 'accepted' && requestToExpand.status !== 'completed') {
+                    expandRequestMutation.mutate({
+                        requestId: id,
+                        status: 'completed'
+                    });
+                }
+                // For rejected status, send status as 'rejected' to indicate we only want to update received_date
+                else if (requestToExpand.status === 'rejected' && !requestToExpand.received_date) {
+                    expandRequestMutation.mutate({
+                        requestId: id,
+                        status: 'rejected'
+                    });
+                }
+            }
+        }
+        setExpandedRow(expandedRow === id ? null : id);
+    };
+
+    // Fetch all students
     const fetchStudents = async () => {
         try {
             const response = await axiosSecure.get("/users");
@@ -296,7 +353,7 @@ const CourseTeacher = () => {
         fetchStudents();
     }, [axiosSecure]);
 
-    // Filter students when semester changes (unchanged)
+    // Filter students when semester changes
     useEffect(() => {
         if (selectedSemester) {
             const filtered = students.filter(student =>
@@ -322,7 +379,7 @@ const CourseTeacher = () => {
         }
     }, [selectedSemester, students]);
 
-    // Handle student ID changes - UPDATED to include course teacher logic
+    // Handle student ID changes
     useEffect(() => {
         if (studentId && filteredStudents.length > 0) {
             setSearchingStudent(true);
@@ -400,7 +457,7 @@ const CourseTeacher = () => {
         }
     }, [studentId, filteredStudents, selectedSemester, isSemesterManuallySelected]);
 
-    // Handle teacher selection - UPDATED to handle course selection
+    // Handle teacher selection
     useEffect(() => {
         if (selectedTeacher && studentId) {
             const courses = getCoursesByTeacherAndStudent(selectedTeacher, studentId);
@@ -520,28 +577,6 @@ const CourseTeacher = () => {
         toast.success("Requests Course Teacher Canceled", {
             icon: <FaTimesCircle className="text-red-600 text-lg" />
         });
-    };
-
-    // Toggle row expansion
-    const toggleRowExpansion = (id) => {
-        setExpandedRow(expandedRow === id ? null : id);
-    };
-
-    // Get status badge color
-    const getStatusBadge = (status) => {
-        const statusConfig = {
-            pending: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', label: 'Pending' },
-            approved: { color: 'bg-green-100 text-green-800 border-green-200', label: 'Approved' },
-            rejected: { color: 'bg-red-100 text-red-800 border-red-200', label: 'Rejected' },
-            completed: { color: 'bg-blue-100 text-blue-800 border-blue-200', label: 'Completed' }
-        };
-
-        const config = statusConfig[status] || statusConfig.pending;
-        return (
-            <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
-                {config.label}
-            </span>
-        );
     };
 
     return (
@@ -1215,7 +1250,7 @@ const CourseTeacher = () => {
                                                 className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
                                                     ? 'bg-teal-50'
                                                     : 'bg-white hover:bg-teal-50'
-                                                    }`}
+                                                    } ${(request.status === 'accepted' || (request.status === 'rejected' && request.received_date === null)) && expandedRow !== request.id ? 'border-l-4 border-red-600' : ''}`}
                                                 onClick={() => toggleRowExpansion(request.id)}
                                             >
                                                 <td className={`px-6 py-2.5 whitespace-nowrap ${expandedRow === request.id ? 'border-l-4 border-teal-700' : ''
@@ -1272,6 +1307,9 @@ const CourseTeacher = () => {
                                                                         <p><span className="font-semibold">Request Reason:</span> {request.request_reason}</p>
                                                                         <p><span className="font-semibold">Status:</span> {getStatusBadge(request.status)}</p>
                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        {request.received_date && (
+                                                                            <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        )}
                                                                         <p><span className="font-semibold">Submitted By:</span> {request.submitted_by_name} ({request.submitted_by_designation})</p>
                                                                         <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.request_details}</p>
@@ -1311,6 +1349,9 @@ const CourseTeacher = () => {
                                                                         <p><span className="font-semibold">Request Reason:</span> {request.request_reason}</p>
                                                                         <p><span className="font-semibold">Status:</span> {getStatusBadge(request.status)}</p>
                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        {request.received_date && (
+                                                                            <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        )}
                                                                         <p className="mt-2"><span className="font-semibold">Details:</span></p>
                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.request_details}</p>
                                                                     </div>

@@ -4,7 +4,7 @@ import { FaUserGroup } from "react-icons/fa6";
 import useDataFetch from '../../../Hooks/useDataFetch';
 
 const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
-    const { unreadGroupMessagesCount } = useDataFetch();
+    const { unreadGroupMessagesCount, totalAcceptedCourseTeacherRequestsCount, totalRejectedCourseTeacherRequestsCount, } = useDataFetch();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -59,13 +59,16 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
 
                             <button
                                 onClick={() => handleNavigation('course-teacher', 'courseTeacher')}
-                                className={`flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
+                                className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
                                     ${activeTab === 'courseTeacher'
                                         ? 'bg-teal-100 border border-teal-500 customized-shadow'
                                         : 'bg-white hover:bg-teal-50 shadow-hover border hover:border-teal-100'}`}
                             >
                                 <FaUserShield className="mr-2" />
                                 <span>Requests From Course Teacher</span>
+                                {(totalAcceptedCourseTeacherRequestsCount) + (totalRejectedCourseTeacherRequestsCount) > 0 && (
+                                    <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-ping"></span>
+                                )}
                             </button>
 
                             <button

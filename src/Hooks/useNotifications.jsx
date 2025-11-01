@@ -26,6 +26,9 @@ const useNotifications = () => {
         totalPendingMeetingsCount,
         totalPendingNextMeetingsCount,
         totalUnreadAnnouncementsCount,
+        totalPendingCourseTeacherRequestsCount,
+        totalAcceptedCourseTeacherRequestsCount,
+        totalRejectedCourseTeacherRequestsCount,
     } = useDataFetch();
 
     const formatNotificationCount = (count) => {
@@ -82,7 +85,7 @@ const useNotifications = () => {
                     icon: <FaChalkboardTeacher className="w-4 h-4" />,
                     path: "/advisorAccess/course-teacher",
                     color: "bg-teal-100 border-teal-100 text-teal-600",
-                    count: "",
+                    count: (totalAcceptedCourseTeacherRequestsCount || 0) + (totalRejectedCourseTeacherRequestsCount || 0),
                     showForRoles: ["teacher"],
                 },
             ]
@@ -92,7 +95,7 @@ const useNotifications = () => {
             icon: <FaChalkboardTeacher className="w-4 h-4" />,
             path: "/request-to-course-teacher",
             color: "bg-teal-100 border-teal-100 text-teal-600",
-            count: "",
+            count: totalPendingCourseTeacherRequestsCount,
             showForRoles: ["teacher"],
         },
         {

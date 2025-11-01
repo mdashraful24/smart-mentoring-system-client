@@ -552,6 +552,35 @@ const useDataFetch = () => {
         refetchInterval: 1000,
     });
 
+    // Total pending course teacher requests count (for teachers)
+    const { data: totalPendingCourseTeacherRequestsCount, isLoading: pendingCourseTeacherRequestsLoading, error: pendingCourseTeacherRequestsError, isError: pendingCourseTeacherRequestsIsError } = useQuery({
+        queryKey: ['totalPendingCourseTeacherRequests', user?.user_id],
+        queryFn: async () => {
+            if (!user?.user_id || user?.role !== 'teacher') return 0;
+
+            const res = await axiosSecure.get(`/requests-from-course-teacher/course-teacher/${user.user_id}/pending-count`);
+            return res.data.pending_count || 0;
+        },
+        enabled: !!user?.user_id && user?.role === 'teacher',
+        refetchInterval: 1000,
+    });
+
+    // Course teacher response counts (accepted and rejected) for mentors
+    const { data: courseTeacherResponseCounts, isLoading: courseTeacherResponseCountsLoading, error: courseTeacherResponseCountsError, isError: courseTeacherResponseCountsIsError } = useQuery({
+        queryKey: ['courseTeacherResponseCounts', user?.user_id],
+        queryFn: async () => {
+            if (!user?.user_id) return { accepted_count: 0, rejected_count: 0 };
+
+            const res = await axiosSecure.get(`/requests-from-course-teacher/mentor/${user.user_id}/response-counts`);
+            return {
+                accepted_count: res.data.accepted_count || 0,
+                rejected_count: res.data.rejected_count || 0
+            };
+        },
+        enabled: !!user?.user_id && user?.role === 'teacher',
+        refetchInterval: 1000,
+    });
+
     return {
         user,
         // student: studentData,
@@ -582,6 +611,11 @@ const useDataFetch = () => {
         totalPendingCounsellingReportsCount: totalPendingCounsellingReportsCount || 0,
         totalUnreadAnnouncementsCount: totalUnreadAnnouncementsCount || 0,
 
+        // Course teacher requests
+        totalPendingCourseTeacherRequestsCount: totalPendingCourseTeacherRequestsCount || 0,
+        totalAcceptedCourseTeacherRequestsCount: courseTeacherResponseCounts?.accepted_count || 0,
+        totalRejectedCourseTeacherRequestsCount: courseTeacherResponseCounts?.rejected_count || 0,
+
         // Course groups data for components that need it
         courseGroups,
         // courseGroupsLoading,
@@ -597,14 +631,14 @@ const useDataFetch = () => {
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
             groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
             pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
-            unreadAnnouncementsLoading,
+            unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
             counsellingError || guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupsError ||
             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
-            pendingCounsellingReportsError || unreadAnnouncementsError,
+            pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError || courseTeacherResponseCountsError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
@@ -612,7 +646,8 @@ const useDataFetch = () => {
             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
             pendingRequestsIsError || studentIsError || groupUnreadIsError || !!groupIdError ||
             !!courseGroupsError || unreadNotificationsIsError || pendingMeetingsIsError ||
-            pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError,
+            pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError ||
+            pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError,
     };
 };
 
