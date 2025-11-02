@@ -175,7 +175,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             <li>
                 <NavLink to="/request-to-course-teacher" onClick={closeMenu} className={navItemClass}>
                     <FiUserCheck className="text-lg" />
-                    <span>Course Teacher Requests</span>
+                    <span>Teacher Requests</span>
                 </NavLink>
             </li>
 
@@ -186,7 +186,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     className={navItemClass}
                 >
                     <FaRegCalendarAlt className="text-lg" />
-                    <span>Course Teachers Meeting</span>
+                    <span>Teachers Meeting</span>
                 </NavLink>
             </li>
 

@@ -686,7 +686,7 @@ const RTCourseTeacher = () => {
                                 <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                                     <FiBook className="text-teal-600" />
                                 </span>
-                                Requests To Mentor
+                                Requests Form
                             </h3>
 
                             <div className="grid grid-cols-1 gap-6 mb-8">
