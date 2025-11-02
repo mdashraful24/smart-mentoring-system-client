@@ -152,7 +152,7 @@ const requestTitles = [
     "General Academic Query"
 ];
 
-const RFCourseTeacher = () => {
+const RTCourseTeacher = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
@@ -582,32 +582,32 @@ const RFCourseTeacher = () => {
     return (
         <div className="pt-16 pb-8 min-h-screen">
             <Helmet>
-                <title>Request to Course Teacher | Smart Mentoring System</title>
+                <title>Course Teacher Request to Mentor | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                Course Teacher
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
+                Course Teacher Request
             </h2>
 
             <div className="px-3 lg:px-4">
                 {/* Stats Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    <div className="bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-lg drop-shadow p-4">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-semibold">Total Requests</p>
-                                <p className="text-2xl font-bold text-teal-800">{requestsData.length}</p>
+                                <p className="text-2xl font-bold">{requestsData.length}</p>
                             </div>
                             <div className="bg-teal-100 p-3 rounded-full">
                                 <FiBook className="h-6 w-6 text-teal-600" />
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    <div className="bg-gradient-to-b from-yellow-900 to-gray-950 text-white rounded-lg drop-shadow p-4">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-semibold">Pending</p>
-                                <p className="text-2xl font-bold text-yellow-600">
+                                <p className="text-2xl font-bold">
                                     {requestsData.filter(req => req.status === 'pending').length}
                                 </p>
                             </div>
@@ -616,11 +616,11 @@ const RFCourseTeacher = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    <div className="bg-gradient-to-b from-green-900 to-gray-950 text-white rounded-lg drop-shadow p-4">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-semibold">Accepted</p>
-                                <p className="text-2xl font-bold text-green-600">
+                                <p className="text-2xl font-bold">
                                     {requestsData.filter(req => req.status === 'accepted').length}
                                 </p>
                             </div>
@@ -629,29 +629,29 @@ const RFCourseTeacher = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <p className="font-semibold">Completed</p>
-                                <p className="text-2xl font-bold text-blue-600">
-                                    {requestsData.filter(req => req.status === 'completed').length}
-                                </p>
-                            </div>
-                            <div className="bg-blue-100 p-3 rounded-full">
-                                <FiMessageSquare className="h-6 w-6 text-blue-600" />
-                            </div>
-                        </div>
-                    </div>
-                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+                    <div className="bg-gradient-to-b from-red-900 to-gray-950 text-white rounded-lg drop-shadow p-4">
                         <div className="flex items-center justify-between">
                             <div>
                                 <p className="font-semibold">Rejected</p>
-                                <p className="text-2xl font-bold text-red-600">
+                                <p className="text-2xl font-bold">
                                     {requestsData.filter(req => req.status === 'rejected').length}
                                 </p>
                             </div>
                             <div className="bg-red-100 p-3 rounded-full">
                                 <FiMessageSquare className="h-6 w-6 text-red-600" />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="bg-gradient-to-b from-indigo-900 to-gray-950 text-white rounded-lg drop-shadow p-4">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="font-semibold">Completed</p>
+                                <p className="text-2xl font-bold">
+                                    {requestsData.filter(req => req.status === 'completed').length}
+                                </p>
+                            </div>
+                            <div className="bg-blue-100 p-3 rounded-full">
+                                <FiMessageSquare className="h-6 w-6 text-blue-600" />
                             </div>
                         </div>
                     </div>
@@ -686,7 +686,7 @@ const RFCourseTeacher = () => {
                                 <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                                     <FiBook className="text-teal-600" />
                                 </span>
-                                Requests From Course Teacher
+                                Requests To Mentor
                             </h3>
 
                             <div className="grid grid-cols-1 gap-6 mb-8">
@@ -824,10 +824,10 @@ const RFCourseTeacher = () => {
                                         transition={{ duration: 0.3 }}
                                         className="p-4 bg-amber-50 border border-amber-200 rounded-lg"
                                     >
-                                        <div className="flex flex-col items-center text-amber-700 text-center">
+                                        <div className="flex flex-col items-center text-amber-700 text-center font-medium">
                                             <div className="flex items-center gap-2">
                                                 <FiAlertTriangle className="h-4 w-4 flex-shrink-0" />
-                                                <p className="font-medium">No Course Teachers Found</p>
+                                                <p>No Course Teachers Found</p>
                                             </div>
                                             <div>
                                                 <p className="text-sm mt-1">
@@ -1018,7 +1018,7 @@ const RFCourseTeacher = () => {
                                             )}
                                         </div>
                                         {teacherCourses.length > 1 && (
-                                            <p className="text-xs mt-2 ml-1">
+                                            <p className="text-xs text-indigo-600 font-medium mt-2 ml-1">
                                                 This teacher teaches multiple courses for this student. Please select the specific course.
                                             </p>
                                         )}
@@ -1326,8 +1326,16 @@ const RFCourseTeacher = () => {
                                                             } ${(request.status === 'accepted' || (request.status === 'rejected' && request.received_date === null)) && expandedRow !== request.id ? 'border-l-4 border-red-600' : ''}`}
                                                         onClick={() => toggleRowExpansion(request.id)}
                                                     >
-                                                        <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === request.id ? 'border-l-4 border-teal-700' : ''
-                                                            }`}>{index + 1}</td>
+                                                        <td
+                                                            className={`px-6 py-3 whitespace-nowrap ${expandedRow === request.id
+                                                                ? 'border-l-4 border-teal-700'
+                                                                : (request.status === 'accepted' || (request.status === 'rejected' && request.received_date === null))
+                                                                    ? 'border-l-4 border-red-600'
+                                                                    : ''
+                                                                }`}
+                                                        >
+                                                            {index + 1}
+                                                        </td>
                                                         <td className="px-6 py-3 text-teal-800 font-semibold whitespace-nowrap">{request.student_id}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap">
                                                             <span className="w-40 line-clamp-1">{request.teacher_name}</span>
@@ -1448,4 +1456,4 @@ const RFCourseTeacher = () => {
     );
 };
 
-export default RFCourseTeacher;
+export default RTCourseTeacher;

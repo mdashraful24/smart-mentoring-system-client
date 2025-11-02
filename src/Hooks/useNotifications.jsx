@@ -58,7 +58,7 @@ const useNotifications = () => {
                     showForRoles: ["teacher"],
                 },
                 {
-                    title: "Request to Mentor",
+                    title: "Req. to Mentor",
                     icon: <FaHandshake className="w-4 h-4" />,
                     path: "/courseCounselling/requestToMentor/historyToMentor",
                     color: "bg-amber-100 border-amber-100 text-amber-600",
@@ -66,7 +66,7 @@ const useNotifications = () => {
                     showForRoles: ["teacher"],
                 },
                 {
-                    title: "Request From Mentor",
+                    title: "Req. from Mentor",
                     icon: <FaPersonDotsFromLine className="w-4 h-4" />,
                     path: "/courseCounselling/requestFromMentor",
                     color: "bg-orange-100 border-orange-100 text-orange-700",
@@ -74,7 +74,7 @@ const useNotifications = () => {
                     showForRoles: ["teacher"],
                 },
                 {
-                    title: "Request From Proctor",
+                    title: "Req. from Proctor",
                     icon: <FaUsersCog className="w-4 h-4" />,
                     path: "/advisorAccess/proctor-office",
                     color: "bg-rose-100 border-rose-100 text-rose-600",
@@ -82,21 +82,21 @@ const useNotifications = () => {
                     showForRoles: ["teacher"],
                 },
                 {
-                    title: "Req From Course Teacher",
+                    title: "Req. from Course Teacher",
                     icon: <FaChalkboardTeacher className="w-4 h-4" />,
                     path: "/advisorAccess/course-teacher",
                     color: "bg-teal-100 border-teal-100 text-teal-600",
-                    count: (totalAcceptedCourseTeacherRequestsCount || 0) + (totalRejectedCourseTeacherRequestsCount || 0),
+                    count: totalPendingCourseTeacherRequestsCount,
                     showForRoles: ["teacher"],
                 },
             ]
             : []),
         {
-            title: "Req to Course Teacher",
+            title: "Req. to Course Teacher",
             icon: <FaChalkboardTeacher className="w-4 h-4" />,
             path: "/request-to-course-teacher",
             color: "bg-teal-100 border-teal-100 text-teal-600",
-            count: totalPendingCourseTeacherRequestsCount,
+            count: (totalAcceptedCourseTeacherRequestsCount || 0) + (totalRejectedCourseTeacherRequestsCount || 0),
             showForRoles: ["teacher"],
         },
         {

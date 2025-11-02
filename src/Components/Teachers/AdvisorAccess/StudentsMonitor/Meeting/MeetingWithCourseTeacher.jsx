@@ -587,7 +587,7 @@ const MeetingWithCourseTeacher = () => {
                     </h3>
 
                     {/* Mentor Info */}
-                    {!user ? (
+                    {/* {!user ? (
                         <motion.div
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
@@ -636,7 +636,7 @@ const MeetingWithCourseTeacher = () => {
                                 </div>
                             </div>
                         </motion.div>
-                    )}
+                    )} */}
 
                     {/* Student Info */}
                     {studentLoading ? (
@@ -719,7 +719,7 @@ const MeetingWithCourseTeacher = () => {
                                     disabled={!studentData || courseTeachers.length === 0}
                                 >
                                     <div className="flex items-center flex-1 min-w-0">
-                                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <div className="absolute left-0 pl-3 flex items-center pointer-events-none">
                                             <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <span className="truncate capitalize pl-12">
@@ -783,7 +783,7 @@ const MeetingWithCourseTeacher = () => {
                                 </AnimatePresence>
 
                                 {courseTeachers.length === 0 && studentData && (
-                                    <p className="text-sm text-amber-600 mt-2">
+                                    <p className="text-sm text-red-600 mt-2">
                                         No course teachers found for this student. The student may not be enrolled in any courses.
                                     </p>
                                 )}
@@ -1110,7 +1110,7 @@ const MeetingWithCourseTeacher = () => {
                         </div>
                     ) : (
                         <div className="overflow-y-auto">
-                            <div className="max-h-[630px] overflow-y-auto">
+                            <div className="max-h-[700px] overflow-y-auto">
                                 <table className="min-w-full text-sm border border-gray-200">
                                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
@@ -1134,7 +1134,7 @@ const MeetingWithCourseTeacher = () => {
                                                         }`}
                                                     onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                                 >
-                                                    <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-500' : ''
+                                                    <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
                                                         }`}>{index + 1}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">{meeting.teacher_name}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">
@@ -1164,7 +1164,7 @@ const MeetingWithCourseTeacher = () => {
                                                 {expandedRow === meeting.id && (
                                                     <tr className="bg-teal-50">
                                                         {/* Content for large screens */}
-                                                        <td colSpan="7" className="px-3 py-3 border hidden md:table-cell">
+                                                        <td colSpan="7" className="px-3 py-3 border hidden lg:table-cell">
                                                             <motion.div
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
@@ -1198,7 +1198,7 @@ const MeetingWithCourseTeacher = () => {
                                                                             {meeting.remarks && (
                                                                                 <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
                                                                             )}
-                                                                            <p><span className="font-semibold">Status:</span> {getStatusBadge(meeting.status)}</p>
+                                                                            <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(meeting.status)}</p>
                                                                             {meeting.file_name && (
                                                                                 <div className="flex items-center justify-between">
                                                                                     <div>
@@ -1224,8 +1224,8 @@ const MeetingWithCourseTeacher = () => {
                                                             </motion.div>
                                                         </td>
 
-                                                        {/* Content for small screens */}
-                                                        <td colSpan="7" className="px-3 py-3 border table-cell md:hidden">
+                                                        {/* Content for medium screens */}
+                                                        <td colSpan="4" className="px-3 py-3 border hidden md:table-cell lg:hidden">
                                                             <motion.div
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
@@ -1255,7 +1255,64 @@ const MeetingWithCourseTeacher = () => {
                                                                             {meeting.remarks && (
                                                                                 <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
                                                                             )}
-                                                                            <p><span className="font-semibold">Status:</span> {getStatusBadge(meeting.status)}</p>
+                                                                            <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(meeting.status)}</p>
+                                                                            {meeting.file_name && (
+                                                                                <div className="flex items-center justify-between">
+                                                                                    <div>
+                                                                                        <span className="font-semibold">Attachment:</span>
+                                                                                        <span className="ml-1 text-sm truncate flex-1">{meeting.file_name}</span>
+                                                                                        <span className="ml-1 text-xs">({formatFileSize(meeting.file_size)})</span>
+                                                                                    </div>
+                                                                                    <button
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            handleDownloadFile(meeting.id, meeting.file_name);
+                                                                                        }}
+                                                                                        className="px-3 py-2 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br rounded-lg text-sm"
+                                                                                    >
+                                                                                        <FaDownload />
+                                                                                    </button>
+                                                                                </div>
+                                                                            )}
+                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        </td>
+
+                                                        {/* Content for small screens */}
+                                                        <td colSpan="3" className="px-3 py-3 border table-cell md:hidden">
+                                                            <motion.div
+                                                                initial={{ opacity: 0, height: 0 }}
+                                                                animate={{ opacity: 1, height: 'auto' }}
+                                                                exit={{ opacity: 0, height: 0 }}
+                                                                transition={{ duration: 0.2 }}
+                                                                className="overflow-hidden"
+                                                            >
+                                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                    <div className="grid grid-cols-1 gap-4">
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
+                                                                            <p><span className="font-semibold">ID:</span> {meeting.student_id || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.student_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.student_email}</p>
+                                                                            <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Teacher Details:</h4>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.teacher_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.teacher_email}</p>
+                                                                            <p><span className="font-semibold">Course:</span> {meeting.course_code}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                            <p><span className="font-semibold">Title:</span> {meeting.title}</p>
+                                                                            <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
+                                                                            {meeting.remarks && (
+                                                                                <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
+                                                                            )}
+                                                                            <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(meeting.status)}</p>
                                                                             {meeting.file_name && (
                                                                                 <div className="flex items-center justify-between">
                                                                                     <div>

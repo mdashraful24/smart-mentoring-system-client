@@ -4,7 +4,8 @@ import { FaUserGroup } from "react-icons/fa6";
 import useDataFetch from '../../../Hooks/useDataFetch';
 
 const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
-    const { unreadGroupMessagesCount, totalAcceptedCourseTeacherRequestsCount, totalRejectedCourseTeacherRequestsCount, } = useDataFetch();
+    const { unreadGroupMessagesCount, totalAcceptedCourseTeacherRequestsCount,
+        totalRejectedCourseTeacherRequestsCount, totalPendingCourseTeacherRequestsCount } = useDataFetch();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -66,7 +67,7 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                             >
                                 <FaUserShield className="mr-2" />
                                 <span>Requests From Course Teacher</span>
-                                {(totalAcceptedCourseTeacherRequestsCount) + (totalRejectedCourseTeacherRequestsCount) > 0 && (
+                                {totalPendingCourseTeacherRequestsCount > 0 && (
                                     <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-ping"></span>
                                 )}
                             </button>

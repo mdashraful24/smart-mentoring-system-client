@@ -201,11 +201,11 @@ const CourseTeachersMeetings = () => {
                 <title>Course Teachers Meetings | Smart Mentoring System</title>
             </Helmet>
 
-            <div className="px-4">
-                <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                    Mentor Meetings with Me
-                </h2>
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
+                Mentor Meetings with Me
+            </h2>
 
+            <div className="px-4">
                 <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
@@ -223,7 +223,7 @@ const CourseTeachersMeetings = () => {
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search by course code/title, student id/name, or semester..."
+                                    placeholder="Search by course code or title, student id, name or semester..."
                                     className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}

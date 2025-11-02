@@ -175,7 +175,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             <li>
                 <NavLink to="/request-to-course-teacher" onClick={closeMenu} className={navItemClass}>
                     <FiUserCheck className="text-lg" />
-                    <span>Instructor Requests</span>
+                    <span>Course Teacher Requests</span>
                 </NavLink>
             </li>
 

@@ -1,12 +1,11 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { FaSearch, FaTimes, FaPlus, FaTimesCircle } from "react-icons/fa";
-import { FiUser, FiBook, FiMessageSquare, FiAlertTriangle, FiSend } from "react-icons/fi";
+import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
+import { FiMessageSquare, FiAlertTriangle, FiSend } from "react-icons/fi";
 import { format } from "date-fns";
 import { Helmet } from "react-helmet-async";
 import Swal from "sweetalert2";
-import toast from "react-hot-toast";
 import { X } from "react-feather";
 import { UserPen } from "lucide-react";
 import useAuth from "../../../../Hooks/useAuth";
@@ -335,231 +334,232 @@ const CourseTeacher = () => {
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>
                                         <th className="px-6 py-3">Teacher</th>
-                                        <th className="px-6 py-3">Course</th>
+                                        <th className="px-6 py-3 text-center">Course</th>
                                         <th className="px-6 py-3">Request Title</th>
-                                        <th className="px-6 py-3">Status</th>
-                                        <th className="px-6 py-3">Date</th>
+                                        <th className="px-6 py-3 text-center">Status</th>
+                                        <th className="px-6 py-3 text-center">Date</th>
                                         <th className="px-6 py-3 text-center">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-200">
                                     {filteredRequests.map((request, index) => (
-                                        <tr
-                                            key={request.id}
-                                            className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
-                                                ? 'bg-teal-50 border-l-4 border-teal-700'
-                                                : 'bg-white hover:bg-teal-50'
-                                                } ${request.status === 'pending' && expandedRow !== request.id ? 'border-l-4 border-red-600' : ''}`}
-                                            onClick={() => toggleRowExpansion(request.id)}
-                                        >
-                                            <td className="px-6 py-2.5 whitespace-nowrap">
-                                                {index + 1}
-                                            </td>
-                                            <td className="px-6 py-2.5 text-teal-800 font-semibold whitespace-nowrap">
-                                                {request.student_id}
-                                            </td>
-                                            <td className="px-6 py-2.5 whitespace-nowrap">
-                                                <span className="w-40 line-clamp-1">{request.teacher_name}</span>
-                                            </td>
-                                            <td className="px-6 py-2.5 whitespace-nowrap">
-                                                <span className="w-40 line-clamp-1">{request.course_code}</span>
-                                            </td>
-                                            <td className="px-6 py-2.5">
-                                                <span className="w-40 line-clamp-1">{request.request_title}</span>
-                                            </td>
-                                            <td className="px-6 py-2.5 whitespace-nowrap">
-                                                {getStatusBadge(request.status)}
-                                            </td>
-                                            <td className="px-6 py-2.5 whitespace-nowrap">
-                                                {format(new Date(request.created_at), 'MMM d, yyyy')}
-                                            </td>
-                                            <td className="px-6 py-2.5 whitespace-nowrap text-center">
-                                                {request.status === 'pending' && (
-                                                    <motion.button
-                                                        whileTap={{ scale: 0.95 }}
-                                                        onClick={(e) => {
-                                                            e.stopPropagation();
-                                                            handleOpenResponseForm(request);
-                                                        }}
-                                                        className="px-3 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-lg transition-colors"
-                                                    >
-                                                        <UserPen size={20} />
-                                                    </motion.button>
-                                                )}
-                                                {request.status !== 'pending' && (
-                                                    <span className="font-medium italic">
-                                                        Responded
-                                                    </span>
-                                                )}
-                                            </td>
-                                        </tr>
+                                        <React.Fragment key={request.id}>
+                                            <tr
+                                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id ? 'bg-teal-50' : 'bg-white hover:bg-teal-50'}`}
+                                                onClick={() => toggleRowExpansion(request.id)}
+                                            >
+                                                <td
+                                                    className={`px-6 py-2.5 whitespace-nowrap border-l-4 ${expandedRow === request.id ? 'border-teal-700' :
+                                                        request.status === 'pending' ? 'border-red-600' : 'border-l'}`}
+                                                >
+                                                    {index + 1}
+                                                </td>
+                                                <td className="px-6 py-2.5 text-teal-800 font-semibold whitespace-nowrap">
+                                                    {request.student_id}
+                                                </td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap">
+                                                    <span className="w-40 line-clamp-1">{request.teacher_name}</span>
+                                                </td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap">
+                                                    <span className="w-40 line-clamp-1">{request.course_code}</span>
+                                                </td>
+                                                <td className="px-6 py-2.5">
+                                                    <span className="w-40 line-clamp-1">{request.request_title}</span>
+                                                </td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                    {getStatusBadge(request.status)}
+                                                </td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                    {format(new Date(request.created_at), 'MMM d, yyyy')}
+                                                </td>
+                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                    {request.status === 'pending' && (
+                                                        <motion.button
+                                                            whileTap={{ scale: 0.95 }}
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleOpenResponseForm(request);
+                                                            }}
+                                                            className="px-3 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-lg transition-colors"
+                                                        >
+                                                            <UserPen size={20} />
+                                                        </motion.button>
+                                                    )}
+                                                    {request.status !== 'pending' && (
+                                                        <span className="font-medium italic">
+                                                            Responded
+                                                        </span>
+                                                    )}
+                                                </td>
+                                            </tr>
+
+                                            {/* Expanded Row Details */}
+                                            {expandedRow === request.id && (
+                                                <tr>
+                                                    <td colSpan="8" className="p-0">
+                                                        <motion.div
+                                                            initial={{ opacity: 0, height: 0 }}
+                                                            animate={{ opacity: 1, height: 'auto' }}
+                                                            exit={{ opacity: 0, height: 0 }}
+                                                            transition={{ duration: 0.3 }}
+                                                            className="mt-4"
+                                                        >
+                                                            <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mx-6 mb-4">
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                                                    {/* Student Details */}
+                                                                    <div>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">
+                                                                            Student Information
+                                                                        </h4>
+                                                                        <div className="space-y-2 text-sm">
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Student ID:</span>
+                                                                                <span>{request.student_id}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Name:</span>
+                                                                                <span>{request.student_name}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Email:</span>
+                                                                                <span className="break-all">{request.student_email}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Semester:</span>
+                                                                                <span>{request.semester}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {/* Teacher Details */}
+                                                                    <div>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">
+                                                                            Teacher Information
+                                                                        </h4>
+                                                                        <div className="space-y-2 text-sm">
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Teacher ID:</span>
+                                                                                <span>{request.teacher_id}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Name:</span>
+                                                                                <span>{request.teacher_name}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Email:</span>
+                                                                                <span className="break-all">{request.teacher_email}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Course Code:</span>
+                                                                                <span>{request.course_code}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Course Title:</span>
+                                                                                <span>{request.course_title}</span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {/* Submitted Details */}
+                                                                    <div>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">
+                                                                            Submitted Details
+                                                                        </h4>
+                                                                        <div className="space-y-2 text-sm">
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">ID:</span>
+                                                                                <span>
+                                                                                    {request.submitted_by_user_id}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Name:</span>
+                                                                                <span>
+                                                                                    {request.submitted_by_name}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Email:</span>
+                                                                                <span>
+                                                                                    {request.submitted_by_email}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Department:</span>
+                                                                                <span>
+                                                                                    {request.submitted_by_department}
+                                                                                </span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Designation:</span>
+                                                                                <span>
+                                                                                    {request.submitted_by_designation}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    {/* Request Details */}
+                                                                    <div>
+                                                                        <h4 className="font-bold text-teal-800 mb-1">
+                                                                            Request Details
+                                                                        </h4>
+                                                                        <div className="space-y-2 text-sm">
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Title:</span>
+                                                                                <span>{request.request_title}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Reason:</span>
+                                                                                <span>{request.request_reason}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Status:</span>
+                                                                                <span>{getStatusBadge(request.status)}</span>
+                                                                            </div>
+                                                                            <div className="flex gap-2">
+                                                                                <span className="font-semibold">Request Send:</span>
+                                                                                <span>
+                                                                                    {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}
+                                                                                </span>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                {/* Request Details Text */}
+                                                                <div className="mt-4 text-sm">
+                                                                    <h5 className="font-semibold text-teal-800 mb-2">Request Description:</h5>
+                                                                    <div className="bg-white px-3 py-2 rounded-lg border border-teal-100 shadow-sm">
+                                                                        <p className="leading-relaxed">{request.request_details}</p>
+                                                                    </div>
+                                                                </div>
+
+                                                                {/* Teacher Response */}
+                                                                {request.teacher_response && (
+                                                                    <div className="mt-4 text-sm">
+                                                                        <h5 className="font-semibold text-teal-800 mb-2">Your Response:</h5>
+                                                                        <div className="bg-white px-3 py-2 rounded-lg border border-teal-100 shadow-sm">
+                                                                            <p className="leading-relaxed font-medium">{request.teacher_response}</p>
+                                                                            {request.response_date && (
+                                                                                <p className="text-xs mt-2">
+                                                                                    Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy, h:mm a')}
+                                                                                </p>
+                                                                            )}
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </motion.div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </React.Fragment>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
                     </div>
-                )}
-
-                {/* Expanded Row Details */}
-                {expandedRow && (
-                    <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="mt-4"
-                    >
-                        {filteredRequests
-                            .filter(request => request.id === expandedRow)
-                            .map((request) => (
-                                <div key={request.id} className="bg-teal-50 border border-teal-200 rounded-lg p-4">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                                        {/* Student Details */}
-                                        <div>
-                                            <h4 className="font-bold text-teal-800 mb-1">
-                                                Student Information
-                                            </h4>
-                                            <div className="space-y-2 text-sm">
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Student ID:</span>
-                                                    <span>{request.student_id}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Name:</span>
-                                                    <span>{request.student_name}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Email:</span>
-                                                    <span className="break-all">{request.student_email}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Semester:</span>
-                                                    <span>{request.semester}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Teacher Details */}
-                                        <div>
-                                            <h4 className="font-bold text-teal-800 mb-1">
-                                                Teacher Information
-                                            </h4>
-                                            <div className="space-y-2 text-sm">
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Teacher ID:</span>
-                                                    <span>{request.teacher_id}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Name:</span>
-                                                    <span>{request.teacher_name}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Email:</span>
-                                                    <span className="break-all">{request.teacher_email}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Course Code:</span>
-                                                    <span>{request.course_code}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Course Title:</span>
-                                                    <span>{request.course_title}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Submitted Details */}
-                                        <div>
-                                            <h4 className="font-bold text-teal-800 mb-1">
-                                                Submitted Details
-                                            </h4>
-                                            <div className="space-y-2 text-sm">
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">ID:</span>
-                                                    <span>
-                                                        {request.submitted_by_user_id}
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Name:</span>
-                                                    <span>
-                                                        {request.submitted_by_name}
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Email:</span>
-                                                    <span>
-                                                        {request.submitted_by_email}
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Department:</span>
-                                                    <span>
-                                                        {request.submitted_by_department}
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Designation:</span>
-                                                    <span>
-                                                        {request.submitted_by_designation}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        {/* Request Details */}
-                                        <div>
-                                            <h4 className="font-bold text-teal-800 mb-1">
-                                                Request Details
-                                            </h4>
-                                            <div className="space-y-2 text-sm">
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Title:</span>
-                                                    <span>{request.request_title}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Reason:</span>
-                                                    <span>{request.request_reason}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Status:</span>
-                                                    <span>{getStatusBadge(request.status)}</span>
-                                                </div>
-                                                <div className="flex gap-2">
-                                                    <span className="font-semibold">Request Send:</span>
-                                                    <span>
-                                                        {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    {/* Request Details Text */}
-                                    <div className="mt-4 text-sm">
-                                        <h5 className="font-semibold text-teal-800 mb-2">Request Description:</h5>
-                                        <div className="bg-white p-4 rounded-lg border border-teal-100 shadow-sm">
-                                            <p className="leading-relaxed">{request.request_details}</p>
-                                        </div>
-                                    </div>
-
-                                    {/* Teacher Response */}
-                                    {request.teacher_response && (
-                                        <div className="mt-4 text-sm">
-                                            <h5 className="font-semibold text-teal-800 mb-2">Your Response:</h5>
-                                            <div className="bg-white p-4 rounded-lg border border-teal-100 shadow-sm">
-                                                <p className="leading-relaxed font-medium">{request.teacher_response}</p>
-                                                {request.response_date && (
-                                                    <p className="text-xs mt-2">
-                                                        Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy, h:mm a')}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
-                    </motion.div>
                 )}
             </div>
 
@@ -567,16 +567,15 @@ const CourseTeacher = () => {
             <AnimatePresence>
                 {showResponseForm && selectedRequest && (
                     <motion.div
-                        initial={{ opacity: 0, }}
-                        animate={{ opacity: 1, }}
-                        exit={{ opacity: 0, }}
-                        // transition={{ duration: 0.3 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
                         className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-2 z-50"
                     >
                         <motion.div
                             initial={{ scale: 0.9 }}
                             animate={{ scale: 1 }}
-                            // exit={{ scale: 0.9 }}
+                            exit={{ scale: 0.9 }}
                             className="bg-white rounded-xl shadow-2xl p-5 w-full max-w-2xl max-h-[90vh] md:max-h-[100vh] overflow-y-auto"
                         >
                             {/* Form Header */}
