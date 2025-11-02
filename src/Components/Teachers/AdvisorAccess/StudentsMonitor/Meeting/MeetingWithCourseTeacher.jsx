@@ -11,9 +11,11 @@ import Swal from "sweetalert2";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import useCourseTeachers from "../../../../../Hooks/useCourseTeachers";
+import useAuth from "../../../../../Hooks/useAuth";
 
 const MeetingWithCourseTeacher = () => {
     const { studentId } = useParams();
+    const { user } = useAuth();
     const { getCourseTeachersByStudentId, getCoursesByTeacherAndStudent } = useCourseTeachers();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
@@ -355,6 +357,26 @@ const MeetingWithCourseTeacher = () => {
             return;
         }
 
+        if (!user) {
+            Swal.fire({
+                title: 'User Not Logged In!',
+                text: "Please log in to schedule a meeting.",
+                icon: 'error',
+                iconColor: '#d33',
+                confirmButtonText: 'OK',
+                customClass: {
+                    popup: 'rounded-xl shadow-xl border border-white/30',
+                    title: 'text-xl md:text-2xl font-bold text-red-600',
+                    htmlContainer: 'text-base',
+                    confirmButton: `
+                            bg-red-600 text-white font-medium py-2 px-4 rounded-md
+                            shadow-md hover:shadow-lg transition-all duration-300
+                        `,
+                }
+            });
+            return;
+        }
+
         setIsSubmitting(true);
 
         Swal.fire({
@@ -411,6 +433,14 @@ const MeetingWithCourseTeacher = () => {
             formData.append('studentPhone', studentData?.phone_number || '');
             formData.append('studentDepartment', studentData?.department || '');
             formData.append('studentSemester', studentData?.semester || '');
+
+            // Add mentor information from useAuth (logged-in user)
+            formData.append('mentor_id', user.user_id);
+            formData.append('mentor_name', formatName(user));
+            formData.append('mentor_email', user.email);
+            formData.append('mentor_phone', user.phone_number || '');
+            formData.append('mentor_designation', user.designation || 'Mentor');
+            formData.append('mentor_department', user.department || '');
 
             if (selectedFile) {
                 formData.append('file', selectedFile);
@@ -555,6 +585,58 @@ const MeetingWithCourseTeacher = () => {
                         </span>
                         Schedule Meeting with Teacher
                     </h3>
+
+                    {/* Mentor Info */}
+                    {!user ? (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            transition={{ duration: 0.3 }}
+                            className="mt-4 bg-red-50 p-4 rounded-xl border border-red-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5"
+                        >
+                            <div className="text-center text-red-600">
+                                <FiUser className="mx-auto h-8 w-8 mb-2" />
+                                <p className="font-semibold">User not logged in</p>
+                                <p className="text-sm">Please log in to continue</p>
+                            </div>
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            transition={{ duration: 0.3 }}
+                            className="mt-4 bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5 italic break-all"
+                        >
+                            <div className="mb-3 pb-2 border-b border-blue-500">
+                                <h4 className="font-semibold text-blue-800 flex items-center">
+                                    <FiUser className="text-2xl text-blue-600 mr-2 bg-blue-100/90 p-1 rounded-md backdrop-blur-sm" />
+                                    Mentor Information (You)
+                                </h4>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic break-all">
+                                <div>
+                                    <p className="text-xs pb-0.5">Name</p>
+                                    <p className="text-blue-800 font-semibold">{formatName(user)}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs pb-0.5">ID</p>
+                                    <p className="text-blue-800 font-semibold">{user?.user_id}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs pb-0.5">Designation</p>
+                                    <p className="text-blue-800 font-semibold">{user?.designation || "Mentor"}</p>
+                                </div>
+                                <div>
+                                    <p className="text-xs pb-0.5">Email</p>
+                                    <p className="text-blue-800 font-semibold">{user?.email}</p>
+                                </div>
+                                <div className="md:col-span-2">
+                                    <p className="text-xs pb-0.5">Department</p>
+                                    <p className="text-blue-800 font-semibold">{user?.department || "Not specified"}</p>
+                                </div>
+                            </div>
+                        </motion.div>
+                    )}
 
                     {/* Student Info */}
                     {studentLoading ? (
@@ -942,7 +1024,7 @@ const MeetingWithCourseTeacher = () => {
                                 type="submit"
                                 whileTap={{ scale: 0.98 }}
                                 className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
-                                disabled={!studentData || !selectedTeacher || !formValues.title || !formValues.reason || !formValues.remarks || isSubmitting || (teacherCourses.length > 1 && !selectedCourse)}
+                                disabled={!studentData || !selectedTeacher || !formValues.title || !formValues.reason || !formValues.remarks || isSubmitting || (teacherCourses.length > 1 && !selectedCourse) || !user}
                             >
                                 {isSubmitting ? (
                                     <>
@@ -1035,7 +1117,7 @@ const MeetingWithCourseTeacher = () => {
                                             <th className="px-6 py-3">SL</th>
                                             <th className="px-6 py-3">Teacher</th>
                                             <th className="px-6 py-3">Course</th>
-                                            <th className="px-6 py-3">Title</th>
+                                            <th className="px-6 py-3">Course Title</th>
                                             <th className="px-6 py-3">Reason</th>
                                             <th className="px-6 py-3">Status</th>
                                             <th className="px-6 py-3">Attachment</th>
@@ -1058,7 +1140,7 @@ const MeetingWithCourseTeacher = () => {
                                                     <td className="px-6 py-3 whitespace-nowrap">
                                                         {meeting.course_code ? `${meeting.course_code}` : 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
+                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.course_title}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
                                                     <td className="px-6 py-3 whitespace-nowrap">
                                                         {getStatusBadge(meeting.status)}
@@ -1070,7 +1152,7 @@ const MeetingWithCourseTeacher = () => {
                                                                     e.stopPropagation();
                                                                     handleDownloadFile(meeting.id, meeting.file_name);
                                                                 }}
-                                                                className="text-teal-600 hover:text-teal-800 flex items-center gap-1"
+                                                                className="text-teal-700 hover:text-teal-800 flex items-center gap-1"
                                                             >
                                                                 <FaDownload />
                                                                 <span className="font-semibold">Download</span>
@@ -1081,10 +1163,8 @@ const MeetingWithCourseTeacher = () => {
 
                                                 {expandedRow === meeting.id && (
                                                     <tr className="bg-teal-50">
-                                                        <td
-                                                            colSpan={isSmallScreen ? "3" : "7"}
-                                                            className="px-3 py-3 border"
-                                                        >
+                                                        {/* Content for large screens */}
+                                                        <td colSpan="7" className="px-3 py-3 border hidden md:table-cell">
                                                             <motion.div
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
@@ -1093,41 +1173,108 @@ const MeetingWithCourseTeacher = () => {
                                                                 className="overflow-hidden"
                                                             >
                                                                 <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                    <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
-                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                                                                         <div className="space-y-1.5">
-                                                                            <p><span className="font-semibold">Teacher:</span> {meeting.teacher_name}</p>
-                                                                            <p><span className="font-semibold">Teacher Email:</span> {meeting.teacher_email}</p>
-                                                                            <p><span className="font-semibold">Designation:</span> {meeting.teacher_designation}</p>
-                                                                            <p><span className="font-semibold">Department:</span> {meeting.teacher_department || 'N/A'}</p>
-                                                                            <p><span className="font-semibold">Course:</span> {meeting.course_code ? `${meeting.course_code} - ${meeting.course_title}` : 'N/A'}</p>
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
+                                                                            <p><span className="font-semibold">ID:</span> {meeting.student_id || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.student_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.student_email}</p>
+                                                                            <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
+                                                                            <p><span className="font-semibold">Department:</span> {meeting.student_department}</p>
                                                                         </div>
                                                                         <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Teacher Details:</h4>
+                                                                            <p><span className="font-semibold">ID:</span> {meeting.teacher_id}</p>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.teacher_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.teacher_email}</p>
+                                                                            <p><span className="font-semibold">Designation:</span> {meeting.teacher_designation || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Department:</span> {meeting.teacher_department || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
+                                                                            {meeting.remarks && (
+                                                                                <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
+                                                                            )}
                                                                             <p><span className="font-semibold">Status:</span> {getStatusBadge(meeting.status)}</p>
-                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
-                                                                            <div>
-                                                                                <h4 className="font-bold text-teal-800 mb-1">Full Remarks:</h4>
-                                                                                <p className="whitespace-pre-line bg-teal-50 p-2 rounded">
-                                                                                    {meeting.remarks || 'No remarks provided'}
-                                                                                </p>
-                                                                            </div>
                                                                             {meeting.file_name && (
-                                                                                <div className="mt-2">
-                                                                                    <h4 className="font-bold text-teal-800 mb-1">Attachment:</h4>
+                                                                                <div className="flex items-center justify-between">
+                                                                                    <div>
+                                                                                        <span className="font-semibold">Attachment:</span>
+                                                                                        <span className="ml-1 text-sm truncate flex-1">{meeting.file_name}</span>
+                                                                                        <span className="ml-1 text-xs">({formatFileSize(meeting.file_size)})</span>
+                                                                                    </div>
                                                                                     <button
                                                                                         onClick={(e) => {
                                                                                             e.stopPropagation();
                                                                                             handleDownloadFile(meeting.id, meeting.file_name);
                                                                                         }}
-                                                                                        className="inline-flex items-center px-3 py-1 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm"
+                                                                                        className="px-3 py-2 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br rounded-lg text-sm"
                                                                                     >
-                                                                                        <FaDownload className="mr-2" />
-                                                                                        {meeting.file_name} ({formatFileSize(meeting.file_size)})
+                                                                                        <FaDownload />
                                                                                     </button>
                                                                                 </div>
                                                                             )}
+                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        </td>
+
+                                                        {/* Content for small screens */}
+                                                        <td colSpan="7" className="px-3 py-3 border table-cell md:hidden">
+                                                            <motion.div
+                                                                initial={{ opacity: 0, height: 0 }}
+                                                                animate={{ opacity: 1, height: 'auto' }}
+                                                                exit={{ opacity: 0, height: 0 }}
+                                                                transition={{ duration: 0.2 }}
+                                                                className="overflow-hidden"
+                                                            >
+                                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                    <div className="grid grid-cols-1 gap-4">
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
+                                                                            <p><span className="font-semibold">ID:</span> {meeting.student_id || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.student_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.student_email}</p>
+                                                                            <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Teacher Details:</h4>
+                                                                            <p><span className="font-semibold">Name:</span> {meeting.teacher_name || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Email:</span> {meeting.teacher_email}</p>
+                                                                            <p><span className="font-semibold">Course:</span> {meeting.course_code}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                            <p><span className="font-semibold">Title:</span> {meeting.title}</p>
+                                                                            <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
+                                                                            {meeting.remarks && (
+                                                                                <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
+                                                                            )}
+                                                                            <p><span className="font-semibold">Status:</span> {getStatusBadge(meeting.status)}</p>
+                                                                            {meeting.file_name && (
+                                                                                <div className="flex items-center justify-between">
+                                                                                    <div>
+                                                                                        <span className="font-semibold">Attachment:</span>
+                                                                                        <span className="ml-1 text-sm truncate flex-1">{meeting.file_name}</span>
+                                                                                        <span className="ml-1 text-xs">({formatFileSize(meeting.file_size)})</span>
+                                                                                    </div>
+                                                                                    <button
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            handleDownloadFile(meeting.id, meeting.file_name);
+                                                                                        }}
+                                                                                        className="px-3 py-2 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br rounded-lg text-sm"
+                                                                                    >
+                                                                                        <FaDownload />
+                                                                                    </button>
+                                                                                </div>
+                                                                            )}
+                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                     </div>
                                                                 </div>

@@ -203,7 +203,7 @@ const CourseTeachersMeetings = () => {
 
             <div className="px-4">
                 <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                    Student Meetings with Me
+                    Mentor Meetings with Me
                 </h2>
 
                 <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4">
@@ -393,6 +393,24 @@ const CourseTeachersMeetings = () => {
                                                                                 </div>
                                                                                 <div>
                                                                                     <span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}
+                                                                                </div>
+                                                                            </div>
+                                                                            <div className="space-y-2">
+                                                                                <h4 className="font-bold text-teal-800">Mentor Information:</h4>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Name:</span> {meeting.mentor_name || 'N/A'}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Designation:</span> {meeting.mentor_designation || 'N/A'}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Email:</span> {meeting.mentor_email}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Phone:</span> {meeting.mentor_phone}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Department:</span> {meeting.mentor_department || 'N/A'}
                                                                                 </div>
                                                                             </div>
                                                                             <div className="space-y-2">
