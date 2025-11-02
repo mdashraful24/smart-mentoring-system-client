@@ -100,6 +100,14 @@ const useNotifications = () => {
             showForRoles: ["teacher"],
         },
         {
+            title: "Course Teachers Meeting",
+            icon: <FaCalendarAlt className="w-4 h-4" />,
+            path: "/meetings-with-course-teachers",
+            color: "bg-emerald-100 border-emerald-100 text-emerald-600",
+            count: totalPendingMeetingsWithCourseTeacherCount,
+            showForRoles: ["teacher"],
+        },
+        {
             title: "Course Counselling",
             icon: <FaClipboardList className="w-4 h-4" />,
             path: "/courseCounselling/counselingHistory",
@@ -131,14 +139,6 @@ const useNotifications = () => {
             path: "/with-mentor",
             color: "bg-amber-100 border-amber-100 text-amber-600",
             count: totalPendingMeetingsCount,
-            showForRoles: ["student"],
-        },
-        {
-            title: "Course Teacher Meeting",
-            icon: <FaCalendarAlt className="w-4 h-4" />,
-            path: "/meeting-course-teacher",
-            color: "bg-emerald-100 border-emerald-100 text-emerald-600",
-            count: totalPendingMeetingsWithCourseTeacherCount,
             showForRoles: ["student"],
         },
         {

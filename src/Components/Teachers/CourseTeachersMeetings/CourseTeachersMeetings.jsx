@@ -1,13 +1,13 @@
 import { Helmet } from "react-helmet-async";
-import useAuth from "../../../../Hooks/useAuth";
-import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import React, { useState, useEffect } from "react";
+import useAuth from "../../../Hooks/useAuth";
+import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch, FaDownload, FaTimes } from "react-icons/fa";
 
-const CourseTeacherM = () => {
+const CourseTeachersMeetings = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
@@ -29,11 +29,11 @@ const CourseTeacherM = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
-    // Fetch course teacher meetings for the current user (student)
+    // Fetch course teacher meetings for the current user (teacher)
     const { data: meetings = [], isLoading: meetingsLoading, isError } = useQuery({
         queryKey: ['courseTeacherMeetings', user?.user_id],
         queryFn: async () => {
-            const response = await axiosSecure.get(`/course-teacher-meetings/student/${user?.user_id}`);
+            const response = await axiosSecure.get(`/course-teacher-meetings/teacher/${user?.user_id}`);
             return response.data;
         },
         enabled: !!user?.user_id,
@@ -159,11 +159,11 @@ const CourseTeacherM = () => {
             // Search in course title
             if (meeting.course_title?.toLowerCase().includes(searchLower)) return true;
 
-            // Search in teacher ID
-            if (meeting.teacher_id?.toLowerCase().includes(searchLower)) return true;
+            // Search in student ID
+            if (meeting.student_id?.toLowerCase().includes(searchLower)) return true;
 
-            // Search in teacher name
-            if (meeting.teacher_name?.toLowerCase().includes(searchLower)) return true;
+            // Search in student name
+            if (meeting.student_name?.toLowerCase().includes(searchLower)) return true;
 
             // Search in semester
             if (meeting.student_semester?.toLowerCase().includes(searchLower)) return true;
@@ -198,12 +198,12 @@ const CourseTeacherM = () => {
     return (
         <div className="pt-16 pb-8 min-h-screen">
             <Helmet>
-                <title>Meeting with Course Teachers | Smart Mentoring System</title>
+                <title>Course Teachers Meetings | Smart Mentoring System</title>
             </Helmet>
 
             <div className="px-4">
                 <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                    My Meetings with Course Teachers
+                    Student Meetings with Me
                 </h2>
 
                 <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4">
@@ -211,7 +211,7 @@ const CourseTeacherM = () => {
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                             <h3 className="text-xl font-bold text-teal-800">
-                                Meeting History
+                                Meeting Requests
                             </h3>
                         </div>
 
@@ -223,7 +223,7 @@ const CourseTeacherM = () => {
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search by course code/title, teacher id/name, or semester..."
+                                    placeholder="Search by course code/title, student id/name, or semester..."
                                     className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -260,12 +260,12 @@ const CourseTeacherM = () => {
                             <h4 className="mt-2 text-lg font-medium">
                                 {searchTerm
                                     ? "No meetings match your search"
-                                    : "No meetings scheduled yet"}
+                                    : "No meeting requests yet"}
                             </h4>
                             <p className="mt-1">
                                 {searchTerm
                                     ? "Try adjusting your search criteria"
-                                    : "Schedule a meeting with your course teacher to get started"}
+                                    : "Students will appear here when they request meetings with you"}
                             </p>
                             {searchTerm && (
                                 <button
@@ -283,8 +283,8 @@ const CourseTeacherM = () => {
                                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
-                                            <th className="px-6 py-3">ID</th>
-                                            <th className="px-6 py-3">Teacher</th>
+                                            <th className="px-6 py-3">Student ID</th>
+                                            <th className="px-6 py-3">Student Name</th>
                                             <th className="px-6 py-3">Course Code</th>
                                             <th className="px-6 py-3">Course Title</th>
                                             <th className="px-6 py-3">Reason</th>
@@ -312,10 +312,10 @@ const CourseTeacherM = () => {
                                                             {index + 1}
                                                         </td>
                                                         <td className="px-6 py-3 whitespace-nowrap">
-                                                            <div className="text-teal-700 font-semibold">{meeting.teacher_id}</div>
+                                                            <div className="text-teal-700 font-semibold">{meeting.student_id}</div>
                                                         </td>
                                                         <td className="px-6 py-3 whitespace-nowrap">
-                                                            <div className="font-medium">{meeting.teacher_name}</div>
+                                                            <div className="font-medium">{meeting.student_name}</div>
                                                         </td>
                                                         <td className="px-6 py-3 whitespace-nowrap">{meeting.course_code || 'N/A'}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap">{meeting.course_title || 'N/A'}</td>
@@ -461,7 +461,7 @@ const CourseTeacherM = () => {
     );
 };
 
-export default CourseTeacherM;
+export default CourseTeachersMeetings;
 
 
 

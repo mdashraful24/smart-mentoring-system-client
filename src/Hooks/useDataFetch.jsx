@@ -228,14 +228,14 @@ const useDataFetch = () => {
         enabled: !!user?.user_id && user?.role === 'student',
     });
 
-    // Total pending meetings count for student
+    // Total pending meetings count for teacher
     const { data: totalPendingMeetingsWithCourseTeacherCount, isLoading: pendingMeetingsWithCourseTeacherLoading, error: pendingMeetingsWithCourseTeacherError, isError: pendingMeetingsWithCourseTeacherIsError } = useQuery({
         queryKey: ['totalPendingMeetingsWithCourseTeacher', user?.user_id],
         queryFn: async () => {
-            const res = await axiosSecure.get(`/course-teacher-meetings/student/${user?.user_id}/pending-count`);
+            const res = await axiosSecure.get(`/course-teacher-meetings/teacher/${user?.user_id}/pending-count`);
             return res.data.pending_count;
         },
-        enabled: !!user?.user_id && user?.role === 'student',
+        enabled: !!user?.user_id && user?.role === 'teacher',
     });
 
     // Total pending counselling reports count for student

@@ -49,7 +49,7 @@ import AIRecommendationsTable from "../Components/Teachers/AdvisorAccess/AIRecom
 import WithMentor from "../Components/Students/Meetings/WithMentor/WithMentor";
 import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextMeeting";
 import RFCourseTeacher from "../Components/Teachers/RFCourseTeacher/RFCourseTeacher";
-import CourseTeacherM from "../Components/Students/Meetings/CourseTeacherM/CourseTeacherM";
+import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeetings/CourseTeachersMeetings";
 
 const router = createBrowserRouter([
   {
@@ -125,10 +125,6 @@ const router = createBrowserRouter([
       {
         path: "next",
         element: <PrivateRoute><StudentRoute><MyNextMeeting /></StudentRoute></PrivateRoute>
-      },
-      {
-        path: "meeting-course-teacher",
-        element: <PrivateRoute><StudentRoute><CourseTeacherM /></StudentRoute></PrivateRoute>
       },
 
       // Others Officials
@@ -233,6 +229,10 @@ const router = createBrowserRouter([
       {
         path: "request-to-course-teacher",
         element: <PrivateRoute><TeacherRoute><RFCourseTeacher /></TeacherRoute></PrivateRoute>
+      },
+      {
+        path: "meetings-with-course-teachers",
+        element: <PrivateRoute><TeacherRoute><CourseTeachersMeetings /></TeacherRoute></PrivateRoute>
       },
       {
         path: "demo",
