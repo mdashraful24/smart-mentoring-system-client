@@ -29,6 +29,7 @@ const useNotifications = () => {
         totalPendingCourseTeacherRequestsCount,
         totalAcceptedCourseTeacherRequestsCount,
         totalRejectedCourseTeacherRequestsCount,
+        totalPendingMeetingsWithCourseTeacherCount,
     } = useDataFetch();
 
     const formatNotificationCount = (count) => {
@@ -81,7 +82,7 @@ const useNotifications = () => {
                     showForRoles: ["teacher"],
                 },
                 {
-                    title: "Request From Course T.",
+                    title: "Req From Course Teacher",
                     icon: <FaChalkboardTeacher className="w-4 h-4" />,
                     path: "/advisorAccess/course-teacher",
                     color: "bg-teal-100 border-teal-100 text-teal-600",
@@ -91,19 +92,11 @@ const useNotifications = () => {
             ]
             : []),
         {
-            title: "Request to Course T.",
+            title: "Req to Course Teacher",
             icon: <FaChalkboardTeacher className="w-4 h-4" />,
             path: "/request-to-course-teacher",
             color: "bg-teal-100 border-teal-100 text-teal-600",
             count: totalPendingCourseTeacherRequestsCount,
-            showForRoles: ["teacher"],
-        },
-        {
-            title: "Course Teacher Meeting",
-            icon: <FaCalendarCheck className="w-4 h-4" />,
-            path: "/advisorAccess/course-teacher",
-            color: "bg-lime-100 border-lime-100 text-lime-600",
-            count: "",
             showForRoles: ["teacher"],
         },
         {
@@ -138,6 +131,14 @@ const useNotifications = () => {
             path: "/with-mentor",
             color: "bg-amber-100 border-amber-100 text-amber-600",
             count: totalPendingMeetingsCount,
+            showForRoles: ["student"],
+        },
+        {
+            title: "Course Teacher Meeting",
+            icon: <FaCalendarAlt className="w-4 h-4" />,
+            path: "/meeting-course-teacher",
+            color: "bg-emerald-100 border-emerald-100 text-emerald-600",
+            count: totalPendingMeetingsWithCourseTeacherCount,
             showForRoles: ["student"],
         },
         {

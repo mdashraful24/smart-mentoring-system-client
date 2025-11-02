@@ -49,6 +49,7 @@ import AIRecommendationsTable from "../Components/Teachers/AdvisorAccess/AIRecom
 import WithMentor from "../Components/Students/Meetings/WithMentor/WithMentor";
 import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextMeeting";
 import RFCourseTeacher from "../Components/Teachers/RFCourseTeacher/RFCourseTeacher";
+import CourseTeacherM from "../Components/Students/Meetings/CourseTeacherM/CourseTeacherM";
 
 const router = createBrowserRouter([
   {
@@ -124,6 +125,10 @@ const router = createBrowserRouter([
       {
         path: "next",
         element: <PrivateRoute><StudentRoute><MyNextMeeting /></StudentRoute></PrivateRoute>
+      },
+      {
+        path: "meeting-course-teacher",
+        element: <PrivateRoute><StudentRoute><CourseTeacherM /></StudentRoute></PrivateRoute>
       },
 
       // Others Officials

@@ -80,10 +80,10 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     className="flex items-center gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100"
                 >
                     <RiFileList3Fill className="text-lg" />
-                    <div className="flex gap-1">
+                    <div className="flex-1 flex justify-center items-center gap-1">
                         <span>Meetings</span>
                         <span className="ml-auto">
-                            {isMeetingOpen ? "▲" : "▼"}
+                            {isMeetingOpen ? <FaChevronUp /> : <FaChevronDown />}
                         </span>
                     </div>
                 </button>
@@ -99,6 +99,16 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             >
                                 <FaUserTie className="text-lg" />
                                 <span>With Mentor</span>
+                            </NavLink>
+                        </li>
+                        <li>
+                            <NavLink
+                                to="/meeting-course-teacher"
+                                onClick={closeMenu}
+                                className={navItemClass}
+                            >
+                                <FaRegCalendarAlt className="text-lg" />
+                                <span>With Course Teacher</span>
                             </NavLink>
                         </li>
                         <li>
@@ -171,7 +181,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     </li>
                 </>
             )}
-            
+
             <li>
                 <NavLink to="/request-to-course-teacher" onClick={closeMenu} className={navItemClass}>
                     <FiUserCheck className="text-lg" />

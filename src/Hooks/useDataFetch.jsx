@@ -228,6 +228,16 @@ const useDataFetch = () => {
         enabled: !!user?.user_id && user?.role === 'student',
     });
 
+    // Total pending meetings count for student
+    const { data: totalPendingMeetingsWithCourseTeacherCount, isLoading: pendingMeetingsWithCourseTeacherLoading, error: pendingMeetingsWithCourseTeacherError, isError: pendingMeetingsWithCourseTeacherIsError } = useQuery({
+        queryKey: ['totalPendingMeetingsWithCourseTeacher', user?.user_id],
+        queryFn: async () => {
+            const res = await axiosSecure.get(`/course-teacher-meetings/student/${user?.user_id}/pending-count`);
+            return res.data.pending_count;
+        },
+        enabled: !!user?.user_id && user?.role === 'student',
+    });
+
     // Total pending counselling reports count for student
     const { data: totalPendingCounsellingReportsCount, isLoading: pendingCounsellingReportsLoading, error: pendingCounsellingReportsError, isError: pendingCounsellingReportsIsError } = useQuery({
         queryKey: ['totalPendingCounsellingReports', user?.user_id],
@@ -606,11 +616,12 @@ const useDataFetch = () => {
         totalUnreadRequestFromMentorCount: totalUnreadNotificationsCount || 0,
         unreadGroupMessagesCount: unreadGroupMessagesCount || 0,
         unreadCoursesGroupMessagesCount: unreadCourseGroupMessagesCount || 0,
+        // Meetings
         totalPendingMeetingsCount: totalPendingMeetingsCount || 0,
         totalPendingNextMeetingsCount: totalPendingNextMeetingsCount || 0,
+        totalPendingMeetingsWithCourseTeacherCount: totalPendingMeetingsWithCourseTeacherCount || 0,
         totalPendingCounsellingReportsCount: totalPendingCounsellingReportsCount || 0,
         totalUnreadAnnouncementsCount: totalUnreadAnnouncementsCount || 0,
-
         // Course teacher requests
         totalPendingCourseTeacherRequestsCount: totalPendingCourseTeacherRequestsCount || 0,
         totalAcceptedCourseTeacherRequestsCount: courseTeacherResponseCounts?.accepted_count || 0,
@@ -631,14 +642,16 @@ const useDataFetch = () => {
             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
             groupIdLoading || courseGroupsLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
             pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
-            unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading,
+            unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading ||
+            pendingMeetingsWithCourseTeacherLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
             counsellingError || guardianMeetingsError || requestsError || mentorResponsesError ||
             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupsError ||
             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
-            pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError || courseTeacherResponseCountsError,
+            pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError ||
+            courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
@@ -647,7 +660,8 @@ const useDataFetch = () => {
             pendingRequestsIsError || studentIsError || groupUnreadIsError || !!groupIdError ||
             !!courseGroupsError || unreadNotificationsIsError || pendingMeetingsIsError ||
             pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError ||
-            pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError,
+            pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError ||
+            pendingMeetingsWithCourseTeacherIsError,
     };
 };
 
