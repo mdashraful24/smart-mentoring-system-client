@@ -1237,7 +1237,7 @@ const RTCourseTeacher = () => {
                             <div className="flex items-center gap-3">
                                 <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                                 <h3 className="text-lg md:text-xl text-teal-800 font-bold">
-                                    Course Teacher Requests
+                                    List of Requests
                                 </h3>
                             </div>
 

@@ -246,7 +246,8 @@ const useDataFetch = () => {
             return res.data.pendingCount;
         },
         enabled: !!user?.user_id && user?.role === 'student',
-        refetchInterval: 2000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Unread messages queries
