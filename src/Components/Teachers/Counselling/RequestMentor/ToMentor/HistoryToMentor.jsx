@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { AuthContext } from "../../../../../Providers/AuthProviders";
 import useAxiosSecure from "../../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
-import { FaCheck, FaEdit, FaSearch, FaTimesCircle } from "react-icons/fa";
+import { FaEdit, FaSearch, FaTimesCircle } from "react-icons/fa";
 import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
@@ -455,7 +455,7 @@ const HistoryToMentor = () => {
                                                 ? 'bg-teal-50 border-l-4 border-teal-700'
                                                 : `bg-white hover:bg-teal-50 ${unreadCounts[history.id] > 0
                                                     ? 'border-l-4 border-red-600 shadow-md'
-                                                    : 'border-l-4 border-transparent'}`
+                                                    : 'border-l'}`
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, e)}
                                         >
