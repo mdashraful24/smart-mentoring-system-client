@@ -440,7 +440,7 @@ const HistoryToMentor = () => {
                         <tbody>
                             {(isLoading || isTyping) ? (
                                 <tr>
-                                    <td colSpan="10" className="text-center py-8">
+                                    <td colSpan="10" className="text-center py-32">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                             {/* <span className="ml-3">Searching...</span> */}

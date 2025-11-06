@@ -50,6 +50,7 @@ import WithMentor from "../Components/Students/Meetings/WithMentor/WithMentor";
 import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextMeeting";
 import RTCourseTeacher from "../Components/Teachers/RTCourseTeacher/RTCourseTeacher";
 import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeetings/CourseTeachersMeetings";
+import RTCourseTeacherTable from "../Components/Teachers/RTCourseTeacher/RTCourseTeacherTable";
 
 const router = createBrowserRouter([
   {
@@ -227,8 +228,17 @@ const router = createBrowserRouter([
         element: <PrivateRoute><TeacherRoute><MeetingWithCourseTeacher /></TeacherRoute></PrivateRoute>
       },
       {
-        path: "request-to-course-teacher",
-        element: <PrivateRoute><TeacherRoute><RTCourseTeacher /></TeacherRoute></PrivateRoute>
+        path: "course-teacher",
+        children:[
+          {
+            path: "request-to-mentor",
+            element: <PrivateRoute><TeacherRoute><RTCourseTeacher /></TeacherRoute></PrivateRoute>
+          },
+          {
+            path: "request-to-mentor/all-requests-list",
+            element: <PrivateRoute><TeacherRoute><RTCourseTeacherTable /></TeacherRoute></PrivateRoute>
+          },
+        ]
       },
       {
         path: "meetings-with-course-teachers",

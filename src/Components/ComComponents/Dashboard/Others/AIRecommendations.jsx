@@ -452,7 +452,7 @@ const AIRecommendations = () => {
                 {/* Year Selector */}
                 <div className="w-full max-w-full lg:w-0 flex lg:flex-col justify-between lg:justify-start items-center gap-2 drop-shadow">
                     <div className="text-sm font-semibold truncate">
-                        Select Year:
+                        Select Year
                     </div>
                     <div className="flex lg:flex-col gap-2 md:gap-x-4 lg:gap-2.5">
                         {availableYears.map(year => {

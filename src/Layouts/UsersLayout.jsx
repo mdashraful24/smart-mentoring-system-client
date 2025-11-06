@@ -17,7 +17,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
 
     // Define dropdown route groups
     const meetingRoutes = ["/with-mentor", "/next"];
-    const teacherRequestRoutes = ["/request-to-course-teacher", "/meetings-with-course-teachers"];
+    const teacherRequestRoutes = ["/course-teacher/request-to-mentor", "/course-teacher/request-to-mentor/all-requests-list", "/meetings-with-course-teachers"];
     const announcementRoutes = ["/announcement", "/announcements-list"];
 
     // Automatically open/close dropdowns based on current route
@@ -207,7 +207,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                     <ul className="ml-6 mt-2 space-y-2">
                         <li>
                             <NavLink
-                                to="/request-to-course-teacher"
+                                to="/course-teacher/request-to-mentor"
                                 onClick={closeMenu}
                                 className={navItemClass}
                             >

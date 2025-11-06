@@ -156,7 +156,7 @@
       "studentName": "Student A",
       "fullMessage": "AI thought consistent improvement in algorithm design skills. Shows strong problem-solving abilities in recent assignments.",
       "priority": "low",
-      "date": "2025-09-17",
+      "date": "2025-11-05",
       "mentorId": "710003867",
       "isRead": false
     },
@@ -166,7 +166,7 @@
       "studentName": "Student B",
       "fullMessage": "AI thought shows need for better time management during project work. Frequently requests extensions for major deliverables.",
       "priority": "medium",
-      "date": "2025-09-22",
+      "date": "2025-11-08",
       "mentorId": "710003867",
       "isRead": false
     },
@@ -176,7 +176,7 @@
       "studentName": "Student C",
       "fullMessage": "AI thought excellent participation in class discussions. Consistently provides valuable insights during lectures.",
       "priority": "low",
-      "date": "2025-10-03",
+      "date": "2025-11-12",
       "mentorId": "710003867",
       "isRead": false
     },
@@ -186,7 +186,7 @@
       "studentName": "Student D",
       "fullMessage": "AI thought indicates difficulty with advanced data structures. Struggles with tree and graph algorithms implementation.",
       "priority": "medium",
-      "date": "2025-10-10",
+      "date": "2025-11-15",
       "mentorId": "710003867",
       "isRead": false
     },
@@ -196,7 +196,7 @@
       "studentName": "Student E",
       "fullMessage": "AI thought strong leadership in group projects. Effectively coordinates team members and ensures project completion.",
       "priority": "low",
-      "date": "2025-10-19",
+      "date": "2025-11-18",
       "mentorId": "710003867",
       "isRead": false
     },
@@ -336,7 +336,7 @@
       "studentName": "Student F",
       "fullMessage": "AI thought consistent attendance but poor assignment completion. Needs better time management for homework.",
       "priority": "medium",
-      "date": "2025-09-16",
+      "date": "2025-11-03",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -346,7 +346,7 @@
       "studentName": "Student G",
       "fullMessage": "AI thought shows excellent progress in mathematics. Improved test scores by 25% this semester.",
       "priority": "low",
-      "date": "2025-09-21",
+      "date": "2025-11-07",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -356,7 +356,7 @@
       "studentName": "Student H",
       "fullMessage": "AI thought pattern of late submissions for programming assignments. Needs better project planning skills.",
       "priority": "medium",
-      "date": "2025-09-26",
+      "date": "2025-11-10",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -366,7 +366,7 @@
       "studentName": "Student I",
       "fullMessage": "AI thought indicates strong analytical skills in research projects. Excellent critical thinking abilities.",
       "priority": "low",
-      "date": "2025-10-02",
+      "date": "2025-11-14",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -376,7 +376,7 @@
       "studentName": "Student J",
       "fullMessage": "AI thought difficulty with advanced calculus concepts. Additional tutoring recommended.",
       "priority": "medium",
-      "date": "2025-10-09",
+      "date": "2025-11-17",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -386,7 +386,7 @@
       "studentName": "Student K",
       "fullMessage": "AI thought shows excellent teamwork in group projects. Effective communication and collaboration skills.",
       "priority": "low",
-      "date": "2025-10-16",
+      "date": "2025-11-20",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -396,7 +396,7 @@
       "studentName": "Student L",
       "fullMessage": "AI thought consistent improvement in writing skills. Better organization and clarity in recent assignments.",
       "priority": "low",
-      "date": "2025-10-25",
+      "date": "2025-11-25",
       "mentorId": "710000933",
       "isRead": false
     },
@@ -506,7 +506,7 @@
       "studentName": "Student M",
       "fullMessage": "AI thought excellent progress in programming skills. Significant improvement in code quality and problem-solving.",
       "priority": "low",
-      "date": "2025-10-27",
+      "date": "2025-11-02",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -516,7 +516,7 @@
       "studentName": "Student N",
       "fullMessage": "AI thought shows need for better organization skills. Frequently misplaces assignments and study materials.",
       "priority": "medium",
-      "date": "2025-10-27",
+      "date": "2025-11-06",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -526,7 +526,7 @@
       "studentName": "Student O",
       "fullMessage": "AI thought strong presentation skills. Confident and clear communication during class presentations.",
       "priority": "low",
-      "date": "2025-10-25",
+      "date": "2025-11-09",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -536,7 +536,7 @@
       "studentName": "Student P",
       "fullMessage": "AI thought indicates difficulty with statistics concepts. Additional support needed for probability and data analysis.",
       "priority": "medium",
-      "date": "2025-10-27",
+      "date": "2025-11-13",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -546,7 +546,7 @@
       "studentName": "Student Q",
       "fullMessage": "AI thought consistent class participation. Active engagement in discussions and group activities.",
       "priority": "low",
-      "date": "2025-10-27",
+      "date": "2025-11-16",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -556,7 +556,7 @@
       "studentName": "Student R",
       "fullMessage": "AI thought shows pattern of incomplete homework. Frequently submits assignments with missing sections.",
       "priority": "medium",
-      "date": "2025-09-15",
+      "date": "2025-11-19",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -566,7 +566,7 @@
       "studentName": "Student S",
       "fullMessage": "AI thought excellent mathematical reasoning. Strong analytical skills in solving complex problems.",
       "priority": "low",
-      "date": "2025-10-25",
+      "date": "2025-11-22",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -576,7 +576,7 @@
       "studentName": "Student T",
       "fullMessage": "AI thought indicates need for better study habits. Inconsistent preparation for exams and quizzes.",
       "priority": "medium",
-      "date": "2025-10-25",
+      "date": "2025-11-26",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -586,7 +586,7 @@
       "studentName": "Student U",
       "fullMessage": "AI thought strong research skills. Excellent ability to find and analyze academic sources.",
       "priority": "low",
-      "date": "2025-10-27",
+      "date": "2025-11-28",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -596,7 +596,7 @@
       "studentName": "Student V",
       "fullMessage": "AI thought shows excellent time management. Balances academic work with extracurricular activities effectively.",
       "priority": "low",
-      "date": "2025-10-02",
+      "date": "2025-11-30",
       "mentorId": "710002963",
       "isRead": false
     },
@@ -706,7 +706,7 @@
       "studentName": "Student W",
       "fullMessage": "AI thought excellent laboratory skills. Precise and careful in experimental procedures.",
       "priority": "low",
-      "date": "2025-09-13",
+      "date": "2025-11-04",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -716,7 +716,7 @@
       "studentName": "Student X",
       "fullMessage": "AI thought shows need for better note-taking. Incomplete class notes affecting exam preparation.",
       "priority": "medium",
-      "date": "2025-09-19",
+      "date": "2025-11-08",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -726,7 +726,7 @@
       "studentName": "Student Y",
       "fullMessage": "AI thought strong creative thinking. Innovative approaches to problem-solving in projects.",
       "priority": "low",
-      "date": "2025-09-25",
+      "date": "2025-11-11",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -736,7 +736,7 @@
       "studentName": "Student Z",
       "fullMessage": "AI thought indicates difficulty with foreign language course. Additional practice needed for language acquisition.",
       "priority": "medium",
-      "date": "2025-10-04",
+      "date": "2025-11-15",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -746,7 +746,7 @@
       "studentName": "Student AA",
       "fullMessage": "AI thought consistent class attendance. Excellent punctuality and participation.",
       "priority": "low",
-      "date": "2025-10-12",
+      "date": "2025-11-18",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -756,7 +756,7 @@
       "studentName": "Student BB",
       "fullMessage": "AI thought shows pattern of rushed assignments. Needs to allocate more time for quality work.",
       "priority": "medium",
-      "date": "2025-10-16",
+      "date": "2025-11-21",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -766,7 +766,7 @@
       "studentName": "Student CC",
       "fullMessage": "AI thought excellent digital literacy. Strong skills with educational technology tools.",
       "priority": "low",
-      "date": "2025-10-20",
+      "date": "2025-11-24",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -776,7 +776,7 @@
       "studentName": "Student DD",
       "fullMessage": "AI thought indicates need for peer collaboration. Works better in group settings than individually.",
       "priority": "medium",
-      "date": "2025-10-25",
+      "date": "2025-11-27",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -786,7 +786,7 @@
       "studentName": "Student EE",
       "fullMessage": "AI thought strong work ethic. Consistently puts effort into all assignments.",
       "priority": "low",
-      "date": "2025-10-27",
+      "date": "2025-11-29",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -796,7 +796,7 @@
       "studentName": "Student FF",
       "fullMessage": "AI thought shows excellent progress in critical thinking. Improved analysis skills throughout semester.",
       "priority": "low",
-      "date": "2025-09-17",
+      "date": "2025-11-30",
       "mentorId": "710003358",
       "isRead": false
     },
@@ -906,7 +906,7 @@
       "studentName": "Student GG",
       "fullMessage": "AI thought consistent improvement in writing quality. Better structure and clarity in recent essays.",
       "priority": "low",
-      "date": "2025-09-12",
+      "date": "2025-11-01",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -916,7 +916,7 @@
       "studentName": "Student HH",
       "fullMessage": "AI thought shows need for better research skills. Difficulty finding credible academic sources.",
       "priority": "medium",
-      "date": "2025-09-18",
+      "date": "2025-11-05",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -926,7 +926,7 @@
       "studentName": "Student II",
       "fullMessage": "AI thought strong mathematical aptitude. Excellent performance in advanced calculus.",
       "priority": "low",
-      "date": "2025-09-24",
+      "date": "2025-11-09",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -936,7 +936,7 @@
       "studentName": "Student JJ",
       "fullMessage": "AI thought indicates difficulty with public speaking. Nervous during presentations affecting delivery.",
       "priority": "medium",
-      "date": "2025-10-01",
+      "date": "2025-11-12",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -946,7 +946,7 @@
       "studentName": "Student KK",
       "fullMessage": "AI thought excellent group leadership. Effective at coordinating team projects.",
       "priority": "low",
-      "date": "2025-10-08",
+      "date": "2025-11-16",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -956,7 +956,7 @@
       "studentName": "Student LL",
       "fullMessage": "AI thought shows pattern of incomplete readings. Affects participation in class discussions.",
       "priority": "medium",
-      "date": "2025-10-13",
+      "date": "2025-11-19",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -966,7 +966,7 @@
       "studentName": "Student MM",
       "fullMessage": "AI thought strong analytical skills. Excellent at breaking down complex problems.",
       "priority": "low",
-      "date": "2025-10-17",
+      "date": "2025-11-22",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -976,7 +976,7 @@
       "studentName": "Student NN",
       "fullMessage": "AI thought indicates need for better organization. Frequently loses track of assignment deadlines.",
       "priority": "medium",
-      "date": "2025-10-21",
+      "date": "2025-11-25",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -986,7 +986,7 @@
       "studentName": "Student OO",
       "fullMessage": "AI thought consistent effort improvement. Shows dedication to academic growth.",
       "priority": "low",
-      "date": "2025-10-25",
+      "date": "2025-11-28",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -996,7 +996,7 @@
       "studentName": "Student PP",
       "fullMessage": "AI thought shows excellent computational thinking. Strong programming logic and algorithm design.",
       "priority": "low",
-      "date": "2025-09-14",
+      "date": "2025-11-30",
       "mentorId": "710003433",
       "isRead": false
     },
@@ -1006,7 +1006,7 @@
       "studentName": "Sumaiya Islam",
       "fullMessage": "AI thought pattern of course withdrawals after midterms. Withdrawn from 2 courses this semester citing workload issues. Recommended action: Academic load assessment and course planning session.",
       "priority": "high",
-      "date": "2025-09-23",
+      "date": "2025-09-02",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1016,7 +1016,7 @@
       "studentName": "Md. Moniruzzaman",
       "fullMessage": "AI thought shows remarkable improvement in programming contest performance. Placed in top 10 in recent inter-university competition. Recommended action: Advanced algorithm training and competition preparation.",
       "priority": "low",
-      "date": "2025-09-25",
+      "date": "2025-09-05",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1026,7 +1026,7 @@
       "studentName": "Ramjan Ali",
       "fullMessage": "AI thought inconsistent academic performance correlated with health issues. Multiple medical leave requests affecting assignment deadlines. Recommended action: Disability services referral and academic accommodations.",
       "priority": "high",
-      "date": "2025-10-01",
+      "date": "2025-09-07",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1036,7 +1036,7 @@
       "studentName": "Hamim Hossain Galib",
       "fullMessage": "AI thought indicates strong entrepreneurial skills demonstrated in business plan competition. Won first prize in university startup competition. Recommended action: Entrepreneurship program and incubation center referral.",
       "priority": "low",
-      "date": "2025-10-03",
+      "date": "2025-09-010",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1046,7 +1046,7 @@
       "studentName": "Samiya Islam Shammee",
       "fullMessage": "AI thought language proficiency issues affecting written assignments. Strong verbal skills but grammatical errors in written work. Recommended action: Writing center support and grammar workshops.",
       "priority": "medium",
-      "date": "2025-10-05",
+      "date": "2025-09-13",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1056,7 +1056,7 @@
       "studentName": "Israt Jahan Efti",
       "fullMessage": "AI thought indicates potential vision problems affecting computer work. Frequently squints at screen and requests larger font sizes during coding sessions. Recommended action: Vision screening referral and accessibility accommodations.",
       "priority": "medium",
-      "date": "2025-10-07",
+      "date": "2025-09-18",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1066,7 +1066,7 @@
       "studentName": "Ramjan Ali",
       "fullMessage": "AI thought excellent performance in artificial intelligence courses. Strong understanding of machine learning concepts and algorithms. Recommended action: AI research opportunities and advanced ML courses.",
       "priority": "low",
-      "date": "2025-10-11",
+      "date": "2025-09-22",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1096,7 +1096,7 @@
       "studentName": "Morsheda Begum",
       "fullMessage": "AI thought indicates excellent progress in overcoming math anxiety. Math test scores improved from 55% to 78% after attending tutoring sessions. Recommended action: Continue math support and positive reinforcement.",
       "priority": "low",
-      "date": "2025-10-13",
+      "date": "2025-10-11",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1106,7 +1106,7 @@
       "studentName": "Student QQ",
       "fullMessage": "AI thought consistent improvement in software development skills. Shows strong progress in object-oriented programming and design patterns throughout the semester.",
       "priority": "low",
-      "date": "2025-09-12",
+      "date": "2025-11-03",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1116,7 +1116,7 @@
       "studentName": "Student RR",
       "fullMessage": "AI thought shows concerning pattern of missed lab sessions. Has missed 4 out of 8 required laboratory classes without valid excuses. Recommended action: Discuss lab attendance requirements and consequences.",
       "priority": "high",
-      "date": "2025-09-19",
+      "date": "2025-10-20",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1126,7 +1126,7 @@
       "studentName": "Student SS",
       "fullMessage": "AI thought exceptional performance in database design project. Created comprehensive database system with advanced features beyond course requirements. Recommended action: Database specialization encouragement.",
       "priority": "low",
-      "date": "2025-09-26",
+      "date": "2025-10-20",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1136,7 +1136,7 @@
       "studentName": "Student TT",
       "fullMessage": "AI thought indicates difficulty with advanced algorithm concepts. Struggles with dynamic programming and graph algorithms implementation. Recommended action: Additional algorithm practice sessions.",
       "priority": "medium",
-      "date": "2025-10-17",
+      "date": "2025-10-07",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1146,7 +1146,7 @@
       "studentName": "Student UU",
       "fullMessage": "AI thought excellent peer collaboration skills. Frequently helps classmates understand complex programming concepts and shares learning resources.",
       "priority": "low",
-      "date": "2025-10-17",
+      "date": "2025-10-21",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1156,7 +1156,7 @@
       "studentName": "Student VV",
       "fullMessage": "AI thought shows pattern of incomplete code documentation. Strong programming skills but poor commenting and documentation practices affecting code maintainability.",
       "priority": "medium",
-      "date": "2025-10-13",
+      "date": "2025-10-27",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1166,7 +1166,7 @@
       "studentName": "Student WW",
       "fullMessage": "AI thought consistent class participation and engagement. Actively contributes to discussions and demonstrates good understanding of course material.",
       "priority": "low",
-      "date": "2025-10-13",
+      "date": "2025-10-24",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1176,7 +1176,7 @@
       "studentName": "Student XX",
       "fullMessage": "AI thought indicates potential test anxiety affecting exam performance. Demonstrates knowledge in assignments but underperforms in timed examination settings.",
       "priority": "medium",
-      "date": "2025-10-13",
+      "date": "2025-10-30",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1186,7 +1186,7 @@
       "studentName": "Student YY",
       "fullMessage": "AI thought strong problem-solving abilities in mathematics. Excellent performance in discrete mathematics and logical reasoning courses.",
       "priority": "low",
-      "date": "2025-10-13",
+      "date": "2025-11-02",
       "mentorId": "710002962",
       "isRead": false
     },
@@ -1196,7 +1196,7 @@
       "studentName": "Student ZZ",
       "fullMessage": "AI thought shows concerning pattern of last-minute project submissions. Consistently submits major projects within hours of deadline despite extended development time.",
       "priority": "high",
-      "date": "2025-10-13",
+      "date": "2025-11-05",
       "mentorId": "710002962",
       "isRead": false
     }

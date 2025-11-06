@@ -104,7 +104,7 @@ const useNotifications = () => {
             {
                 title: "Req. to Course Teacher",
                 icon: <FaChalkboardTeacher className="w-4 h-4" />,
-                path: "/request-to-course-teacher",
+                path: "/course-teacher/request-to-mentor/all-requests-list",
                 color: "bg-teal-100 border-teal-100 text-teal-600",
                 count: (totalAcceptedCourseTeacherRequestsCount || 0) + (totalRejectedCourseTeacherRequestsCount || 0),
                 showForRoles: ["teacher"],

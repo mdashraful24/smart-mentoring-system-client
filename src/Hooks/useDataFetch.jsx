@@ -260,7 +260,8 @@ const useDataFetch = () => {
         },
         enabled: !!user?.email,
         staleTime: 1000,
-        refetchInterval: 1000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Fetch unread messages for the logged-in user only
@@ -307,7 +308,8 @@ const useDataFetch = () => {
         },
         enabled: !!user?.user_id,
         staleTime: 1000,
-        refetchInterval: 1000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Last month's sent messages count (Open discussion)
@@ -546,7 +548,8 @@ const useDataFetch = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroups && courseGroups.length > 0,
-        refetchInterval: 1000, // Refetch every 1 seconds for real-time updates
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Total unread announcements count
@@ -560,7 +563,8 @@ const useDataFetch = () => {
         },
         enabled: !!user?.user_id,
         staleTime: 1000,
-        refetchInterval: 1000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Total pending course teacher requests count (for teachers)
@@ -569,11 +573,12 @@ const useDataFetch = () => {
         queryFn: async () => {
             if (!user?.user_id || user?.role !== 'teacher') return 0;
 
-            const res = await axiosSecure.get(`/requests-from-course-teacher/course-teacher/${user.user_id}/pending-count`);
+            const res = await axiosSecure.get(`/requests-from-course-teacher/mentor/${user.user_id}/pending-count`);
             return res.data.pending_count || 0;
         },
         enabled: !!user?.user_id && user?.role === 'teacher',
-        refetchInterval: 1000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     // Course teacher response counts (accepted and rejected) for mentors
@@ -582,14 +587,15 @@ const useDataFetch = () => {
         queryFn: async () => {
             if (!user?.user_id) return { accepted_count: 0, rejected_count: 0 };
 
-            const res = await axiosSecure.get(`/requests-from-course-teacher/mentor/${user.user_id}/response-counts`);
+            const res = await axiosSecure.get(`/requests-from-course-teacher/course-teacher/${user.user_id}/response-counts`);
             return {
                 accepted_count: res.data.accepted_count || 0,
                 rejected_count: res.data.rejected_count || 0
             };
         },
         enabled: !!user?.user_id && user?.role === 'teacher',
-        refetchInterval: 1000,
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
     });
 
     return {

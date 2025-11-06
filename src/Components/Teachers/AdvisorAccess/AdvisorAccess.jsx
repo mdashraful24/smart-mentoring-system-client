@@ -4,8 +4,7 @@ import { FaUserGroup } from "react-icons/fa6";
 import useDataFetch from '../../../Hooks/useDataFetch';
 
 const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
-    const { unreadGroupMessagesCount, totalAcceptedCourseTeacherRequestsCount,
-        totalRejectedCourseTeacherRequestsCount, totalPendingCourseTeacherRequestsCount } = useDataFetch();
+    const { unreadGroupMessagesCount, totalPendingCourseTeacherRequestsCount } = useDataFetch();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -68,7 +67,11 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                                 <FaUserShield className="mr-2" />
                                 <span>Requests From Course Teacher</span>
                                 {totalPendingCourseTeacherRequestsCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-ping"></span>
+                                    <span className="absolute -top-0.5 -right-0.5">
+                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
+                                        {/* {totalPendingCourseTeacherRequestsCount > 9 ? "9+" : totalPendingCourseTeacherRequestsCount} */}
+                                    </span>
                                 )}
                             </button>
 
@@ -103,13 +106,15 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                             >
                                 <FaRobot className="mr-2" />
                                 <span>AI Recommendation</span>
-                                {/* {unreadGroupMessagesCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                                        {unreadGroupMessagesCount}
+                                {/* {totalUnreadRequestFromMentorCount > 0 && (
+                                    <span className="absolute -top-0.5 -right-0.5">
+                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
                                     </span>
                                 )} */}
                             </button>
 
+                            {/* Mentor Group */}
                             <button
                                 onClick={() => handleNavigation('my-mentoring-group', 'mentorGroup')}
                                 className={`relative flex items-center justify-center p-2.5 font-medium shadow rounded-md transition-all duration-300 
@@ -120,8 +125,10 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                                 <FaUserGroup className="mr-2" />
                                 <span>Mentor Group</span>
                                 {unreadGroupMessagesCount > 0 && (
-                                    <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center animate-ping">
-                                        {/* {unreadGroupMessagesCount > 9 ? '9+' : unreadGroupMessagesCount} */}
+                                    <span className="absolute -top-0.5 -right-0.5">
+                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
+                                        {/* {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount} */}
                                     </span>
                                 )}
                             </button>

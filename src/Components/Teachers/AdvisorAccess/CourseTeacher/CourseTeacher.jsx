@@ -129,13 +129,13 @@ const CourseTeacher = () => {
 
     // Fetch requests data using React Query
     const { data: requests = [], isLoading, error } = useQuery({
-        queryKey: ['courseTeacherRequests', user?.user_id],
+        queryKey: ['courseTeacherRequests', user?.email],
         queryFn: async () => {
-            if (!user?.user_id) return [];
-            const response = await axiosSecure.get(`/requests-from-course-teacher/course-teacher/${user.user_id}`);
+            if (!user?.email) return [];
+            const response = await axiosSecure.get(`/requests-from-course-teacher/mentor/${user.email}`);
             return response.data;
         },
-        enabled: !!user?.user_id,
+        enabled: !!user?.email,
     });
 
     // Mutation for submitting teacher response
@@ -349,8 +349,8 @@ const CourseTeacher = () => {
                                                 onClick={() => toggleRowExpansion(request.id)}
                                             >
                                                 <td
-                                                    className={`px-6 py-2.5 whitespace-nowrap border-l-4 ${expandedRow === request.id ? 'border-teal-700' :
-                                                        request.status === 'pending' ? 'border-red-600' : 'border-l'}`}
+                                                    className={`px-6 py-2.5 whitespace-nowrap ${expandedRow === request.id ? 'border-teal-700 border-l-4' :
+                                                        request.status === 'pending' ? 'border-l-4 border-red-600' : ''}`}
                                                 >
                                                     {index + 1}
                                                 </td>
@@ -405,7 +405,7 @@ const CourseTeacher = () => {
                                                             className="mt-4"
                                                         >
                                                             <div className="bg-teal-50 border border-teal-200 rounded-lg p-4 mx-6 mb-4">
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                                                     {/* Student Details */}
                                                                     <div>
                                                                         <h4 className="font-bold text-teal-800 mb-1">
@@ -456,45 +456,6 @@ const CourseTeacher = () => {
                                                                             <div className="flex gap-2">
                                                                                 <span className="font-semibold">Course Title:</span>
                                                                                 <span>{request.course_title}</span>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    {/* Submitted Details */}
-                                                                    <div>
-                                                                        <h4 className="font-bold text-teal-800 mb-1">
-                                                                            Submitted Details
-                                                                        </h4>
-                                                                        <div className="space-y-2 text-sm">
-                                                                            <div className="flex gap-2">
-                                                                                <span className="font-semibold">ID:</span>
-                                                                                <span>
-                                                                                    {request.submitted_by_user_id}
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="flex gap-2">
-                                                                                <span className="font-semibold">Name:</span>
-                                                                                <span>
-                                                                                    {request.submitted_by_name}
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="flex gap-2">
-                                                                                <span className="font-semibold">Email:</span>
-                                                                                <span>
-                                                                                    {request.submitted_by_email}
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="flex gap-2">
-                                                                                <span className="font-semibold">Department:</span>
-                                                                                <span>
-                                                                                    {request.submitted_by_department}
-                                                                                </span>
-                                                                            </div>
-                                                                            <div className="flex gap-2">
-                                                                                <span className="font-semibold">Designation:</span>
-                                                                                <span>
-                                                                                    {request.submitted_by_designation}
-                                                                                </span>
                                                                             </div>
                                                                         </div>
                                                                     </div>
