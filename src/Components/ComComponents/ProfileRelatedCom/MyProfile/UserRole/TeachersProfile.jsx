@@ -3,9 +3,10 @@ import { useState, useEffect } from 'react';
 import useAuth from '../../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import { motion, AnimatePresence } from "framer-motion";
-import { FaEnvelope, FaPhone, FaUniversity } from 'react-icons/fa';
+import { FaBriefcase, FaEnvelope, FaIdBadge, FaPhone, FaUserTie } from 'react-icons/fa';
+import { FaCircleCheck } from "react-icons/fa6";
 import { RiShieldUserFill } from "react-icons/ri";
-import { PiStudentBold } from "react-icons/pi";
+import { GrStatusGoodSmall } from "react-icons/gr";
 import { BookText } from 'lucide-react';
 import Loading from '../../../../../Shared/Loading/Loading';
 
@@ -31,7 +32,7 @@ const InfoItem = ({ label, value, icon, last = false }) => (
         </div>
         <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-blue-800">{label}</p>
-            <p className="text-[15px] mt-1">{value || 'Not specified'}</p>
+            <div className="text-[15px] mt-1">{value || 'Not specified'}</div>
         </div>
     </div>
 );
@@ -205,7 +206,7 @@ const TeachersProfile = () => {
                                         />
                                         {/* Green dot for active status */}
                                         {isActive && (
-                                            <div className="absolute bottom-10 right-4 w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
+                                            <div className="absolute bottom-10 right-4 text-green-500 rounded-full"><GrStatusGoodSmall /></div>
                                         )}
                                     </div>
                                     <div className="absolute inset-0 rounded-full bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
@@ -240,7 +241,7 @@ const TeachersProfile = () => {
                                 <InfoItem
                                     label="Teacher ID"
                                     value={profileData.user_id}
-                                    icon={<FaEnvelope size={14} />}
+                                    icon={<FaIdBadge size={14} />}
                                 />
                                 <InfoItem
                                     label="Email"
@@ -256,18 +257,18 @@ const TeachersProfile = () => {
                                     <InfoItem
                                         label="Professional Role"
                                         value={profileData.role}
-                                        icon={<PiStudentBold size={14} />}
+                                        icon={<FaUserTie size={14} />}
                                     />
                                 </div>
                                 <InfoItem
                                     label="Designation"
                                     value={profileData.designation}
-                                    icon={<PiStudentBold size={14} />}
+                                    icon={<FaBriefcase size={14} />}
                                 />
                                 <InfoItem
                                     label="Status"
                                     value={<StatusBadge status={getTeacherStatus()} />}
-                                    icon={<FaUniversity size={14} />}
+                                    icon={<FaCircleCheck size={14} />}
                                     last={true}
                                 />
                                 {/* <InfoItem

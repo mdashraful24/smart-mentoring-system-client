@@ -6,6 +6,7 @@ import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { IoArrowRedoCircle } from 'react-icons/io5';
 import { useState } from 'react';
 import useHiddenFeatures from '../../../../Hooks/useHiddenFeatures';
+import Loading from '../../../../Shared/Loading/Loading';
 
 // Helper function to display data or N/A if not available
 const displayData = (value) => {
@@ -70,12 +71,7 @@ const StudentMonitoring = () => {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center min-h-screen">
-                <div className="flex flex-col items-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
-                    {/* <p className="mt-3">Loading...</p> */}
-                </div>
-            </div>
+            <Loading />
         );
     }
 
