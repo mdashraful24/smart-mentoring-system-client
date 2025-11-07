@@ -84,7 +84,6 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
     const [isSending, setIsSending] = useState(false);
     const [isInputFocused, setIsInputFocused] = useState(false);
     const [receiverInfo, setReceiverInfo] = useState(null);
-    const [hoveredDate, setHoveredDate] = useState(null);
     const messagesEndRef = useRef(null);
     const inputRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -112,6 +111,13 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         if (!imageData || !mimeType) return null;
         return `data:${mimeType};base64,${imageData}`;
     };
+
+    // Focus input field when component opens
+    useEffect(() => {
+        if (inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, []);
 
     // Fetch receiver info (name, profile picture, etc.)
     useEffect(() => {
@@ -377,7 +383,6 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
 
             setMessages(prev => [...prev, newMessageWithSource]);
             setNewMessage("");
-            inputRef.current.focus();
 
             // Reset unread count for this conversation
             if (updateUnreadCount) {
@@ -387,6 +392,12 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
             console.error("Error sending message:", err);
         } finally {
             setIsSending(false);
+            // Use setTimeout to ensure the focus happens after the state updates and re-render
+            setTimeout(() => {
+                if (inputRef.current) {
+                    inputRef.current.focus();
+                }
+            }, 0);
         }
     };
 
@@ -512,21 +523,14 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                 <div
                                     key={`date-${item.id}-${groupIndex}`}
                                     className="w-[8.4rem] mx-auto flex justify-center my-4"
-                                    onMouseEnter={() => setHoveredDate(item.id)}
-                                    onMouseLeave={() => setHoveredDate(null)}
                                 >
                                     <motion.div
                                         initial={{ y: 20, opacity: 0 }}
                                         animate={{ y: 0, opacity: 1 }}
                                         transition={{ delay: 0.05 }}
-                                    // whileHover={{ scale: 1.1 }}
                                     >
                                         <div
                                             className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300`}
-                                            style={hoveredDate === item.id
-                                                ? { boxShadow: hoveredDate ? '0 2px 6px rgba(0,0,0,0.50)' : 'none' }
-                                                : {}
-                                            }
                                         >
                                             {formattedDate(item.date)}
                                         </div>
@@ -569,7 +573,6 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                     <div className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'} flex-1`}>
                                         {item.messages.map((message, messageIndex) => {
                                             const isFromCounseling = message.source === 'counseling';
-                                            const isHovered = hoveredDate === message.dateGroupId;
                                             const isFirstInGroup = messageIndex === 0;
                                             const isLastInGroup = messageIndex === item.messages.length - 1;
 
@@ -588,9 +591,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
                                                             : 'bg-white rounded-tl-none border'
                                                             }`}
                                                         style={{
-                                                            boxShadow: isHovered
-                                                                ? '0 2px 6px rgba(0,0,0,0.50)'
-                                                                : '0 1px 1px rgba(0,0,0,0.25)'
+                                                            boxShadow: '0 1px 1px rgba(0,0,0,0.25)'
                                                         }}
                                                     >
                                                         {/* Message source indicator and sender name */}
@@ -695,13 +696,7 @@ export default MessageComponent;
 
 
 
-
-
-
-
-
-
-// // 🔴 Reserve code
+// // 🔴🔴 Final Code (Don't Remove)
 // import { useState, useEffect, useRef, useContext } from "react";
 // import { AuthContext } from "../../Providers/AuthProviders";
 // import useAxiosSecure from "../../Hooks/useAxiosSecure";
@@ -711,6 +706,73 @@ export default MessageComponent;
 // import { format } from "date-fns";
 // import { X } from "react-feather";
 // import avatar from "../../assets/Users/default-avatar.jpg"
+
+// // Enhanced function to group consecutive messages from the same user including optimistic messages
+// const groupConsecutiveMessages = (messages) => {
+//     if (!messages || messages.length === 0) return [];
+
+//     const grouped = [];
+//     let currentGroup = [];
+
+//     // Sort messages by creation time to ensure proper grouping
+//     const sortedMessages = [...messages].sort((a, b) =>
+//         new Date(a.created_at) - new Date(b.created_at)
+//     );
+
+//     sortedMessages.forEach((message, index) => {
+//         if (message.type === 'date') {
+//             if (currentGroup.length > 0) {
+//                 grouped.push({
+//                     type: 'message-group',
+//                     messages: currentGroup,
+//                     sender_id: currentGroup[0].sender_id,
+//                     sender_name: currentGroup[0].sender_name,
+//                     sender_email: currentGroup[0].sender_email
+//                 });
+//                 currentGroup = [];
+//             }
+//             grouped.push(message);
+//         } else {
+//             const isSameSender = currentGroup.length > 0 &&
+//                 currentGroup[currentGroup.length - 1].sender_email === message.sender_email;
+
+//             const previousMessage = currentGroup[currentGroup.length - 1];
+//             const timeGap = previousMessage ?
+//                 (new Date(message.created_at) - new Date(previousMessage.created_at)) / (1000 * 60) :
+//                 Infinity;
+
+//             // For optimistic messages, always group with same sender regardless of time gap
+//             const shouldStartNewGroup = message.isOptimistic ?
+//                 !isSameSender :
+//                 (!isSameSender || timeGap > 5);
+
+//             if (shouldStartNewGroup && currentGroup.length > 0) {
+//                 grouped.push({
+//                     type: 'message-group',
+//                     messages: currentGroup,
+//                     sender_id: currentGroup[0].sender_id,
+//                     sender_name: currentGroup[0].sender_name,
+//                     sender_email: currentGroup[0].sender_email
+//                 });
+//                 currentGroup = [];
+//             }
+
+//             currentGroup.push(message);
+//         }
+//     });
+
+//     if (currentGroup.length > 0) {
+//         grouped.push({
+//             type: 'message-group',
+//             messages: currentGroup,
+//             sender_id: currentGroup[0].sender_id,
+//             sender_name: currentGroup[0].sender_name,
+//             sender_email: currentGroup[0].sender_email
+//         });
+//     }
+
+//     return grouped;
+// };
 
 // const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCount }) => {
 //     const { user } = useContext(AuthContext);
@@ -956,6 +1018,14 @@ export default MessageComponent;
 //         return { grouped, dateMessageMap };
 //     };
 
+//     // Enhanced message grouping with optimistic message handling
+//     const groupMessagesWithOptimistic = () => {
+//         if (!messages || messages.length === 0) return [];
+
+//         const { grouped, dateMessageMap } = groupMessagesByDate();
+//         return groupConsecutiveMessages(grouped);
+//     };
+
 //     // Format date in Bangladesh time with relative labels (Today, Yesterday)
 //     const formattedDate = (dateString) => {
 //         const today = convertToBangladeshTime(new Date());
@@ -1056,6 +1126,9 @@ export default MessageComponent;
 //     // Get grouped messages with proper error handling
 //     const { grouped = [], dateMessageMap = {} } = groupMessagesByDate();
 
+//     // Use enhanced message grouping
+//     const groupedMessages = groupMessagesWithOptimistic();
+
 //     return (
 //         <div className="flex flex-col h-full bg-[#e5ddd5] bg-opacity-20 rounded-lg shadow-xl overflow-hidden">
 //             {/* Header Section */}
@@ -1124,7 +1197,7 @@ export default MessageComponent;
 //                             </div>
 //                         ))}
 //                     </div>
-//                 ) : grouped.length === 0 ? (
+//                 ) : groupedMessages && groupedMessages.length === 0 ? (
 //                     // Empty state when no messages exist
 //                     <div className="flex flex-col items-center justify-center h-full gap-1">
 //                         <p className="font-medium">No messages yet</p>
@@ -1132,11 +1205,11 @@ export default MessageComponent;
 //                     </div>
 //                 ) : (
 //                     // Render grouped messages (date separators and messages)
-//                     grouped.map((item) => {
+//                     groupedMessages.map((item, groupIndex) => {
 //                         if (item.type === 'date') {
 //                             return (
 //                                 <div
-//                                     key={item.id}
+//                                     key={`date-${item.id}-${groupIndex}`}
 //                                     className="w-[8.4rem] mx-auto flex justify-center my-4"
 //                                     onMouseEnter={() => setHoveredDate(item.id)}
 //                                     onMouseLeave={() => setHoveredDate(null)}
@@ -1159,77 +1232,116 @@ export default MessageComponent;
 //                                     </motion.div>
 //                                 </div>
 //                             );
-//                         }
+//                         } else if (item.type === 'message-group') {
+//                             const isCurrentUser = item.sender_email === user.email;
+//                             const showAvatar = !isCurrentUser;
 
-//                         const message = item;
-//                         const isCurrentUser = message.sender_email === user.email;
-//                         const isFromCounseling = message.source === 'counseling';
-//                         const isHovered = hoveredDate === message.dateGroupId;
-
-//                         return (
-//                             <div
-//                                 key={message.id}
-//                                 data-message-id={message.id}
-//                                 className={`flex mb-4 ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
-//                             >
+//                             return (
 //                                 <motion.div
+//                                     key={`message-group-${groupIndex}-${item.sender_id}`}
 //                                     initial={{ y: 20, opacity: 0 }}
 //                                     animate={{ y: 0, opacity: 1 }}
 //                                     transition={{ delay: 0.05 }}
-//                                     className={`flex max-w-xs md:max-w-sm lg:max-w-md ${isCurrentUser ? 'flex-row-reverse' : ''}`}>
-
-//                                     {/* Message bubble with animations */}
-//                                     <motion.div
-//                                         className={`relative rounded-xl p-2 transition-all duration-200 ${message.sender_email === user.email
-//                                             ? 'bg-gray-200 bg-opacity-50 border rounded-br-none'
-//                                             : 'bg-white rounded-tl-none border'
-//                                             }`}
-//                                         style={{
-//                                             boxShadow: isHovered
-//                                                 ? '0 2px 6px rgba(0,0,0,0.50)'
-//                                                 : '0 1px 1px rgba(0,0,0,0.25)'
-//                                         }}
-//                                     >
-//                                         {/* Message source indicator and sender name */}
-//                                         <div className="flex items-center justify-between gap-2 mb-1">
-//                                             {!isCurrentUser && (
-//                                                 <span className="font-medium text-xs text-gray-700">
-//                                                     {message.sender_name || receiverInfo?.first_name || "Sender"}
-//                                                 </span>
-//                                             )}
-//                                             {isCurrentUser && (
-//                                                 <span className="font-medium text-xs text-gray-700">
-//                                                     You
-//                                                 </span>
-//                                             )}
-//                                             <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${isFromCounseling ? 'bg-blue-200 text-blue-700' : 'bg-green-200 text-green-800'}`}>
-//                                                 {isFromCounseling ? 'CCounseling' : 'Open Discussion'}
-//                                             </span>
+//                                     className={`flex mb-2 ${isCurrentUser ? 'justify-end' : 'justify-start'} items-start gap-2`}
+//                                 >
+//                                     {/* {showAvatar && (
+//                                         <div className="flex flex-col items-center gap-1 flex-shrink-0">
+//                                             <div className="w-8 h-8 rounded-full bg-gray-300 overflow-hidden">
+//                                                 <img
+//                                                     src={getAvatarUrl({
+//                                                         first_name: item.sender_name,
+//                                                         image_data: null,
+//                                                         image_mimetype: null
+//                                                     })}
+//                                                     alt={item.sender_name}
+//                                                     className="w-full h-full object-cover"
+//                                                     onError={(e) => {
+//                                                         e.target.src = avatar;
+//                                                     }}
+//                                                 />
+//                                             </div>
 //                                         </div>
+//                                     )} */}
 
-//                                         {/* Message content */}
-//                                         <p className="text-sm font-medium whitespace-pre-wrap">{message.message_content || message.message_text}</p>
+//                                     {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
-//                                         {/* Message timestamp and read receipts */}
-//                                         <div className="flex items-center justify-end mt-1 space-x-1">
-//                                             <span className="text-[11px] font-medium">
-//                                                 {format(new Date(message.created_at), 'h:mm a')}
-//                                             </span>
-//                                             {/* Read receipt indicators (only for current user's messages) */}
-//                                             {isCurrentUser && (
-//                                                 <span className="text-sm">
-//                                                     {message.is_read ? (
-//                                                         <PiChecksBold className="text-[16px] text-green-600" />
-//                                                     ) : (
-//                                                         <PiCheckBold className="text-gray-500" />
-//                                                     )}
-//                                                 </span>
-//                                             )}
-//                                         </div>
-//                                     </motion.div>
+//                                     <div className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'} flex-1`}>
+//                                         {item.messages.map((message, messageIndex) => {
+//                                             const isFromCounseling = message.source === 'counseling';
+//                                             const isHovered = hoveredDate === message.dateGroupId;
+//                                             const isFirstInGroup = messageIndex === 0;
+//                                             const isLastInGroup = messageIndex === item.messages.length - 1;
+
+//                                             // Show timestamp only for the last message in the group
+//                                             const showTimestamp = isLastInGroup;
+
+//                                             return (
+//                                                 <motion.div
+//                                                     key={`message-${message.id}-${messageIndex}`}
+//                                                     data-message-id={message.id}
+//                                                     className={`max-w-xs md:max-w-sm lg:max-w-md mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
+//                                                 >
+//                                                     <motion.div
+//                                                         className={`relative rounded-xl p-2 transition-all duration-200 ${isCurrentUser
+//                                                             ? 'bg-gray-200 bg-opacity-50 border rounded-br-none'
+//                                                             : 'bg-white rounded-tl-none border'
+//                                                             }`}
+//                                                         style={{
+//                                                             boxShadow: isHovered
+//                                                                 ? '0 2px 6px rgba(0,0,0,0.50)'
+//                                                                 : '0 1px 1px rgba(0,0,0,0.25)'
+//                                                         }}
+//                                                     >
+//                                                         {/* Message source indicator and sender name */}
+//                                                         <div className="flex items-center justify-between gap-2 mb-1">
+//                                                             {/* {!isCurrentUser && isFirstInGroup && (
+//                                                                 <span className="font-medium text-xs text-gray-500">
+//                                                                     {message.sender_name || receiverInfo?.first_name || "Sender"}
+//                                                                 </span>
+//                                                             )}
+//                                                             {isCurrentUser && isFirstInGroup && (
+//                                                                 <span className="font-medium text-xs text-gray-500">
+//                                                                     You
+//                                                                 </span>
+//                                                             )} */}
+//                                                             <span className="font-medium text-xs text-gray-500">
+//                                                                 {isCurrentUser ? "You" : message.sender_name}
+//                                                             </span>
+//                                                             <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${isFromCounseling ? 'bg-blue-200 text-blue-700' : 'bg-green-200 text-green-800'}`}>
+//                                                                 {isFromCounseling ? 'Counseling' : 'Open Discussion'}
+//                                                             </span>
+//                                                         </div>
+
+//                                                         {/* Message content */}
+//                                                         <p className="text-sm font-medium whitespace-pre-wrap">{message.message_content || message.message_text}</p>
+
+//                                                         {/* Message timestamp and read receipts - only show for last message in group */}
+//                                                         {showTimestamp && (
+//                                                             <div className="flex items-center justify-end mt-1 space-x-1">
+//                                                                 <span className="text-[11px] font-medium">
+//                                                                     {format(new Date(message.created_at), 'h:mm a')}
+//                                                                 </span>
+//                                                                 {/* Read receipt indicators (only for current user's messages) */}
+//                                                                 {isCurrentUser && (
+//                                                                     <span className="text-sm">
+//                                                                         {message.is_read ? (
+//                                                                             <PiChecksBold className="text-[16px] text-green-600" />
+//                                                                         ) : (
+//                                                                             <PiCheckBold className="text-gray-500" />
+//                                                                         )}
+//                                                                     </span>
+//                                                                 )}
+//                                                             </div>
+//                                                         )}
+//                                                     </motion.div>
+//                                                 </motion.div>
+//                                             );
+//                                         })}
+//                                     </div>
 //                                 </motion.div>
-//                             </div>
-//                         );
+//                             );
+//                         }
+//                         return null;
 //                     })
 //                 )}
 //                 {/* Scroll anchor for auto-scrolling to bottom */}

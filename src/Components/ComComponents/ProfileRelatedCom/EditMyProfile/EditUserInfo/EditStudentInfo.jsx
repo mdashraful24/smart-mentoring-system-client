@@ -5,11 +5,12 @@ import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import CustomSelect from '../../CustomSelect/CustomSelect';
 import departmentData from '../../../../../data/departments.json';
 import { FiUser, FiMail, FiPhone, FiCalendar, FiUpload } from 'react-icons/fi';
-import { FaIdCard, FaUniversity, FaHome, FaUsers, FaFileAlt, FaUser, FaChalkboardTeacher } from 'react-icons/fa';
+import { FaHome, FaUsers, FaFileAlt, FaUser } from 'react-icons/fa';
 import { MdMapsHomeWork, MdOutlineWorkHistory } from 'react-icons/md';
 import { HiHomeModern } from "react-icons/hi2";
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
+import Loading from '../../../../../Shared/Loading/Loading';
 
 // Start Component
 const EditStudentInfo = () => {
@@ -611,9 +612,7 @@ const EditStudentInfo = () => {
     // Loading Spinner
     if (!user || isLoading) {
         return (
-            <div className="flex flex-col justify-center items-center min-h-screen">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
-            </div>
+            <Loading />
         );
     }
 
@@ -867,6 +866,48 @@ const EditStudentInfo = () => {
                                                 options={maritalStatusOptions}
                                                 value={student.marital_status || ''}
                                                 onChange={(value) => handleSelectChange('marital_status', value)}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Additional Personal Information */}
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                        {/* Religion */}
+                                        <div>
+                                            <label className="block font-medium mb-1">Religion</label>
+                                            <input
+                                                type="text"
+                                                name="religion"
+                                                value={student.religion || ''}
+                                                onChange={handleChange}
+                                                className="block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                placeholder="Enter your religion"
+                                            />
+                                        </div>
+
+                                        {/* Nationality */}
+                                        <div>
+                                            <label className="block font-medium mb-1">Nationality</label>
+                                            <input
+                                                type="text"
+                                                name="nationality"
+                                                value={student.nationality || ''}
+                                                onChange={handleChange}
+                                                className="block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                placeholder="Enter your nationality"
+                                            />
+                                        </div>
+
+                                        {/* Social Network ID */}
+                                        <div>
+                                            <label className="block font-medium mb-1">Social Network ID</label>
+                                            <input
+                                                type="text"
+                                                name="social_network_id"
+                                                value={student.social_network_id || ''}
+                                                onChange={handleChange}
+                                                className="block w-full px-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                placeholder="Facebook, LinkedIn, etc."
                                             />
                                         </div>
                                     </div>

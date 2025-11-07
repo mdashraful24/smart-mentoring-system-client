@@ -548,7 +548,7 @@ const useDataFetch = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroups && courseGroups.length > 0,
-        refetchInterval: 5000,
+        refetchInterval: 2000,
         refetchOnWindowFocus: true,
     });
 

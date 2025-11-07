@@ -13,7 +13,7 @@ import AIRecommendations from "./Others/AIRecommendations";
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Dashboard = () => {
-  const { isTeacher, isStudent, isMentor, isHead, isNotShow } = useHiddenFeatures();
+  const { isTeacher, isStudent, isMentor, isHead } = useHiddenFeatures();
   const [isVisible, setIsVisible] = useState(false);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 

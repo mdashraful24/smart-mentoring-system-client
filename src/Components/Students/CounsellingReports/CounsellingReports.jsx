@@ -134,10 +134,10 @@ const CounsellingReports = () => {
                     <table className="w-full text-sm text-left border border-gray-200">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
                             <tr>
-                                <th className="px-3 py-3 border">Mentor ID</th>
-                                <th className="px-3 py-3 border">Mentor Name</th>
-                                <th className="px-3 py-3 border">Mentor Email</th>
-                                <th className="px-3 py-3 border">Mentor Phone</th>
+                                <th className="px-3 py-3 border">Teacher ID</th>
+                                <th className="px-3 py-3 border">Teacher Name</th>
+                                <th className="px-3 py-3 border">Teacher Email</th>
+                                <th className="px-3 py-3 border">Teacher Phone</th>
                                 {/* <th className="px-3 py-3 border">Department</th> */}
                                 <th className="px-3 py-3 border">Reason</th>
                                 <th className="px-3 py-3 border">Session</th>
@@ -223,8 +223,8 @@ const CounsellingReports = () => {
                                                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
                                                                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                                                     <div className="space-y-1">
-                                                                        <h4 className="font-bold text-teal-800">Mentor Information:</h4>
-                                                                        <p><span className="font-semibold">Employee ID:</span> {history.mentor_user_id}</p>
+                                                                        <h4 className="font-bold text-teal-800">Teacher Information:</h4>
+                                                                        <p><span className="font-semibold">ID:</span> {history.mentor_user_id}</p>
                                                                         <p><span className="font-semibold">Name:</span> {history.mentor_name}</p>
                                                                         <p><span className="font-semibold">Designation:</span> {history.mentor_designation}</p>
                                                                         <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="text-blue-700 hover:underline">
