@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-    baseURL: "https://smart-mentoring-system-server-sigma.vercel.app",
+    baseURL: "http://localhost:3000",
     withCredentials: true
 });
 
@@ -80,12 +80,12 @@ export default useAxiosSecure;
 // import axios from "axios";
 
 // const axiosInstance = axios.create({
-//     baseURL: "https://smart-mentoring-system-server-sigma.vercel.app",
+//     baseURL: "http://localhost:3000",
 //     withCredentials: true // This is crucial for cookies
 // });
 
-// // https://smart-mentoring-system-server-sigma.vercel.app,
-// // https://smart-mentoring-system-server-sigma.vercel.app
+// // http://localhost:3000,
+// // http://localhost:3000
 
 // axiosInstance.interceptors.request.use(
 //     (config) => {

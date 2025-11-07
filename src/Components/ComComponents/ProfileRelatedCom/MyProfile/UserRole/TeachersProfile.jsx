@@ -7,6 +7,7 @@ import { FaEnvelope, FaPhone, FaUniversity } from 'react-icons/fa';
 import { RiShieldUserFill } from "react-icons/ri";
 import { PiStudentBold } from "react-icons/pi";
 import { BookText } from 'lucide-react';
+import Loading from '../../../../../Shared/Loading/Loading';
 
 const GradientCard = ({ children, className = '' }) => (
     <div className={`bg-gradient-to-br from-blue-50 to-teal-50 rounded-lg customized-shadow overflow-hidden ${className}`}>
@@ -34,6 +35,59 @@ const InfoItem = ({ label, value, icon, last = false }) => (
         </div>
     </div>
 );
+
+const StatusBadge = ({ status }) => {
+    const getStatusConfig = (status) => {
+        const statusLower = status?.toLowerCase() || 'inactive';
+
+        switch (statusLower) {
+            case 'active':
+                return {
+                    bgColor: 'bg-green-100',
+                    textColor: 'text-green-800',
+                    dotColor: 'bg-green-500',
+                    label: 'Active'
+                };
+            case 'inactive':
+                return {
+                    bgColor: 'bg-red-100',
+                    textColor: 'text-red-800',
+                    dotColor: 'bg-red-500',
+                    label: 'Inactive'
+                };
+            case 'pending':
+                return {
+                    bgColor: 'bg-yellow-100',
+                    textColor: 'text-yellow-800',
+                    dotColor: 'bg-yellow-500',
+                    label: 'Pending'
+                };
+            case 'on leave':
+                return {
+                    bgColor: 'bg-blue-100',
+                    textColor: 'text-blue-800',
+                    dotColor: 'bg-blue-500',
+                    label: 'On Leave'
+                };
+            default:
+                return {
+                    bgColor: 'bg-gray-100',
+                    textColor: 'text-gray-800',
+                    dotColor: 'bg-gray-500',
+                    label: status || 'Unknown'
+                };
+        }
+    };
+
+    const config = getStatusConfig(status);
+
+    return (
+        <div className={`inline-flex items-center px-2 py-1 rounded-full ${config.bgColor} ${config.textColor}`}>
+            <span className={`h-2 w-2 rounded-full ${config.dotColor} mr-2`}></span>
+            <span className="text-sm font-medium capitalize">{config.label}</span>
+        </div>
+    );
+};
 
 const TeachersProfile = () => {
     const { user } = useAuth();
@@ -68,14 +122,29 @@ const TeachersProfile = () => {
 
     if (!user || isLoading) {
         return (
-            <div className="flex justify-center items-center min-h-screen">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
-            </div>
+            <Loading />
         );
     }
 
     const profileData = teacherData || {};
-    const hasValidID = new Date(profileData.id_card_issue_date);
+
+    // Determine status based on available data
+    const getTeacherStatus = () => {
+        // Check if user has valid ID card issue date
+        const hasValidID = profileData.id_card_issue_date && new Date(profileData.id_card_issue_date) > new Date(0);
+
+        // You can add more conditions here based on your business logic
+        if (profileData.status) {
+            return profileData.status; // Use status from backend if available
+        }
+
+        // Fallback logic
+        if (hasValidID) {
+            return 'active';
+        }
+
+        return 'inactive';
+    };
 
     const getImageSrc = () => {
         if (profileData.image_data && profileData.image_mimetype) {
@@ -106,6 +175,8 @@ const TeachersProfile = () => {
         );
     }
 
+    const isActive = getTeacherStatus() === 'active';
+
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <h2 className="text-xl md:text-2xl font-bold text-teal-800 text-center bg-gradient-to-br from-blue-50 to-teal-50 mb-5 p-1 shadow-md">
@@ -122,15 +193,21 @@ const TeachersProfile = () => {
                                     className="relative mb-6 cursor-pointer group"
                                     onClick={() => setShowImageModal(true)}
                                 >
-                                    <img
-                                        className="w-52 h-52 rounded-full object-cover border-4 border-white customized-shadow"
-                                        src={getImageSrc()}
-                                        alt={`${profileData.first_name} ${profileData.last_name}`}
-                                        loading="lazy"
-                                        onError={(e) => {
-                                            e.target.src = `https://ui-avatars.com/api/?name=${profileData.first_name}+${profileData.last_name}&background=0D8ABC&color=fff`;
-                                        }}
-                                    />
+                                    <div className="relative">
+                                        <img
+                                            className="w-52 h-52 rounded-full object-cover border-4 border-white customized-shadow"
+                                            src={getImageSrc()}
+                                            alt={`${profileData.first_name} ${profileData.last_name}`}
+                                            loading="lazy"
+                                            onError={(e) => {
+                                                e.target.src = `https://ui-avatars.com/api/?name=${profileData.first_name}+${profileData.last_name}&background=0D8ABC&color=fff`;
+                                            }}
+                                        />
+                                        {/* Green dot for active status */}
+                                        {isActive && (
+                                            <div className="absolute bottom-10 right-4 w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
+                                        )}
+                                    </div>
                                     <div className="absolute inset-0 rounded-full bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-300 flex items-center justify-center">
                                         <span className="opacity-0 group-hover:opacity-100 text-white font-medium transition-opacity duration-300">
                                             View
@@ -147,29 +224,6 @@ const TeachersProfile = () => {
                                 <p className="font-medium text-center capitalize">
                                     {profileData.department || 'N/A'}
                                 </p>
-
-                                <div className="mt-6 w-full">
-                                    <div className="flex justify-between items-center py-3 border-t border-blue-100">
-                                        <span className="text-sm font-medium text-blue-800">Teacher ID</span>
-                                        <span className="text-sm font-mono">{profileData.user_id}</span>
-                                    </div>
-                                    <div className="flex justify-between items-center pt-3 border-t border-blue-100">
-                                        <span className="text-sm font-medium text-blue-800">Status</span>
-                                        <span className="flex items-center">
-                                            {hasValidID ? (
-                                                <>
-                                                    <span className="h-2 w-2 rounded-full bg-green-600 mr-2"></span>
-                                                    <span className="text-sm font-semibold text-green-600">Active</span>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <span className="h-2 w-2 rounded-full bg-red-500 mr-2"></span>
-                                                    <span className="text-sm font-medium text-red-600">Not Active</span>
-                                                </>
-                                            )}
-                                        </span>
-                                    </div>
-                                </div>
                             </div>
                         </GradientCard>
                     </div>
@@ -181,6 +235,11 @@ const TeachersProfile = () => {
                                 <InfoItem
                                     label="Full Name"
                                     value={`${profileData.first_name || ''} ${profileData.last_name || ''}`.trim() || "Not specified"}
+                                    icon={<FaEnvelope size={14} />}
+                                />
+                                <InfoItem
+                                    label="Teacher ID"
+                                    value={profileData.user_id}
                                     icon={<FaEnvelope size={14} />}
                                 />
                                 <InfoItem
@@ -198,21 +257,24 @@ const TeachersProfile = () => {
                                         label="Professional Role"
                                         value={profileData.role}
                                         icon={<PiStudentBold size={14} />}
-                                        last={true}
                                     />
                                 </div>
                                 <InfoItem
                                     label="Designation"
                                     value={profileData.designation}
                                     icon={<PiStudentBold size={14} />}
-                                    last={true}
                                 />
                                 <InfoItem
-                                    label="Department"
-                                    value={profileData.department}
+                                    label="Status"
+                                    value={<StatusBadge status={getTeacherStatus()} />}
                                     icon={<FaUniversity size={14} />}
                                     last={true}
                                 />
+                                {/* <InfoItem
+                                    label="Department"
+                                    value={profileData.department}
+                                    icon={<FaUniversity size={14} />}
+                                /> */}
                             </div>
                         </GradientCard>
                     </div>

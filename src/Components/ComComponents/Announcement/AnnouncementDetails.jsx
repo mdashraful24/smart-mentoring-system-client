@@ -7,6 +7,7 @@ import { Helmet } from 'react-helmet-async';
 import { Dot, Download } from 'lucide-react';
 import useAuth from '../../../Hooks/useAuth';
 import { useEffect } from 'react';
+import Loading from '../../../Shared/Loading/Loading';
 
 const AnnouncementDetails = () => {
     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
@@ -139,9 +140,7 @@ const AnnouncementDetails = () => {
 
     if (isLoading) {
         return (
-            <div className="flex justify-center items-center min-h-screen">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
-            </div>
+            <Loading />
         );
     }
 
@@ -192,7 +191,7 @@ const AnnouncementDetails = () => {
             <div className="max-w-6xl mx-auto px-3">
                 <div className="bg-white rounded-xl customized-shadow overflow-hidden"> {/* shadow-[4px_4px_4px_4px_#bebebe,-8px_-8px_8px_8px_#ffffff] */}
                     {/* Header Section */}
-                    <div className={`p-5 border-b ${priorityBadge.bg}`}>
+                    <div className={`p-5 border-b drop-shadow ${priorityBadge.bg}`}>
                         <h1 className="text-lg lg:text-2xl font-bold mb-1 leading-tight">
                             {announcement.announcement_title}
                         </h1>
@@ -207,7 +206,7 @@ const AnnouncementDetails = () => {
                         <div className="flex flex-row justify-between items-center gap-3 mt-3">
                             {announcement.priority && (
                                 <div>
-                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-bold rounded-full capitalize 
+                                    <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-bold rounded-full capitalize drop-shadow 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
                                                 'bg-green-100 text-green-700'
@@ -227,7 +226,7 @@ const AnnouncementDetails = () => {
 
                     {/* Content Section */}
                     <div className="p-5">
-                        <div className="prose max-w-none text-black text-sm lg:text-base">
+                        <div className="max-w-none text-sm lg:text-base">
                             {/* <h4>Announcement Details:</h4> */}
                             <div className="whitespace-pre-line leading-relaxed font-medium">
                                 {announcement.announcement_text}
@@ -239,11 +238,11 @@ const AnnouncementDetails = () => {
                                     <div>
                                         <button
                                             onClick={handleDownload}
-                                            className="flex items-center font-semibold px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-md transition-colors duration-300 text-sm hover:scale-105"
+                                            className="flex items-center font-semibold px-2 py-1.5 bg-gradient-to-r from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-white rounded-md transition-colors text-sm"
                                             title={announcement.file_name}
                                         >
-                                            <Download className="w-5 h-5" />
-                                            {/* {formatFileSize(announcement.file_size)} */}
+                                            {/* <Download className="w-5 h-5" /> */}
+                                            {getFileIcon(announcement.file_type)} {formatFileSize(announcement.file_size)}
                                         </button>
                                     </div>
                                 </div>
