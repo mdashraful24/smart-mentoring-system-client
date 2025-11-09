@@ -117,6 +117,10 @@ const groupConsecutiveMessages = (messages) => {
 
 // Function to merge optimistic messages when they're confirmed by the server
 const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
+    if (!realMessages || realMessages.length === 0) {
+        return optimisticMessages || [];
+    }
+
     const realMessageIds = new Set(realMessages.map(msg => msg.id));
 
     // Filter out optimistic messages that have been confirmed by the server
@@ -124,10 +128,17 @@ const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
         !realMessageIds.has(optMsg.id) && !optMsg.failed
     );
 
-    return [
-        ...realMessages.map(msg => ({ ...msg, isOptimistic: false })),
+    // Combine real messages with remaining optimistic messages
+    const merged = [
+        ...realMessages.map(msg => ({
+            ...msg,
+            isOptimistic: false,
+            sending: false
+        })),
         ...remainingOptimistic
     ].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    return merged;
 };
 
 const CoursesGroup = () => {
@@ -428,8 +439,8 @@ const CoursesGroup = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroup && courseGroup.length > 0,
-        refetchInterval: 5000,
-        refetchOnWindowFocus: true,
+        // refetchInterval: 3000,
+        // refetchOnWindowFocus: true,
     });
 
     // Get group members for selected group
@@ -489,14 +500,16 @@ const CoursesGroup = () => {
                     // Transform messages to ensure consistent format
                     const transformedMessages = res.data.map(message => ({
                         ...message,
-                        is_read_by_current_user: message.is_read_by_current_user || false
+                        is_read_by_current_user: message.sender_id === user.user_id ? true : (message.is_read_by_current_user || false)
                     }));
 
                     // Remove optimistic messages that have been confirmed
                     setOptimisticMessages(prev =>
-                        prev.filter(optMsg =>
-                            !transformedMessages.some(realMsg => realMsg.id === optMsg.id)
-                        )
+                        prev.filter(optMsg => {
+                            // Keep failed messages and messages not yet confirmed
+                            const isConfirmed = transformedMessages.some(realMsg => realMsg.id === optMsg.id);
+                            return optMsg.failed || !isConfirmed;
+                        })
                     );
 
                     return transformedMessages;
@@ -782,7 +795,12 @@ const CoursesGroup = () => {
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
-                        ? { ...res.data, isOptimistic: false, sending: false }
+                        ? {
+                            ...res.data,
+                            isOptimistic: false,
+                            sending: false,
+                            created_at: msg.created_at
+                        }
                         : msg
                 )
             );
@@ -1335,7 +1353,7 @@ const CoursesGroup = () => {
                                                                         animate={{ y: 0, opacity: 1 }}
                                                                         transition={{ delay: 0.05 }}
                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
-                                                                            } mx-auto mb-2 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
+                                                                            } mx-auto mb-5 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
                                                                     >
                                                                         {showAvatar && (
                                                                             <div className="flex flex-col items-center gap-1 flex-shrink-0">

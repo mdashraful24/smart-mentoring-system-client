@@ -520,8 +520,8 @@ const useDataFetch = () => {
             }
         },
         enabled: !!user?.user_id,
-        refetchInterval: 5000,
-        refetchOnWindowFocus: true,
+        // refetchInterval: 5000,
+        // refetchOnWindowFocus: true,
     });
 
     // Total unread announcements count

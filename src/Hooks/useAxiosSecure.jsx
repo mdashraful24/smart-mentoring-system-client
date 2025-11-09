@@ -6,7 +6,7 @@ const axiosInstance = axios.create({
 });
 
 // https://smart-mentoring-system-server-sigma.vercel.app
-// https://smart-mentoring-system-server-sigma.vercel.app
+// http://localhost:3000
 // https://smart-mentoring-system-server-seven.vercel.app
 
 // Token synchronization and validation
