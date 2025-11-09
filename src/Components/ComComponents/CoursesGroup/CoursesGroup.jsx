@@ -183,26 +183,6 @@ const CoursesGroup = () => {
         staleTime: 2 * 60 * 1000,
     });
 
-    // Helper function to parse read_by field
-    const parseReadBy = (readBy) => {
-        if (Array.isArray(readBy)) return readBy;
-        if (typeof readBy === 'string') {
-            const clean = readBy.replace(/[{}]/g, '');
-            return clean.split(',').filter(Boolean);
-        }
-        return [];
-    };
-
-    // Safe message parser with error handling
-    const safeParseReadBy = (readBy) => {
-        try {
-            return parseReadBy(readBy);
-        } catch (error) {
-            console.error('Error parsing read_by:', error, readBy);
-            return [];
-        }
-    };
-
     // Helper function to get user avatar
     const getImageSrc = (userItem) => {
         if (userItem?.image_data && userItem?.image_mimetype) {
@@ -506,11 +486,13 @@ const CoursesGroup = () => {
                 return await queryFnWithRetry(async () => {
                     const res = await axiosSecure.get(`/course-group-messages/${selectedGroup.id}`);
 
+                    // Transform messages to ensure consistent format
                     const transformedMessages = res.data.map(message => ({
                         ...message,
-                        read_by: safeParseReadBy(message.read_by)
+                        is_read_by_current_user: message.is_read_by_current_user || false
                     }));
 
+                    // Remove optimistic messages that have been confirmed
                     setOptimisticMessages(prev =>
                         prev.filter(optMsg =>
                             !transformedMessages.some(realMsg => realMsg.id === optMsg.id)
@@ -535,7 +517,7 @@ const CoursesGroup = () => {
         staleTime: 5000,
     });
 
-    // MEMOIZED CALCULATIONS - Fix for typing delay
+    // MEMOIZED CALCULATIONS
     const allMessages = useMemo(() =>
         mergeOptimisticMessages(messages || [], optimisticMessages || []),
         [messages, optimisticMessages]
@@ -552,51 +534,41 @@ const CoursesGroup = () => {
         [allMessages, groupMessagesWithOptimistic]
     );
 
-    // Correct unread count function
+    // Simplified unread count function using junction table data
     const getUnreadCount = useCallback((groupId) => {
         // First try to get from API data
         if (groupUnreadCounts[groupId] !== undefined) {
             return groupUnreadCounts[groupId];
         }
 
-        // Fallback to client-side calculation
+        // Fallback to client-side calculation using junction table field
         if (!user || !allMessages || allMessages.length === 0) return 0;
 
         const unreadMessages = allMessages.filter(message => {
             if (message.group_id !== groupId) return false;
             if (message.sender_id === user.user_id) return false;
-
-            const readBy = safeParseReadBy(message.read_by);
-            const userIdStr = user.user_id.toString();
-            const readByStrings = readBy.map(id => id.toString());
-
-            return !readByStrings.includes(userIdStr);
+            return !message.is_read_by_current_user;
         });
 
         return unreadMessages.length;
     }, [user, allMessages, groupUnreadCounts]);
 
-    // Improved message status function with optimistic handling
+    // Simplified message status function using junction table
     const getMessageStatus = (message, currentUserId) => {
         if (message.sending) return 'sending';
         if (message.failed) return 'failed';
-        if (message.isOptimistic) return 'sending'; // Treat all optimistic as sending
+        if (message.isOptimistic) return 'sending';
 
-        const readByArray = safeParseReadBy(message.read_by);
-        const totalMembers = groupMembers.length;
+        // For messages sent by current user - basic status (can be enhanced later)
+        if (message.sender_id === currentUserId) {
+            return 'sent';
+        }
 
-        const readByStrings = readByArray.map(id => id.toString());
-        const currentUserIdStr = currentUserId.toString();
-
-        const readCount = readByStrings.length;
-
-        if (readCount >= totalMembers) return 'seen';
-        if (readCount > 1 || (readCount === 1 && !readByStrings.includes(currentUserIdStr))) return 'delivered';
-
-        return 'sent';
+        // For received messages - use the junction table field
+        return message.is_read_by_current_user ? 'read' : 'delivered';
     };
 
-    // Mark messages as read function
+    // Mark messages as read function using junction table
     const markMessagesAsRead = async (messageIds = []) => {
         if (!user || !selectedGroup || messageIds.length === 0) return;
 
@@ -609,26 +581,16 @@ const CoursesGroup = () => {
                 });
             });
 
+            // Update optimistic messages
             setOptimisticMessages(prev =>
-                prev.map(msg => {
-                    if (messageIds.includes(msg.id)) {
-                        const currentReadBy = safeParseReadBy(msg.read_by);
-                        const userIdStr = user.user_id.toString();
-                        const currentReadByStrings = currentReadBy.map(id => id.toString());
-
-                        if (!currentReadByStrings.includes(userIdStr)) {
-                            return {
-                                ...msg,
-                                read_by: [...currentReadBy, user.user_id]
-                            };
-                        }
-                    }
-                    return msg;
-                })
+                prev.map(msg =>
+                    messageIds.includes(msg.id)
+                        ? { ...msg, is_read_by_current_user: true }
+                        : msg
+                )
             );
 
             queryClient.invalidateQueries(['course-group-messages', selectedGroup.cId]);
-            queryClient.invalidateQueries(['course-groups', user?.user_id, user?.role]);
             queryClient.invalidateQueries(['course-group-unread-counts', user?.user_id]);
 
         } catch (error) {
@@ -644,15 +606,9 @@ const CoursesGroup = () => {
         debounce(async (userId, selectedGroup, allMessages) => {
             if (!userId || !selectedGroup || !allMessages || allMessages.length === 0) return;
 
-            const unreadMessages = allMessages.filter(message => {
-                if (message.sender_id === userId) return false;
-
-                const readBy = safeParseReadBy(message.read_by);
-                const userIdStr = userId.toString();
-                const readByStrings = readBy.map(id => id.toString());
-
-                return !readByStrings.includes(userIdStr);
-            });
+            const unreadMessages = allMessages.filter(message =>
+                message.sender_id !== userId && !message.is_read_by_current_user
+            );
 
             if (unreadMessages.length > 0) {
                 const messageIds = unreadMessages.map(msg => msg.id);
@@ -661,7 +617,7 @@ const CoursesGroup = () => {
         }, 500)
     ).current;
 
-    // MEMOIZED: Derive groups with last messages from actual messages data
+    // Derive groups with last messages from actual messages data
     const groupsWithLastMessages = useMemo(() =>
         courseGroup.map(group => {
             const groupMessages = allMessages.filter(msg => msg.group_id === group.id);
@@ -674,13 +630,13 @@ const CoursesGroup = () => {
                 ...group,
                 derived_last_message: lastMessageFromData,
                 display_last_message: lastMessageFromData || group.last_message,
-                unread_count: getUnreadCount(group.id) // This now uses the API-based unread count
+                unread_count: getUnreadCount(group.id)
             };
         }),
         [courseGroup, allMessages, getUnreadCount]
     );
 
-    // MEMOIZED: Filtered groups based on search term
+    // Filtered groups based on search term
     const filteredGroups = useMemo(() =>
         groupsWithLastMessages.filter(group =>
             group.group_name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -769,7 +725,7 @@ const CoursesGroup = () => {
         }
     };
 
-    // Send message function
+    // Send message function using junction table
     const sendMessage = async (e) => {
         e?.preventDefault();
         if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
@@ -801,7 +757,7 @@ const CoursesGroup = () => {
             message_content: newMessage.trim(),
             group_id: selectedGroup.id,
             created_at: new Date().toISOString(),
-            read_by: [user.user_id],
+            is_read_by_current_user: true, // Auto-read by sender using junction table
             isOptimistic: true,
             sending: true
         };
@@ -818,8 +774,7 @@ const CoursesGroup = () => {
                 sender_image: getImageSrc(user),
                 sender_name: `${user.first_name} ${user.last_name}`,
                 message_content: optimisticMessage.message_content,
-                group_id: selectedGroup.id,
-                read_by: [user.user_id]
+                group_id: selectedGroup.id
             };
 
             const res = await axiosSecure.post('/course-group-messages', messageData);
@@ -1079,15 +1034,7 @@ const CoursesGroup = () => {
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
                     <div className="flex items-center">
-                        {/* <Link
-                            to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
-                            className="hover:text-teal-300 transition-colors"
-                            title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
-                        >
-                            <MdGroups className="text-4xl mr-3" />
-                        </Link> */}
                         <MdGroups className="text-4xl mr-3" />
-
                         <div>
                             <h3 className="font-semibold">Courses Group</h3>
                             <p className="text-xs">
@@ -1420,10 +1367,8 @@ const CoursesGroup = () => {
                                                                                         key={isOptimistic ? `optimistic-${message.id}` : `message-${message.id}-${messageIndex}`}
                                                                                         className={`max-w-xs md:max-w-sm lg:max-w-xl mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
                                                                                         onViewportEnter={() => {
-                                                                                            const readByArray = safeParseReadBy(message.read_by);
-                                                                                            const userIdStr = user.user_id.toString();
-                                                                                            const readByStrings = readByArray.map(id => id.toString());
-                                                                                            const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
+                                                                                            // Mark as read when message comes into view
+                                                                                            const isUnread = !isCurrentUser && !message.is_read_by_current_user;
                                                                                             if (isUnread && !isOptimistic) {
                                                                                                 markMessagesAsRead([message.id]);
                                                                                             }
@@ -1480,7 +1425,7 @@ const CoursesGroup = () => {
 
                                                                                                                     {messageStatus === 'delivered' && (
                                                                                                                         <span className="text-[10px] font-medium">
-                                                                                                                            Seen by {safeParseReadBy(message.read_by).length - 1}
+                                                                                                                            Seen by others
                                                                                                                         </span>
                                                                                                                     )}
 
@@ -1523,7 +1468,6 @@ const CoursesGroup = () => {
                                                                     key={`welcome-char-${i}`}
                                                                     initial={{ opacity: 0 }}
                                                                     animate={{ opacity: 1 }}
-                                                                // transition={{ duration: 0.1, delay: i * 0.05 }}
                                                                 >
                                                                     {char}
                                                                 </motion.span>
@@ -1535,7 +1479,6 @@ const CoursesGroup = () => {
                                                                     key={`welcome-subtext-char-${i}`}
                                                                     initial={{ opacity: 0 }}
                                                                     animate={{ opacity: 1 }}
-                                                                // transition={{ duration: 0.1, delay: i * 0.02 + text.length * 0.05 }}
                                                                 >
                                                                     {char}
                                                                 </motion.span>
@@ -1562,7 +1505,6 @@ const CoursesGroup = () => {
                                                         value={newMessage}
                                                         onChange={(e) => setNewMessage(e.target.value)}
                                                         onKeyPress={handleKeyPress}
-                                                        // disabled={!selectedGroup}
                                                     />
                                                 </div>
                                                 <motion.button
