@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 export const showAlert = { 
     loading: () => {
         return Swal.fire({
-            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-[#0d9488]">Processing<span class="dot-animate inline-block w-[2ch] text-[#0d9488] text-left">.</span></span>',
+            title: '<span id="deleting-text" class="text-xl md:text-2xl font-bold text-teal-700">Processing<span class="dot-animate inline-block w-[2ch] text-teal-700 text-left">.</span></span>',
             html: 'Please wait while we submit your request.',
             icon: 'info',
             iconColor: '#0d9488',
