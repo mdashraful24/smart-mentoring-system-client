@@ -7,6 +7,7 @@ import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch } from "react-icons/fa";
+import { MessagesSquare } from "lucide-react";
 
 const CounselingHistory = () => {
   const { user } = useContext(AuthContext);
@@ -22,16 +23,16 @@ const CounselingHistory = () => {
   const tableRef = useRef(null);
 
   // Check screen size on mount and resize
-      useEffect(() => {
-          const checkScreenSize = () => {
-              setIsSmallScreen(window.innerWidth < 768);
-          };
-  
-          checkScreenSize();
-          window.addEventListener('resize', checkScreenSize);
-  
-          return () => window.removeEventListener('resize', checkScreenSize);
-      }, []);
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsSmallScreen(window.innerWidth < 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
 
   // // Prevent body scrolling when modal is open
   // useEffect(() => {
@@ -177,23 +178,23 @@ const CounselingHistory = () => {
         {/* Table */}
         <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
           <table className="w-full text-sm text-left border border-gray-200">
-            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white sticky top-0 z-10">
+            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
               <tr>
                 <th className="px-3 py-3 border">ID</th>
                 <th className="px-3 py-3 border">Name</th>
                 <th className="px-3 py-3 border">Email</th>
                 {/* <th className="px-3 py-3 border">Phone</th> */}
-                <th className="px-3 py-3 border">Department</th>
-                <th className="px-3 py-3 border">Semester</th>
+                {/* <th className="px-3 py-3 border">Department</th> */}
+                <th className="px-3 py-3 border text-center">Semester</th>
                 <th className="px-3 py-3 border">Reason</th>
                 <th className="px-3 py-3 border">Session</th>
-                <th className="px-4 py-3 border">Message</th>
+                <th className="px-4 py-3 border text-center">Message</th>
               </tr>
             </thead>
             <tbody>
               {(isLoading || isTyping) ? (
                 <tr>
-                  <td colSpan="10" className="text-center py-8">
+                  <td colSpan="10" className="text-center py-12">
                     <div className="flex flex-col justify-center items-center gap-3">
                       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                       <span className="ml-3">Searching...</span>
@@ -214,33 +215,39 @@ const CounselingHistory = () => {
                       <td className="px-3 py-2 border font-medium">{history.student_name}</td>
                       <td className="px-3 py-2 border">{history.student_email}</td>
                       {/* <td className="px-3 py-2 border">{history.student_phone}</td> */}
-                      <td className="px-3 py-2 border">{history.student_department}</td>
-                      <td className="px-3 py-2 border">
+                      {/* <td className="px-3 py-2 border">{history.student_department}</td> */}
+                      <td className="px-3 py-2 border text-center">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
                           {history.semester}
                         </span>
                       </td>
                       <td className="px-3 py-2 border">{history.reason}</td>
-                      <td className="px-3 py-2 border">{history.counselling_title}</td>
-                      <td className="px-2 py-2 border">
+                      <td className="px-3 py-2 border truncate">{history.counselling_title}</td>
+                      <td className="px-2 py-2 border text-center">
                         <div className="relative inline-block message-button">
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
                               openMessageModal(history.student_email, history.id);
                             }}
-                            className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold message-button rounded-lg transition-colors duration-200"
+                            className="relative px-2 py-1 bg-gradient-to-bl from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
                             title="Send message"
                           >
-                            Message
+                            <MessagesSquare size={22}/>
                           </button>
                           {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                            <span className="absolute -top-1.5 -right-2 bg-red-500 text-white text-[0.8rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
-                              {unreadCounts[`${history.student_email}_${history.id}`] > 9
-                                ? '9+'
-                                : unreadCounts[`${history.student_email}_${history.id}`]
-                              }
-                            </span>
+                            <div className="absolute -top-1.5 -right-2 flex items-center justify-center">
+                              {/* ping effect */}
+                              <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
+
+                              {/* badge */}
+                              <span className="relative bg-red-600 text-white text-[0.75rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
+                                {unreadCounts[`${history.student_email}_${history.id}`] > 9
+                                  ? '9+'
+                                  : unreadCounts[`${history.student_email}_${history.id}`]
+                                }
+                              </span>
+                            </div>
                           )}
                         </div>
                       </td>
@@ -288,7 +295,7 @@ const CounselingHistory = () => {
                       <tr className="bg-teal-50">
                         {/* Content for all screens */}
                         <td
-                          colSpan={isSmallScreen ? "3" : "9"}
+                          colSpan={isSmallScreen ? "4" : "9"}
                           className="px-3 py-3 border"
                         >
                           <motion.div

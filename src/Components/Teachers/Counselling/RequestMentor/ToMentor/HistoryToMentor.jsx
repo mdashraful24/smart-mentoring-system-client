@@ -478,16 +478,28 @@ const HistoryToMentor = () => {
                                                 )}
                                                 {history.status === 'approved' && (
                                                     <div className="relative inline-flex items-center">
-                                                        <span className={`px-2 py-1 rounded-full text-xs font-bold ${unreadCounts[history.id] > 0 ? 'bg-green-100 ring-1 ring-green-300' : 'bg-green-100'} text-green-800`}>
+                                                        {/* Status badge */}
+                                                        <span
+                                                            className={`px-2 py-1 rounded-full text-xs font-bold ${unreadCounts[history.id] > 0
+                                                                ? "bg-green-100 ring-1 ring-green-300"
+                                                                : "bg-green-100"
+                                                                } text-green-800`}
+                                                        >
                                                             Completed
                                                         </span>
                                                         {unreadCounts[history.id] > 0 && (
-                                                            <motion.span
-                                                                initial={{ scale: 0 }}
-                                                                animate={{ scale: 1 }}
-                                                                className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 bg-red-500 rounded-full"
-                                                                title={`${unreadCounts[history.id]} unread response${unreadCounts[history.id] > 1 ? 's' : ''}`}
-                                                            />
+                                                            <div className="absolute -top-1 -right-1 flex items-center justify-center">
+                                                                {/* Ping animation */}
+                                                                <span className="absolute w-4 h-4 bg-red-500 rounded-full opacity-75 animate-ping"></span>
+                                                                {/* Actual unread indicator dot */}
+                                                                <motion.span
+                                                                    initial={{ scale: 0 }}
+                                                                    animate={{ scale: 1 }}
+                                                                    className="relative w-3 h-3 bg-red-600 rounded-full shadow-lg"
+                                                                    title={`${unreadCounts[history.id]} unread response${unreadCounts[history.id] > 1 ? "s" : ""
+                                                                        }`}
+                                                                />
+                                                            </div>
                                                         )}
                                                     </div>
                                                 )}

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { format } from "date-fns";
+import { MessagesSquare } from "lucide-react";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
@@ -176,7 +177,7 @@ const CounsellingReports = () => {
                                                 {format(new Date(history.created_at), "MMMM d, yyyy")}
                                             </td>
                                             <td className="px-3 py-2 border text-center">
-                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold ${history.status === 'pending'
+                                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-bold ${history.status === 'pending'
                                                     ? 'bg-orange-100 text-orange-800 border border-orange-300'
                                                     : 'bg-green-100 text-green-800 border border-green-300'
                                                     }`}>
@@ -190,20 +191,27 @@ const CounsellingReports = () => {
                                                             e.stopPropagation();
                                                             openMessageModal(history.mentor_email, history.id);
                                                         }}
-                                                        className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold message-button rounded-lg transition-colors duration-200"
+                                                        className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
                                                         title="Send message"
                                                     >
-                                                        Message
+                                                        <MessagesSquare size={22} />
                                                     </button>
+
                                                     {unreadCounts[`${history.mentor_email}_${history.id}`] > 0 && (
-                                                        <span className="absolute -top-1.5 -right-2 bg-red-500 text-white  text-[0.8rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
-                                                            {unreadCounts[`${history.mentor_email}_${history.id}`] > 9
-                                                                ? '9+'
-                                                                : unreadCounts[`${history.mentor_email}_${history.id}`]
-                                                            }
-                                                        </span>
+                                                        <div className="absolute -top-2 -right-2 flex items-center justify-center">
+                                                            {/* Ping animation */}
+                                                            <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></span>
+
+                                                            {/* Badge count */}
+                                                            <span className="relative bg-red-600 text-white text-[0.75rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
+                                                                {unreadCounts[`${history.mentor_email}_${history.id}`] > 9
+                                                                    ? "9+"
+                                                                    : unreadCounts[`${history.mentor_email}_${history.id}`]}
+                                                            </span>
+                                                        </div>
                                                     )}
                                                 </div>
+
                                             </td>
                                         </tr>
                                         {expandedRow === history.id && (

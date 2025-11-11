@@ -5,7 +5,6 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { FiX, FiUser, FiBook, FiMessageSquare, FiSend, FiClock, FiAlertTriangle } from "react-icons/fi";
 import DropdownButton from "./DropdownButton";
 import DropdownList from "./DropdownList";
-import Swal from "sweetalert2";
 import useDataFetch from "../../../Hooks/useDataFetch";
 import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -445,11 +444,15 @@ const CourseCounselling = () => {
                             <FiUser className="hidden md:block mr-2" />
                             Counselling Request to Mentor
                             {totalUnreadRequestFromMentorCount > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5">
-                                    <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-red-500 rounded-full shadow-lg"></div>
-                                    <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-400 to-red-500 rounded-full opacity-75 animate-ping"></div>
-                                    {/* {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount} */}
-                                </span>
+                                <div className="absolute -top-1 -right-1 flex items-center justify-center">
+                                    {/* Ping animation */}
+                                    <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></span>
+
+                                    {/* Badge count */}
+                                    <span className="relative bg-red-600 text-white text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                                        {totalUnreadRequestFromMentorCount > 9 ? "9+" : totalUnreadRequestFromMentorCount}
+                                    </span>
+                                </div>
                             )}
                         </motion.button>
 
@@ -461,11 +464,15 @@ const CourseCounselling = () => {
                             <FiUser className="hidden md:block mr-2" />
                             Counselling Request from Mentor
                             {pendingRequest > 0 && (
-                                <span className="absolute -top-0.5 -right-0.5">
-                                    <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-red-500 rounded-full shadow-lg"></div>
-                                    <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-400 to-red-500 rounded-full opacity-75 animate-ping"></div>
-                                    {/* {pendingRequest > 9 ? "9+" : pendingRequest} */}
-                                </span>
+                                <div className="absolute -top-1 -right-1 flex items-center justify-center">
+                                    {/* Ping animation */}
+                                    <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></span>
+
+                                    {/* Badge count */}
+                                    <span className="relative bg-red-600 text-white text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                                        {pendingRequest > 9 ? "9+" : pendingRequest}
+                                    </span>
+                                </div>
                             )}
                         </motion.button>
                     </div>
@@ -785,11 +792,15 @@ const CourseCounselling = () => {
                         <FiClock className="mr-2" />
                         View Counselling History
                         {unreadMessageCount > 0 && (
-                            <span className="absolute -top-0.5 -right-0.5">
-                                <div className="w-4 h-4 bg-gradient-to-r from-red-400 to-red-500 rounded-full shadow-lg"></div>
-                                <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-400 to-red-500 rounded-full opacity-75 animate-ping"></div>
-                                {/* {unreadMessageCount > 9 ? "9+" : unreadMessageCount} */}
-                            </span>
+                            <div className="absolute -top-1 -right-1 flex items-center justify-center">
+                                {/* Ping animation */}
+                                <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></span>
+
+                                {/* Badge count */}
+                                <span className="relative bg-red-600 text-white text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                                    {unreadMessageCount > 9 ? "9+" : unreadMessageCount}
+                                </span>
+                            </div>
                         )}
                     </motion.button>
                 </div>

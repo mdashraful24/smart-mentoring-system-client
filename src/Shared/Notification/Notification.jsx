@@ -27,13 +27,20 @@ const Notification = () => {
                 className="relative p-1.5 rounded-full hover:bg-teal-700 transition-colors"
                 aria-label="Notifications"
                 aria-expanded={notificationOpen}
-                title='Notification Bell'
+                title="Notification Bell"
             >
                 <Bell />
+
                 {totalNotifications > 0 && (
-                    <span className="absolute -top-1 -right-0.5 bg-red-500 text-white text-sm font-semibold rounded-full h-5 w-5 flex items-center justify-center">
-                        {formatNotificationCount(totalNotifications)}
-                    </span>
+                    <div className="absolute -top-1 -right-0.5 flex items-center justify-center">
+                        {/* ping animation */}
+                        <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
+
+                        {/* badge count */}
+                        <span className="relative bg-red-600 text-white text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                            {formatNotificationCount(totalNotifications)}
+                        </span>
+                    </div>
                 )}
             </button>
 
@@ -67,7 +74,7 @@ const Notification = () => {
                                         <span className="font-medium italic">{link.title}</span>
                                     </span>
                                     {link.count > 0 && (
-                                        <span className="bg-red-500 text-white text-sm rounded-full h-5 w-5 flex items-center justify-center">
+                                        <span className="bg-red-600 text-white text-sm rounded-full h-5 w-5 flex items-center justify-center">
                                             {formatNotificationCount(link.count)}
                                         </span>
                                     )}
