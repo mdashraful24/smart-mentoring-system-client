@@ -454,9 +454,9 @@ const CounsellingRequestFromMentor = () => {
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan={10} className="py-8 text-center">
+                                    <td colSpan={10} className="py-32 text-center">
                                         <div className="flex justify-center items-center">
-                                            <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
+                                            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-700"></div>
                                         </div>
                                     </td>
                                 </tr>
