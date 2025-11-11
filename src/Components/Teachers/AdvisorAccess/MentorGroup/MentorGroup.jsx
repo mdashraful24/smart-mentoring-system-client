@@ -1310,7 +1310,7 @@ const MentorGroup = () => {
                                                                         animate={{ y: 0, opacity: 1 }}
                                                                         transition={{ delay: 0.05 }}
                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
-                                                                            } mx-auto mb-2 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
+                                                                            } mx-auto mb-4 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
                                                                     >
                                                                         {/* Avatar - only show for first message group from other users */}
                                                                         {showAvatar && (

@@ -68,8 +68,8 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                                 <span>Requests From Course Teacher</span>
                                 {totalPendingCourseTeacherRequestsCount > 0 && (
                                     <span className="absolute -top-0.5 -right-0.5">
-                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
-                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
+                                        <div className="w-4 h-4 bg-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></div>
                                         {/* {totalPendingCourseTeacherRequestsCount > 9 ? "9+" : totalPendingCourseTeacherRequestsCount} */}
                                     </span>
                                 )}
@@ -126,8 +126,8 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                                 <span>Mentor Group</span>
                                 {unreadGroupMessagesCount > 0 && (
                                     <span className="absolute -top-0.5 -right-0.5">
-                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
-                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
+                                        <div className="w-4 h-4 bg-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></div>
                                         {/* {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount} */}
                                     </span>
                                 )}
