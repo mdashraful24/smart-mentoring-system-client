@@ -1351,11 +1351,11 @@ const ThoughtShare = () => {
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.3 }}
-                                className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-8 p-4 bg-white rounded-xl shadow-sm"
+                                className="flex flex-row items-center justify-between gap-4 mt-8 p-4 bg-white rounded-xl drop-shadow"
                             >
                                 {/* Items per page selector */}
                                 <div className="flex items-center gap-2">
-                                    <span className="text-sm font-medium">Show:</span>
+                                    <span className="hidden md:block text-sm font-medium">Show:</span>
                                     <div className="relative" ref={itemsPerPageDropdownRef}>
                                         <button
                                             onClick={() => setShowItemsPerPageDropdown(!showItemsPerPageDropdown)}
@@ -1383,7 +1383,7 @@ const ThoughtShare = () => {
                                             </div>
                                         )}
                                     </div>
-                                    <span className="text-sm">per page</span>
+                                    <span className="hidden md:block text-sm">per page</span>
                                 </div>
 
                                 {/* Page info and navigation */}
@@ -1410,7 +1410,7 @@ const ThoughtShare = () => {
                                         <div className="relative" ref={pageDropdownRef}>
                                             <button
                                                 onClick={() => setShowPageDropdown(!showPageDropdown)}
-                                                className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-400 rounded-lg shadow-sm hover:bg-teal-50 transition-colors min-w-[100px] justify-center"
+                                                className="flex items-center gap-2 px-3 py-1.5 bg-white border border-gray-400 rounded-lg shadow-sm hover:bg-teal-50 transition-colors justify-center"
                                             >
                                                 <strong className="text-sm">Page {currentPage}</strong>
                                                 {showPageDropdown ? (
@@ -1420,7 +1420,7 @@ const ThoughtShare = () => {
                                                 )}
                                             </button>
                                             {showPageDropdown && (
-                                                <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg  customized-shadow z-10 max-h-48 overflow-y-auto">
+                                                <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg customized-shadow z-10 max-h-48 overflow-y-auto">
                                                     {pageNumbers.map(page => (
                                                         <button
                                                             key={page}
