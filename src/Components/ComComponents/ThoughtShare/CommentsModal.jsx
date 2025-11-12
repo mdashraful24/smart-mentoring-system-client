@@ -228,7 +228,7 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
     if (!isOpen || !thought) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black bg-opacity-50 backdrop-blur-sm">
             <motion.div
                 ref={modalRef}
                 initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -325,27 +325,34 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
 
                 {/* Modal Footer - Comment Input */}
                 <div className="border-t border-gray-300 p-3 bg-gray-100 rounded-b-lg customized-shadow">
-                    <form onSubmit={handleSubmit} className="flex gap-3">
+                    <form onSubmit={handleSubmit} className="flex">
                         <input
                             ref={inputRef}
                             type="text"
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
                             placeholder="Write your comment here..."
-                            className="flex-1 px-4 py-2 border-2 border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent placeholder:text-gray-500"
+                            className="block w-full pl-4 pr-3 py-2.5 text-sm md:text-base rounded-l-full placeholder:text-gray-600 focus:outline-none focus:ring-0 border-2 border-r-0 border-gray-400 focus:border-teal-700"
                             disabled={isSubmitting}
+                            autoFocus
+                            onFocus={(e) => {
+                                // Remove all focus styles
+                                e.target.style.outline = 'none';
+                                e.target.style.boxShadow = 'none';
+                            }}
+                            style={{ outline: 'none', boxShadow: 'none' }}
                         />
                         <button
                             type="submit"
                             disabled={!commentText.trim() || isSubmitting}
-                            className="px-3 py-2 bg-gradient-to-t from-teal-800 to-gray-950 text-white rounded-lg hover:bg-gradient-to-tr disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-md hover:shadow-lg"
+                            className="px-5 py-2 bg-gradient-to-t from-teal-800 to-gray-950 text-white rounded-r-full hover:bg-gradient-to-tr disabled:opacity-50 disabled:cursor-not-allowed flex items-center shadow-md"
                         >
                             {isSubmitting ? (
                                 <FaSpinner className="animate-spin" />
                             ) : (
-                                <FaPaperPlane className="text-sm" />
+                                <FaPaperPlane className="text-base" />
                             )}
-                            <span className="hidden sm:inline font-medium">Post</span>
+                            {/* <span className="hidden sm:inline font-medium">Post</span> */}
                         </button>
                     </form>
                 </div>

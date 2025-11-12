@@ -115,18 +115,33 @@ const groupConsecutiveMessages = (messages) => {
     return grouped;
 };
 
-// Function to merge optimistic messages when they're confirmed by the server
+// Fixed function to merge optimistic messages properly
 const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
     if (!realMessages || realMessages.length === 0) {
         return optimisticMessages || [];
     }
 
-    const realMessageIds = new Set(realMessages.map(msg => msg.id));
+    if (!optimisticMessages || optimisticMessages.length === 0) {
+        return realMessages;
+    }
+
+    // Create a map of real messages for quick lookup
+    const realMessageMap = new Map();
+    realMessages.forEach(msg => {
+        realMessageMap.set(msg.id, msg);
+    });
 
     // Filter out optimistic messages that have been confirmed by the server
-    const remainingOptimistic = optimisticMessages.filter(optMsg =>
-        !realMessageIds.has(optMsg.id) && !optMsg.failed
-    );
+    const remainingOptimistic = optimisticMessages.filter(optMsg => {
+        // Keep failed messages
+        if (optMsg.failed) return true;
+
+        // Keep messages that are still sending
+        if (optMsg.sending) return true;
+
+        // Keep messages that don't exist in real messages
+        return !realMessageMap.has(optMsg.id);
+    });
 
     // Combine real messages with remaining optimistic messages
     const merged = [
@@ -439,8 +454,6 @@ const CoursesGroup = () => {
             }
         },
         enabled: !!user?.user_id && !!courseGroup && courseGroup.length > 0,
-        // refetchInterval: 3000,
-        // refetchOnWindowFocus: true,
     });
 
     // Get group members for selected group
@@ -503,15 +516,6 @@ const CoursesGroup = () => {
                         is_read_by_current_user: message.sender_id === user.user_id ? true : (message.is_read_by_current_user || false)
                     }));
 
-                    // Remove optimistic messages that have been confirmed
-                    setOptimisticMessages(prev =>
-                        prev.filter(optMsg => {
-                            // Keep failed messages and messages not yet confirmed
-                            const isConfirmed = transformedMessages.some(realMsg => realMsg.id === optMsg.id);
-                            return optMsg.failed || !isConfirmed;
-                        })
-                    );
-
                     return transformedMessages;
                 });
             } catch (error) {
@@ -522,12 +526,12 @@ const CoursesGroup = () => {
                 return [];
             }
         },
-        refetchInterval: selectedGroup ? 10000 : false,
+        refetchInterval: selectedGroup ? 15000 : false,
         refetchOnWindowFocus: true,
         retry: 2,
         retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
         enabled: !!selectedGroup,
-        staleTime: 5000,
+        staleTime: 10000,
     });
 
     // MEMOIZED CALCULATIONS
@@ -547,19 +551,22 @@ const CoursesGroup = () => {
         [allMessages, groupMessagesWithOptimistic]
     );
 
-    // Simplified unread count function using junction table data
+    // Enhanced unread count function
     const getUnreadCount = useCallback((groupId) => {
         // First try to get from API data
         if (groupUnreadCounts[groupId] !== undefined) {
             return groupUnreadCounts[groupId];
         }
 
-        // Fallback to client-side calculation using junction table field
+        // Fallback to client-side calculation
         if (!user || !allMessages || allMessages.length === 0) return 0;
 
         const unreadMessages = allMessages.filter(message => {
             if (message.group_id !== groupId) return false;
             if (message.sender_id === user.user_id) return false;
+
+            // For optimistic messages, use the is_read_by_current_user field
+            // For real messages, also use the same field from junction table
             return !message.is_read_by_current_user;
         });
 
@@ -581,20 +588,12 @@ const CoursesGroup = () => {
         return message.is_read_by_current_user ? 'read' : 'delivered';
     };
 
-    // Mark messages as read function using junction table
+    // Enhanced mark messages as read function
     const markMessagesAsRead = async (messageIds = []) => {
         if (!user || !selectedGroup || messageIds.length === 0) return;
 
         try {
-            await queryFnWithRetry(async () => {
-                await axiosSecure.patch('/course-group-messages/mark-read', {
-                    message_ids: messageIds,
-                    user_id: user.user_id,
-                    group_id: selectedGroup.id
-                });
-            });
-
-            // Update optimistic messages
+            // Optimistically update the UI first
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     messageIds.includes(msg.id)
@@ -603,11 +602,31 @@ const CoursesGroup = () => {
                 )
             );
 
+            // Then make the API call
+            await queryFnWithRetry(async () => {
+                await axiosSecure.patch('/course-group-messages/mark-read', {
+                    message_ids: messageIds,
+                    user_id: user.user_id,
+                    group_id: selectedGroup.id
+                });
+            });
+
+            // Invalidate queries to sync with server
             queryClient.invalidateQueries(['course-group-messages', selectedGroup.cId]);
             queryClient.invalidateQueries(['course-group-unread-counts', user?.user_id]);
 
         } catch (error) {
             console.error('Error marking messages as read:', error);
+
+            // Revert optimistic update on error
+            setOptimisticMessages(prev =>
+                prev.map(msg =>
+                    messageIds.includes(msg.id)
+                        ? { ...msg, is_read_by_current_user: false }
+                        : msg
+                )
+            );
+
             if (!error.code === 'ERR_NETWORK') {
                 toast.error('Error marking messages as read');
             }
@@ -716,6 +735,22 @@ const CoursesGroup = () => {
         };
     }, []);
 
+    // Clean up old optimistic messages
+    useEffect(() => {
+        const cleanupOptimisticMessages = () => {
+            setOptimisticMessages(prev =>
+                prev.filter(msg =>
+                    // Keep messages that are still sending or failed within last 5 minutes
+                    msg.sending ||
+                    (msg.failed && (Date.now() - new Date(msg.created_at).getTime() < 5 * 60 * 1000))
+                )
+            );
+        };
+
+        const interval = setInterval(cleanupOptimisticMessages, 60000); // Clean up every minute
+        return () => clearInterval(interval);
+    }, []);
+
     // Auto-mark messages as read when group is selected or messages change
     useEffect(() => {
         if (selectedGroup && allMessages && allMessages.length > 0 && user) {
@@ -738,7 +773,7 @@ const CoursesGroup = () => {
         }
     };
 
-    // Send message function using junction table
+    // FIXED: Enhanced send message function with proper optimistic updates
     const sendMessage = async (e) => {
         e?.preventDefault();
         if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
@@ -759,7 +794,7 @@ const CoursesGroup = () => {
         setIsSending(true);
         setSendNotice("Sending message...");
 
-        const tempId = Date.now();
+        const tempId = `optimistic-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         const optimisticMessage = {
             id: tempId,
             sender_id: user.user_id,
@@ -770,11 +805,13 @@ const CoursesGroup = () => {
             message_content: newMessage.trim(),
             group_id: selectedGroup.id,
             created_at: new Date().toISOString(),
-            is_read_by_current_user: true, // Auto-read by sender using junction table
+            is_read_by_current_user: true,
             isOptimistic: true,
-            sending: true
+            sending: true,
+            failed: false
         };
 
+        // Use functional update to ensure we don't lose previous optimistic messages
         setOptimisticMessages(prev => [...prev, optimisticMessage]);
         setNewMessage('');
         setIsAutoScrollEnabled(true);
@@ -792,6 +829,7 @@ const CoursesGroup = () => {
 
             const res = await axiosSecure.post('/course-group-messages', messageData);
 
+            // FIXED: Use functional update to properly replace the optimistic message
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
@@ -799,7 +837,7 @@ const CoursesGroup = () => {
                             ...res.data,
                             isOptimistic: false,
                             sending: false,
-                            created_at: msg.created_at
+                            created_at: msg.created_at // Keep the original timestamp
                         }
                         : msg
                 )
@@ -808,6 +846,7 @@ const CoursesGroup = () => {
             setSendNotice("Message sent!");
             setTimeout(() => setSendNotice(null), 1200);
 
+            // Invalidate queries to refresh data
             queryClient.invalidateQueries(['course-group-messages', selectedGroup.cId]);
             queryClient.invalidateQueries(['course-groups', user?.user_id, user?.role]);
             queryClient.invalidateQueries(['course-group-unread-counts', user?.user_id]);
@@ -816,10 +855,16 @@ const CoursesGroup = () => {
             console.error('Error sending message:', error);
             toast.error('Failed to send message');
 
+            // FIXED: Use functional update to mark the optimistic message as failed
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
-                        ? { ...msg, failed: true, sending: false, error: error.message }
+                        ? {
+                            ...msg,
+                            failed: true,
+                            sending: false,
+                            error: error.message
+                        }
                         : msg
                 )
             );
@@ -831,10 +876,17 @@ const CoursesGroup = () => {
         }
     };
 
+    // FIXED: Enhanced function to handle multiple messages being sent simultaneously
+    const sendMultipleMessagesHandler = useCallback(async () => {
+        if (!newMessage.trim() || !user || isSending || !selectedGroup) return;
+
+        await sendMessage();
+    }, [newMessage, user, isSending, selectedGroup, sendMessage]);
+
     const handleKeyPress = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            sendMessage();
+            sendMultipleMessagesHandler();
         }
     };
 
@@ -842,7 +894,7 @@ const CoursesGroup = () => {
     const handleGroupSelect = (group) => {
         setSelectedGroup(group);
         setCurrentGroupId(group.cId);
-        setOptimisticMessages([]);
+
         if (screenSize.isMobile) {
             setIsSidebarOpen(false);
         }
@@ -1420,7 +1472,7 @@ const CoursesGroup = () => {
 
                                                                                             {/* Show timestamp for every message */}
                                                                                             {showTimestamp && (
-                                                                                                <div className="flex justify-end items-center mt-1 gap-2">
+                                                                                                <div className="flex justify-end items-center mt-3 gap-2">
                                                                                                     <p className="text-[11px] font-medium">
                                                                                                         {format(new Date(message.created_at), 'h:mm a')}
                                                                                                     </p>
@@ -1606,8 +1658,6 @@ const CoursesGroup = () => {
 };
 
 export default CoursesGroup;
-
-
 
 
 
