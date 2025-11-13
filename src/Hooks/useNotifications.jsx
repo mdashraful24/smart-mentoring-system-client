@@ -40,6 +40,7 @@ const useNotifications = () => {
         totalAcceptedCourseTeacherRequestsCount,
         totalRejectedCourseTeacherRequestsCount,
         totalPendingMeetingsWithCourseTeacherCount,
+        pendingAiRecommendationsCount,
     } = useDataFetch();
 
     // Utility functions
@@ -55,7 +56,7 @@ const useNotifications = () => {
                 icon: <Bot className="w-4 h-4 animate-bounce" />,
                 path: "/advisorAccess/ai-recommendations",
                 color: "bg-gray-200",
-                count: "",
+                count: pendingAiRecommendationsCount,
                 showForRoles: ["teacher"],
             },
             {

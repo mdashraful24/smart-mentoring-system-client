@@ -570,6 +570,20 @@ const useDataFetch = () => {
         refetchOnWindowFocus: true,
     });
 
+    // AI Recommendations - Pending unresolved recommendations count for mentors
+    const { data: pendingAiRecommendationsCount, isLoading: aiRecommendationsLoading, error: aiRecommendationsError, isError: aiRecommendationsIsError } = useQuery({
+        queryKey: ['pendingAiRecommendations', user?.user_id],
+        queryFn: async () => {
+            if (!user?.user_id || user?.role !== 'teacher') return 0;
+
+            const res = await axiosSecure.get(`/ai-recommendations/mentor/${user.user_id}/pending-resolved`);
+            return res.data.is_resolved || 0;
+        },
+        enabled: !!user?.user_id && user?.role === 'teacher',
+        refetchInterval: 5000,
+        refetchOnWindowFocus: true,
+    });
+
     return {
         user,
         // student: studentData,
@@ -605,6 +619,8 @@ const useDataFetch = () => {
         totalPendingCourseTeacherRequestsCount: totalPendingCourseTeacherRequestsCount || 0,
         totalAcceptedCourseTeacherRequestsCount: courseTeacherResponseCounts?.accepted_count || 0,
         totalRejectedCourseTeacherRequestsCount: courseTeacherResponseCounts?.rejected_count || 0,
+        // AI Recommendations
+        pendingAiRecommendationsCount: pendingAiRecommendationsCount || 0,
 
         // Handle Loading, error
         isProfileLoading: studentLoading,
@@ -618,7 +634,7 @@ const useDataFetch = () => {
             groupIdLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
             pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
             unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading ||
-            pendingMeetingsWithCourseTeacherLoading,
+            pendingMeetingsWithCourseTeacherLoading || aiRecommendationsLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
@@ -626,7 +642,7 @@ const useDataFetch = () => {
             pendingRequestsError || studentError || groupUnreadError || groupIdError ||
             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
             pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError ||
-            courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError,
+            courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError || aiRecommendationsError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
@@ -636,7 +652,7 @@ const useDataFetch = () => {
             unreadNotificationsIsError || pendingMeetingsIsError ||
             pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError ||
             pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError ||
-            pendingMeetingsWithCourseTeacherIsError,
+            pendingMeetingsWithCourseTeacherIsError || aiRecommendationsIsError,
     };
 };
 

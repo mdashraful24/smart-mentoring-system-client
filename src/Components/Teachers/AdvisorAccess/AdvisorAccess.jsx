@@ -4,7 +4,7 @@ import { FaUserGroup } from "react-icons/fa6";
 import useDataFetch from '../../../Hooks/useDataFetch';
 
 const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
-    const { unreadGroupMessagesCount, totalPendingCourseTeacherRequestsCount } = useDataFetch();
+    const { unreadGroupMessagesCount, totalPendingCourseTeacherRequestsCount, pendingAiRecommendationsCount } = useDataFetch();
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -106,12 +106,12 @@ const AdvisorAccess = ({ allStudents = [], isLoading, isError }) => {
                             >
                                 <FaRobot className="mr-2" />
                                 <span>AI Recommendation</span>
-                                {/* {totalUnreadRequestFromMentorCount > 0 && (
+                                {pendingAiRecommendationsCount > 0 && (
                                     <span className="absolute -top-0.5 -right-0.5">
-                                        <div className="w-4 h-4 bg-gradient-to-r from-red-500 to-red-600 rounded-full shadow-lg"></div>
-                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-gradient-to-r from-red-500 to-red-600 rounded-full opacity-75 animate-ping"></div>
+                                        <div className="w-4 h-4 bg-red-600 rounded-full shadow-lg"></div>
+                                        <div className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-600 rounded-full opacity-75 animate-ping"></div>
                                     </span>
-                                )} */}
+                                )}
                             </button>
 
                             {/* Mentor Group */}
