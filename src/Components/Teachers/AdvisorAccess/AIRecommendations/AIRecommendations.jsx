@@ -12,54 +12,67 @@ const AIRecommendationsTable = () => {
     const navigate = useNavigate();
 
     const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedPriority, setSelectedPriority] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
 
     // Fetch data
-    const { data: recommendationsData, isLoading, isError, error } = useQuery({
+    const { data: recommendationsData, isLoading, isError, error, isFetching } = useQuery({
         queryKey: ['aiRecommendations', user?.user_id],
         queryFn: async () => {
             if (!user?.user_id) throw new Error('User not authenticated');
-            const res = await axiosSecure.get(`/ai-recommendations/mentor/${user.user_id}`);
+            const res = await axiosSecure.get(`/ai-recommendations/stored/mentor/${user.user_id}`);
             return res.data;
         },
         enabled: !!user?.user_id,
         retry: 2,
+        // staleTime: 5 * 60 * 1000,
     });
 
     // Categories
     const categories = useMemo(() => {
-        if (!recommendationsData?.data?.students) return [];
+        if (!recommendationsData?.data?.recommendations) return [];
         const setCat = new Set();
-        recommendationsData.data.students.forEach(student => {
-            student.allRecommendations?.forEach(r => setCat.add(r.category || 'other'));
+        recommendationsData.data.recommendations.forEach(recommendation => {
+            setCat.add(recommendation.category || 'other');
         });
         return ['all', ...Array.from(setCat).sort()];
     }, [recommendationsData]);
 
+    // Priorities
+    const priorities = ['all', 'high', 'medium', 'low'];
+
     // Processed data (sort by priority, search by studentId)
     const processedData = useMemo(() => {
-        if (!recommendationsData?.data?.students) return [];
+        if (!recommendationsData?.data?.recommendations) return [];
         let all = [];
 
-        recommendationsData.data.students.forEach(s => {
-            s.allRecommendations?.forEach(r =>
-                all.push({
-                    ...r,
-                    studentName: s.studentName,
-                    studentEmail: s.studentEmail,
-                    studentDepartment: s.studentDepartment,
-                    studentSemester: s.studentSemester,
-                    studentId: s.studentId,
-                })
-            );
+        recommendationsData.data.recommendations.forEach(r => {
+            all.push({
+                ...r,
+                studentName: r.student_name,
+                studentEmail: r.student_email,
+                studentDepartment: r.student_department,
+                studentSemester: r.student_semester,
+                studentId: r.student_id,
+                category: r.category || 'other',
+                priority: r.priority || 'medium',
+                title: r.title || 'No Title',
+                message: r.message || 'No message available',
+                suggestion: r.suggestion || 'No suggestion provided',
+                type: r.recommendation_type || 'general'
+            });
         });
 
         // Filter by category
         if (selectedCategory !== 'all')
             all = all.filter(r => (r.category || 'other') === selectedCategory);
+
+        // Filter by priority
+        if (selectedPriority !== 'all')
+            all = all.filter(r => (r.priority || 'medium') === selectedPriority);
 
         // Filter by student ID
         if (searchTerm) {
@@ -69,17 +82,19 @@ const AIRecommendationsTable = () => {
 
         // Sort strictly by priority
         const priorityOrder = { high: 1, medium: 2, low: 3 };
-        all.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+        all.sort((a, b) => {
+            const priorityA = a.priority || 'medium';
+            const priorityB = b.priority || 'medium';
+            return priorityOrder[priorityA] - priorityOrder[priorityB];
+        });
 
         return all;
-    }, [recommendationsData, selectedCategory, searchTerm]);
+    }, [recommendationsData, selectedCategory, selectedPriority, searchTerm]);
 
     // Handle modal open with smooth transition
     const handleViewDetails = (recommendation) => {
         setSelectedRecommendation(recommendation);
         setShowModal(true);
-
-        // Use setTimeout to ensure the modal element is in DOM before adding visible class
         setTimeout(() => {
             setIsModalVisible(true);
         }, 10);
@@ -102,22 +117,26 @@ const AIRecommendationsTable = () => {
         }, 300);
     };
 
-    // Priority Badge
+    // Priority Badge - Fixed to handle undefined priority
     const PriorityBadge = ({ priority }) => {
+        const safePriority = priority || 'medium';
         const styles = {
             high: 'bg-red-100 text-red-700 border border-red-200',
             medium: 'bg-amber-100 text-amber-700 border border-amber-200',
             low: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
         };
+        const style = styles[safePriority] || styles.medium;
+
         return (
-            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[priority]}`}>
-                {priority.charAt(0).toUpperCase() + priority.slice(1)}
+            <span className={`px-2.5 py-1 text-xs rounded-full ${style}`}>
+                {safePriority.charAt(0).toUpperCase() + safePriority.slice(1)}
             </span>
         );
     };
 
-    // Category Badge
+    // Category Badge - Fixed to handle undefined category
     const CategoryBadge = ({ category }) => {
+        const safeCategory = category || 'other';
         const styles = {
             academic: 'bg-blue-100 text-blue-700 border border-blue-200',
             financial: 'bg-purple-100 text-purple-700 border border-purple-200',
@@ -126,50 +145,51 @@ const AIRecommendationsTable = () => {
             other: 'bg-gray-100 text-gray-700 border border-gray-200',
         };
         return (
-            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[category] || styles.other}`}>
-                {category.charAt(0).toUpperCase() + category.slice(1)}
+            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safeCategory] || styles.other}`}>
+                {safeCategory.charAt(0).toUpperCase() + safeCategory.slice(1)}
             </span>
         );
     };
 
     // Get priority badge styles for modal
     const getPriorityBadge = (priority) => {
+        const safePriority = priority || 'medium';
         const styles = {
             high: 'bg-red-100 text-red-800 border border-red-200',
             medium: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
             low: 'bg-green-200 text-green-800 border border-green-300'
         };
-        return styles[priority] || styles.medium;
+        return styles[safePriority] || styles.medium;
     };
 
-    // Loading & error states
-    if (isLoading)
+    // Enhanced Loading state with better visibility
+    if (isLoading) {
         return (
             <div className="flex flex-col justify-center items-center pt-48 lg:pt-72">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700 mb-4"></div>
             </div>
         );
+    }
 
-    if (isError)
+    // Error state
+    if (isError) {
         return (
             <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-red-700">
-                {error.message || 'Failed to load recommendations.'}
+                <h3 className="text-lg font-semibold mb-2">Failed to load recommendations</h3>
+                <p>{error?.message || 'Unknown error occurred'}</p>
             </div>
         );
+    }
 
-    if (!recommendationsData?.data?.students?.length)
+    // Check if data exists and has recommendations
+    if (!recommendationsData?.data?.recommendations?.length) {
         return (
             <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
-                No students assigned yet.
+                <h3 className="text-lg font-semibold mb-2">No AI Recommendations</h3>
+                <p className="text-gray-600">No recommendations found for your students.</p>
             </div>
         );
-
-    if (processedData.length === 0)
-        return (
-            <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
-                No matching recommendations.
-            </div>
-        );
+    }
 
     return (
         <>
@@ -179,38 +199,65 @@ const AIRecommendationsTable = () => {
                 </Helmet>
 
                 {/* Filters */}
-                <div className="flex flex-wrap flex-col md:flex-row md:items-center md:justify-between gap-3">
-                    <div className="flex flex-wrap gap-2">
-                        {categories.map(c => (
-                            <button
-                                key={c}
-                                onClick={() => setSelectedCategory(c)}
-                                className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedCategory === c
-                                    ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                    : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                    }`}
-                            >
-                                {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
-                            </button>
-                        ))}
+                <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5">
+                    {/* Category Filters */}
+                    <div>
+                        <h4 className="text-sm font-semibold mb-2">Filter by Category</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {categories.map(c => (
+                                <button
+                                    key={c}
+                                    onClick={() => setSelectedCategory(c)}
+                                    className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedCategory === c
+                                        ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                        : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                        }`}
+                                >
+                                    {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+                                </button>
+                            ))}
+                        </div>
                     </div>
 
+                    {/* Priority Filters */}
                     <div>
-                        <input
-                            type="text"
-                            placeholder="Search by Student ID..."
-                            value={searchTerm}
-                            onChange={e => setSearchTerm(e.target.value)}
-                            className="px-3 py-2 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 md:w-64 w-full"
-                        />
+                        <h4 className="text-sm font-semibold mb-2">Filter by Priority</h4>
+                        <div className="flex flex-wrap gap-2">
+                            {priorities.map(p => (
+                                <button
+                                    key={p}
+                                    onClick={() => setSelectedPriority(p)}
+                                    className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedPriority === p
+                                        ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                        : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                        }`}
+                                >
+                                    {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Search */}
+                    <div>
+                        <h4 className="text-sm font-semibold mb-2">Search by Student ID</h4>
+                        <div className="md:w-60 w-full">
+                            <input
+                                type="text"
+                                placeholder="Search by Student ID..."
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                                className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+                            />
+                        </div>
                     </div>
                 </div>
 
                 {/* Table */}
                 <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm pb-2">
-                    <div className="max-h-[56vh] md:max-h-[67vh] lg:max-h-[70.5vh] overflow-x-auto">
-                        <table className="min-w-full text-sm">
-                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10 whitespace-nowrap">
+                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto">
+                        <table className="min-w-full text-sm whitespace-nowrap">
+                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
                                     <th className="px-4 py-3.5">#</th>
                                     <th className="px-4 py-3.5">Student ID</th>
@@ -223,26 +270,45 @@ const AIRecommendationsTable = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {processedData.map((r, i) => (
-                                    <tr
-                                        key={i}
-                                        className="border-b hover:bg-teal-50 transition-colors whitespace-nowrap cursor-pointer"
-                                        onClick={() => handleViewDetails(r)}
-                                    >
-                                        <td className="px-4 py-3.5">{i + 1}</td>
-                                        <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
-                                        <td className="px-4 py-3.5">{r.studentName}</td>
-                                        <td className="px-4 py-3.5">{r.studentEmail}</td>
-                                        <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
-                                        <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category || 'other'} /></td>
-                                        <td className="px-4 py-3.5 max-w-[180px]">
-                                            <p className="truncate" title={r.title}>{r.title}</p>
-                                        </td>
-                                        <td className="px-4 py-3.5 max-w-[220px]">
-                                            <p className="truncate" title={r.message}>{r.message}</p>
+                                {processedData.length === 0 ? (
+                                    // Show message when no data matches filters/search
+                                    <tr>
+                                        <td colSpan="4" className="px-3 py-24 text-center">
+                                            <div className="flex flex-col items-center justify-center">
+                                                <svg className="w-14 h-14 mb-2 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                                </svg>
+                                                <h3 className="text-lg font-semibold mb-2">No Matching Recommendations</h3>
+                                                <p className="hidden md:block max-w-md mx-auto">
+                                                    No recommendations found matching your current filters or search term. <br />
+                                                    Try changing your filters or search term.
+                                                </p>
+                                            </div>
                                         </td>
                                     </tr>
-                                ))}
+                                ) : (
+                                    // Show data when there are matching results
+                                    processedData.map((r, i) => (
+                                        <tr
+                                            key={i}
+                                            className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
+                                            onClick={() => handleViewDetails(r)}
+                                        >
+                                            <td className="px-4 py-3.5">{i + 1}</td>
+                                            <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
+                                            <td className="px-4 py-3.5">{r.studentName}</td>
+                                            <td className="px-4 py-3.5">{r.studentEmail}</td>
+                                            <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
+                                            <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category} /></td>
+                                            <td className="px-4 py-3.5 max-w-[180px]">
+                                                <p className="truncate" title={r.title}>{r.title}</p>
+                                            </td>
+                                            <td className="px-4 py-3.5 max-w-[220px]">
+                                                <p className="truncate" title={r.message}>{r.message}</p>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
                             </tbody>
                         </table>
                     </div>
@@ -306,7 +372,7 @@ const AIRecommendationsTable = () => {
                                     <div className="flex gap-2">
                                         <span>Priority:</span>
                                         <span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`}>
-                                            {selectedRecommendation?.priority}
+                                            {selectedRecommendation?.priority || 'medium'}
                                         </span>
                                     </div>
                                     <div className="flex gap-2">
