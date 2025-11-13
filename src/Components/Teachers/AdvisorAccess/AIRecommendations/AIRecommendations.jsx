@@ -159,14 +159,14 @@ const AIRecommendationsTable = () => {
 
     if (!recommendationsData?.data?.students?.length)
         return (
-            <div className="p-12 text-center bg-white border border-gray-200 rounded-xl">
+            <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
                 No students assigned yet.
             </div>
         );
 
     if (processedData.length === 0)
         return (
-            <div className="p-12 text-center bg-white border border-gray-200 rounded-xl">
+            <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
                 No matching recommendations.
             </div>
         );
