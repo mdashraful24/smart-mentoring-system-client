@@ -437,18 +437,18 @@ const CounsellingRequestFromMentor = () => {
 
             <div className="px-3">
                 <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
-                    <table className="w-full text-sm text-left border border-gray-200">
+                    <table className="w-full text-sm text-left border border-gray-200 whitespace-nowrap">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
                             <tr>
-                                <th className="px-3 py-3 border-b">Student Id</th>
-                                <th className="px-3 py-3 border-b">Student Name</th>
-                                <th className="px-3 py-3 border-b">Student Email</th>
-                                <th className="px-3 py-3 border-b">Student Department</th>
-                                <th className="px-3 py-3 border-b">Semester</th>
-                                <th className="px-3 py-3 border-b">Reason</th>
-                                <th className="px-3 py-3 border-b">Request Date</th>
-                                <th className="px-3 py-3 border-b text-center">Status</th>
-                                <th className="px-3 py-3 text-center border-b">Action</th>
+                                <th className="px-4 py-3 border-b">Student Id</th>
+                                <th className="px-4 py-3 border-b">Student Name</th>
+                                <th className="px-4 py-3 border-b">Student Email</th>
+                                <th className="px-4 py-3 border-b">Student Department</th>
+                                <th className="px-4 py-3 border-b">Semester</th>
+                                <th className="px-4 py-3 border-b">Reason</th>
+                                <th className="px-4 py-3 border-b">Request Date</th>
+                                <th className="px-4 py-3 border-b text-center">Status</th>
+                                <th className="px-4 py-3 text-center border-b">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -476,21 +476,21 @@ const CounsellingRequestFromMentor = () => {
                                                 } ${request.status === 'pending' ? 'border-l-4 border-red-600' : ''}`}
                                             onClick={(e) => handleRowClick(request, e)}
                                         >
-                                            <td className="px-3 py-3 border-b text-teal-700 font-medium">{request.student_id}</td>
-                                            <td className="px-3 py-3 border-b font-medium">{request.student_name}</td>
-                                            <td className="px-3 py-3 border-b">{request.student_email}</td>
-                                            <td className="px-3 py-3 border-b">{request.student_department}</td>
-                                            <td className="px-3 py-3 border-b font-medium">
+                                            <td className="px-4 py-3 border-b text-teal-700 font-medium">{request.student_id}</td>
+                                            <td className="px-4 py-3 border-b font-medium">{request.student_name}</td>
+                                            <td className="px-4 py-3 border-b">{request.student_email}</td>
+                                            <td className="px-4 py-3 border-b">{request.student_department}</td>
+                                            <td className="px-4 py-3 border-b font-medium">
                                                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
                                                     {request.student_semester}
                                                 </span>
                                             </td>
-                                            <td className="px-3 py-3 border-b">{request.counselling_reason}</td>
-                                            <td className="px-3 py-3 border-b">
+                                            <td className="px-4 py-3 border-b">{request.counselling_reason}</td>
+                                            <td className="px-4 py-3 border-b">
                                                 {/* {formatBangladeshDate(request.request_date || request.updated_at)} */}
                                                 {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
                                             </td>
-                                            <td className="px-3 py-3 border-b font-semibold text-center">
+                                            <td className="px-4 py-3 border-b font-semibold text-center">
                                                 {request.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs bg-yellow-100 text-yellow-800 ring-1 ring-yellow-300">
                                                         Pending
@@ -502,7 +502,7 @@ const CounsellingRequestFromMentor = () => {
                                                     </span>
                                                 )}
                                             </td>
-                                            <td className="px-3 py-1 text-center border-b">
+                                            <td className="px-4 py-1 text-center border-b">
                                                 <button
                                                     onClick={(e) => handleEditClick(request, e)}
                                                     className={`px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${request.status === 'approved'

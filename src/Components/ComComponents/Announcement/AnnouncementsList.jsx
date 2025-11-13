@@ -400,7 +400,7 @@ const AnnouncementsList = () => {
                         </div>
                     ) : (
                         <div className="max-h-[500px] md:max-h-[550px] lg:max-h-[700px] overflow-y-auto relative">
-                            <table className="min-w-full divide-y divide-gray-200">
+                            <table className="min-w-full divide-y divide-gray-200 whitespace-nowrap">
                                 <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-left text-white font-medium uppercase tracking-wider sticky top-0 z-10">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
@@ -422,10 +422,10 @@ const AnnouncementsList = () => {
                                                     }`}
                                                 onClick={() => toggleRowExpansion(announcement.id)}
                                             >
-                                                <td className={`px-6 py-2 whitespace-nowrap ${expandedRow === announcement.id ? 'border-l-4 border-teal-700' : ''
+                                                <td className={`px-6 py-2 ${expandedRow === announcement.id ? 'border-l-4 border-teal-700' : ''
                                                     }`}>{index + 1}</td>
-                                                <td className="px-6 py-2 font-medium whitespace-nowrap truncate">{announcement.announcement_title}</td>
-                                                <td className="px-6 py-2 whitespace-nowrap">
+                                                <td className="px-6 py-2 font-medium max-w-xs truncate">{announcement.announcement_title}</td>
+                                                <td className="px-6 py-2">
                                                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold capitalize rounded-full 
                                                         ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :
                                                             announcement.priority === 'high' ? 'bg-blue-100 text-blue-700' :
@@ -433,13 +433,13 @@ const AnnouncementsList = () => {
                                                         {announcement.priority}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-2 whitespace-nowrap">
+                                                <td className="px-6 py-2">
                                                     {format(new Date(announcement.created_at), "MMMM d, yyyy")}
                                                 </td>
-                                                <td className="px-6 py-2 whitespace-nowrap">
+                                                <td className="px-6 py-2">
                                                     {format(new Date(announcement.updated_at), "MMMM d, yyyy")}
                                                 </td>
-                                                <td className="px-6 py-2 whitespace-nowrap">
+                                                <td className="px-6 py-2">
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();
@@ -451,7 +451,7 @@ const AnnouncementsList = () => {
                                                         Edit
                                                     </button>
                                                 </td>
-                                                <td className="px-6 py-2 whitespace-nowrap">
+                                                <td className="px-6 py-2">
                                                     <button
                                                         onClick={(e) => {
                                                             e.stopPropagation();

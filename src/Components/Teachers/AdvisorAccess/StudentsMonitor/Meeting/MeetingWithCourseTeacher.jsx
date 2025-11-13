@@ -1111,7 +1111,7 @@ const MeetingWithCourseTeacher = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <div className="max-h-[700px] overflow-y-auto">
-                                <table className="min-w-full text-sm border border-gray-200">
+                                <table className="min-w-full text-sm border border-gray-200 whitespace-nowrap">
                                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
@@ -1134,15 +1134,15 @@ const MeetingWithCourseTeacher = () => {
                                                         }`}
                                                     onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                                 >
-                                                    <td className={`px-6 py-3 whitespace-nowrap ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
+                                                    <td className={`px-6 py-3 ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
                                                         }`}>{index + 1}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.teacher_name}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">
+                                                    <td className="px-6 py-3">{meeting.teacher_name}</td>
+                                                    <td className="px-6 py-3">
                                                         {meeting.course_code ? `${meeting.course_code}` : 'N/A'}
                                                     </td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.course_title}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">
+                                                    <td className="px-6 py-3">{meeting.course_title}</td>
+                                                    <td className="px-6 py-3">{meeting.reason}</td>
+                                                    <td className="px-6 py-3">
                                                         {getStatusBadge(meeting.status)}
                                                     </td>
                                                     <td className="px-6 py-3">

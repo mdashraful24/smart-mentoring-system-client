@@ -423,7 +423,7 @@ const HistoryToMentor = () => {
 
                 {/* Table */}
                 <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
-                    <table className="w-full text-sm text-left border border-gray-200">
+                    <table className="w-full text-sm text-left border border-gray-200 whitespace-nowrap">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white font-bold tracking-wider uppercase sticky top-0 z-10">
                             <tr>
                                 <th className="px-3 py-3 border-b">ID</th>

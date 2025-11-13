@@ -177,18 +177,18 @@ const CounselingHistory = () => {
 
         {/* Table */}
         <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
-          <table className="w-full text-sm text-left border border-gray-200">
+          <table className="w-full text-sm text-left border border-gray-200 whitespace-nowrap">
             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
               <tr>
-                <th className="px-2 py-3 border">ID</th>
-                <th className="px-2 py-3 border">Name</th>
-                <th className="px-2 py-3 border">Email</th>
-                {/* <th className="px-2 py-3 border">Phone</th> */}
-                {/* <th className="px-2 py-3 border">Department</th> */}
-                <th className="px-2 py-3 border text-center">Semester</th>
-                <th className="px-2 py-3 border">Reason</th>
-                <th className="px-2 py-3 border">Session</th>
-                <th className="px-2 py-3 border text-center">Action</th>
+                <th className="px-3 py-3 border">ID</th>
+                <th className="px-3 py-3 border">Name</th>
+                <th className="px-3 py-3 border">Email</th>
+                {/* <th className="px-3 py-3 border">Phone</th> */}
+                {/* <th className="px-3 py-3 border">Department</th> */}
+                <th className="px-3 py-3 border text-center">Semester</th>
+                <th className="px-3 py-3 border">Reason</th>
+                <th className="px-3 py-3 border">Session</th>
+                <th className="px-3 py-3 border text-center">Action</th>
               </tr>
             </thead>
             <tbody>
@@ -211,19 +211,19 @@ const CounselingHistory = () => {
                         }`}
                       onClick={(e) => toggleRowExpansion(history.id, e)}
                     >
-                      <td className="px-2 py-2 border font-medium">{history.student_user_id}</td>
-                      <td className="px-2 py-2 border font-medium">{history.student_name}</td>
-                      <td className="px-2 py-2 border">{history.student_email}</td>
-                      {/* <td className="px-2 py-2 border">{history.student_phone}</td> */}
-                      {/* <td className="px-2 py-2 border">{history.student_department}</td> */}
-                      <td className="px-2 py-2 border text-center">
+                      <td className="px-3 py-2 border font-medium">{history.student_user_id}</td>
+                      <td className="px-3 py-2 border font-medium">{history.student_name}</td>
+                      <td className="px-3 py-2 border">{history.student_email}</td>
+                      {/* <td className="px-3 py-2 border">{history.student_phone}</td> */}
+                      {/* <td className="px-3 py-2 border">{history.student_department}</td> */}
+                      <td className="px-3 py-2 border text-center">
                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
                           {history.semester}
                         </span>
                       </td>
-                      <td className="px-2 py-2 border">{history.reason}</td>
-                      <td className="px-2 py-2 border truncate">{history.counselling_title}</td>
-                      <td className="px-2 py-2 border text-center">
+                      <td className="px-3 py-2 border">{history.reason}</td>
+                      <td className="px-3 py-2 border truncate">{history.counselling_title}</td>
+                      <td className="px-3 py-2 border text-center">
                         <div className="relative inline-block message-button">
                           <button
                             onClick={(e) => {

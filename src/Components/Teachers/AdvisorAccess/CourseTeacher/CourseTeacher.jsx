@@ -328,13 +328,13 @@ const CourseTeacher = () => {
                 ) : (
                     <div className="overflow-x-auto">
                         <div className="max-h-[600px] overflow-y-auto">
-                            <table className="min-w-full text-sm border border-gray-200">
+                            <table className="min-w-full text-sm border border-gray-200 whitespace-nowrap">
                                 <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>
                                         <th className="px-6 py-3">Teacher</th>
-                                        <th className="px-6 py-3 text-center">Course</th>
+                                        <th className="px-6 py-3">Course</th>
                                         <th className="px-6 py-3">Request Title</th>
                                         <th className="px-6 py-3 text-center">Status</th>
                                         <th className="px-6 py-3 text-center">Date</th>
@@ -349,30 +349,30 @@ const CourseTeacher = () => {
                                                 onClick={() => toggleRowExpansion(request.id)}
                                             >
                                                 <td
-                                                    className={`px-6 py-2.5 whitespace-nowrap ${expandedRow === request.id ? 'border-teal-700 border-l-4' :
+                                                    className={`px-6 py-2.5 ${expandedRow === request.id ? 'border-teal-700 border-l-4' :
                                                         request.status === 'pending' ? 'border-l-4 border-red-600' : ''}`}
                                                 >
                                                     {index + 1}
                                                 </td>
-                                                <td className="px-6 py-2.5 text-teal-800 font-semibold whitespace-nowrap">
+                                                <td className="px-6 py-2.5 text-teal-800 font-semibold">
                                                     {request.student_id}
                                                 </td>
-                                                <td className="px-6 py-2.5 whitespace-nowrap">
+                                                <td className="px-6 py-2.5">
                                                     <span className="w-40 line-clamp-1">{request.teacher_name}</span>
                                                 </td>
-                                                <td className="px-6 py-2.5 whitespace-nowrap">
+                                                <td className="px-6 py-2.5">
                                                     <span className="w-40 line-clamp-1">{request.course_code}</span>
                                                 </td>
                                                 <td className="px-6 py-2.5">
                                                     <span className="w-40 line-clamp-1">{request.request_title}</span>
                                                 </td>
-                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                <td className="px-6 py-2.5 text-center">
                                                     {getStatusBadge(request.status)}
                                                 </td>
-                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                <td className="px-6 py-2.5 text-center">
                                                     {format(new Date(request.created_at), 'MMM d, yyyy')}
                                                 </td>
-                                                <td className="px-6 py-2.5 whitespace-nowrap text-center">
+                                                <td className="px-6 py-2.5 text-center">
                                                     {request.status === 'pending' && (
                                                         <motion.button
                                                             whileTap={{ scale: 0.95 }}

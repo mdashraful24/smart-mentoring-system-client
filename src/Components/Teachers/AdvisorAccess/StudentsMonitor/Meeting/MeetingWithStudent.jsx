@@ -770,7 +770,7 @@ const MeetingWithStudent = () => {
                     ) : (
                         <div className="overflow-y-auto">
                             <div className="max-h-[630px] overflow-y-auto">
-                                <table className="min-w-full text-sm border border-gray-200">
+                                <table className="min-w-full text-sm border border-gray-200 whitespace-nowrap">
                                     <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
                                         <tr>
                                             <th className="px-6 py-3">SL</th>
@@ -792,11 +792,11 @@ const MeetingWithStudent = () => {
                                                         }`}
                                                     onClick={(e) => toggleRowExpansion(meeting.id, e)}
                                                 >
-                                                    <td className={`px-6 py-3 whitespace-nowrap font-semibold ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
+                                                    <td className={`px-6 py-3 font-semibold ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
                                                         }`}>{index + 1}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.semester}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.title}</td>
-                                                    <td className="px-6 py-3 whitespace-nowrap">{meeting.reason}</td>
+                                                    <td className="px-6 py-3">{meeting.semester}</td>
+                                                    <td className="px-6 py-3">{meeting.title}</td>
+                                                    <td className="px-6 py-3">{meeting.reason}</td>
                                                     <td className="px-6 py-3">
                                                         {meeting.remarks ? (
                                                             <span className="line-clamp-1">{meeting.remarks}</span>
