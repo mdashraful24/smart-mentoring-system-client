@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { X } from 'lucide-react';
+import { X, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
@@ -31,6 +31,13 @@ const AIRecommendationsTable = () => {
         // staleTime: 5 * 60 * 1000,
     });
 
+    // Reset all filters
+    const handleResetFilters = () => {
+        setSelectedCategory('all');
+        setSelectedPriority('all');
+        setSearchTerm('');
+    };
+
     // Categories
     const categories = useMemo(() => {
         if (!recommendationsData?.data?.recommendations) return [];
@@ -52,13 +59,13 @@ const AIRecommendationsTable = () => {
         recommendationsData.data.recommendations.forEach(r => {
             all.push({
                 ...r,
-                studentName: r.student_name,
-                studentEmail: r.student_email,
-                studentDepartment: r.student_department,
-                studentSemester: r.student_semester,
-                studentId: r.student_id,
-                category: r.category || 'other',
-                priority: r.priority || 'medium',
+                studentName: r.student_name || 'Student Name',
+                studentEmail: r.student_email || 'Student Email',
+                studentDepartment: r.student_department || 'Student Department',
+                studentSemester: r.student_semester || 'Student Semester',
+                studentId: r.student_id || 'Student ID',
+                category: r.category || 'Category',
+                priority: r.priority || 'Priority',
                 title: r.title || 'No Title',
                 message: r.message || 'No message available',
                 suggestion: r.suggestion || 'No suggestion provided',
@@ -117,6 +124,11 @@ const AIRecommendationsTable = () => {
         }, 300);
     };
 
+    // Skeleton Loader Component
+    const SkeletonLoader = ({ className = "" }) => (
+        <div className={`animate-pulse bg-gray-300 rounded ${className}`}></div>
+    );
+
     // Priority Badge - Fixed to handle undefined priority
     const PriorityBadge = ({ priority }) => {
         const safePriority = priority || 'medium';
@@ -162,11 +174,100 @@ const AIRecommendationsTable = () => {
         return styles[safePriority] || styles.medium;
     };
 
-    // Enhanced Loading state with better visibility
-    if (isLoading) {
+    // Show loading skeleton for entire table when data is loading
+    if (isLoading || isFetching) {
         return (
-            <div className="flex flex-col justify-center items-center pt-48 lg:pt-72">
-                <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700 mb-4"></div>
+            <div className="space-y-5">
+                <Helmet>
+                    <title>AI Recommendations | Advisor Access | Smart Mentoring System</title>
+                </Helmet>
+
+                {/* Filters Skeleton */}
+                <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5">
+                    {/* Category Filters Skeleton */}
+                    <div>
+                        <SkeletonLoader className="w-32 h-4 mb-2" />
+                        <div className="flex flex-wrap gap-2">
+                            {[1, 2, 3, 4].map(i => (
+                                <SkeletonLoader key={i} className="w-20 h-8" />
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Priority Filters Skeleton */}
+                    <div>
+                        <SkeletonLoader className="w-32 h-4 mb-2" />
+                        <div className="flex flex-wrap gap-2">
+                            {[1, 2, 3, 4].map(i => (
+                                <SkeletonLoader key={i} className="w-16 h-8" />
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className='flex flex-col md:flex-row lg:items-end gap-3'>
+                        {/* Search Skeleton */}
+                        <div>
+                            <SkeletonLoader className="w-32 h-4 mb-2" />
+                            <SkeletonLoader className="md:w-60 w-full h-9" />
+                        </div>
+
+                        {/* Reset Button */}
+                        <div className='hidden lg:block'>
+                            <div></div>
+                            <SkeletonLoader className="w-20 h-9" />
+                        </div>
+                    </div>
+                </div>
+
+                {/* Table Skeleton */}
+                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm pb-2">
+                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto">
+                        <table className="min-w-full text-sm whitespace-nowrap">
+                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
+                                <tr>
+                                    <th className="px-4 py-3.5">SL</th>
+                                    <th className="px-4 py-3.5">Student ID</th>
+                                    <th className="px-4 py-3.5">Student Name</th>
+                                    <th className="px-4 py-3.5">Student Email</th>
+                                    <th className="px-4 py-3.5">Priority</th>
+                                    <th className="px-4 py-3.5">Category</th>
+                                    <th className="px-4 py-3.5">Title</th>
+                                    <th className="px-4 py-3.5">Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[1, 2, 3, 4, 5, 6].map((row, i) => (
+                                    <tr key={i} className="border-b">
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-6 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-20 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-24 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-32 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-16 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-20 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[180px]">
+                                            <SkeletonLoader className="w-32 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[220px]">
+                                            <SkeletonLoader className="w-40 h-6" />
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         );
     }
@@ -200,55 +301,74 @@ const AIRecommendationsTable = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5">
-                    {/* Category Filters */}
-                    <div>
-                        <h4 className="text-sm font-semibold mb-2">Filter by Category</h4>
-                        <div className="flex flex-wrap gap-2">
-                            {categories.map(c => (
-                                <button
-                                    key={c}
-                                    onClick={() => setSelectedCategory(c)}
-                                    className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedCategory === c
-                                        ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                        : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                        }`}
-                                >
-                                    {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
-                                </button>
-                            ))}
+                    <div className="flex flex-col md:flex-row gap-5 flex-1">
+                        {/* Category Filters */}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2">Filter by Category</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {categories.map(c => (
+                                    <button
+                                        key={c}
+                                        onClick={() => setSelectedCategory(c)}
+                                        className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedCategory === c
+                                            ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                            : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                            }`}
+                                    >
+                                        {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Priority Filters */}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2">Filter by Priority</h4>
+                            <div className="flex flex-wrap gap-2">
+                                {priorities.map(p => (
+                                    <button
+                                        key={p}
+                                        onClick={() => setSelectedPriority(p)}
+                                        className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedPriority === p
+                                            ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                            : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                            }`}
+                                    >
+                                        {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
+                                    </button>
+                                ))}
+                            </div>
                         </div>
                     </div>
 
-                    {/* Priority Filters */}
-                    <div>
-                        <h4 className="text-sm font-semibold mb-2">Filter by Priority</h4>
-                        <div className="flex flex-wrap gap-2">
-                            {priorities.map(p => (
-                                <button
-                                    key={p}
-                                    onClick={() => setSelectedPriority(p)}
-                                    className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedPriority === p
-                                        ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                        : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                        }`}
-                                >
-                                    {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
-                                </button>
-                            ))}
+                    <div className="flex flex-col md:flex-row lg:items-end gap-3">
+                        {/* Search */}
+                        <div>
+                            <h4 className="text-sm font-semibold mb-2">Search by Student ID</h4>
+                            <div className="md:w-60 w-full">
+                                <input
+                                    type="text"
+                                    placeholder="Search by Student ID..."
+                                    value={searchTerm}
+                                    onChange={e => setSearchTerm(e.target.value)}
+                                    className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+                                />
+                            </div>
                         </div>
-                    </div>
 
-                    {/* Search */}
-                    <div>
-                        <h4 className="text-sm font-semibold mb-2">Search by Student ID</h4>
-                        <div className="md:w-60 w-full">
-                            <input
-                                type="text"
-                                placeholder="Search by Student ID..."
-                                value={searchTerm}
-                                onChange={e => setSearchTerm(e.target.value)}
-                                className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
-                            />
+                        {/* Reset Button */}
+                        <div className="hidden lg:block mt-2 md:mt-0">
+                            <button
+                                onClick={handleResetFilters}
+                                disabled={selectedCategory === 'all' && selectedPriority === 'all' && !searchTerm}
+                                className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border transition-all ${selectedCategory === 'all' && selectedPriority === 'all' && !searchTerm
+                                    ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+                                    : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
+                                    }`}
+                            >
+                                <RotateCcw size={16} />
+                                Reset
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -259,7 +379,7 @@ const AIRecommendationsTable = () => {
                         <table className="min-w-full text-sm whitespace-nowrap">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
-                                    <th className="px-4 py-3.5">#</th>
+                                    <th className="px-4 py-3.5">SL</th>
                                     <th className="px-4 py-3.5">Student ID</th>
                                     <th className="px-4 py-3.5">Student Name</th>
                                     <th className="px-4 py-3.5">Student Email</th>
@@ -273,7 +393,7 @@ const AIRecommendationsTable = () => {
                                 {processedData.length === 0 ? (
                                     // Show message when no data matches filters/search
                                     <tr>
-                                        <td colSpan="4" className="px-3 py-24 text-center">
+                                        <td colSpan="8" className="px-3 py-24 text-center">
                                             <div className="flex flex-col items-center justify-center">
                                                 <svg className="w-14 h-14 mb-2 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -283,6 +403,12 @@ const AIRecommendationsTable = () => {
                                                     No recommendations found matching your current filters or search term. <br />
                                                     Try changing your filters or search term.
                                                 </p>
+                                                {/* <button
+                                                    onClick={handleResetFilters}
+                                                    className="mt-4 px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200"
+                                                >
+                                                    Reset All Filters
+                                                </button> */}
                                             </div>
                                         </td>
                                     </tr>
