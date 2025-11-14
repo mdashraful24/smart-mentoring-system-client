@@ -6,6 +6,13 @@ import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { Helmet } from 'react-helmet-async';
 
+// Priority badges showing control
+const PRIORITY_BADGE_CONFIG = {
+    showHigh: true,
+    showMedium: false,
+    showLow: false
+};
+
 const AIRecommendationsTable = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
@@ -120,6 +127,15 @@ const AIRecommendationsTable = () => {
         return ['all', ...validPriorities.sort()];
     }, [recommendationsData]);
 
+    // Get priority counts from backend
+    const priorityCounts = useMemo(() => {
+        return recommendationsData?.data?.priorityCounts || {
+            high: 0,
+            medium: 0,
+            low: 0
+        };
+    }, [recommendationsData]);
+
     // Processed data - now much simpler since backend handles everything
     const processedData = useMemo(() => {
         if (!recommendationsData?.data?.recommendations) return [];
@@ -209,6 +225,65 @@ const AIRecommendationsTable = () => {
             <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safeCategory] || styles.other}`}>
                 {safeCategory.charAt(0).toUpperCase() + safeCategory.slice(1)}
             </span>
+        );
+    };
+
+    // Then use this PriorityFilterBadge component
+    const PriorityFilterBadge = ({ priority, count, isSelected, onClick }) => {
+        const getPriorityStyles = (priority) => {
+            const styles = {
+                high: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
+                    badge: 'bg-red-600 text-white'
+                },
+                medium: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
+                    badge: 'bg-red-600 text-white'
+                },
+                low: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
+                    badge: 'bg-red-600 text-white'
+                },
+                all: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
+                    badge: 'bg-red-600 text-white'
+                }
+            };
+            return styles[priority] || styles.all;
+        };
+
+        const styles = getPriorityStyles(priority);
+        const displayText = priority === 'all' ? 'All' : priority.charAt(0).toUpperCase() + priority.slice(1);
+
+        // Control badge visibility based on config
+        const shouldShowBadge =
+            count > 0 &&
+            priority !== 'all' &&
+            (
+                (priority === 'high' && PRIORITY_BADGE_CONFIG.showHigh) ||
+                (priority === 'medium' && PRIORITY_BADGE_CONFIG.showMedium) ||
+                (priority === 'low' && PRIORITY_BADGE_CONFIG.showLow)
+            );
+
+        return (
+            <button
+                onClick={onClick}
+                className={`relative px-3 py-1.5 text-sm font-semibold rounded-md border transition-all customized-shadow ${isSelected
+                    ? styles.selected
+                    : `bg-white ${styles.base}`
+                    }`}
+            >
+                {displayText}
+                {shouldShowBadge && (
+                    <span className={`absolute -top-2 -right-2 min-w-5 h-5 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
+                        {count > 99 ? '99+' : count}
+                    </span>
+                )}
+            </button>
         );
     };
 
@@ -385,19 +460,15 @@ const AIRecommendationsTable = () => {
                         <div className="flex-1" >
                             <h4 className="text-sm font-semibold mb-2" > Filter by Priority </h4>
                             < div className="flex flex-wrap gap-2" >
-                                {
-                                    priorities.map(p => (
-                                        <button
-                                            key={`priority-${p}`}
-                                            onClick={() => updateFilter('priority', p)}
-                                            className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.priority === p
-                                                ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                                : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                                }`}
-                                        >
-                                            {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
-                                        </button>
-                                    ))}
+                                {priorities.map(p => (
+                                    <PriorityFilterBadge
+                                        key={`priority-${p}`}
+                                        priority={p}
+                                        count={priorityCounts[p] || 0}
+                                        isSelected={filters.priority === p}
+                                        onClick={() => updateFilter('priority', p)}
+                                    />
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -523,19 +594,15 @@ const AIRecommendationsTable = () => {
                         <div className="flex-1" >
                             <h4 className="text-sm font-semibold mb-2" > Filter by Priority </h4>
                             < div className="flex flex-wrap gap-2" >
-                                {
-                                    priorities.map(p => (
-                                        <button
-                                            key={`priority-${p}`}
-                                            onClick={() => updateFilter('priority', p)}
-                                            className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.priority === p
-                                                ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                                : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                                }`}
-                                        >
-                                            {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
-                                        </button>
-                                    ))}
+                                {priorities.map(p => (
+                                    <PriorityFilterBadge
+                                        key={`priority-${p}`}
+                                        priority={p}
+                                        count={priorityCounts[p] || 0}
+                                        isSelected={filters.priority === p}
+                                        onClick={() => updateFilter('priority', p)}
+                                    />
+                                ))}
                             </div>
                         </div>
                     </div>
@@ -707,28 +774,28 @@ const AIRecommendationsTable = () => {
                             {/* Modal Content */}
                             <div className="p-4 overflow-y-auto" >
                                 {/* Student Info */}
-                                < h4 className="font-medium mb-2" > Student Information </h4>
+                                < h4 className="font-semibold mb-2" > Student Information </h4>
                                 < div className="bg-gray-100 rounded-lg p-3 mb-4" >
                                     <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm" >
                                         <div className="flex gap-2" >
                                             <span>Name: </span>
-                                            < span className="font-medium truncate" > {selectedRecommendation?.studentName} </span>
+                                            <span className="font-medium truncate" > {selectedRecommendation?.studentName} </span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>ID: </span>
-                                            < span className="font-medium" > {selectedRecommendation?.studentId} </span>
+                                            <span className="font-medium" > {selectedRecommendation?.studentId} </span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>Email: </span>
-                                            < span className="font-medium truncate" > {selectedRecommendation?.studentEmail} </span>
+                                            <span className="font-medium truncate" > {selectedRecommendation?.studentEmail} </span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>Semester: </span>
-                                            < span className="font-medium" > {selectedRecommendation?.studentSemester} </span>
+                                            <span className="font-medium" > {selectedRecommendation?.studentSemester} </span>
                                         </div>
                                         < div className="md:col-span-2 space-x-2" >
                                             <span>Department: </span>
-                                            < span className="font-medium" > {selectedRecommendation?.studentDepartment} </span>
+                                            <span className="font-medium" > {selectedRecommendation?.studentDepartment} </span>
                                         </div>
                                     </div>
                                 </div>
@@ -739,24 +806,24 @@ const AIRecommendationsTable = () => {
                                     <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm capitalize" >
                                         <div className="flex gap-2" >
                                             <span>Title: </span>
-                                            < span className="font-medium" >
+                                            <span className="font-medium" >
                                                 {selectedRecommendation?.title}
                                             </span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>Priority: </span>
-                                            < span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`
+                                            <span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`
                                             }>
                                                 {selectedRecommendation?.priority || 'medium'}
                                             </span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>Category: </span>
-                                            < span className="font-medium" > {selectedRecommendation?.category || 'other'}</span>
+                                            <span className="font-medium" > {selectedRecommendation?.category || 'other'}</span>
                                         </div>
                                         < div className="flex gap-2" >
                                             <span>Type: </span>
-                                            < span className="font-medium" > {(selectedRecommendation?.type || '').replace('_', ' ')}</span>
+                                            <span className="font-medium" > {(selectedRecommendation?.type || '').replace('_', ' ')}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -776,13 +843,13 @@ const AIRecommendationsTable = () => {
                                     <h4 className="font-semibold mb-2" > Suggested Actions </h4>
                                     < div className="flex items-start gap-2 text-sm" >
                                         <span className="text-red-600 flex-shrink-0" >•</span>
-                                        < span className="font-medium" > {selectedRecommendation?.suggestion} </span>
+                                        <span className="font-medium" > {selectedRecommendation?.suggestion} </span>
                                     </div>
                                 </div>
                             </div>
 
                             {/* Modal Footer */}
-                            <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-4 border-t border-gray-200 bg-gray-50" >
+                            <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-3 border-t border-gray-200 bg-gray-50" >
                                 <div className="hidden md:block text-sm text-center" >
                                     AI - generated recommendation
                                 </div>
@@ -795,7 +862,7 @@ const AIRecommendationsTable = () => {
                                     </button>
                                     < button
                                         onClick={() => handleViewStudent(selectedRecommendation?.studentId)}
-                                        className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200 transform"
+                                        className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200 transform"
                                     >
                                         Student Details
                                     </button>
