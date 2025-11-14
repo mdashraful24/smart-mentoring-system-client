@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { X, RotateCcw } from 'lucide-react';
+import { X, RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
@@ -14,6 +14,8 @@ const AIRecommendationsTable = () => {
     const [selectedCategory, setSelectedCategory] = useState('all');
     const [selectedPriority, setSelectedPriority] = useState('all');
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage] = useState(15); // You can change this number
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
@@ -36,6 +38,7 @@ const AIRecommendationsTable = () => {
         setSelectedCategory('all');
         setSelectedPriority('all');
         setSearchTerm('');
+        setCurrentPage(1); // Reset to first page when resetting filters
     };
 
     // Categories
@@ -97,6 +100,39 @@ const AIRecommendationsTable = () => {
 
         return all;
     }, [recommendationsData, selectedCategory, selectedPriority, searchTerm]);
+
+    // Pagination calculations
+    const totalItems = processedData.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+
+    // Get current page data
+    const currentData = useMemo(() => {
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        return processedData.slice(startIndex, endIndex);
+    }, [processedData, currentPage, itemsPerPage]);
+
+    // Pagination handlers
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(prev => prev + 1);
+        }
+    };
+
+    const handlePrevPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(prev => prev - 1);
+        }
+    };
+
+    const handlePageClick = (pageNumber) => {
+        setCurrentPage(pageNumber);
+    };
+
+    // Reset to page 1 when filters change
+    useState(() => {
+        setCurrentPage(1);
+    }, [selectedCategory, selectedPriority, searchTerm]);
 
     // Handle modal open with smooth transition
     const handleViewDetails = (recommendation) => {
@@ -174,8 +210,49 @@ const AIRecommendationsTable = () => {
         return styles[safePriority] || styles.medium;
     };
 
+    // Generate page numbers for pagination
+    const getPageNumbers = () => {
+        const pages = [];
+        const maxVisiblePages = 5;
+
+        if (totalPages <= maxVisiblePages) {
+            // Show all pages if total pages is less than max visible
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            // Show pages with ellipsis
+            if (currentPage <= 3) {
+                // Near the start
+                for (let i = 1; i <= 3; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(totalPages);
+            } else if (currentPage >= totalPages - 2) {
+                // Near the end
+                pages.push(1);
+                pages.push('...');
+                for (let i = totalPages - 2; i <= totalPages; i++) {
+                    pages.push(i);
+                }
+            } else {
+                // In the middle
+                pages.push(1);
+                pages.push('...');
+                for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(totalPages);
+            }
+        }
+
+        return pages;
+    };
+
     // Show loading skeleton for entire table when data is loading
-    if (isLoading || isFetching) {
+    if (isLoading) {
         return (
             <div className="space-y-5">
                 <Helmet>
@@ -345,10 +422,10 @@ const AIRecommendationsTable = () => {
                         {/* Search */}
                         <div>
                             <h4 className="text-sm font-semibold mb-2">Search by Student ID</h4>
-                            <div className="md:w-60 w-full">
+                            <div className="">
                                 <input
                                     type="text"
-                                    placeholder="Search by Student ID..."
+                                    placeholder="Searching..."
                                     value={searchTerm}
                                     onChange={e => setSearchTerm(e.target.value)}
                                     className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
@@ -361,7 +438,7 @@ const AIRecommendationsTable = () => {
                             <button
                                 onClick={handleResetFilters}
                                 disabled={selectedCategory === 'all' && selectedPriority === 'all' && !searchTerm}
-                                className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border transition-all ${selectedCategory === 'all' && selectedPriority === 'all' && !searchTerm
+                                className={`flex items-center gap-1 px-2 py-2 text-sm font-semibold rounded-lg border transition-all ${selectedCategory === 'all' && selectedPriority === 'all' && !searchTerm
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                     : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
                                     }`}
@@ -374,8 +451,8 @@ const AIRecommendationsTable = () => {
                 </div>
 
                 {/* Table */}
-                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm pb-2">
-                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto">
+                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
+                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[64vh] overflow-x-auto">
                         <table className="min-w-full text-sm whitespace-nowrap">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
@@ -390,7 +467,7 @@ const AIRecommendationsTable = () => {
                                 </tr>
                             </thead>
                             <tbody>
-                                {processedData.length === 0 ? (
+                                {currentData.length === 0 ? (
                                     // Show message when no data matches filters/search
                                     <tr>
                                         <td colSpan="8" className="px-3 py-24 text-center">
@@ -403,41 +480,94 @@ const AIRecommendationsTable = () => {
                                                     No recommendations found matching your current filters or search term. <br />
                                                     Try changing your filters or search term.
                                                 </p>
-                                                {/* <button
-                                                    onClick={handleResetFilters}
-                                                    className="mt-4 px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200"
-                                                >
-                                                    Reset All Filters
-                                                </button> */}
                                             </div>
                                         </td>
                                     </tr>
                                 ) : (
                                     // Show data when there are matching results
-                                    processedData.map((r, i) => (
-                                        <tr
-                                            key={i}
-                                            className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
-                                            onClick={() => handleViewDetails(r)}
-                                        >
-                                            <td className="px-4 py-3.5">{i + 1}</td>
-                                            <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
-                                            <td className="px-4 py-3.5">{r.studentName}</td>
-                                            <td className="px-4 py-3.5">{r.studentEmail}</td>
-                                            <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
-                                            <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category} /></td>
-                                            <td className="px-4 py-3.5 max-w-[180px]">
-                                                <p className="truncate" title={r.title}>{r.title}</p>
-                                            </td>
-                                            <td className="px-4 py-3.5 max-w-[220px]">
-                                                <p className="truncate" title={r.message}>{r.message}</p>
-                                            </td>
-                                        </tr>
-                                    ))
+                                    currentData.map((r, i) => {
+                                        const globalIndex = (currentPage - 1) * itemsPerPage + i + 1;
+                                        return (
+                                            <tr
+                                                key={i}
+                                                className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
+                                                onClick={() => handleViewDetails(r)}
+                                            >
+                                                <td className="px-4 py-3.5">{globalIndex}</td>
+                                                <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
+                                                <td className="px-4 py-3.5">{r.studentName}</td>
+                                                <td className="px-4 py-3.5">{r.studentEmail}</td>
+                                                <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
+                                                <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category} /></td>
+                                                <td className="px-4 py-3.5 max-w-[180px]">
+                                                    <p className="truncate" title={r.title}>{r.title}</p>
+                                                </td>
+                                                <td className="px-4 py-3.5 max-w-[220px]">
+                                                    <p className="truncate" title={r.message}>{r.message}</p>
+                                                </td>
+                                            </tr>
+                                        );
+                                    })
                                 )}
                             </tbody>
                         </table>
                     </div>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex flex-col sm:flex-row justify-between items-center p-2 border-t border-gray-200 bg-gray-50 gap-3">
+                            <div className="text-sm">
+                                Showing <strong>{currentData.length}</strong> of <strong>{totalItems}</strong> results
+                                {(selectedCategory !== 'all' || selectedPriority !== 'all' || searchTerm) && (
+                                    <span className="ml-2">(filtered from {recommendationsData?.data?.recommendations?.length || 0} total)</span>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={handlePrevPage}
+                                    disabled={currentPage === 1}
+                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${currentPage === 1
+                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                        : 'bg-teal-100 font-medium hover:border-gray-400'
+                                        }`}
+                                >
+                                    <ChevronLeft size={16} />
+                                    <span className='hidden md:block'>Previous</span>
+                                </button>
+
+                                <div className="flex items-center gap-1">
+                                    {getPageNumbers().map((page, index) => (
+                                        page === '...' ? (
+                                            <span key={`ellipsis-${index}`} className="px-2">...</span>
+                                        ) : (
+                                            <button
+                                                key={page}
+                                                onClick={() => handlePageClick(page)}
+                                                className={`px-3 py-1 text-sm rounded border transition-all ${currentPage === page
+                                                    ? 'bg-gradient-to-b from-teal-700 to-teal-950 text-white font-semibold border-teal-700'
+                                                    : 'bg-white border-gray-300 hover:bg-teal-50 hover:border-gray-400'
+                                                    }`}
+                                            >
+                                                {page}
+                                            </button>
+                                        )
+                                    ))}
+                                </div>
+
+                                <button
+                                    onClick={handleNextPage}
+                                    disabled={currentPage === totalPages}
+                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${currentPage === totalPages
+                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                        : 'bg-teal-100 font-medium hover:border-gray-400'
+                                        }`}
+                                >
+                                    <span className='hidden md:block'>Next</span>
+                                    <ChevronRight size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
@@ -569,10 +699,13 @@ export default AIRecommendationsTable;
 
 
 
+
+
+
 // // 🔴 Fully Responsive Another Design Reserve Code (Don't Remove)
 // import { useQuery } from '@tanstack/react-query';
-// import { useState, useMemo } from 'react';
-// import { X } from 'lucide-react';
+// import { useState, useMemo, useCallback, useEffect } from 'react';
+// import { X, RotateCcw, ChevronLeft, ChevronRight, Search } from 'lucide-react';
 // import { useNavigate } from 'react-router-dom';
 // import useAuth from '../../../../Hooks/useAuth';
 // import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
@@ -583,96 +716,165 @@ export default AIRecommendationsTable;
 //     const axiosSecure = useAxiosSecure();
 //     const navigate = useNavigate();
 
-//     const [selectedCategory, setSelectedCategory] = useState('all');
-//     const [selectedPriority, setSelectedPriority] = useState('all');
-//     const [searchTerm, setSearchTerm] = useState('');
+//     const [filters, setFilters] = useState({
+//         category: 'all',
+//         priority: 'all',
+//         search: '',
+//         page: 1,
+//         limit: 20
+//     });
+
+//     const [searchInput, setSearchInput] = useState(''); // Separate state for search input
 //     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
 //     const [showModal, setShowModal] = useState(false);
 //     const [isModalVisible, setIsModalVisible] = useState(false);
 
-//     // Fetch data
-//     const { data: recommendationsData, isLoading, isError, error, isFetching } = useQuery({
-//         queryKey: ['aiRecommendations', user?.user_id],
+//     // Handle search submission
+//     const handleSearchSubmit = () => {
+//         setFilters(prev => ({
+//             ...prev,
+//             search: searchInput,
+//             page: 1 // Reset to first page when searching
+//         }));
+//     };
+
+//     // Handle Enter key press in search input
+//     const handleSearchKeyPress = (e) => {
+//         if (e.key === 'Enter') {
+//             handleSearchSubmit();
+//         }
+//     };
+
+//     // Handle search input change
+//     const handleSearchChange = (value) => {
+//         setSearchInput(value);
+//     };
+
+//     // Clear search
+//     const handleClearSearch = () => {
+//         setSearchInput('');
+//         setFilters(prev => ({
+//             ...prev,
+//             search: '',
+//             page: 1
+//         }));
+//     };
+
+//     // Build query key with filters
+//     const queryKey = ['aiRecommendations', user?.user_id, filters];
+
+//     // Fetch data with filters
+//     const {
+//         data: recommendationsData,
+//         isLoading,
+//         isError,
+//         error,
+//         isFetching,
+//         isPreviousData
+//     } = useQuery({
+//         queryKey,
 //         queryFn: async () => {
 //             if (!user?.user_id) throw new Error('User not authenticated');
-//             const res = await axiosSecure.get(`/ai-recommendations/stored/mentor/${user.user_id}`);
+
+//             const params = new URLSearchParams();
+//             Object.entries(filters).forEach(([key, value]) => {
+//                 if (value !== '' && value !== null && value !== undefined) {
+//                     params.append(key, value.toString());
+//                 }
+//             });
+
+//             const res = await axiosSecure.get(
+//                 `/ai-recommendations/stored/mentor/${user.user_id}?${params}`
+//             );
 //             return res.data;
 //         },
 //         enabled: !!user?.user_id,
 //         retry: 2,
-//         // staleTime: 5 * 60 * 1000,
+//         keepPreviousData: true,
+//         staleTime: 5 * 60 * 1000, // 5 minutes
 //     });
 
-//     // Categories
-//     const categories = useMemo(() => {
-//         if (!recommendationsData?.data?.recommendations) return [];
-//         const setCat = new Set();
-//         recommendationsData.data.recommendations.forEach(recommendation => {
-//             setCat.add(recommendation.category || 'other');
+//     // Update filters
+//     const updateFilter = useCallback((key, value) => {
+//         setFilters(prev => ({
+//             ...prev,
+//             [key]: value,
+//             page: key === 'page' ? value : 1 // Only keep page when updating page, otherwise reset to 1
+//         }));
+//     }, []);
+
+//     // Reset all filters
+//     const handleResetFilters = useCallback(() => {
+//         setFilters({
+//             category: 'all',
+//             priority: 'all',
+//             search: '',
+//             page: 1,
+//             limit: 20
 //         });
-//         return ['all', ...Array.from(setCat).sort()];
+//         setSearchInput(''); // Also reset the search input
+//     }, []);
+
+//     // Get categories and priorities from backend response - FIXED: Remove duplicate 'all'
+//     const categories = useMemo(() => {
+//         const backendCategories = recommendationsData?.data?.filterOptions?.categories || [];
+//         // Filter out null, empty strings, and remove any existing 'all' values to avoid duplicates
+//         const validCategories = backendCategories.filter(cat =>
+//             cat && cat !== '' && cat !== 'all'
+//         );
+//         return ['all', ...validCategories.sort()];
 //     }, [recommendationsData]);
 
-//     // Priorities
-//     const priorities = ['all', 'high', 'medium', 'low'];
+//     const priorities = useMemo(() => {
+//         const backendPriorities = recommendationsData?.data?.filterOptions?.priorities || [];
+//         // Filter out null, empty strings, and remove any existing 'all' values to avoid duplicates
+//         const validPriorities = backendPriorities.filter(pri =>
+//             pri && pri !== '' && pri !== 'all'
+//         );
+//         return ['all', ...validPriorities.sort()];
+//     }, [recommendationsData]);
 
-//     // Processed data (sort by priority, search by studentId)
+//     // Processed data - now much simpler since backend handles everything
 //     const processedData = useMemo(() => {
 //         if (!recommendationsData?.data?.recommendations) return [];
-//         let all = [];
 
-//         recommendationsData.data.recommendations.forEach(r => {
-//             all.push({
-//                 ...r,
-//                 studentName: r.student_name,
-//                 studentEmail: r.student_email,
-//                 studentDepartment: r.student_department,
-//                 studentSemester: r.student_semester,
-//                 studentId: r.student_id,
-//                 category: r.category || 'other',
-//                 priority: r.priority || 'medium',
-//                 title: r.title || 'No Title',
-//                 message: r.message || 'No message available',
-//                 suggestion: r.suggestion || 'No suggestion provided',
-//                 type: r.recommendation_type || 'general'
-//             });
-//         });
+//         return recommendationsData.data.recommendations.map(r => ({
+//             ...r,
+//             studentName: r.student_name || 'Student Name',
+//             studentEmail: r.student_email || 'Student Email',
+//             studentDepartment: r.student_department || 'Student Department',
+//             studentSemester: r.student_semester || 'Student Semester',
+//             studentId: r.student_id || 'Student ID',
+//             category: r.category || 'other',
+//             priority: r.priority || 'medium',
+//             title: r.title || 'No Title',
+//             message: r.message || 'No message available',
+//             suggestion: r.suggestion || 'No suggestion provided',
+//             type: r.recommendation_type || 'general',
+//             createdAt: r.created_at || r.created_date || new Date().toISOString()
+//         }));
+//     }, [recommendationsData]);
 
-//         // Filter by category
-//         if (selectedCategory !== 'all')
-//             all = all.filter(r => (r.category || 'other') === selectedCategory);
-
-//         // Filter by priority
-//         if (selectedPriority !== 'all')
-//             all = all.filter(r => (r.priority || 'medium') === selectedPriority);
-
-//         // Filter by student ID
-//         if (searchTerm) {
-//             const t = searchTerm.toLowerCase();
-//             all = all.filter(r => r.studentId?.toLowerCase().includes(t));
+//     // Pagination handlers
+//     const handleNextPage = () => {
+//         if (recommendationsData?.data?.pagination?.hasNext) {
+//             updateFilter('page', filters.page + 1);
 //         }
+//     };
 
-//         // Sort strictly by priority
-//         const priorityOrder = { high: 1, medium: 2, low: 3 };
-//         all.sort((a, b) => {
-//             const priorityA = a.priority || 'medium';
-//             const priorityB = b.priority || 'medium';
-//             return priorityOrder[priorityA] - priorityOrder[priorityB];
-//         });
+//     const handlePrevPage = () => {
+//         if (recommendationsData?.data?.pagination?.hasPrev) {
+//             updateFilter('page', filters.page - 1);
+//         }
+//     };
 
-//         return all;
-//     }, [recommendationsData, selectedCategory, selectedPriority, searchTerm]);
-
-//     // Handle modal open with smooth transition
+//     // Modal handlers
 //     const handleViewDetails = (recommendation) => {
 //         setSelectedRecommendation(recommendation);
 //         setShowModal(true);
-//         setTimeout(() => {
-//             setIsModalVisible(true);
-//         }, 10);
+//         setTimeout(() => setIsModalVisible(true), 10);
 //     };
 
-//     // Handle modal close with smooth transition
 //     const handleCloseModal = () => {
 //         setIsModalVisible(false);
 //         setTimeout(() => {
@@ -681,12 +883,9 @@ export default AIRecommendationsTable;
 //         }, 300);
 //     };
 
-//     // Navigate to student page
 //     const handleViewStudent = (studentId) => {
 //         handleCloseModal();
-//         setTimeout(() => {
-//             navigate(`/advisorAccess/student-monitoring/${studentId}`);
-//         }, 300);
+//         setTimeout(() => navigate(`/advisorAccess/student-monitoring/${studentId}`), 300);
 //     };
 
 //     // Skeleton Loader Component
@@ -694,7 +893,7 @@ export default AIRecommendationsTable;
 //         <div className={`animate-pulse bg-gray-300 rounded ${className}`}></div>
 //     );
 
-//     // Priority Badge - Fixed to handle undefined priority
+//     // Priority Badge Component
 //     const PriorityBadge = ({ priority }) => {
 //         const safePriority = priority || 'medium';
 //         const styles = {
@@ -702,16 +901,14 @@ export default AIRecommendationsTable;
 //             medium: 'bg-amber-100 text-amber-700 border border-amber-200',
 //             low: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
 //         };
-//         const style = styles[safePriority] || styles.medium;
-
 //         return (
-//             <span className={`px-2.5 py-1 text-xs rounded-full ${style}`}>
+//             <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safePriority] || styles.medium}`}>
 //                 {safePriority.charAt(0).toUpperCase() + safePriority.slice(1)}
 //             </span>
 //         );
 //     };
 
-//     // Category Badge - Fixed to handle undefined category
+//     // Category Badge Component
 //     const CategoryBadge = ({ category }) => {
 //         const safeCategory = category || 'other';
 //         const styles = {
@@ -740,7 +937,7 @@ export default AIRecommendationsTable;
 //     };
 
 //     // Show loading skeleton for entire table when data is loading
-//     if (isLoading || isFetching) {
+//     if (isLoading) {
 //         return (
 //             <div className="space-y-5">
 //                 <Helmet>
@@ -754,7 +951,7 @@ export default AIRecommendationsTable;
 //                         <SkeletonLoader className="w-32 h-4 mb-2" />
 //                         <div className="flex flex-wrap gap-2">
 //                             {[1, 2, 3, 4].map(i => (
-//                                 <SkeletonLoader key={i} className="w-20 h-8" />
+//                                 <SkeletonLoader key={`skeleton-category-${i}`} className="w-20 h-8" />
 //                             ))}
 //                         </div>
 //                     </div>
@@ -764,15 +961,26 @@ export default AIRecommendationsTable;
 //                         <SkeletonLoader className="w-32 h-4 mb-2" />
 //                         <div className="flex flex-wrap gap-2">
 //                             {[1, 2, 3, 4].map(i => (
-//                                 <SkeletonLoader key={i} className="w-16 h-8" />
+//                                 <SkeletonLoader key={`skeleton-priority-${i}`} className="w-16 h-8" />
 //                             ))}
 //                         </div>
 //                     </div>
 
-//                     {/* Search Skeleton */}
-//                     <div>
-//                         <SkeletonLoader className="w-32 h-4 mb-2" />
-//                         <SkeletonLoader className="md:w-60 w-full h-9" />
+//                     <div className='flex flex-col md:flex-row lg:items-end gap-3'>
+//                         {/* Search Skeleton */}
+//                         <div>
+//                             <SkeletonLoader className="w-32 h-4 mb-2" />
+//                             <div className="flex gap-2">
+//                                 <SkeletonLoader className="md:w-48 w-full h-9" />
+//                                 <SkeletonLoader className="w-12 h-9" />
+//                             </div>
+//                         </div>
+
+//                         {/* Reset Button */}
+//                         <div className='hidden lg:block'>
+//                             <div></div>
+//                             <SkeletonLoader className="w-20 h-9" />
+//                         </div>
 //                     </div>
 //                 </div>
 
@@ -782,7 +990,7 @@ export default AIRecommendationsTable;
 //                         <table className="min-w-full text-sm whitespace-nowrap">
 //                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
 //                                 <tr>
-//                                     <th className="px-4 py-3.5">#</th>
+//                                     <th className="px-4 py-3.5">SL</th>
 //                                     <th className="px-4 py-3.5">Student ID</th>
 //                                     <th className="px-4 py-3.5">Student Name</th>
 //                                     <th className="px-4 py-3.5">Student Email</th>
@@ -794,7 +1002,7 @@ export default AIRecommendationsTable;
 //                             </thead>
 //                             <tbody>
 //                                 {[1, 2, 3, 4, 5, 6].map((row, i) => (
-//                                     <tr key={i} className="border-b">
+//                                     <tr key={`skeleton-row-${i}`} className="border-b">
 //                                         <td className="px-4 py-3.5">
 //                                             <SkeletonLoader className="w-6 h-6" />
 //                                         </td>
@@ -835,16 +1043,144 @@ export default AIRecommendationsTable;
 //             <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-red-700">
 //                 <h3 className="text-lg font-semibold mb-2">Failed to load recommendations</h3>
 //                 <p>{error?.message || 'Unknown error occurred'}</p>
+//                 <button
+//                     onClick={() => window.location.reload()}
+//                     className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+//                 >
+//                     Retry
+//                 </button>
 //             </div>
 //         );
 //     }
 
 //     // Check if data exists and has recommendations
-//     if (!recommendationsData?.data?.recommendations?.length) {
+//     if (!recommendationsData?.data?.recommendations?.length && !isFetching) {
+//         const hasActiveFilters = filters.category !== 'all' || filters.priority !== 'all' || filters.search !== '';
+
 //         return (
-//             <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
-//                 <h3 className="text-lg font-semibold mb-2">No AI Recommendations</h3>
-//                 <p className="text-gray-600">No recommendations found for your students.</p>
+//             <div className="space-y-5">
+//                 <Helmet>
+//                     <title>AI Recommendations | Advisor Access | Smart Mentoring System</title>
+//                 </Helmet>
+
+//                 {/* Filters */}
+//                 <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5">
+//                     <div className="flex flex-col md:flex-row gap-5 flex-1">
+//                         {/* Category Filters */}
+//                         <div className="flex-1">
+//                             <h4 className="text-sm font-semibold mb-2">Filter by Category</h4>
+//                             <div className="flex flex-wrap gap-2">
+//                                 {categories.map(c => (
+//                                     <button
+//                                         key={`category-${c}`}
+//                                         onClick={() => updateFilter('category', c)}
+//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
+//                                             ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+//                                             : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+//                                             }`}
+//                                     >
+//                                         {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+//                                     </button>
+//                                 ))}
+//                             </div>
+//                         </div>
+
+//                         {/* Priority Filters */}
+//                         <div className="flex-1">
+//                             <h4 className="text-sm font-semibold mb-2">Filter by Priority</h4>
+//                             <div className="flex flex-wrap gap-2">
+//                                 {priorities.map(p => (
+//                                     <button
+//                                         key={`priority-${p}`}
+//                                         onClick={() => updateFilter('priority', p)}
+//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.priority === p
+//                                             ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+//                                             : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+//                                             }`}
+//                                     >
+//                                         {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
+//                                     </button>
+//                                 ))}
+//                             </div>
+//                         </div>
+//                     </div>
+
+//                     <div className="flex flex-col md:flex-row lg:items-end gap-3">
+//                         {/* Search */}
+//                         <div>
+//                             <h4 className="text-sm font-semibold mb-2">Search</h4>
+//                             <div className="flex gap-2">
+//                                 <div className="relative md:w-48 w-full">
+//                                     <input
+//                                         type="text"
+//                                         placeholder="Search by Student ID, Name, Email..."
+//                                         value={searchInput}
+//                                         onChange={e => handleSearchChange(e.target.value)}
+//                                         onKeyPress={handleSearchKeyPress}
+//                                         className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+//                                     />
+//                                 </div>
+//                                 <button
+//                                     onClick={handleSearchSubmit}
+//                                     disabled={!searchInput.trim()}
+//                                     className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
+//                                         ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+//                                         : 'bg-gradient-to-b from-teal-700 to-teal-950 text-white border-teal-700 hover:bg-gradient-to-br customized-shadow'
+//                                         }`}
+//                                 >
+//                                     <Search size={16} />
+//                                 </button>
+//                                 {filters.search && (
+//                                     <button
+//                                         onClick={handleClearSearch}
+//                                         className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-red-600 bg-white border border-red-600 rounded-lg hover:bg-red-50 transition-all"
+//                                     >
+//                                         <X size={16} />
+//                                     </button>
+//                                 )}
+//                             </div>
+//                         </div>
+
+//                         {/* Reset Button */}
+//                         <div className="hidden lg:block mt-2 md:mt-0">
+//                             <button
+//                                 onClick={handleResetFilters}
+//                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
+//                                 className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+//                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+//                                     : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
+//                                     }`}
+//                             >
+//                                 <RotateCcw size={16} />
+//                                 Reset
+//                             </button>
+//                         </div>
+//                     </div>
+//                 </div>
+
+//                 {/* Empty State */}
+//                 <div className="p-32 text-center bg-white border border-gray-200 rounded-xl">
+//                     <svg className="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+//                     </svg>
+//                     <h3 className="text-lg font-semibold mb-2">
+//                         {hasActiveFilters ? 'No Matching Recommendations' : 'No AI Recommendations'}
+//                     </h3>
+//                     <p className="text-gray-600 mb-4">
+//                         {hasActiveFilters
+//                             ? 'No recommendations found matching your current filters. Try adjusting your search or filters.'
+//                             : 'No recommendations found for your students.'
+//                         }
+//                     </p>
+//                     {hasActiveFilters && (
+//                         <button
+//                             onClick={handleResetFilters}
+//                             className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200"
+//                         >
+//                             Reset All Filters
+//                         </button>
+//                     )}
+//                 </div>
 //             </div>
 //         );
 //     }
@@ -858,16 +1194,16 @@ export default AIRecommendationsTable;
 
 //                 {/* Filters */}
 //                 <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5">
-//                     <div className="flex flex-col md:flex-row lg:items-center gap-5 lg:gap-16">
+//                     <div className="flex flex-col md:flex-row gap-5 flex-1">
 //                         {/* Category Filters */}
-//                         <div>
+//                         <div className="flex-1">
 //                             <h4 className="text-sm font-semibold mb-2">Filter by Category</h4>
 //                             <div className="flex flex-wrap gap-2">
 //                                 {categories.map(c => (
 //                                     <button
-//                                         key={c}
-//                                         onClick={() => setSelectedCategory(c)}
-//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedCategory === c
+//                                         key={`category-${c}`}
+//                                         onClick={() => updateFilter('category', c)}
+//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
 //                                             ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
 //                                             : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
 //                                             }`}
@@ -879,14 +1215,14 @@ export default AIRecommendationsTable;
 //                         </div>
 
 //                         {/* Priority Filters */}
-//                         <div>
+//                         <div className="flex-1">
 //                             <h4 className="text-sm font-semibold mb-2">Filter by Priority</h4>
 //                             <div className="flex flex-wrap gap-2">
 //                                 {priorities.map(p => (
 //                                     <button
-//                                         key={p}
-//                                         onClick={() => setSelectedPriority(p)}
-//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${selectedPriority === p
+//                                         key={`priority-${p}`}
+//                                         onClick={() => updateFilter('priority', p)}
+//                                         className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.priority === p
 //                                             ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
 //                                             : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
 //                                             }`}
@@ -898,28 +1234,66 @@ export default AIRecommendationsTable;
 //                         </div>
 //                     </div>
 
-//                     {/* Search */}
-//                     <div>
-//                         <h4 className="text-sm font-semibold mb-2">Search by Student ID</h4>
-//                         <div className="md:w-60 w-full">
-//                             <input
-//                                 type="text"
-//                                 placeholder="Search by Student ID..."
-//                                 value={searchTerm}
-//                                 onChange={e => setSearchTerm(e.target.value)}
-//                                 className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
-//                             />
+//                     <div className="flex flex-col md:flex-row lg:items-end gap-3">
+//                         {/* Search */}
+//                         <div>
+//                             <h4 className="text-sm font-semibold mb-2">Search</h4>
+//                             <div className="flex gap-2">
+//                                 <div className="relative md:w-48 w-full">
+//                                     <input
+//                                         type="text"
+//                                         placeholder="Search by Student ID, Name, Email..."
+//                                         value={searchInput}
+//                                         onChange={e => handleSearchChange(e.target.value)}
+//                                         onKeyPress={handleSearchKeyPress}
+//                                         className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+//                                     />
+//                                 </div>
+//                                 <button
+//                                     onClick={handleSearchSubmit}
+//                                     disabled={!searchInput.trim()}
+//                                     className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
+//                                         ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+//                                         : 'bg-gradient-to-b from-teal-700 to-teal-950 text-white border-teal-700 hover:bg-gradient-to-br customized-shadow'
+//                                         }`}
+//                                 >
+//                                     <Search size={16} />
+//                                 </button>
+//                                 {filters.search && (
+//                                     <button
+//                                         onClick={handleClearSearch}
+//                                         className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-red-600 bg-white border border-red-600 rounded-lg hover:bg-red-50 transition-all"
+//                                     >
+//                                         <X size={16} />
+//                                     </button>
+//                                 )}
+//                             </div>
+//                         </div>
+
+//                         {/* Reset Button */}
+//                         <div className="hidden lg:block mt-2 md:mt-0">
+//                             <button
+//                                 onClick={handleResetFilters}
+//                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
+//                                 className={`flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+//                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
+//                                     : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
+//                                     }`}
+//                             >
+//                                 <RotateCcw size={16} />
+//                                 Reset
+//                             </button>
 //                         </div>
 //                     </div>
 //                 </div>
 
 //                 {/* Table */}
-//                 <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm pb-2">
-//                     <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto">
+//                 <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
+//                     <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[63vh] overflow-x-auto">
 //                         <table className="min-w-full text-sm whitespace-nowrap">
 //                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
 //                                 <tr>
-//                                     <th className="px-4 py-3.5">#</th>
+//                                     <th className="px-4 py-3.5">SL</th>
 //                                     <th className="px-4 py-3.5">Student ID</th>
 //                                     <th className="px-4 py-3.5">Student Name</th>
 //                                     <th className="px-4 py-3.5">Student Email</th>
@@ -930,52 +1304,77 @@ export default AIRecommendationsTable;
 //                                 </tr>
 //                             </thead>
 //                             <tbody>
-//                                 {processedData.length === 0 ? (
-//                                     // Show message when no data matches filters/search
-//                                     <tr>
-//                                         <td colSpan="8" className="px-3 py-24 text-center">
-//                                             <div className="flex flex-col items-center justify-center">
-//                                                 <svg className="w-14 h-14 mb-2 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-//                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-//                                                 </svg>
-//                                                 <h3 className="text-lg font-semibold mb-2">No Matching Recommendations</h3>
-//                                                 <p className="hidden md:block max-w-md mx-auto">
-//                                                     No recommendations found matching your current filters or search term. <br />
-//                                                     Try changing your filters or search term.
-//                                                 </p>
-//                                             </div>
+//                                 {processedData.map((r, i) => (
+//                                     <tr
+//                                         key={`${r.id}-${i}-${filters.page}`}
+//                                         className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
+//                                         onClick={() => handleViewDetails(r)}
+//                                     >
+//                                         <td className="px-4 py-3.5">{(filters.page - 1) * filters.limit + i + 1}</td>
+//                                         <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
+//                                         <td className="px-4 py-3.5">{r.studentName}</td>
+//                                         <td className="px-4 py-3.5">{r.studentEmail}</td>
+//                                         <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
+//                                         <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category} /></td>
+//                                         <td className="px-4 py-3.5 max-w-[180px]">
+//                                             <p className="truncate" title={r.title}>{r.title}</p>
+//                                         </td>
+//                                         <td className="px-4 py-3.5 max-w-[220px]">
+//                                             <p className="truncate" title={r.message}>{r.message}</p>
 //                                         </td>
 //                                     </tr>
-//                                 ) : (
-//                                     // Show data when there are matching results
-//                                     processedData.map((r, i) => (
-//                                         <tr
-//                                             key={i}
-//                                             className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
-//                                             onClick={() => handleViewDetails(r)}
-//                                         >
-//                                             <td className="px-4 py-3.5">{i + 1}</td>
-//                                             <td className="px-4 py-3.5 text-teal-800 font-bold">{r.studentId}</td>
-//                                             <td className="px-4 py-3.5">{r.studentName}</td>
-//                                             <td className="px-4 py-3.5">{r.studentEmail}</td>
-//                                             <td className="px-4 py-3.5 font-semibold"><PriorityBadge priority={r.priority} /></td>
-//                                             <td className="px-4 py-3.5 font-semibold"><CategoryBadge category={r.category} /></td>
-//                                             <td className="px-4 py-3.5 max-w-[180px]">
-//                                                 <p className="truncate" title={r.title}>{r.title}</p>
-//                                             </td>
-//                                             <td className="px-4 py-3.5 max-w-[220px]">
-//                                                 <p className="truncate" title={r.message}>{r.message}</p>
-//                                             </td>
-//                                         </tr>
-//                                     ))
-//                                 )}
+//                                 ))}
 //                             </tbody>
 //                         </table>
 //                     </div>
+
+//                     {/* Pagination */}
+//                     {recommendationsData?.data?.pagination && recommendationsData.data.pagination.totalPages > 1 && (
+//                         <div className="flex flex-col sm:flex-row justify-between items-center p-3 border-t border-gray-200 bg-gray-50 gap-3">
+//                             <div className="text-sm">
+//                                 Showing {processedData.length} of {recommendationsData.data.totalCount} results
+//                                 {filters.search && (
+//                                     <span className="ml-2">for "<strong>{filters.search}</strong>"</span>
+//                                 )}
+//                             </div>
+//                             <div className="flex items-center gap-2">
+//                                 <button
+//                                     onClick={handlePrevPage}
+//                                     disabled={!recommendationsData.data.pagination.hasPrev || isFetching}
+//                                     className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasPrev || isFetching
+//                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+//                                         : 'bg-white text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400'
+//                                         }`}
+//                                 >
+//                                     <ChevronLeft size={16} />
+//                                     Previous
+//                                 </button>
+
+//                                 <div className="flex items-center gap-1">
+//                                     <span className="px-2 py-1 text-sm font-medium bg-teal-100 text-teal-800 rounded">
+//                                         {filters.page}
+//                                     </span>
+//                                     <span className="text-sm text-gray-600">of {recommendationsData.data.pagination.totalPages}</span>
+//                                 </div>
+
+//                                 <button
+//                                     onClick={handleNextPage}
+//                                     disabled={!recommendationsData.data.pagination.hasNext || isFetching}
+//                                     className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasNext || isFetching
+//                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+//                                         : 'bg-white text-gray-700 font-medium hover:bg-gray-50 hover:border-gray-400'
+//                                         }`}
+//                                 >
+//                                     Next
+//                                     <ChevronRight size={16} />
+//                                 </button>
+//                             </div>
+//                         </div>
+//                     )}
 //                 </div>
 //             </div>
 
-//             {/* Details Modal with Smooth Transitions */}
+//             {/* Details Modal */}
 //             {showModal && (
 //                 <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
 //                     <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
