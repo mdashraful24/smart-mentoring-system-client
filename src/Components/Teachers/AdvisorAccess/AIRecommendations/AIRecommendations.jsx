@@ -96,7 +96,7 @@ const AIRecommendationsTable = () => {
             priority: 'all',
             search: '',
             page: 1,
-            limit: 20
+            limit: 10
         });
         setSearchInput('');
     }, []);
@@ -226,7 +226,7 @@ const AIRecommendationsTable = () => {
     // Show loading skeleton for entire table when data is loading
     if (isLoading) {
         return (
-            <div className="space-y-5" >
+            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow" >
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
@@ -258,7 +258,7 @@ const AIRecommendationsTable = () => {
                         </div>
                     </div>
 
-                    < div className='flex flex-col md:flex-row lg:items-end gap-3' >
+                    < div className='flex flex-col md:flex-row lg:items-end gap-5' >
                         {/* Search Skeleton */}
                         < div >
                             <SkeletonLoader className="w-32 h-4 mb-2" />
@@ -271,13 +271,13 @@ const AIRecommendationsTable = () => {
                         {/* Reset Button */}
                         <div className='hidden lg:block' >
                             <div></div>
-                            < SkeletonLoader className="w-20 h-9" />
+                            < SkeletonLoader className="w-12 h-9" />
                         </div>
                     </div>
                 </div>
 
                 {/* Table Skeleton */}
-                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm pb-2" >
+                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm" >
                     <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto" >
                         <table className="min-w-full text-sm whitespace-nowrap" >
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10" >
@@ -352,7 +352,7 @@ const AIRecommendationsTable = () => {
         const hasActiveFilters = filters.category !== 'all' || filters.priority !== 'all' || filters.search !== '';
 
         return (
-            <div className="space-y-5" >
+            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow" >
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
@@ -402,7 +402,7 @@ const AIRecommendationsTable = () => {
                         </div>
                     </div>
 
-                    < div className="flex flex-col md:flex-row lg:items-end gap-3" >
+                    < div className="flex flex-col md:flex-row lg:items-end gap-5" >
                         {/* Search */}
                         < div >
                             <h4 className="text-sm font-semibold mb-2" > Search by Student ID </h4>
@@ -420,21 +420,21 @@ const AIRecommendationsTable = () => {
                                 < button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}
-                                    className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
+                                    className={`flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
                                         ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                         : 'bg-gradient-to-b from-teal-700 to-teal-950 text-white border-teal-700 hover:bg-gradient-to-br customized-shadow'
                                         }`}
                                 >
-                                    <Search size={16} />
+                                    <Search size={20} />
                                 </button>
                                 {
                                     filters.search && (
                                         <button
                                             onClick={handleClearSearch}
-                                            className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-red-600 bg-white border border-red-600 rounded-lg hover:bg-red-50 transition-all"
+                                            className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
                                             title='Clear'
                                         >
-                                            <X size={16} />
+                                            <X size={20} />
                                         </button>
                                     )
                                 }
@@ -446,13 +446,13 @@ const AIRecommendationsTable = () => {
                             <button
                                 onClick={handleResetFilters}
                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
-                                className={`flex items-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
-                                    : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
+                                    : 'bg-white font-semibold text-red-600 border-2 border-red-500 hover:bg-red-50 customized-shadow'
                                     }`}
                                 title='Reset All'
                             >
-                                <RotateCcw size={15} />
+                                <RotateCcw size={18} />
                                 {/* Reset */}
                             </button>
                         </div>
@@ -460,7 +460,7 @@ const AIRecommendationsTable = () => {
                 </div>
 
                 {/* Empty State */}
-                <div className="p-5 md:p-32 text-center bg-white border border-gray-200 rounded-xl" >
+                <div className="p-5 md:p-32 text-center bg-white border border-gray-400 rounded-xl" >
                     <svg className="w-16 h-16 mx-auto mb-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" >
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
@@ -491,7 +491,7 @@ const AIRecommendationsTable = () => {
 
     return (
         <>
-            <div className="space-y-5" >
+            <div className="space-y-5 bg-white p-4 rounded-lg customized-shadow" >
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
@@ -540,7 +540,7 @@ const AIRecommendationsTable = () => {
                         </div>
                     </div>
 
-                    < div className="flex flex-col md:flex-row lg:items-end gap-3" >
+                    < div className="flex flex-col md:flex-row lg:items-end gap-5" >
                         {/* Search */}
                         < div >
                             <h4 className="text-sm font-semibold mb-2" > Search by Student ID </h4>
@@ -558,21 +558,21 @@ const AIRecommendationsTable = () => {
                                 < button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}
-                                    className={`flex items-center gap-1 px-3 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
+                                    className={`flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
                                         ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                         : 'bg-gradient-to-b from-teal-700 to-teal-950 text-white border-teal-700 hover:bg-gradient-to-br customized-shadow'
                                         }`}
                                 >
-                                    <Search size={16} />
+                                    <Search size={20} />
                                 </button>
                                 {
                                     filters.search && (
                                         <button
                                             onClick={handleClearSearch}
-                                            className="flex items-center gap-1 px-3 py-1.5 text-sm font-semibold text-red-600 bg-white border border-red-600 rounded-lg hover:bg-red-50 transition-all"
+                                            className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
                                             title='Clear'
                                         >
-                                            <X size={16} />
+                                            <X size={20} />
                                         </button>
                                     )
                                 }
@@ -584,13 +584,13 @@ const AIRecommendationsTable = () => {
                             <button
                                 onClick={handleResetFilters}
                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
-                                className={`flex items-center gap-2 px-3 py-2.5 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
-                                    : 'bg-white font-semibold text-red-600 border-red-600 hover:bg-red-50 hover:border-red-700 customized-shadow'
+                                    : 'bg-white font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50 customized-shadow'
                                     }`}
                                 title='Reset'
                             >
-                                <RotateCcw size={15} />
+                                <RotateCcw size={18} />
                                 {/* Reset */}
                             </button>
                         </div>
@@ -694,13 +694,13 @@ const AIRecommendationsTable = () => {
                     <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
                         <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
                             {/* Modal Header */}
-                            < div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 drop-shadow" >
+                            < div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 shadow" >
                                 <h3 className="text-lg font-semibold" > AI Recommendation Details </h3>
                                 < button
                                     onClick={handleCloseModal}
-                                    className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0 ml-2"
+                                    className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
                                 >
-                                    <X size={20} className="w-6 h-6" />
+                                    <X size={20} />
                                 </button>
                             </div>
 
@@ -809,6 +809,8 @@ const AIRecommendationsTable = () => {
 };
 
 export default AIRecommendationsTable;
+
+
 
 
 
