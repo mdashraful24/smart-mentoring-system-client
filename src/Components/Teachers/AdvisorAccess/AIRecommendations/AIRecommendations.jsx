@@ -279,9 +279,11 @@ const AIRecommendationsTable = () => {
             >
                 {displayText}
                 {shouldShowBadge && (
-                    <span className={`absolute -top-2 -right-2 min-w-5 h-5 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
-                        {count > 99 ? '99+' : count}
+                    <span className={`absolute -top-0 -right-0 min-w-3 h-3 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
                     </span>
+                    // <span className={`absolute -top-2 -right-2 min-w-5 h-5 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
+                    //     {count > 99 ? '99+' : count}
+                    // </span>
                 )}
             </button>
         );
