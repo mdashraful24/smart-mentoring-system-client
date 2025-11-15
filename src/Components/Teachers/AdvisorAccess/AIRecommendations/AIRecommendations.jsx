@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useCallback } from 'react';
-import { X, RotateCcw, ChevronLeft, ChevronRight, Search, Filter } from 'lucide-react';
+import { X, RotateCcw, ChevronLeft, ChevronRight, Search, Filter, FunnelPlus, FunnelX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
@@ -405,9 +405,9 @@ const AIRecommendationsTable = () => {
 
                 {/* Filters Skeleton */}
                 <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
-                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
+                    <div className="flex flex-col md:flex-row gap-5 lg:gap-12 flex-1 lg:max-w-5xl">
                         {/* Category Filters Skeleton */}
-                        <div className="flex-1">
+                        <div className="">
                             <SkeletonLoader className="w-32 h-4 mb-2" />
                             <div className="flex flex-wrap gap-2">
                                 {[1, 2, 3, 4].map(i => (
@@ -417,7 +417,7 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Priority Filters Skeleton */}
-                        <div className="flex-1">
+                        <div className="">
                             <SkeletonLoader className="w-32 h-4 mb-2" />
                             <div className="flex flex-wrap gap-2">
                                 {[1, 2, 3, 4].map(i => (
@@ -427,7 +427,7 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Resolved Filter Skeleton */}
-                        <div className="flex-1">
+                        <div className="">
                             <SkeletonLoader className="w-32 h-4 mb-2" />
                             <div className="flex flex-wrap gap-2">
                                 {[1, 2, 3].map(i => (
@@ -443,14 +443,14 @@ const AIRecommendationsTable = () => {
                             <SkeletonLoader className="w-32 h-4 mb-2" />
                             <div className="flex gap-2">
                                 <SkeletonLoader className="lg:w-48 w-full h-9" />
-                                <SkeletonLoader className="w-12 h-9" />
+                                <SkeletonLoader className="w-10 h-9" />
                             </div>
                         </div>
 
                         {/* Reset Button */}
                         <div>
                             <div></div>
-                            <SkeletonLoader className="w-12 h-9" />
+                            <SkeletonLoader className="w-10 h-9" />
                         </div>
                     </div>
                 </div>
@@ -540,10 +540,10 @@ const AIRecommendationsTable = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
-                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
+                    <div className="flex flex-col md:flex-row gap-5 lg:gap-12 flex-1 lg:max-w-5xl">
                         {/* Category Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Category </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <Filter size={14} /> Filter by Category </h4>
                             <div className="flex flex-wrap gap-2">
                                 {categories.map(c => (
                                     <button
@@ -561,8 +561,8 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Priority Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Priority </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelPlus size={14} /> Filter by Priority </h4>
                             <div className="flex flex-wrap gap-2">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
@@ -577,8 +577,8 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Resolved Status Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Status </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelX size={14} /> Filter by Status </h4>
                             <div className="flex flex-wrap gap-2">
                                 {resolvedOptions.map(status => (
                                     <ResolvedFilterBadge
@@ -634,13 +634,13 @@ const AIRecommendationsTable = () => {
                             <button
                                 onClick={handleResetFilters}
                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'}
-                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
+                                className={`flex items-center gap-2 px-2.5 py-[0.41rem] text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                     : 'bg-white font-semibold text-red-600 border-2 border-red-500 hover:bg-red-50 customized-shadow'
                                     }`}
                                 title='Reset All'
                             >
-                                <RotateCcw size={18} />
+                                <RotateCcw size={20} />
                             </button>
                         </div>
                     </div>
@@ -674,10 +674,10 @@ const AIRecommendationsTable = () => {
 
                 {/* Filters */}
                 <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
-                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
+                    <div className="flex flex-col md:flex-row gap-5 lg:gap-12 flex-1 lg:max-w-5xl">
                         {/* Category Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Category </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <Filter size={14} /> Filter by Category </h4>
                             <div className="flex flex-wrap gap-2">
                                 {categories.map(c => (
                                     <button
@@ -695,8 +695,8 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Priority Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Priority </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelPlus size={14} /> Filter by Priority </h4>
                             <div className="flex flex-wrap gap-2">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
@@ -711,8 +711,8 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Resolved Status Filters */}
-                        <div className="flex-1">
-                            <h4 className="text-sm font-semibold mb-2"> Filter by Status </h4>
+                        <div className="">
+                            <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelX size={14} /> Filter by Status </h4>
                             <div className="flex flex-wrap gap-2">
                                 {resolvedOptions.map(status => (
                                     <ResolvedFilterBadge
@@ -768,7 +768,7 @@ const AIRecommendationsTable = () => {
                             <button
                                 onClick={handleResetFilters}
                                 disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'}
-                                className={`flex items-center gap-2 px-2.5 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
+                                className={`flex items-center gap-2 px-2.5 py-[0.41rem] disabled:py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                     : 'bg-white font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50 customized-shadow'
                                     }`}
@@ -792,9 +792,9 @@ const AIRecommendationsTable = () => {
                                     <th className="px-4 py-3.5"> Student Email </th>
                                     <th className="px-4 py-3.5"> Priority </th>
                                     <th className="px-4 py-3.5"> Category </th>
-                                    <th className="px-4 py-3.5"> Status </th>
                                     <th className="px-4 py-3.5"> Title </th>
                                     <th className="px-4 py-3.5"> Recommendation </th>
+                                    <th className="px-4 py-3.5 text-center"> Status </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -811,19 +811,19 @@ const AIRecommendationsTable = () => {
                                         <td className="px-4 py-3.5"> {r.studentEmail} </td>
                                         <td className="px-4 py-3.5 font-semibold"> <PriorityBadge priority={r.priority} /></td>
                                         <td className="px-4 py-3.5 font-semibold"> <CategoryBadge category={r.category} /></td>
-                                        <td className="px-4 py-3.5">
-                                            <span className={`px-2.5 py-1 text-xs rounded-full font-bold ${r.is_resolved
-                                                ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
-                                                : 'bg-amber-100 text-amber-700 border border-amber-200'
-                                                }`}>
-                                                {r.is_resolved ? 'Resolved' : 'New'}
-                                            </span>
-                                        </td>
                                         <td className="px-4 py-3.5 max-w-[180px]">
                                             <p className="truncate" title={r.title}> {r.title} </p>
                                         </td>
                                         <td className="px-4 py-3.5 max-w-[220px]">
                                             <p className="truncate" title={r.message}> {r.message} </p>
+                                        </td>
+                                        <td className="px-4 py-3.5 text-center">
+                                            <span className={`px-2.5 py-1 text-xs rounded-full font-bold ${r.is_resolved
+                                                ? 'bg-blue-100 text-blue-700 border border-blue-200'
+                                                : 'bg-teal-100 text-teal-700 border border-teal-200'
+                                                }`}>
+                                                {r.is_resolved ? 'Resolved' : 'New'}
+                                            </span>
                                         </td>
                                     </tr>
                                 ))}
@@ -948,7 +948,7 @@ const AIRecommendationsTable = () => {
                                     {/* Show resolved status */}
                                     <div className="md:col-span-2 flex gap-2">
                                         <span>Status: </span>
-                                        <span className={`font-medium ${selectedRecommendation?.is_resolved ? 'text-green-600' : 'text-amber-600'}`}>
+                                        <span className={`font-medium ${selectedRecommendation?.is_resolved ? 'text-blue-600' : 'text-teal-700'}`}>
                                             {selectedRecommendation?.is_resolved ? 'Resolved' : 'New'}
                                         </span>
                                     </div>
