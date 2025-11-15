@@ -43,8 +43,8 @@ const AIRecommendationsTable = () => {
             const response = await axiosSecure.patch(
                 `/ai-recommendations/${recommendationId}/resolve`,
                 {
-                    resolved_by: user?.user_id,
-                    resolved_id: user?.user_id,
+                    // resolved_by: user?.user_id,
+                    // resolved_id: user?.user_id,
                     resolved_name: resolved_name,
                     resolved_email: user?.email,
                     resolved_designation: user?.designation || 'Advisor',
@@ -976,7 +976,7 @@ const AIRecommendationsTable = () => {
                         </div>
 
                         {/* Modal Footer */}
-                        <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-3 border-t border-gray-200 bg-gray-50">
+                        <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 px-4 py-3 border-t border-gray-200 bg-gray-50">
                             <div className="hidden md:block text-sm text-center">
                                 AI - generated recommendation
                             </div>
