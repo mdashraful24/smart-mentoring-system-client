@@ -1,36 +1,19 @@
 import { Helmet } from "react-helmet-async";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { FaSearch, FaUserGraduate, FaUsers, FaFilter, FaUniversity, FaChevronDown } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { FaSearch, FaUserGraduate, FaUsers, FaUniversity, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
-import { CircleCheck, X } from "lucide-react";
-import { GiCheckMark } from "react-icons/gi";
+import { CircleCheckBig, X } from "lucide-react";
 
 const AllStudents = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState("");
-    const [selectedSemester, setSelectedSemester] = useState("All Semesters");
-    const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-    const dropdownRef = useRef(null);
-
-    // Click outside listener
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsDropdownOpen(false);
-            }
-        };
-
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-        };
-    }, []);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [studentsPerPage] = useState(10);
 
     // Get the logged-in user's department
     const userDepartment = user?.department || null;
@@ -52,24 +35,9 @@ const AllStudents = () => {
         );
     }, [users, userDepartment]);
 
-    // Get all unique semesters from department students
-    const allSemesters = useMemo(() => {
-        const semesters = new Set(
-            departmentStudents
-                .filter(student => student.semester)
-                .map(student => student.semester)
-        );
-        return ["All Semesters", ...Array.from(semesters).sort()];
-    }, [departmentStudents]);
-
     // Filter and process students data
     const filteredStudents = useMemo(() => {
         let filtered = departmentStudents;
-
-        // Filter by semester
-        if (selectedSemester !== "All Semesters") {
-            filtered = filtered.filter(student => student.semester === selectedSemester);
-        }
 
         // Filter by search term
         if (searchTerm) {
@@ -78,13 +46,66 @@ const AllStudents = () => {
                 student.user_id?.toLowerCase().includes(search) ||
                 `${student.first_name} ${student.last_name}`.toLowerCase().includes(search) ||
                 student.email?.toLowerCase().includes(search) ||
-                student.semester?.toLowerCase().includes(search) ||
-                student.mentor_name?.toLowerCase().includes(search)
+                student.mentor_id?.toString().includes(search)
             );
         }
 
         return filtered.sort((a, b) => a.user_id.localeCompare(b.user_id));
-    }, [departmentStudents, selectedSemester, searchTerm]);
+    }, [departmentStudents, searchTerm]);
+
+    // Pagination logic
+    const indexOfLastStudent = currentPage * studentsPerPage;
+    const indexOfFirstStudent = indexOfLastStudent - studentsPerPage;
+    const currentStudents = filteredStudents.slice(indexOfFirstStudent, indexOfLastStudent);
+    const totalPages = Math.ceil(filteredStudents.length / studentsPerPage);
+
+    // Generate page numbers for pagination
+    const getPageNumbers = () => {
+        const pages = [];
+        const maxVisiblePages = 5;
+
+        if (totalPages <= maxVisiblePages) {
+            // Show all pages if total pages is less than max visible
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            // Show pages with ellipsis
+            if (currentPage <= 3) {
+                // Near the start
+                for (let i = 1; i <= 3; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(totalPages);
+            } else if (currentPage >= totalPages - 2) {
+                // Near the end
+                pages.push(1);
+                pages.push('...');
+                for (let i = totalPages - 2; i <= totalPages; i++) {
+                    pages.push(i);
+                }
+            } else {
+                // In the middle
+                pages.push(1);
+                pages.push('...');
+                for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+                    pages.push(i);
+                }
+                pages.push('...');
+                pages.push(totalPages);
+            }
+        }
+
+        return pages;
+    };
+
+    // Handle page change
+    const handlePageChange = (pageNumber) => {
+        if (pageNumber !== '...' && pageNumber >= 1 && pageNumber <= totalPages) {
+            setCurrentPage(pageNumber);
+        }
+    };
 
     // Calculate statistics for the department
     const stats = useMemo(() => {
@@ -105,43 +126,15 @@ const AllStudents = () => {
         };
     }, [departmentStudents]);
 
-    // Semester-wise statistics
-    const semesterStats = useMemo(() => {
-        const stats = {};
-        departmentStudents.forEach(student => {
-            const semester = student.semester || "Not Assigned";
-            if (!stats[semester]) {
-                stats[semester] = {
-                    total: 0,
-                    withMentors: 0,
-                    withoutMentors: 0
-                };
-            }
-            stats[semester].total++;
-            if (student.mentor_id && student.mentor_id !== "") {
-                stats[semester].withMentors++;
-            } else {
-                stats[semester].withoutMentors++;
-            }
-        });
-        return stats;
-    }, [departmentStudents]);
-
-    // Handle semester selection
-    const handleSemesterSelect = (semester) => {
-        setSelectedSemester(semester);
-        setIsDropdownOpen(false);
-    };
-
-    // Clear semester filter
-    const clearSemesterFilter = () => {
-        setSelectedSemester("All Semesters");
-    };
-
     // Handle student row click to navigate to StudentMonitoring
     const handleStudentRowClick = (studentId) => {
         navigate(`/allStudents/student-monitoring/${studentId}`);
     };
+
+    // Reset to first page when search term changes
+    useState(() => {
+        setCurrentPage(1);
+    }, [searchTerm]);
 
     if (!userDepartment) {
         return (
@@ -163,7 +156,7 @@ const AllStudents = () => {
         return (
             <div className="min-h-screen p-4 md:p-6 flex items-center justify-center">
                 <div className="flex flex-col justify-center items-center py-32">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                 </div>
             </div>
         );
@@ -186,39 +179,30 @@ const AllStudents = () => {
     return (
         <div className='pt-16 pb-8 min-h-screen'>
             <Helmet>
-                <title>Department Students | Smart Mentoring System</title>
+                <title>Students - {userDepartment} | Academic System</title>
             </Helmet>
 
-            <h2 className="text-lg md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                Manage and monitor all students within your department
+            {/* Header */}
+            <h2 className="text-xl lg:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
+                Student Management
             </h2>
 
             <div className="px-3 lg:px-4">
                 {/* Statistics Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-blue-500 shadow-hover transition-all duration-300"
-                    >
+                <div className="container mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div className="bg-white rounded-xl shadow-lg px-4 py-2 border-l-4 border-blue-500 shadow-hover transition-all duration-300">
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Total Students</p>
                                 <p className="text-3xl font-bold">{stats.totalStudents}</p>
-                                {/* <p className="text-xs mt-1">In department</p> */}
                             </div>
                             <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
                                 <FaUsers className="text-xl text-blue-600" />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.1 }}
-                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-green-500 shadow-hover transition-all duration-300"
-                    >
+                    <div className="bg-white rounded-xl shadow-lg px-4 py-2 border-l-4 border-green-500 shadow-hover transition-all duration-300">
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">With Mentors <span>(<strong>{stats.mentorshipRate}%</strong> Mentorship Rate)</span></p>
@@ -228,118 +212,44 @@ const AllStudents = () => {
                                 <FaUserGraduate className="text-xl text-green-600" />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 }}
-                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-amber-500 shadow-hover transition-all duration-300"
-                    >
+                    <div className="bg-white rounded-xl shadow-lg px-4 py-2 border-l-4 border-amber-500 shadow-hover transition-all duration-300">
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Without Mentors</p>
                                 <p className="text-3xl font-bold">{stats.studentsWithoutMentors}</p>
-                                {/* <p className="text-xs mt-1">Need assignment</p> */}
                             </div>
                             <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
                                 <FaUserGraduate className="text-xl text-amber-600" />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="bg-white rounded-xl shadow-lg p-4 border-l-4 border-purple-500 shadow-hover transition-all duration-300"
-                    >
+                    <div className="bg-white rounded-xl shadow-lg px-4 py-2 border-l-4 border-purple-500 shadow-hover transition-all duration-300">
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
                                 <p className="text-sm font-medium">Graduated</p>
                                 <p className="text-3xl font-bold">{stats.graduatedStudents || "N/A"}</p>
-                                {/* <p className="text-xs mt-1">Alumni</p> */}
                             </div>
                             <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
                                 <FaUserGraduate className="text-xl text-purple-600" />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
 
-                {/* Filters and Search */}
-                <div className="max-w-5xl mx-auto bg-white rounded-2xl customized-shadow p-5">
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        {/* Custom Semester Dropdown */}
-                        <div className="relative" ref={dropdownRef}>
-                            <label className="block font-semibold mb-2">
-                                <FaFilter className="inline mr-2 text-teal-700" />
-                                Filter by Semester
-                            </label>
-                            <button
-                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                                className="w-full p-3 border border-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent text-left flex items-center justify-between bg-white hover:bg-gray-50"
-                            >
-                                <span className="truncate">{selectedSemester}</span>
-                                <FaChevronDown
-                                    className={`text-gray-600 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''
-                                        }`}
-                                />
-                            </button>
-
-                            {/* Custom Dropdown */}
-                            <AnimatePresence>
-                                {isDropdownOpen && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                                        transition={{ type: "spring", damping: 20, stiffness: 300 }}
-                                        className="absolute z-50 w-full mt-2 bg-white border border-teal-200 rounded-xl customized-shadow max-h-60 overflow-y-auto"
-                                        // Prevent closing when clicking inside dropdown
-                                        onClick={(e) => e.stopPropagation()}
-                                    >
-                                        <div className="">
-                                            {allSemesters.map((semester, index) => (
-                                                <motion.div
-                                                    key={semester}
-                                                    onClick={() => handleSemesterSelect(semester)}
-                                                    className={`px-3 py-3 cursor-pointer transition-all duration-200 flex items-center ${selectedSemester === semester
-                                                        ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold"
-                                                        : "hover:bg-teal-50/80 hover:font-medium text-gray-800"
-                                                        }`}
-                                                // whileHover={{ scale: 1.02 }}
-                                                // whileTap={{ scale: 0.98 }}
-                                                // initial={{ opacity: 0, x: -10 }}
-                                                // animate={{ opacity: 1, x: 0 }}
-                                                // transition={{ delay: index * 0.05 }}
-                                                >
-                                                    <span className="flex-grow">{semester}</span>
-                                                    {selectedSemester === semester && (
-                                                        <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full  shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
-                                                            <GiCheckMark className="h-4 w-4 text-teal-600" />
-                                                        </span>
-                                                    )}
-                                                </motion.div>
-                                            ))}
-                                        </div>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
-
+                {/* Search */}
+                <div className="block md:hidden max-w-3xl mx-auto bg-white rounded-xl customized-shadow p-3">
+                    <div className="grid grid-cols-1 gap-4">
                         {/* Search Input */}
-                        <div className="md:col-span-2">
-                            <label className="block font-semibold mb-2">
-                                <FaSearch className="inline mr-2 text-teal-700" />
-                                Search Students
-                            </label>
+                        <div>
                             <div className="relative">
-                                <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                                <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
                                 <input
                                     type="text"
-                                    placeholder="Search by ID, name, email, semester, or mentor name..."
-                                    className="w-full pl-12 pr-4 py-3 border border-gray-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent placeholder:text-gray-500"
+                                    placeholder="Search by id, name, email, or mentor..."
+                                    className="w-full pl-10 pr-4 py-2.5 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent placeholder:text-gray-500"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
@@ -349,28 +259,8 @@ const AllStudents = () => {
 
                     {/* Active Filters */}
                     <div className="flex flex-wrap gap-2">
-                        {selectedSemester !== "All Semesters" && (
-                            <motion.span
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="mt-4 inline-flex items-center px-4 py-2 rounded-full text-sm text-white font-semibold bg-gradient-to-bl from-teal-700 to-teal-900 shadow-md"
-                            >
-                                Semester: {selectedSemester}
-                                <button
-                                    onClick={clearSemesterFilter}
-                                    className="ml-2 font-bold hover:scale-110 transition-transform duration-200"
-                                    title="Clear semester filter"
-                                >
-                                    <X className="w-4 h-4" />
-                                </button>
-                            </motion.span>
-                        )}
                         {searchTerm && (
-                            <motion.span
-                                initial={{ opacity: 0, scale: 0.8 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                className="mt-4 inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-bl from-blue-200 to-blue-300 shadow-md"
-                            >
+                            <span className="mt-4 inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-bl from-blue-200 to-blue-300 shadow-md">
                                 Search: {searchTerm}
                                 <button
                                     onClick={() => setSearchTerm("")}
@@ -379,125 +269,185 @@ const AllStudents = () => {
                                 >
                                     <X className="w-4 h-4" />
                                 </button>
-                            </motion.span>
+                            </span>
                         )}
                     </div>
                 </div>
 
-                {/* Students Table */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between my-4">
-                    <h3 className="text-lg font-semibold mb-2 sm:mb-0">
-                        Students List
-                    </h3>
-                    <div className="flex items-center space-x-2 text-sm">
-                        <FaFilter />
-                        <span>Showing <strong>{filteredStudents.length}</strong> of <strong>{departmentStudents.length}</strong> students</span>
+                <div className="bg-white p-3 space-y-3 rounded-xl customized-shadow mt-8">
+                    {/* Students Table */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                        <h3 className="text-lg font-semibold">
+                            Students List
+                        </h3>
+                        {/* Search Input */}
+                        <div className="hidden md:block relative max-w-sm w-full">
+                            <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500" />
+                            <input
+                                type="text"
+                                placeholder="Search by id, name, email, or mentor..."
+                                className="w-full pl-12 pr-4 py-2 border border-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-transparent placeholder:text-gray-500"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
+                        </div>
                     </div>
-                </div>
 
-                <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-                    <div className="overflow-x-auto max-h-[525px] overflow-y-auto">
-                        <table className="min-w-full divide-y divide-gray-200">
-                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 sticky top-0 z-10">
-                                <tr className="text-left text-sm text-white font-semibold uppercase tracking-wider">
-                                    <th className="px-6 py-4">SL</th>
-                                    <th className="px-6 py-4">Student ID</th>
-                                    <th className="px-6 py-4">Name</th>
-                                    <th className="px-6 py-4">Email</th>
-                                    <th className="px-6 py-4">Contact</th>
-                                    <th className="px-6 py-4">Semester</th>
-                                    <th className="px-6 py-4">Mentor</th>
-                                    <th className="px-6 py-4">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody className="bg-white divide-y divide-gray-200">
-                                {filteredStudents.length > 0 ? (
-                                    filteredStudents.map((student, index) => (
-                                        <motion.tr
-                                            key={student.id}
-                                            initial={{ opacity: 0 }}
-                                            animate={{ opacity: 1 }}
-                                            transition={{ delay: index * 0.05 }}
-                                            className="text-sm hover:bg-teal-50/50 transition-colors duration-200 cursor-pointer"
-                                            onClick={() => handleStudentRowClick(student.user_id || student.id)}
-                                        >
-                                            <td className="px-6 py-4 whitespace-nowrap">{index + 1}</td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <div className="font-bold text-teal-700 font-mono">
-                                                    {student.user_id || "N/A"}
+                    <div className="overflow-hidden">
+                        <div className="overflow-x-auto overflow-y-auto">
+                            <table className="min-w-full divide-y divide-gray-200 whitespace-nowrap border">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 sticky top-0 z-10">
+                                    <tr className="text-left text-sm text-white font-semibold uppercase tracking-wider">
+                                        <th className="px-6 py-3">SL</th>
+                                        <th className="px-6 py-3">Student ID</th>
+                                        <th className="px-6 py-3">Name</th>
+                                        <th className="px-6 py-3">Email</th>
+                                        <th className="px-6 py-3">Contact</th>
+                                        <th className="px-6 py-3">Semester</th>
+                                        <th className="px-6 py-3">Mentor</th>
+                                        <th className="px-6 py-3">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-white divide-y divide-gray-200">
+                                    {currentStudents.length > 0 ? (
+                                        currentStudents.map((student, index) => (
+                                            <tr
+                                                key={student.id}
+                                                className="text-sm hover:bg-teal-50/50 transition-colors duration-200 cursor-pointer"
+                                                onClick={() => handleStudentRowClick(student.user_id || student.id)}
+                                            >
+                                                <td className="px-6 py-3">{indexOfFirstStudent + index + 1}</td>
+                                                <td className="px-6 py-3">
+                                                    <div className="font-bold text-teal-700 font-mono">
+                                                        {student.user_id || "N/A"}
+                                                    </div>
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    {student.first_name} {student.last_name}
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    {student.email || "N/A"}
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    {student.phone_number || "N/A"}
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                                        {student.semester || "N/A"}
+                                                    </span>
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    {student.mentor_name ? (
+                                                        <div className="flex items-center gap-2">
+                                                            <div className="flex items-center justify-center rounded-full">
+                                                                <CircleCheckBig className="w-5 h-5 text-green-600" />
+                                                            </div>
+                                                            <div className="flex flex-col leading-tight">
+                                                                <span className="font-semibold">
+                                                                    {student.mentor_name}
+                                                                </span>
+                                                                <span className="text-xs">
+                                                                    ID: {student.mentor_id}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                                                            Not Assigned
+                                                        </span>
+                                                    )}
+                                                </td>
+                                                <td className="px-6 py-3">
+                                                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${student.student_level === "Graduate"
+                                                        ? "bg-purple-100 text-purple-800"
+                                                        : student.mentor_id
+                                                            ? "bg-green-100 text-green-800"
+                                                            : "bg-amber-100 text-amber-800"
+                                                        }`}>
+                                                        {student.student_level === "Graduate"
+                                                            ? "Graduated"
+                                                            : student.mentor_id
+                                                                ? "Active with Mentor"
+                                                                : "Needs Mentor"
+                                                        }
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))
+                                    ) : (
+                                        <tr>
+                                            <td colSpan="8" className="px-6 py-12 text-center">
+                                                <div className="flex flex-col items-center justify-center">
+                                                    <FaUserGraduate className="text-5xl mb-4" />
+                                                    <p className="text-lg font-semibold mb-2">No students found</p>
+                                                    <p className="text-sm max-w-md">
+                                                        {departmentStudents.length === 0
+                                                            ? `No students found in ${userDepartment} department.`
+                                                            : "Try adjusting your search criteria."
+                                                        }
+                                                    </p>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {student.first_name} {student.last_name}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {student.email || "N/A"}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {student.phone_number || "N/A"}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
-                                                    {student.semester || "N/A"}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                {student.mentor_name ? (
-                                                    <div className="flex items-center gap-2">
-                                                        <div className="flex items-center justify-center rounded-full bg-green-200">
-                                                            <CircleCheck className="w-4 h-4 text-green-600" />
-                                                        </div>
-                                                        <div className="flex flex-col leading-tight">
-                                                            <span className="font-semibold">
-                                                                {student.mentor_name}
-                                                            </span>
-                                                            <span className="text-xs">
-                                                                ID: {student.mentor_id}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-                                                ) : (
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
-                                                        Not Assigned
-                                                    </span>
-                                                )}
-                                            </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
-                                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${student.student_level === "Graduate"
-                                                    ? "bg-purple-100 text-purple-800"
-                                                    : student.mentor_id
-                                                        ? "bg-green-100 text-green-800"
-                                                        : "bg-amber-100 text-amber-800"
-                                                    }`}>
-                                                    {student.student_level === "Graduate"
-                                                        ? "Graduated"
-                                                        : student.mentor_id
-                                                            ? "Active with Mentor"
-                                                            : "Needs Mentor"
-                                                    }
-                                                </span>
-                                            </td>
-                                        </motion.tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan="8" className="px-6 py-12 text-center">
-                                            <div className="flex flex-col items-center justify-center">
-                                                <FaUserGraduate className="text-5xl mb-4" />
-                                                <p className="text-lg font-semibold mb-2">No students found</p>
-                                                <p className="text-sm max-w-md">
-                                                    {departmentStudents.length === 0
-                                                        ? `No students found in ${userDepartment} department.`
-                                                        : "Try adjusting your filters or search criteria."
-                                                    }
-                                                </p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
+
+                    {/* Pagination */}
+                    {filteredStudents.length > studentsPerPage && (
+                        <div className="flex flex-col sm:flex-row items-center justify-between pt-1">
+                            <div className="text-sm mb-3 md:mb-0">
+                                Showing <strong>{indexOfFirstStudent + 1}</strong> to <strong>{Math.min(indexOfLastStudent, filteredStudents.length)}</strong> of <strong>{filteredStudents.length}</strong> entries
+                            </div>
+
+                            <div className="flex items-center space-x-1">
+                                {/* Previous Button */}
+                                <button
+                                    onClick={() => handlePageChange(currentPage - 1)}
+                                    disabled={currentPage === 1}
+                                    className={`flex items-center px-1 py-2.5 md:p-2 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === 1
+                                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                                        : "bg-teal-100 text-teal-800 border border-teal-200"
+                                        }`}
+                                >
+                                    <FaChevronLeft className="mr-1" />
+                                    <span className="hidden md:block">Previous</span>
+                                </button>
+
+                                {/* Page Numbers */}
+                                {getPageNumbers().map((page, index) => (
+                                    <button
+                                        key={index}
+                                        onClick={() => handlePageChange(page)}
+                                        className={`min-w-[2rem] p-2 rounded-lg text-sm font-medium transition-all duration-200 ${page === currentPage
+                                            ? "bg-gradient-to-b from-teal-900 to-gray-950 text-white"
+                                            : page === '...'
+                                                ? "bg-white cursor-default"
+                                                : "bg-white text-gray-600 hover:bg-teal-50 hover:text-teal-700 border border-gray-200"
+                                            }`}
+                                        disabled={page === '...'}
+                                    >
+                                        {page}
+                                    </button>
+                                ))}
+
+                                {/* Next Button */}
+                                <button
+                                    onClick={() => handlePageChange(currentPage + 1)}
+                                    disabled={currentPage === totalPages}
+                                    className={`flex items-center px-1 py-2.5 md:p-2 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === totalPages
+                                        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+                                        : "bg-teal-100 text-teal-800 border border-teal-200"
+                                        }`}
+                                >
+                                    <span className="hidden md:block">Next</span>
+                                    <FaChevronRight className="ml-1" />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>
@@ -505,4 +455,3 @@ const AllStudents = () => {
 };
 
 export default AllStudents;
-

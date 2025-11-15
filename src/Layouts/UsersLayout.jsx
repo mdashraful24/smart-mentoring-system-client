@@ -178,14 +178,15 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
                             <span>Advisor Access</span>
                         </NavLink>
                     </li>
-                    <li>
-                        <NavLink to="/courseCounselling" onClick={closeMenu} className={navItemClass}>
-                            <FaHeadset className="text-lg" />
-                            <span>Course Counselling</span>
-                        </NavLink>
-                    </li>
                 </>
             )}
+
+            <li>
+                <NavLink to="/courseCounselling" onClick={closeMenu} className={navItemClass}>
+                    <FaHeadset className="text-lg" />
+                    <span>Course Counselling</span>
+                </NavLink>
+            </li>
 
             {/* Teacher Requests & Meetings Dropdown */}
             <li>
