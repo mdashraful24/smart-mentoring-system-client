@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useCallback } from 'react';
-import { X, RotateCcw, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { X, RotateCcw, ChevronLeft, ChevronRight, Search, Filter } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { Helmet } from 'react-helmet-async';
+import { showAlert } from '../../../../Utilities/alertConfig';
 
 // Priority badges showing control
 const PRIORITY_BADGE_CONFIG = {
@@ -17,19 +18,56 @@ const AIRecommendationsTable = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const [filters, setFilters] = useState({
         category: 'all',
         priority: 'all',
         search: '',
         page: 1,
-        limit: 10
+        limit: 10,
+        is_resolved: 'all' // New filter for resolved status
     });
 
     const [searchInput, setSearchInput] = useState('');
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
+
+    // Mutation for resolving recommendations
+    const resolveMutation = useMutation({
+        mutationFn: async (recommendationId) => {
+            const resolved_name =
+                [user?.first_name, user?.last_name].filter(Boolean).join(' ') || "Advisor";
+
+            const response = await axiosSecure.patch(
+                `/ai-recommendations/${recommendationId}/resolve`,
+                {
+                    resolved_by: user?.user_id,
+                    resolved_id: user?.user_id,
+                    resolved_name: resolved_name,
+                    resolved_email: user?.email,
+                    resolved_designation: user?.designation || 'Advisor',
+                    resolved_department: user?.department,
+                    resolution_notes: 'Viewed by advisor'
+                }
+            );
+
+            return response.data;
+        },
+        onError: (error) => {
+            // Only show error alert, no loading/success alerts needed
+            showAlert.error(
+                'Update Failed',
+                'Failed to mark recommendation as viewed. Please try again.'
+            );
+        },
+        // Silently update the cache without showing any success message
+        onSuccess: (data, recommendationId) => {
+            // Invalidate and refetch the recommendations to update the UI
+            queryClient.invalidateQueries(['aiRecommendations', user?.user_id]);
+        }
+    });
 
     // Handle search submission
     const handleSearchSubmit = () => {
@@ -73,7 +111,7 @@ const AIRecommendationsTable = () => {
 
             const params = new URLSearchParams();
             Object.entries(filters).forEach(([key, value]) => {
-                if (value !== '' && value !== null && value !== undefined) {
+                if (value !== '' && value !== null && value !== undefined && value !== 'all') {
                     params.append(key, value.toString());
                 }
             });
@@ -103,7 +141,8 @@ const AIRecommendationsTable = () => {
             priority: 'all',
             search: '',
             page: 1,
-            limit: 10
+            limit: 10,
+            is_resolved: 'all'
         });
         setSearchInput('');
     }, []);
@@ -126,6 +165,11 @@ const AIRecommendationsTable = () => {
         );
         return ['all', ...validPriorities.sort()];
     }, [recommendationsData]);
+
+    // Get resolved status options
+    const resolvedOptions = useMemo(() => {
+        return ['all', 'false', 'true'];
+    }, []);
 
     // Get priority counts from backend
     const priorityCounts = useMemo(() => {
@@ -153,7 +197,8 @@ const AIRecommendationsTable = () => {
             message: r.message || 'No message available',
             suggestion: r.suggestion || 'No suggestion provided',
             type: r.recommendation_type || 'general',
-            createdAt: r.created_at || r.created_date || new Date().toISOString()
+            createdAt: r.created_at || r.created_date || new Date().toISOString(),
+            is_resolved: r.is_resolved || false
         }));
     }, [recommendationsData]);
 
@@ -170,11 +215,22 @@ const AIRecommendationsTable = () => {
         }
     };
 
-    // Modal handlers
-    const handleViewDetails = (recommendation) => {
+    // Modal handlers - UPDATED to automatically resolve when opening modal
+    const handleViewDetails = async (recommendation) => {
         setSelectedRecommendation(recommendation);
         setShowModal(true);
         setTimeout(() => setIsModalVisible(true), 10);
+
+        // Automatically mark as resolved when viewing details, but only if not already resolved
+        if (recommendation.id && !recommendation.is_resolved) {
+            try {
+                await resolveMutation.mutateAsync(recommendation.id);
+                // The mutation will automatically update the cache and UI
+            } catch (error) {
+                // Error handling is done in the mutation's onError
+                console.error('Failed to mark recommendation as resolved:', error);
+            }
+        }
     };
 
     const handleCloseModal = () => {
@@ -204,8 +260,7 @@ const AIRecommendationsTable = () => {
             low: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
         };
         return (
-            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safePriority] || styles.medium}`
-            }>
+            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safePriority] || styles.medium}`}>
                 {safePriority.charAt(0).toUpperCase() + safePriority.slice(1)}
             </span>
         );
@@ -228,12 +283,12 @@ const AIRecommendationsTable = () => {
         );
     };
 
-    // Then use this PriorityFilterBadge component
+    // Priority Filter Badge component
     const PriorityFilterBadge = ({ priority, count, isSelected, onClick }) => {
         const getPriorityStyles = (priority) => {
             const styles = {
                 high: {
-                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    base: 'bg-white border-gray-300 hover:bg-red-100 customized-shadow',
                     selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
                     badge: 'bg-red-600 text-white'
                 },
@@ -279,12 +334,52 @@ const AIRecommendationsTable = () => {
             >
                 {displayText}
                 {shouldShowBadge && (
-                    <span className={`absolute -top-0 -right-0 min-w-3 h-3 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
+                    <span className={`absolute -top-0.5 -right-0.5 min-w-3 h-3 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
                     </span>
                     // <span className={`absolute -top-2 -right-2 min-w-5 h-5 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
                     //     {count > 99 ? '99+' : count}
                     // </span>
                 )}
+            </button>
+        );
+    };
+
+    // Resolved Status Filter Badge component
+    const ResolvedFilterBadge = ({ status, isSelected, onClick }) => {
+        const getResolvedStyles = (status) => {
+            const styles = {
+                all: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                },
+                false: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                },
+                true: {
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+                    selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                }
+            };
+            return styles[status] || styles.all;
+        };
+
+        const styles = getResolvedStyles(status);
+        const displayText = {
+            all: 'All',
+            false: 'New',
+            true: 'Resolved'
+        }[status];
+
+        return (
+            <button
+                onClick={onClick}
+                className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all customized-shadow ${isSelected
+                    ? styles.selected
+                    : `bg-white ${styles.base}`
+                    }`}
+            >
+                {displayText}
             </button>
         );
     };
@@ -303,102 +398,112 @@ const AIRecommendationsTable = () => {
     // Show loading skeleton for entire table when data is loading
     if (isLoading) {
         return (
-            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow" >
+            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow">
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
 
                 {/* Filters Skeleton */}
-                <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5" >
+                <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
                     <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
                         {/* Category Filters Skeleton */}
                         <div className="flex-1">
                             <SkeletonLoader className="w-32 h-4 mb-2" />
-                            <div className="flex flex-wrap gap-2" >
-                                {
-                                    [1, 2, 3, 4].map(i => (
-                                        <SkeletonLoader key={`skeleton-category-${i}`} className="w-20 h-8" />
-                                    ))
-                                }
+                            <div className="flex flex-wrap gap-2">
+                                {[1, 2, 3, 4].map(i => (
+                                    <SkeletonLoader key={`skeleton-category-${i}`} className="w-20 h-8" />
+                                ))}
                             </div>
                         </div>
 
                         {/* Priority Filters Skeleton */}
                         <div className="flex-1">
                             <SkeletonLoader className="w-32 h-4 mb-2" />
-                            <div className="flex flex-wrap gap-2" >
-                                {
-                                    [1, 2, 3, 4].map(i => (
-                                        <SkeletonLoader key={`skeleton-priority-${i}`} className="w-16 h-8" />
-                                    ))}
+                            <div className="flex flex-wrap gap-2">
+                                {[1, 2, 3, 4].map(i => (
+                                    <SkeletonLoader key={`skeleton-priority-${i}`} className="w-16 h-8" />
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Resolved Filter Skeleton */}
+                        <div className="flex-1">
+                            <SkeletonLoader className="w-32 h-4 mb-2" />
+                            <div className="flex flex-wrap gap-2">
+                                {[1, 2, 3].map(i => (
+                                    <SkeletonLoader key={`skeleton-resolved-${i}`} className="w-20 h-8" />
+                                ))}
                             </div>
                         </div>
                     </div>
 
-                    < div className='flex flex-col md:flex-row lg:items-end gap-5' >
+                    <div className='flex flex-row items-end gap-5'>
                         {/* Search Skeleton */}
-                        < div >
+                        <div className='w-full'>
                             <SkeletonLoader className="w-32 h-4 mb-2" />
-                            <div className="flex gap-2" >
-                                <SkeletonLoader className="md:w-48 w-full h-9" />
+                            <div className="flex gap-2">
+                                <SkeletonLoader className="lg:w-48 w-full h-9" />
                                 <SkeletonLoader className="w-12 h-9" />
                             </div>
                         </div>
 
                         {/* Reset Button */}
-                        <div className='hidden lg:block' >
+                        <div>
                             <div></div>
-                            < SkeletonLoader className="w-12 h-9" />
+                            <SkeletonLoader className="w-12 h-9" />
                         </div>
                     </div>
                 </div>
 
                 {/* Table Skeleton */}
-                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm" >
-                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto" >
-                        <table className="min-w-full text-sm whitespace-nowrap" >
-                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10" >
+                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
+                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[68vh] overflow-x-auto">
+                        <table className="min-w-full text-sm whitespace-nowrap">
+                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
-                                    <th className="px-4 py-3.5" > SL </th>
-                                    < th className="px-4 py-3.5" > Student ID </th>
-                                    < th className="px-4 py-3.5" > Student Name </th>
-                                    < th className="px-4 py-3.5" > Student Email </th>
-                                    < th className="px-4 py-3.5" > Priority </th>
-                                    < th className="px-4 py-3.5" > Category </th>
-                                    < th className="px-4 py-3.5" > Title </th>
-                                    < th className="px-4 py-3.5" > Recommendation </th>
+                                    <th className="px-4 py-3.5"> SL </th>
+                                    <th className="px-4 py-3.5"> Student ID </th>
+                                    <th className="px-4 py-3.5"> Student Name </th>
+                                    <th className="px-4 py-3.5"> Student Email </th>
+                                    <th className="px-4 py-3.5"> Priority </th>
+                                    <th className="px-4 py-3.5"> Category </th>
+                                    <th className="px-4 py-3.5"> Status </th>
+                                    <th className="px-4 py-3.5"> Title </th>
+                                    <th className="px-4 py-3.5"> Recommendation </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {
-                                    [1, 2, 3, 4, 5, 6, 7, 8].map((row, i) => (
-                                        <tr key={`skeleton-row-${i}`} className="border-b" >
-                                            <td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-6 h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-[5.8rem] h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-[7.5rem] h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-[7.8rem] h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-[4.5rem] h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5" >
-                                                <SkeletonLoader className="w-[5rem] h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5 max-w-[180px]" >
-                                                <SkeletonLoader className="w-full h-6" />
-                                            </td>
-                                            < td className="px-4 py-3.5 max-w-[220px]" >
-                                                <SkeletonLoader className="w-full h-6" />
-                                            </td>
-                                        </tr>
-                                    ))}
+                                {[1, 2, 3, 4, 5, 6, 7, 8].map((row, i) => (
+                                    <tr key={`skeleton-row-${i}`} className="border-b">
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-6 h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[5.8rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[7.5rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[7.8rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[4.5rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[5rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
+                                            <SkeletonLoader className="w-[4rem] h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[180px]">
+                                            <SkeletonLoader className="w-full h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[220px]">
+                                            <SkeletonLoader className="w-full h-6" />
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
@@ -410,11 +515,10 @@ const AIRecommendationsTable = () => {
     // Error state
     if (isError) {
         return (
-            <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-red-700" >
-                <h3 className="text-lg font-semibold mb-2" > Failed to load recommendations </h3>
-                < p > {error?.message || 'Unknown error occurred'
-                } </p>
-                < button
+            <div className="p-8 bg-red-50 border border-red-200 rounded-xl text-center text-red-700">
+                <h3 className="text-lg font-semibold mb-2"> Failed to load recommendations </h3>
+                <p> {error?.message || 'Unknown error occurred'} </p>
+                <button
                     onClick={() => window.location.reload()}
                     className="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
                 >
@@ -426,42 +530,40 @@ const AIRecommendationsTable = () => {
 
     // Check if data exists and has recommendations
     if (!recommendationsData?.data?.recommendations?.length && !isFetching) {
-        const hasActiveFilters = filters.category !== 'all' || filters.priority !== 'all' || filters.search !== '';
+        const hasActiveFilters = filters.category !== 'all' || filters.priority !== 'all' || filters.search !== '' || filters.is_resolved !== 'all';
 
         return (
-            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow" >
+            <div className="space-y-5 bg-white p-4 rounded-xl customized-shadow">
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
 
                 {/* Filters */}
-                <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5" >
-                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl" >
+                <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
+                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
                         {/* Category Filters */}
-                        < div className="flex-1" >
-                            <h4 className="text-sm font-semibold mb-2" > Filter by Category </h4>
-                            < div className="flex flex-wrap gap-2" >
-                                {
-                                    categories.map(c => (
-                                        <button
-                                            key={`category-${c}`}
-                                            onClick={() => updateFilter('category', c)
-                                            }
-                                            className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
-                                                ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                                : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                                }`}
-                                        >
-                                            {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
-                                        </button>
-                                    ))}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Category </h4>
+                            <div className="flex flex-wrap gap-2">
+                                {categories.map(c => (
+                                    <button
+                                        key={`category-${c}`}
+                                        onClick={() => updateFilter('category', c)}
+                                        className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
+                                            ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                            : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                            }`}
+                                    >
+                                        {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
                         {/* Priority Filters */}
-                        <div className="flex-1" >
-                            <h4 className="text-sm font-semibold mb-2" > Filter by Priority </h4>
-                            < div className="flex flex-wrap gap-2" >
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Priority </h4>
+                            <div className="flex flex-wrap gap-2">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
                                         key={`priority-${p}`}
@@ -473,14 +575,29 @@ const AIRecommendationsTable = () => {
                                 ))}
                             </div>
                         </div>
+
+                        {/* Resolved Status Filters */}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Status </h4>
+                            <div className="flex flex-wrap gap-2">
+                                {resolvedOptions.map(status => (
+                                    <ResolvedFilterBadge
+                                        key={`resolved-${status}`}
+                                        status={status}
+                                        isSelected={filters.is_resolved === status}
+                                        onClick={() => updateFilter('is_resolved', status)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
                     </div>
 
-                    < div className="flex flex-col md:flex-row lg:items-end gap-5" >
+                    <div className="flex flex-row items-end gap-5">
                         {/* Search */}
-                        < div >
-                            <h4 className="text-sm font-semibold mb-2" > Search by Student ID </h4>
-                            < div className="flex gap-2" >
-                                <div className="relative md:w-48 w-full" >
+                        <div className='w-full'>
+                            <h4 className="text-sm font-semibold mb-2"> Search by Student ID </h4>
+                            <div className="flex gap-2">
+                                <div className="relative lg:w-52 w-full">
                                     <input
                                         type="text"
                                         placeholder="Searching..."
@@ -490,7 +607,7 @@ const AIRecommendationsTable = () => {
                                         className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-gray-500 w-full"
                                     />
                                 </div>
-                                < button
+                                <button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}
                                     className={`flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
@@ -500,63 +617,49 @@ const AIRecommendationsTable = () => {
                                 >
                                     <Search size={20} />
                                 </button>
-                                {
-                                    filters.search && (
-                                        <button
-                                            onClick={handleClearSearch}
-                                            className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
-                                            title='Clear'
-                                        >
-                                            <X size={20} />
-                                        </button>
-                                    )
-                                }
+                                {filters.search && (
+                                    <button
+                                        onClick={handleClearSearch}
+                                        className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
+                                        title='Clear'
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                )}
                             </div>
                         </div>
 
                         {/* Reset Button */}
-                        <div className="hidden lg:block mt-2 md:mt-0" >
+                        <div>
                             <button
                                 onClick={handleResetFilters}
-                                disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
-                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+                                disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'}
+                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                     : 'bg-white font-semibold text-red-600 border-2 border-red-500 hover:bg-red-50 customized-shadow'
                                     }`}
                                 title='Reset All'
                             >
                                 <RotateCcw size={18} />
-                                {/* Reset */}
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/* Empty State */}
-                <div className="p-5 md:p-32 text-center bg-white border border-gray-400 rounded-xl" >
-                    <svg className="w-16 h-16 mx-auto mb-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24" >
+                <div className="p-5 md:p-32 text-center bg-white border border-gray-400 rounded-xl">
+                    <svg className="w-16 h-16 mx-auto mb-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    < h3 className="text-lg font-semibold mb-2" >
+                    <h3 className="text-lg font-semibold mb-2">
                         {hasActiveFilters ? 'No Matching Recommendations' : 'No AI Recommendations'}
                     </h3>
-                    < p className="text-gray-700 mb-4" >
-                        {
-                            hasActiveFilters
-                                ? 'No recommendations found matching your current filters. Try adjusting your search or filters.'
-                                : 'No recommendations found for your students.'
+                    <p className="text-gray-700 mb-4">
+                        {hasActiveFilters
+                            ? 'No recommendations found matching your current filters. Try adjusting your search or filters.'
+                            : 'No recommendations found for your students.'
                         }
                     </p>
-                    {/* {
-                        hasActiveFilters && (
-                            <button
-                                onClick={handleResetFilters}
-                                className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200"
-                            >
-                                Reset All Filters
-                            </button>
-                        )
-                    } */}
                 </div>
             </div>
         );
@@ -564,38 +667,37 @@ const AIRecommendationsTable = () => {
 
     return (
         <>
-            <div className="space-y-5 bg-white p-4 rounded-lg customized-shadow" >
+            <div className="space-y-5 bg-white p-4 rounded-lg customized-shadow">
                 <Helmet>
                     <title>AI Recommendations | Advisor Access | Smart Mentoring System </title>
                 </Helmet>
 
                 {/* Filters */}
-                <div className="flex flex-col md:flex-row justify-between lg:items-center gap-5" >
-                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl" >
+                <div className="flex flex-col lg:flex-row justify-between lg:items-start gap-5">
+                    <div className="flex flex-col md:flex-row gap-5 flex-1 lg:max-w-5xl">
                         {/* Category Filters */}
-                        < div className="flex-1" >
-                            <h4 className="text-sm font-semibold mb-2" > Filter by Category </h4>
-                            < div className="flex flex-wrap gap-2" >
-                                {
-                                    categories.map(c => (
-                                        <button
-                                            key={`category-${c}`}
-                                            onClick={() => updateFilter('category', c)}
-                                            className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
-                                                ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
-                                                : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
-                                                }`}
-                                        >
-                                            {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
-                                        </button>
-                                    ))}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Category </h4>
+                            <div className="flex flex-wrap gap-2">
+                                {categories.map(c => (
+                                    <button
+                                        key={`category-${c}`}
+                                        onClick={() => updateFilter('category', c)}
+                                        className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all ${filters.category === c
+                                            ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+                                            : 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow'
+                                            }`}
+                                    >
+                                        {c === 'all' ? 'All' : c.charAt(0).toUpperCase() + c.slice(1)}
+                                    </button>
+                                ))}
                             </div>
                         </div>
 
                         {/* Priority Filters */}
-                        <div className="flex-1" >
-                            <h4 className="text-sm font-semibold mb-2" > Filter by Priority </h4>
-                            < div className="flex flex-wrap gap-2" >
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Priority </h4>
+                            <div className="flex flex-wrap gap-2">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
                                         key={`priority-${p}`}
@@ -607,14 +709,29 @@ const AIRecommendationsTable = () => {
                                 ))}
                             </div>
                         </div>
+
+                        {/* Resolved Status Filters */}
+                        <div className="flex-1">
+                            <h4 className="text-sm font-semibold mb-2"> Filter by Status </h4>
+                            <div className="flex flex-wrap gap-2">
+                                {resolvedOptions.map(status => (
+                                    <ResolvedFilterBadge
+                                        key={`resolved-${status}`}
+                                        status={status}
+                                        isSelected={filters.is_resolved === status}
+                                        onClick={() => updateFilter('is_resolved', status)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
                     </div>
 
-                    < div className="flex flex-col md:flex-row lg:items-end gap-5" >
+                    <div className="flex flex-row items-end gap-5">
                         {/* Search */}
-                        < div >
-                            <h4 className="text-sm font-semibold mb-2" > Search by Student ID </h4>
-                            < div className="flex gap-2" >
-                                <div className="relative md:w-48 w-full" >
+                        <div className='w-full'>
+                            <h4 className="text-sm font-semibold mb-2"> Search by Student ID </h4>
+                            <div className="flex gap-2">
+                                <div className="relative lg:w-52 w-full">
                                     <input
                                         type="text"
                                         placeholder="Searching..."
@@ -624,7 +741,7 @@ const AIRecommendationsTable = () => {
                                         className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-gray-500 w-full"
                                     />
                                 </div>
-                                < button
+                                <button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}
                                     className={`flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold rounded-lg border transition-all ${!searchInput.trim()
@@ -634,245 +751,253 @@ const AIRecommendationsTable = () => {
                                 >
                                     <Search size={20} />
                                 </button>
-                                {
-                                    filters.search && (
-                                        <button
-                                            onClick={handleClearSearch}
-                                            className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
-                                            title='Clear'
-                                        >
-                                            <X size={20} />
-                                        </button>
-                                    )
-                                }
+                                {filters.search && (
+                                    <button
+                                        onClick={handleClearSearch}
+                                        className="flex items-center gap-1 px-2.5 py-1.5 text-sm font-semibold text-red-600 bg-white border-2 border-red-600 rounded-lg hover:bg-red-50 transition-all customized-shadow"
+                                        title='Clear'
+                                    >
+                                        <X size={20} />
+                                    </button>
+                                )}
                             </div>
                         </div>
 
                         {/* Reset Button */}
-                        <div className="hidden lg:block mt-2 md:mt-0" >
+                        <div>
                             <button
                                 onClick={handleResetFilters}
-                                disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput}
-                                className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput
+                                disabled={filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'}
+                                className={`flex items-center gap-2 px-2.5 py-2 text-sm font-semibold rounded-lg border transition-all ${filters.category === 'all' && filters.priority === 'all' && !filters.search && !searchInput && filters.is_resolved === 'all'
                                     ? 'bg-gray-100 text-gray-400 border-gray-300 cursor-not-allowed'
                                     : 'bg-white font-semibold text-red-600 border-2 border-red-600 hover:bg-red-50 customized-shadow'
                                     }`}
                                 title='Reset'
                             >
-                                <RotateCcw size={18} />
-                                {/* Reset */}
+                                <RotateCcw size={20} />
                             </button>
                         </div>
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm" >
-                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[63vh] overflow-x-auto" >
-                        <table className="min-w-full text-sm whitespace-nowrap" >
-                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10" >
+                <div className="overflow-hidden border border-gray-200 rounded-xl bg-white shadow-sm">
+                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[63vh] overflow-x-auto">
+                        <table className="min-w-full text-sm whitespace-nowrap">
+                            <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
-                                    <th className="px-4 py-3.5" > SL </th>
-                                    < th className="px-4 py-3.5" > Student ID </th>
-                                    < th className="px-4 py-3.5" > Student Name </th>
-                                    < th className="px-4 py-3.5" > Student Email </th>
-                                    < th className="px-4 py-3.5" > Priority </th>
-                                    < th className="px-4 py-3.5" > Category </th>
-                                    < th className="px-4 py-3.5" > Title </th>
-                                    < th className="px-4 py-3.5" > Recommendation </th>
+                                    <th className="px-4 py-3.5"> SL </th>
+                                    <th className="px-4 py-3.5"> Student ID </th>
+                                    <th className="px-4 py-3.5"> Student Name </th>
+                                    <th className="px-4 py-3.5"> Student Email </th>
+                                    <th className="px-4 py-3.5"> Priority </th>
+                                    <th className="px-4 py-3.5"> Category </th>
+                                    <th className="px-4 py-3.5"> Status </th>
+                                    <th className="px-4 py-3.5"> Title </th>
+                                    <th className="px-4 py-3.5"> Recommendation </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {
-                                    processedData.map((r, i) => (
-                                        <tr
-                                            key={`${r.id}-${i}-${filters.page}`}
-                                            className="border-b hover:bg-teal-50 transition-colors cursor-pointer"
-                                            onClick={() => handleViewDetails(r)}
-                                        >
-                                            <td className="px-4 py-3.5" > {(filters.page - 1) * filters.limit + i + 1}</td>
-                                            < td className="px-4 py-3.5 text-teal-800 font-bold" > {r.studentId} </td>
-                                            < td className="px-4 py-3.5" > {r.studentName} </td>
-                                            < td className="px-4 py-3.5" > {r.studentEmail} </td>
-                                            < td className="px-4 py-3.5 font-semibold" > <PriorityBadge priority={r.priority} /></td >
-                                            <td className="px-4 py-3.5 font-semibold" > <CategoryBadge category={r.category} /></td >
-                                            <td className="px-4 py-3.5 max-w-[180px]" >
-                                                <p className="truncate" title={r.title} > {r.title} </p>
-                                            </td>
-                                            < td className="px-4 py-3.5 max-w-[220px]" >
-                                                <p className="truncate" title={r.message} > {r.message} </p>
-                                            </td>
-                                        </tr>
-                                    ))}
+                                {processedData.map((r, i) => (
+                                    <tr
+                                        key={`${r.id}-${i}-${filters.page}`}
+                                        className={`border-b hover:bg-teal-50 transition-colors cursor-pointer ${r.is_resolved ? 'bg-gray-50 opacity-75' : ''
+                                            }`}
+                                        onClick={() => handleViewDetails(r)}
+                                    >
+                                        <td className="px-4 py-3.5"> {(filters.page - 1) * filters.limit + i + 1}</td>
+                                        <td className="px-4 py-3.5 text-teal-800 font-bold"> {r.studentId} </td>
+                                        <td className="px-4 py-3.5"> {r.studentName} </td>
+                                        <td className="px-4 py-3.5"> {r.studentEmail} </td>
+                                        <td className="px-4 py-3.5 font-semibold"> <PriorityBadge priority={r.priority} /></td>
+                                        <td className="px-4 py-3.5 font-semibold"> <CategoryBadge category={r.category} /></td>
+                                        <td className="px-4 py-3.5">
+                                            <span className={`px-2.5 py-1 text-xs rounded-full font-bold ${r.is_resolved
+                                                ? 'bg-emerald-100 text-emerald-700 border border-emerald-200'
+                                                : 'bg-amber-100 text-amber-700 border border-amber-200'
+                                                }`}>
+                                                {r.is_resolved ? 'Resolved' : 'New'}
+                                            </span>
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[180px]">
+                                            <p className="truncate" title={r.title}> {r.title} </p>
+                                        </td>
+                                        <td className="px-4 py-3.5 max-w-[220px]">
+                                            <p className="truncate" title={r.message}> {r.message} </p>
+                                        </td>
+                                    </tr>
+                                ))}
                             </tbody>
                         </table>
                     </div>
 
                     {/* Pagination */}
-                    {
-                        recommendationsData?.data?.pagination && recommendationsData.data.pagination.totalPages > 1 && (
-                            <div className="flex flex-col sm:flex-row justify-between items-center p-3 border-t border-gray-200 bg-gray-50 gap-3" >
-                                <div className="text-sm" >
-                                    Showing <strong>{processedData.length}</strong> of <strong>{recommendationsData.data.totalCount}</strong> results
-                                    {
-                                        filters.search && (
-                                            <span className="ml-2" >for "<strong>{filters.search}</strong>" </span>
-                                        )}
-                                </div>
-                                < div className="flex items-center gap-2" >
-                                    <button
-                                        onClick={handlePrevPage}
-                                        disabled={!recommendationsData.data.pagination.hasPrev || isFetching
-                                        }
-                                        className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasPrev || isFetching
-                                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                            : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
-                                            }`}
-                                    >
-                                        <ChevronLeft size={16} />
-                                        Previous
-                                    </button>
-
-                                    < div className="flex items-center gap-1" >
-                                        <span className="px-2 py-1 text-sm font-semibold bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded" >
-                                            {filters.page}
-                                        </span>
-                                        < span className="text-sm" > of {recommendationsData.data.pagination.totalPages} </span>
-                                    </div>
-
-                                    < button
-                                        onClick={handleNextPage}
-                                        disabled={!recommendationsData.data.pagination.hasNext || isFetching}
-                                        className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasNext || isFetching
-                                            ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                            : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
-                                            }`}
-                                    >
-                                        Next
-                                        < ChevronRight size={16} />
-                                    </button>
-                                </div>
+                    {recommendationsData?.data?.pagination && recommendationsData.data.pagination.totalPages > 1 && (
+                        <div className="flex flex-col sm:flex-row justify-between items-center p-3 border-t border-gray-200 bg-gray-50 gap-3">
+                            <div className="text-sm">
+                                Showing <strong>{processedData.length}</strong> of <strong>{recommendationsData.data.totalCount}</strong> results
+                                {filters.search && (
+                                    <span className="ml-2">for "<strong>{filters.search}</strong>" </span>
+                                )}
                             </div>
-                        )}
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={handlePrevPage}
+                                    disabled={!recommendationsData.data.pagination.hasPrev || isFetching}
+                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasPrev || isFetching
+                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                        : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
+                                        }`}
+                                >
+                                    <ChevronLeft size={16} />
+                                    Previous
+                                </button>
+
+                                <div className="flex items-center gap-1">
+                                    <span className="px-2 py-1 text-sm font-semibold bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded">
+                                        {filters.page}
+                                    </span>
+                                    <span className="text-sm"> of {recommendationsData.data.pagination.totalPages} </span>
+                                </div>
+
+                                <button
+                                    onClick={handleNextPage}
+                                    disabled={!recommendationsData.data.pagination.hasNext || isFetching}
+                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasNext || isFetching
+                                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                        : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
+                                        }`}
+                                >
+                                    Next
+                                    <ChevronRight size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* Details Modal */}
-            {
-                showModal && (
-                    <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
-                        <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
-                            {/* Modal Header */}
-                            < div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 shadow" >
-                                <h3 className="text-lg font-semibold" > AI Recommendation Details </h3>
-                                < button
-                                    onClick={handleCloseModal}
-                                    className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
-                                >
-                                    <X size={20} />
-                                </button>
-                            </div>
+            {showModal && (
+                <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
+                    <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+                        {/* Modal Header */}
+                        <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 shadow">
+                            <h3 className="text-lg font-semibold"> AI Recommendation Details </h3>
+                            <button
+                                onClick={handleCloseModal}
+                                className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
 
-                            {/* Modal Content */}
-                            <div className="p-4 overflow-y-auto" >
-                                {/* Student Info */}
-                                < h4 className="font-semibold mb-2" > Student Information </h4>
-                                < div className="bg-gray-100 rounded-lg p-3 mb-4" >
-                                    <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm" >
-                                        <div className="flex gap-2" >
-                                            <span>Name: </span>
-                                            <span className="font-medium truncate" > {selectedRecommendation?.studentName} </span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>ID: </span>
-                                            <span className="font-medium" > {selectedRecommendation?.studentId} </span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>Email: </span>
-                                            <span className="font-medium truncate" > {selectedRecommendation?.studentEmail} </span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>Semester: </span>
-                                            <span className="font-medium" > {selectedRecommendation?.studentSemester} </span>
-                                        </div>
-                                        < div className="md:col-span-2 space-x-2" >
-                                            <span>Department: </span>
-                                            <span className="font-medium" > {selectedRecommendation?.studentDepartment} </span>
-                                        </div>
+                        {/* Modal Content */}
+                        <div className="p-4 overflow-y-auto">
+                            {/* Student Info */}
+                            <h4 className="font-semibold mb-2"> Student Information </h4>
+                            <div className="bg-gray-100 rounded-lg p-3 mb-4">
+                                <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm">
+                                    <div className="flex gap-2">
+                                        <span>Name: </span>
+                                        <span className="font-medium truncate"> {selectedRecommendation?.studentName} </span>
                                     </div>
-                                </div>
-
-                                {/* Recommendation Details */}
-                                <h4 className="font-semibold mb-2" > Recommendation Details </h4>
-                                < div className='bg-gray-100 rounded-lg p-3 mb-4' >
-                                    <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm capitalize" >
-                                        <div className="flex gap-2" >
-                                            <span>Title: </span>
-                                            <span className="font-medium" >
-                                                {selectedRecommendation?.title}
-                                            </span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>Priority: </span>
-                                            <span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`
-                                            }>
-                                                {selectedRecommendation?.priority || 'medium'}
-                                            </span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>Category: </span>
-                                            <span className="font-medium" > {selectedRecommendation?.category || 'other'}</span>
-                                        </div>
-                                        < div className="flex gap-2" >
-                                            <span>Type: </span>
-                                            <span className="font-medium" > {(selectedRecommendation?.type || '').replace('_', ' ')}</span>
-                                        </div>
+                                    <div className="flex gap-2">
+                                        <span>ID: </span>
+                                        <span className="font-medium"> {selectedRecommendation?.studentId} </span>
                                     </div>
-                                </div>
-
-                                {/* AI Analysis */}
-                                <div className="mb-4" >
-                                    <h4 className="font-semibold mb-2" > AI Analysis </h4>
-                                    < div className="bg-blue-50 border border-blue-200 rounded-lg p-3" >
-                                        <p className="text-sm font-medium leading-relaxed" >
-                                            {selectedRecommendation?.message}
-                                        </p>
+                                    <div className="flex gap-2">
+                                        <span>Email: </span>
+                                        <span className="font-medium truncate"> {selectedRecommendation?.studentEmail} </span>
                                     </div>
-                                </div>
-
-                                {/* Suggested Actions */}
-                                <div>
-                                    <h4 className="font-semibold mb-2" > Suggested Actions </h4>
-                                    < div className="flex items-start gap-2 text-sm" >
-                                        <span className="text-red-600 flex-shrink-0" >•</span>
-                                        <span className="font-medium" > {selectedRecommendation?.suggestion} </span>
+                                    <div className="flex gap-2">
+                                        <span>Semester: </span>
+                                        <span className="font-medium"> {selectedRecommendation?.studentSemester} </span>
+                                    </div>
+                                    <div className="md:col-span-2 space-x-2">
+                                        <span>Department: </span>
+                                        <span className="font-medium"> {selectedRecommendation?.studentDepartment} </span>
                                     </div>
                                 </div>
                             </div>
 
-                            {/* Modal Footer */}
-                            <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-3 border-t border-gray-200 bg-gray-50" >
-                                <div className="hidden md:block text-sm text-center" >
-                                    AI - generated recommendation
+                            {/* Recommendation Details */}
+                            <h4 className="font-semibold mb-2"> Recommendation Details </h4>
+                            <div className='bg-gray-100 rounded-lg p-3 mb-4'>
+                                <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm capitalize">
+                                    <div className="flex gap-2">
+                                        <span>Title: </span>
+                                        <span className="font-medium">
+                                            {selectedRecommendation?.title}
+                                        </span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <span>Priority: </span>
+                                        <span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`}>
+                                            {selectedRecommendation?.priority || 'medium'}
+                                        </span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <span>Category: </span>
+                                        <span className="font-medium"> {selectedRecommendation?.category || 'other'}</span>
+                                    </div>
+                                    <div className="flex gap-2">
+                                        <span>Type: </span>
+                                        <span className="font-medium"> {(selectedRecommendation?.type || '').replace('_', ' ')}</span>
+                                    </div>
+                                    {/* Show resolved status */}
+                                    <div className="md:col-span-2 flex gap-2">
+                                        <span>Status: </span>
+                                        <span className={`font-medium ${selectedRecommendation?.is_resolved ? 'text-green-600' : 'text-amber-600'}`}>
+                                            {selectedRecommendation?.is_resolved ? 'Resolved' : 'New'}
+                                        </span>
+                                    </div>
                                 </div>
-                                < div className="flex flex-row justify-between gap-3 w-full md:w-auto" >
-                                    <button
-                                        onClick={handleCloseModal}
-                                        className="bg-[#ffffff] hover:bg-gray-100 px-4 py-2 text-sm font-semibold rounded-lg shadow-md border-2 transition-colors duration-200"
-                                    >
-                                        Close
-                                    </button>
-                                    < button
-                                        onClick={() => handleViewStudent(selectedRecommendation?.studentId)}
-                                        className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200 transform"
-                                    >
-                                        Student Details
-                                    </button>
+                            </div>
+
+                            {/* AI Analysis */}
+                            <div className="mb-4">
+                                <h4 className="font-semibold mb-2"> AI Analysis </h4>
+                                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                    <p className="text-sm font-medium leading-relaxed">
+                                        {selectedRecommendation?.message}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Suggested Actions */}
+                            <div>
+                                <h4 className="font-semibold mb-2"> Suggested Actions </h4>
+                                <div className="flex items-start gap-2 text-sm">
+                                    <span className="text-red-600 flex-shrink-0">•</span>
+                                    <span className="font-medium"> {selectedRecommendation?.suggestion} </span>
                                 </div>
                             </div>
                         </div>
+
+                        {/* Modal Footer */}
+                        <div className="flex flex-col md:flex-row justify-between items-stretch sm:items-center gap-5 p-3 border-t border-gray-200 bg-gray-50">
+                            <div className="hidden md:block text-sm text-center">
+                                AI - generated recommendation
+                            </div>
+                            <div className="flex flex-row justify-between gap-3 w-full md:w-auto">
+                                <button
+                                    onClick={handleCloseModal}
+                                    className="bg-[#ffffff] hover:bg-gray-100 px-4 py-2 text-sm font-semibold rounded-lg shadow-md border-2 transition-colors duration-200"
+                                >
+                                    Close
+                                </button>
+                                <button
+                                    onClick={() => handleViewStudent(selectedRecommendation?.studentId)}
+                                    className="px-4 py-2 text-sm font-semibold text-white bg-gradient-to-b from-teal-700 to-teal-950 rounded-lg hover:bg-gradient-to-br transition-all duration-200 transform"
+                                >
+                                    Student Details
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                )}
+                </div>
+            )}
         </>
     );
 };
