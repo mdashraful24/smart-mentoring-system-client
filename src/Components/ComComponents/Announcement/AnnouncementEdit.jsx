@@ -580,7 +580,7 @@ const AnnouncementEdit = () => {
                                 {announcement.last_date && (
                                     <div>
                                         <p className="font-semibold">Current Last Date</p>
-                                        <p>{format(new Date(announcement.last_date), 'MMMM d, yyyy')}</p>
+                                        <p>{format(new Date(announcement.last_date), 'MMMM d, yyyy - h:mm a')}</p>
                                     </div>
                                 )}
                             </div>
@@ -622,7 +622,7 @@ const AnnouncementEdit = () => {
                                                 {getPriorityBadge(watch('priority'))}
                                                 {watch('last_date') && (
                                                     <span className="bg-purple-100 text-purple-800 text-xs font-medium px-2.5 py-0.5 rounded-full">
-                                                        Expiration Date: {format(new Date(watch('last_date')), 'MMM d, yyyy')}
+                                                        Expiration Date: {format(new Date(watch('last_date')), 'MMM d, yyyy')} - 11:59 AM
                                                     </span>
                                                 )}
                                             </div>
