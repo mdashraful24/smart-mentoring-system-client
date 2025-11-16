@@ -53,7 +53,7 @@ const NewsMarquee = () => {
     });
 
     const handleAnnouncementClick = (announcementId) => {
-        navigate(`/dashboard/announcements/${announcementId}`);
+        navigate(`/dashboard/announcements-details/${announcementId}`);
     };
 
     if (isLoading) {

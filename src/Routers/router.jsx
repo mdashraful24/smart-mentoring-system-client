@@ -130,11 +130,11 @@ const router = createBrowserRouter([
 
       // Others Officials
       {
-        path: "announcement",
+        path: "announcements-form",
         element: <PrivateRoute><TeacherRoute><AnnounceForm /></TeacherRoute></PrivateRoute>
       },
       {
-        path: "dashboard/announcements/:id",
+        path: "dashboard/announcements-details/:id",
         element: <PrivateRoute><RoleBasedRoute><AnnouncementDetails /></RoleBasedRoute></PrivateRoute>
       },
       {
