@@ -81,7 +81,7 @@ const NewsMarquee = () => {
     }
 
     return (
-        <Marquee speed={80} gradient={true} gradientWidth={20} pauseOnHover>
+        <Marquee speed={75} gradient={true} gradientWidth={20} pauseOnHover>
             <div className='py-2'>
                 <span>•</span>
                 {filteredAnnouncements.map((announcement, index) => {

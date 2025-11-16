@@ -229,9 +229,9 @@ const AIRecommendations = () => {
 
     const getColorIntensity = (count) => {
         if (count === 0) return 'bg-gray-100';
-        if (count <= 2) return 'bg-green-200';
-        if (count <= 5) return 'bg-green-400';
-        if (count <= 10) return 'bg-green-600';
+        if (count <= 5) return 'bg-green-200';
+        if (count <= 10) return 'bg-green-400';
+        if (count <= 15) return 'bg-green-600';
         return 'bg-green-800';
     };
 
@@ -451,21 +451,21 @@ const AIRecommendations = () => {
             </div>
 
             {/* Legend */}
-            <div className="flex justify-center lg:justify-between mt-5 gap-6 font-medium border-t border-gray-200 pt-5 drop-shadow rounded-t-lg">
+            <div className="flex justify-center lg:justify-between mt-5 gap-6 font-medium border-t border-gray-200 pt-5 drop-shadow rounded-t-md">
                 {/* Usage guidance */}
                 <div className="hidden lg:block text-sm text-center font-medium">
                     Hover over squares to see details<strong className="mx-1.5">•</strong>Click on years to switch between them
                 </div>
 
                 {/* Legend container */}
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3">
                     {/* Each legend item */}
                     {[
                         { color: 'bg-gray-100 border border-gray-200', label: '0', title: 'No recommendations' },
-                        { color: 'bg-green-200', label: '1-2', title: 'Low recommendations' },
-                        { color: 'bg-green-400', label: '3-5', title: 'Moderate recommendations' },
-                        { color: 'bg-green-600', label: '6-10', title: 'High recommendations' },
-                        { color: 'bg-green-800', label: '10+', title: 'Very high recommendations' },
+                        { color: 'bg-green-200', label: '1-5', title: 'Low recommendations' },
+                        { color: 'bg-green-400', label: '5-10', title: 'Moderate recommendations' },
+                        { color: 'bg-green-600', label: '10-15', title: 'High recommendations' },
+                        { color: 'bg-green-800', label: '15+', title: 'Very high recommendations' },
                     ].map((item, index) => (
                         <div key={index} className="flex flex-col items-center gap-1" title={item.title}>
                             <div className={`w-4 h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow`} />
