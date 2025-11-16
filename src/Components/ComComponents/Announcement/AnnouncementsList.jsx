@@ -260,7 +260,7 @@ const AnnouncementsList = () => {
                                     <div className="relative">
                                         <button
                                             onClick={() => setDropdownOpen(!dropdownOpen)}
-                                            className={`w-full flex items-center justify-between px-4 py-2 rounded-md text-left border 
+                                            className={`w-full flex items-center justify-between px-4 py-2 rounded-lg text-left border 
                                             ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-600'
                                                     : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
                                                         : 'bg-white'} transition-all duration-200 
@@ -364,7 +364,7 @@ const AnnouncementsList = () => {
 
                     {isLoading ? (
                         <div className="flex justify-center items-center h-96">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-600"></div>
+                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
                         </div>
                     ) : isError ? (
                         <div className="text-center py-12">

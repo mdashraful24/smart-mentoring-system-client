@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { FiMessageSquare } from "react-icons/fi";
+import { showAlert } from "../../../Utilities/alertConfig";
 
 const RTCourseTeacherTable = () => {
     const { user } = useAuth();
@@ -40,6 +41,12 @@ const RTCourseTeacherTable = () => {
         },
         onError: (error) => {
             console.error("Error updating request on expand:", error);
+
+            // Use showAlert.error for patch operation errors
+            showAlert.error(
+                "Update Failed",
+                error.response?.data?.message || "Failed to update request status. Please try again."
+            );
         }
     });
 

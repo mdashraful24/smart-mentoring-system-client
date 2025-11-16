@@ -597,7 +597,7 @@ const RTCourseTeacher = () => {
                                                                 <span className="text-[0.9rem] font-semibold">No Courses Found</span>
                                                             </div>
                                                             <p className="text-sm mt-1">
-                                                                This student is not enrolled in any courses taught by you for the current semester.
+                                                                This student is not enrolled in any of your courses for the current semester.
                                                             </p>
                                                         </div>
                                                     )}

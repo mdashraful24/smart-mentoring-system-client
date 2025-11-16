@@ -205,7 +205,7 @@ const AllStudents = () => {
                     <div className="bg-white rounded-xl shadow-lg px-4 py-2 border-l-4 border-green-500 transition-all duration-300">
                         <div className="flex items-center justify-between drop-shadow">
                             <div>
-                                <p className="text-sm font-medium">With Mentors <span>(<strong>{stats.mentorshipRate}%</strong> Mentorship Rate)</span></p>
+                                <p className="text-sm font-medium">With Mentors <span>(<strong className="text-red-600">{stats.mentorshipRate}%</strong> Mentorship Rate)</span></p>
                                 <p className="text-xl font-bold">{stats.studentsWithMentors}</p>
                             </div>
                             <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
@@ -332,7 +332,7 @@ const AllStudents = () => {
                                                     {student.phone_number || "N/A"}
                                                 </td>
                                                 <td className="px-6 py-3">
-                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">
+                                                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-400">
                                                         {student.semester || "N/A"}
                                                     </span>
                                                 </td>
@@ -352,17 +352,17 @@ const AllStudents = () => {
                                                             </div>
                                                         </div>
                                                     ) : (
-                                                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                                                        <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800 border border-red-400">
                                                             Not Assigned
                                                         </span>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-3">
                                                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${student.student_level === "Graduate"
-                                                        ? "bg-purple-100 text-purple-800"
+                                                        ? "bg-purple-100 text-purple-800 border border-purple-400"
                                                         : student.mentor_id
-                                                            ? "bg-green-100 text-green-800"
-                                                            : "bg-amber-100 text-amber-800"
+                                                            ? "bg-green-100 text-green-800 border border-green-400"
+                                                            : "bg-amber-100 text-amber-800 border border-amber-400"
                                                         }`}>
                                                         {student.student_level === "Graduate"
                                                             ? "Graduated"
@@ -407,7 +407,7 @@ const AllStudents = () => {
                                 <button
                                     onClick={() => handlePageChange(currentPage - 1)}
                                     disabled={currentPage === 1}
-                                    className={`flex items-center px-1 py-2.5 md:p-2 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === 1
+                                    className={`flex items-center px-1.5 py-[0.58rem] md:p-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === 1
                                         ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                                         : "bg-teal-100 text-teal-800 border border-teal-200"
                                         }`}
@@ -421,11 +421,11 @@ const AllStudents = () => {
                                     <button
                                         key={index}
                                         onClick={() => handlePageChange(page)}
-                                        className={`min-w-[2rem] p-2 rounded-lg text-sm font-medium transition-all duration-200 ${page === currentPage
+                                        className={`min-w-[2rem] p-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${page === currentPage
                                             ? "bg-gradient-to-b from-teal-900 to-gray-950 text-white"
                                             : page === '...'
                                                 ? "bg-white cursor-default"
-                                                : "bg-white text-gray-600 hover:bg-teal-50 hover:text-teal-700 border border-gray-200"
+                                                : "bg-white text-gray-600 hover:bg-teal-50 hover:text-teal-700 border border-gray-300"
                                             }`}
                                         disabled={page === '...'}
                                     >
@@ -437,7 +437,7 @@ const AllStudents = () => {
                                 <button
                                     onClick={() => handlePageChange(currentPage + 1)}
                                     disabled={currentPage === totalPages}
-                                    className={`flex items-center px-1 py-2.5 md:p-2 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === totalPages
+                                    className={`flex items-center px-1.5 py-[0.58rem] md:p-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${currentPage === totalPages
                                         ? "bg-gray-100 text-gray-400 cursor-not-allowed"
                                         : "bg-teal-100 text-teal-800 border border-teal-200"
                                         }`}

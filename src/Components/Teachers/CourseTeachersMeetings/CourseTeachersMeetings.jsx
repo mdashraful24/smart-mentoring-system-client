@@ -6,6 +6,7 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch, FaDownload, FaTimes } from "react-icons/fa";
+import { showAlert } from "../../../Utilities/alertConfig";
 
 const CourseTeachersMeetings = () => {
     const { user } = useAuth();
@@ -56,6 +57,12 @@ const CourseTeachersMeetings = () => {
             }
         } catch (error) {
             console.error("Error updating meeting status:", error);
+
+            // Use for patch operation errors
+            showAlert.error(
+                "Update Failed",
+                error.response?.data?.message || "Failed to update meeting status. Please try again."
+            );
         } finally {
             // Remove from updating set
             setUpdatingStatus(prev => {
@@ -133,6 +140,11 @@ const CourseTeachersMeetings = () => {
             document.body.removeChild(a);
         } catch (error) {
             console.error('Error downloading file:', error);
+            // Use for download errors
+            showAlert.error(
+                "Download Failed",
+                error.response?.data?.message || "Failed to download the file. Please try again."
+            );
         }
     };
 
@@ -377,7 +389,7 @@ const CourseTeachersMeetings = () => {
                                                                                     <span className="font-semibold">Department:</span> {meeting.student_department}
                                                                                 </div>
                                                                             </div>
-                                                                            <div className="space-y-2">
+                                                                            {/* <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Teacher & Course Information:</h4>
                                                                                 <div>
                                                                                     <span className="font-semibold">Teacher Name:</span> {meeting.teacher_name || 'N/A'}
@@ -394,7 +406,7 @@ const CourseTeachersMeetings = () => {
                                                                                 <div>
                                                                                     <span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}
                                                                                 </div>
-                                                                            </div>
+                                                                            </div> */}
                                                                             <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Mentor Information:</h4>
                                                                                 <div>
@@ -420,6 +432,9 @@ const CourseTeachersMeetings = () => {
                                                                                 </div>
                                                                                 <div>
                                                                                     <span className="font-semibold">Reason:</span> {meeting.reason}
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}
                                                                                 </div>
                                                                                 {meeting.remarks && (
                                                                                     <div>

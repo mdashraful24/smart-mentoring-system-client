@@ -16,51 +16,50 @@ import { format, isValid } from "date-fns";
 import CommentsModal from "./CommentsModal";
 import { ImFolderDownload } from "react-icons/im";
 import useDataFetch from "../../../Hooks/useDataFetch";
-import { showAlert } from "../../../Utilities/alertConfig";
 
-// // Custom SweetAlert2 configuration
-// const showAlert = {
-//     success: (title, text) => {
-//         Swal.fire({
-//             title: title,
-//             text: text,
-//             icon: 'success',
-//             iconColor: '#10B981',
-//             confirmButtonColor: '#10B981',
-//             customClass: {
-//                 popup: 'rounded-xl shadow-xl border border-white/30',
-//                 icon: 'scale-90 md:scale-100',
-//                 title: 'text-xl md:text-2xl font-bold text-[#10B981]',
-//                 htmlContainer: 'text-base',
-//                 confirmButton: `
-//                     bg-gradient-to-r from-green-600 to-green-500
-//                     text-white font-medium py-2 px-4 rounded-md
-//                     shadow-md hover:shadow-lg transition-all duration-300
-//                 `
-//             },
-//         });
-//     },
-//     error: (title, text) => {
-//         Swal.fire({
-//             title: title,
-//             text: text,
-//             icon: 'error',
-//             iconColor: '#EF4444',
-//             confirmButtonColor: '#EF4444',
-//             customClass: {
-//                 popup: 'rounded-xl shadow-xl border border-white/30',
-//                 icon: 'scale-90 md:scale-100',
-//                 title: 'text-xl md:text-2xl font-bold text-[#EF4444]',
-//                 htmlContainer: 'text-base',
-//                 confirmButton: `
-//                     bg-gradient-to-r from-red-600 to-red-500
-//                     text-white font-medium py-2 px-4 rounded-md
-//                     shadow-md hover:shadow-lg transition-all duration-300
-//                 `
-//             },
-//         });
-//     }
-// };
+// Custom SweetAlert2 configuration
+const showAlert = {
+    success: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'success',
+            iconColor: '#10B981',
+            confirmButtonColor: '#10B981',
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#10B981]',
+                htmlContainer: 'text-base',
+                confirmButton: `
+                    bg-gradient-to-r from-green-600 to-green-500
+                    text-white font-medium py-2 px-4 rounded-md
+                    shadow-md hover:shadow-lg transition-all duration-300
+                `
+            },
+        });
+    },
+    error: (title, text) => {
+        Swal.fire({
+            title: title,
+            text: text,
+            icon: 'error',
+            iconColor: '#EF4444',
+            confirmButtonColor: '#EF4444',
+            customClass: {
+                popup: 'rounded-xl shadow-xl border border-white/30',
+                icon: 'scale-90 md:scale-100',
+                title: 'text-xl md:text-2xl font-bold text-[#EF4444]',
+                htmlContainer: 'text-base',
+                confirmButton: `
+                    bg-gradient-to-r from-red-600 to-red-500
+                    text-white font-medium py-2 px-4 rounded-md
+                    shadow-md hover:shadow-lg transition-all duration-300
+                `
+            },
+        });
+    }
+};
 
 // Helper function to get user avatar
 const getImageSrc = (userItem) => {
