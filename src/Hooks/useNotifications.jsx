@@ -53,7 +53,7 @@ const useNotifications = () => {
         const teacherMentorLinks = isMentor ? [
             {
                 title: "AI Recommendations",
-                icon: <Bot className="w-4 h-4 animate-bounce" />,
+                icon: <Bot className="w-4 h-4" />,
                 path: "/advisorAccess/ai-recommendations",
                 color: "bg-gray-200",
                 count: pendingAiRecommendationsCount,

@@ -189,10 +189,10 @@ const CourseTeachersMeetings = () => {
     // Get status badge configuration
     const getStatusBadgeConfig = (status) => {
         const statusConfig = {
-            pending: { color: 'bg-yellow-100 text-yellow-800 border-yellow-200', text: 'Pending' },
-            accepted: { color: 'bg-green-100 text-green-800 border-green-200', text: 'Accepted' },
-            rejected: { color: 'bg-red-100 text-red-800 border-red-200', text: 'Rejected' },
-            completed: { color: 'bg-blue-100 text-blue-800 border-blue-200', text: 'Completed' }
+            pending: { color: 'bg-yellow-100 text-yellow-800 border-yellow-300', text: 'Pending' },
+            accepted: { color: 'bg-green-100 text-green-800 border-green-300', text: 'Accepted' },
+            rejected: { color: 'bg-red-100 text-red-800 border-red-300', text: 'Rejected' },
+            completed: { color: 'bg-blue-100 text-blue-800 border-blue-300', text: 'Completed' }
         };
         return statusConfig[status] || statusConfig.pending;
     };
@@ -201,7 +201,7 @@ const CourseTeachersMeetings = () => {
     const getStatusBadge = (status) => {
         const config = getStatusBadgeConfig(status);
         return (
-            <span className={`px-2 py-1 rounded-full text-xs font-medium border ${config.color}`}>
+            <span className={`px-2 py-1 rounded-full text-xs font-bold border border-green-300 ${config.color}`}>
                 {config.text}
             </span>
         );
@@ -217,7 +217,7 @@ const CourseTeachersMeetings = () => {
                 Mentor Meetings with Me
             </h2>
 
-            <div className="px-4">
+            <div className="px-3 lg:px-4">
                 <div className="bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
@@ -228,14 +228,14 @@ const CourseTeachersMeetings = () => {
                         </div>
 
                         {/* Enhanced Search Box */}
-                        <div className="w-full md:w-6/12 lg:w-4/12">
+                        <div className="w-full md:max-w-md lg:max-w-lg">
                             <div className="relative w-full">
                                 <div className="absolute left-3 top-3 flex items-center cursor-pointer">
                                     <FaSearch className="text-gray-500" />
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search by course code or title, student id, name or semester..."
+                                    placeholder="Search by course code, title, id, name or semester..."
                                     className="w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg bg-gray-50 placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
@@ -369,10 +369,10 @@ const CourseTeachersMeetings = () => {
                                                                             <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Student Information:</h4>
                                                                                 <div>
-                                                                                    <span className="font-semibold">Name:</span> {meeting.student_name || 'N/A'}
+                                                                                    <span className="font-semibold">ID:</span> {meeting.student_id || 'N/A'}
                                                                                 </div>
                                                                                 <div>
-                                                                                    <span className="font-semibold">ID:</span> {meeting.student_id || 'N/A'}
+                                                                                    <span className="font-semibold">Name:</span> {meeting.student_name || 'N/A'}
                                                                                 </div>
                                                                                 <div>
                                                                                     <span className="font-semibold">Email:</span> {meeting.student_email}
@@ -410,6 +410,9 @@ const CourseTeachersMeetings = () => {
                                                                             <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Mentor Information:</h4>
                                                                                 <div>
+                                                                                    <span className="font-semibold">ID:</span> {meeting.mentor_id || 'N/A'}
+                                                                                </div>
+                                                                                <div>
                                                                                     <span className="font-semibold">Name:</span> {meeting.mentor_name || 'N/A'}
                                                                                 </div>
                                                                                 <div>
@@ -433,9 +436,6 @@ const CourseTeachersMeetings = () => {
                                                                                 <div>
                                                                                     <span className="font-semibold">Reason:</span> {meeting.reason}
                                                                                 </div>
-                                                                                <div>
-                                                                                    <span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}
-                                                                                </div>
                                                                                 {meeting.remarks && (
                                                                                     <div>
                                                                                         <span className="font-semibold">Remarks:</span> {meeting.remarks}
@@ -446,6 +446,9 @@ const CourseTeachersMeetings = () => {
                                                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold border ${statusBadgeConfig.color}`}>
                                                                                         {statusBadgeConfig.text}
                                                                                     </span>
+                                                                                </div>
+                                                                                <div>
+                                                                                    <span className="font-semibold">Course:</span> {meeting.course_code} - {meeting.course_title}
                                                                                 </div>
                                                                                 {meeting.file_name && (
                                                                                     <div className="flex items-center justify-between">
