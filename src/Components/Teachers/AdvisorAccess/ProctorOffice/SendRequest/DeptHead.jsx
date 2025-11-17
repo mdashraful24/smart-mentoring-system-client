@@ -674,9 +674,9 @@ const DeptHead = () => {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <div className="max-h-[500px] overflow-y-auto">
-                            <table className="min-w-full text-sm border border-gray-200 whitespace-nowrap">
-                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
+                        <div className="max-h-[60vh] overflow-y-auto">
+                            <table className="min-w-full text-sm border whitespace-nowrap">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>
@@ -700,12 +700,8 @@ const DeptHead = () => {
                                                     }`}>{index + 1}</td>
                                                 <td className="px-6 py-2.5 text-teal-800 font-semibold">{request.student_id}</td>
                                                 <td className="px-6 py-2.5">{request.student_semester}</td>
-                                                <td className="px-6 py-2.5">
-                                                    <span className="w-40 line-clamp-1">{request.query_title}</span>
-                                                </td>
-                                                <td className="px-6 py-2.5">
-                                                    <span className="w-40 line-clamp-1">{request.query_reason}</span>
-                                                </td>
+                                                <td className="px-6 py-2.5 max-w-20 truncate">{request.query_title}</td>
+                                                <td className="px-6 py-2.5 max-w-20 truncate">{request.query_reason}</td>
                                                 <td className="px-6 py-2.5">
                                                     {format(new Date(request.created_at), 'MMMM d, yyyy')}
                                                 </td>

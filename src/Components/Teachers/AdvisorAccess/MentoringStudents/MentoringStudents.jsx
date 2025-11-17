@@ -51,8 +51,8 @@ const MentoringStudents = () => {
                 </div>
             ) : (
                 <div className="overflow-x-auto">
-                    <div className="max-h-[68vh] overflow-y-auto relative">
-                        <table className="min-w-full divide-y divide-gray-200 whitespace-nowrap">
+                    <div className="max-h-[70vh] overflow-y-auto relative">
+                        <table className="min-w-full divide-y divide-gray-200 whitespace-nowrap border">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
                                     <th className="px-6 py-3">SL</th>

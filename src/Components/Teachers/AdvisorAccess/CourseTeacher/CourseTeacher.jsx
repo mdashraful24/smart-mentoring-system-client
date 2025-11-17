@@ -244,8 +244,8 @@ const CourseTeacher = () => {
             </Helmet>
 
             {/* Main Content */}
-            <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-6">
+            <div className="bg-white rounded-xl customized-shadow border border-gray-200 p-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
                         <h3 className="text-lg md:text-xl text-teal-800 font-bold">
@@ -328,9 +328,9 @@ const CourseTeacher = () => {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <div className="max-h-[600px] overflow-y-auto">
+                        <div className="max-h-[70vh] overflow-y-auto">
                             <table className="min-w-full text-sm border border-gray-200 whitespace-nowrap">
-                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>
