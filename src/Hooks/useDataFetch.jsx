@@ -536,7 +536,7 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
             }
         },
         enabled: !!user?.user_id,
-        refetchInterval: 5000,
+        refetchInterval: 3000,
         refetchOnWindowFocus: true,
     });
 
