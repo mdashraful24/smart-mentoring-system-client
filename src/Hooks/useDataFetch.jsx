@@ -507,29 +507,34 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
 
                 if (userCourses.length === 0) return 0;
 
-                let totalUnread = 0;
-
-                // Check unread count for each course group using the API endpoint
-                for (const course of userCourses) {
-                    try {
-                        // Get or create course group
-                        const groupResponse = await axiosSecure.get(`/course-group/${course.courseTeacherId}/${course.courseCode}`);
-                        if (groupResponse.data) {
-                            const group = groupResponse.data;
-
-                            // Get unread count for this group
-                            const res = await axiosSecure.get(
-                                `/course-group-messages/${group.id}/unread/${user.user_id}`
+                // Use Promise.all for parallel API calls instead of sequential
+                const unreadCounts = await Promise.all(
+                    userCourses.map(async (course) => {
+                        try {
+                            // Get or create course group
+                            const groupResponse = await axiosSecure.get(
+                                `/course-group/${course.courseTeacherId}/${course.courseCode}`
                             );
-                            totalUnread += res.data.unread_count || 0;
-                        }
-                    } catch (error) {
-                        console.error(`Error fetching unread count for course ${course.courseCode}:`, error);
-                        // Continue with other courses even if one fails
-                    }
-                }
 
-                return totalUnread;
+                            if (groupResponse.data) {
+                                const group = groupResponse.data;
+
+                                // Get unread count for this group
+                                const unreadResponse = await axiosSecure.get(
+                                    `/course-group-messages/${group.id}/unread/${user.user_id}`
+                                );
+                                return unreadResponse.data.unread_count || 0;
+                            }
+                            return 0;
+                        } catch (error) {
+                            console.error(`Error fetching unread count for course ${course.courseCode}:`, error);
+                            return 0; // Return 0 instead of failing the entire operation
+                        }
+                    })
+                );
+
+                // Sum all unread counts
+                return unreadCounts.reduce((total, count) => total + count, 0);
             } catch (error) {
                 console.error('Error fetching total unread count:', error);
                 return 0;
