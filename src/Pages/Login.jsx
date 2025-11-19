@@ -166,7 +166,11 @@ const Login = () => {
   return (
     <div className="min-h-screen md:flex md:items-center md:justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden pt-20 md:pt-0">
       <Helmet>
-        <title>Login | Smart Mentoring System</title>
+        <title>
+          {showForgotPassword
+            ? "Password Recovery | Smart Mentoring System"
+            : "Login | Smart Mentoring System"}
+        </title>
       </Helmet>
 
       {/* Decorative blurred circles */}

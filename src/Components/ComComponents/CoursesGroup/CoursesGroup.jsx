@@ -1,4 +1,3 @@
-// 🔴 Final
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Helmet } from 'react-helmet-async';
@@ -47,7 +46,7 @@ const queryFnWithRetry = async (apiCall, maxRetries = 2) => {
     }
 };
 
-// FIXED: Format date for grouping - ensure consistent date comparison
+// Format date for grouping - ensure consistent date comparison
 const formatMessageGroupDate = (dateString) => {
     try {
         const date = new Date(dateString);
@@ -76,7 +75,7 @@ const formatMessageGroupDate = (dateString) => {
     }
 };
 
-// FIXED: Enhanced function to group consecutive messages from the same user
+// Enhanced function to group consecutive messages from the same user
 const groupConsecutiveMessages = (messages) => {
     if (!messages || messages.length === 0) return [];
 
@@ -140,7 +139,7 @@ const groupConsecutiveMessages = (messages) => {
     return grouped;
 };
 
-// FIXED: Optimistic messages never disappear - handles both string and numeric IDs
+// Optimistic messages never disappear - handles both string and numeric IDs
 const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
     if (!realMessages || realMessages.length === 0) {
         return optimisticMessages || [];
@@ -153,12 +152,12 @@ const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
     // Create a map of real messages by ID for quick lookup
     const realMessageMap = new Map();
     realMessages.forEach(msg => {
-        realMessageMap.set(String(msg.id), msg); // Convert ID to string for consistent comparison
+        realMessageMap.set(String(msg.id), msg);
     });
 
     // Keep ALL optimistic messages, only update their status if confirmed
     const updatedOptimistic = optimisticMessages.map(optMsg => {
-        const optMsgId = String(optMsg.id); // Convert to string for consistent comparison
+        const optMsgId = String(optMsg.id);
 
         // If this optimistic message exists in real messages, update it
         if (realMessageMap.has(optMsgId)) {
@@ -174,7 +173,7 @@ const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
         if (typeof optMsg.id === 'string' && optMsg.id.startsWith('optimistic-')) {
             const matchingRealMsg = realMessages.find(realMsg =>
                 realMsg.message_content === optMsg.message_content &&
-                Math.abs(new Date(realMsg.created_at) - new Date(optMsg.created_at)) < 5000 // 5 second window
+                Math.abs(new Date(realMsg.created_at) - new Date(optMsg.created_at)) < 5000
             );
 
             if (matchingRealMsg) {
@@ -196,7 +195,7 @@ const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
     const seenIds = new Set();
 
     [...updatedOptimistic, ...realMessages].forEach(msg => {
-        const msgId = String(msg.id); // Convert to string for consistent comparison
+        const msgId = String(msg.id);
         if (!seenIds.has(msgId)) {
             seenIds.add(msgId);
             finalMessages.push(msg);
@@ -212,7 +211,7 @@ const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
 const deduplicateMessages = (messages) => {
     const seen = new Set();
     return messages.filter(message => {
-        const key = String(message.id); // Convert to string for consistent comparison
+        const key = String(message.id);
         if (seen.has(key)) {
             return false;
         }
@@ -221,7 +220,7 @@ const deduplicateMessages = (messages) => {
     });
 };
 
-// FIXED: Group messages by date with proper date comparison
+// Group messages by date with proper date comparison
 const groupMessagesByDate = (messages) => {
     if (!messages || messages.length === 0) return { grouped: [], dateMessageMap: {} };
 
@@ -270,7 +269,7 @@ const groupMessagesByDate = (messages) => {
 const CoursesGroup = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
-    const { profileImage, profileInitials } = useDataFetch();
+    const { profileImage, profileInitials, courseGroupUnreadCounts } = useDataFetch();
     const queryClient = useQueryClient();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
@@ -433,33 +432,8 @@ const CoursesGroup = () => {
         staleTime: 30000,
     });
 
-    // Get unread counts
-    const { data: groupUnreadCounts = {} } = useQuery({
-        queryKey: ['course-group-unread-counts', user?.user_id],
-        queryFn: async () => {
-            if (!user?.user_id || !courseGroup || courseGroup.length === 0) return {};
-
-            try {
-                const unreadCounts = {};
-                for (const group of courseGroup) {
-                    try {
-                        const res = await axiosSecure.get(
-                            `/course-group-messages/${group.id}/unread/${user.user_id}`
-                        );
-                        unreadCounts[group.id] = res.data.unread_count || 0;
-                    } catch (error) {
-                        unreadCounts[group.id] = 0;
-                    }
-                }
-                return unreadCounts;
-            } catch (error) {
-                console.error('Error fetching group unread counts:', error);
-                return {};
-            }
-        },
-        enabled: !!user?.user_id && !!courseGroup && courseGroup.length > 0,
-        refetchInterval: 5000,
-    });
+    // Use courseGroupUnreadCounts from useDataFetch hook instead of separate query
+    const groupUnreadCounts = courseGroupUnreadCounts;
 
     // Fetch group messages for selected group
     const { data: messages = [], isLoading: messagesLoading } = useQuery({
@@ -487,7 +461,7 @@ const CoursesGroup = () => {
         staleTime: 10000,
     });
 
-    // NEW: Function to mark messages as read
+    // Function to mark messages as read
     const markMessagesAsRead = useCallback(async (messageIds) => {
         if (!user?.user_id || !selectedGroup?.id || !messageIds || messageIds.length === 0) {
             return;
@@ -502,14 +476,14 @@ const CoursesGroup = () => {
 
             // Invalidate queries to refresh unread counts and message status
             queryClient.invalidateQueries(['course-group-messages', selectedGroup.id]);
-            queryClient.invalidateQueries(['course-group-unread-counts', user.user_id]);
+            queryClient.invalidateQueries(['course-group-unread-counts', user.user_id]); 
         } catch (error) {
             console.error('Error marking messages as read:', error);
             // Don't show toast for this error as it's not critical for user experience
         }
     }, [user?.user_id, selectedGroup?.id, axiosSecure, queryClient]);
 
-    // NEW: Effect to mark messages as read when they become visible
+    // Effect to mark messages as read when they become visible
     useEffect(() => {
         if (!selectedGroup || !user?.user_id || messages.length === 0) return;
 
@@ -525,7 +499,7 @@ const CoursesGroup = () => {
         }
     }, [messages, selectedGroup, user?.user_id, markMessagesAsRead]);
 
-    // NEW: Effect to mark messages as read when user scrolls to them
+    // Effect to mark messages as read when user scrolls to them
     useEffect(() => {
         const handleScroll = debounce(() => {
             if (!messagesContainerRef.current || !selectedGroup || !user?.user_id) return;
@@ -533,7 +507,7 @@ const CoursesGroup = () => {
             const container = messagesContainerRef.current;
             const { scrollTop, scrollHeight, clientHeight } = container;
 
-            // If user is near the bottom (within 100px), mark all unread messages as read
+            // If user is near the bottom, mark all unread messages as read
             if (scrollHeight - (scrollTop + clientHeight) < 100) {
                 const unreadMessages = messages.filter(message =>
                     message.sender_id !== user.user_id &&
@@ -560,7 +534,7 @@ const CoursesGroup = () => {
         return deduplicateMessages(merged);
     }, [messages, optimisticMessages]);
 
-    // FIXED: Group messages by date first, then group consecutive messages
+    // Group messages by date first, then group consecutive messages
     const groupedMessages = useMemo(() => {
         if (!allMessages || allMessages.length === 0) return [];
 
@@ -571,7 +545,7 @@ const CoursesGroup = () => {
         return groupConsecutiveMessages(grouped);
     }, [allMessages]);
 
-    // Get unread count
+    // Get unread count using data from useDataFetch hook
     const getUnreadCount = useCallback((groupId) => {
         if (groupUnreadCounts[groupId] !== undefined && groupUnreadCounts[groupId] !== null) {
             return groupUnreadCounts[groupId];
@@ -642,7 +616,7 @@ const CoursesGroup = () => {
 
             const res = await axiosSecure.post('/course-group-messages', messageData);
 
-            // ✅ UPDATED: Keep original structure, just update ID and status
+            // Keep original structure, just update ID and status
             setOptimisticMessages(prev =>
                 prev.map(msg =>
                     msg.id === tempId
@@ -663,7 +637,7 @@ const CoursesGroup = () => {
             // Invalidate queries after successful send
             setTimeout(() => {
                 queryClient.invalidateQueries(['course-group-messages', selectedGroup.id]);
-                queryClient.invalidateQueries(['course-group-unread-counts', user?.user_id]);
+                queryClient.invalidateQueries(['course-group-unread-counts', user?.user_id]); 
             }, 100);
 
         } catch (error) {
@@ -1452,8 +1426,11 @@ export default CoursesGroup;
 
 
 
-// // ⚠️ Another Option
 
+
+
+
+// // 🔴 Final another version (DON"T REMOVE)
 // import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 // import { useQuery, useQueryClient } from '@tanstack/react-query';
 // import { Helmet } from 'react-helmet-async';
@@ -1502,7 +1479,7 @@ export default CoursesGroup;
 //     }
 // };
 
-// // Format date for grouping - ensure consistent date comparison
+// // FIXED: Format date for grouping - ensure consistent date comparison
 // const formatMessageGroupDate = (dateString) => {
 //     try {
 //         const date = new Date(dateString);
@@ -1531,7 +1508,7 @@ export default CoursesGroup;
 //     }
 // };
 
-// // Enhanced function to group consecutive messages from the same user
+// // FIXED: Enhanced function to group consecutive messages from the same user
 // const groupConsecutiveMessages = (messages) => {
 //     if (!messages || messages.length === 0) return [];
 
@@ -1595,7 +1572,7 @@ export default CoursesGroup;
 //     return grouped;
 // };
 
-// // Optimistic messages never disappear - handles both string and numeric IDs
+// // FIXED: Optimistic messages never disappear - handles both string and numeric IDs
 // const mergeOptimisticMessages = (realMessages, optimisticMessages) => {
 //     if (!realMessages || realMessages.length === 0) {
 //         return optimisticMessages || [];
@@ -1676,7 +1653,7 @@ export default CoursesGroup;
 //     });
 // };
 
-// // Group messages by date with proper date comparison
+// // FIXED: Group messages by date with proper date comparison
 // const groupMessagesByDate = (messages) => {
 //     if (!messages || messages.length === 0) return { grouped: [], dateMessageMap: {} };
 
@@ -1736,7 +1713,7 @@ export default CoursesGroup;
 //     const [isAutoScrollEnabled, setIsAutoScrollEnabled] = useState(true);
 //     const [isSending, setIsSending] = useState(false);
 //     const [currentGroupId, setCurrentGroupId] = useState(null);
-//     const [optimisticMessages, setOptimisticMessages] = useState({}); // Changed to object keyed by group ID
+//     const [optimisticMessages, setOptimisticMessages] = useState([]);
 //     const [sendNotice, setSendNotice] = useState(null);
 //     const [searchTerm, setSearchTerm] = useState('');
 //     const [screenSize, setScreenSize] = useState({
@@ -1913,8 +1890,7 @@ export default CoursesGroup;
 //             }
 //         },
 //         enabled: !!user?.user_id && !!courseGroup && courseGroup.length > 0,
-//         refetchInterval: 3000,
-//         refetchOnWindowFocus: true
+//         refetchInterval: 5000,
 //     });
 
 //     // Fetch group messages for selected group
@@ -1940,7 +1916,7 @@ export default CoursesGroup;
 //         },
 //         refetchInterval: selectedGroup ? 3000 : false,
 //         enabled: !!selectedGroup,
-//         staleTime: 1000, // Reduced from 10000 to 1000ms for faster updates
+//         staleTime: 10000,
 //     });
 
 //     // NEW: Function to mark messages as read
@@ -2011,15 +1987,10 @@ export default CoursesGroup;
 //     }, [messages, selectedGroup, user?.user_id, markMessagesAsRead]);
 
 //     // MEMOIZED CALCULATIONS
-//     // Get optimistic messages for current group only
-//     const currentGroupOptimisticMessages = useMemo(() => {
-//         return optimisticMessages[selectedGroup?.id] || [];
-//     }, [optimisticMessages, selectedGroup?.id]);
-
 //     const allMessages = useMemo(() => {
-//         const merged = mergeOptimisticMessages(messages || [], currentGroupOptimisticMessages);
+//         const merged = mergeOptimisticMessages(messages || [], optimisticMessages || []);
 //         return deduplicateMessages(merged);
-//     }, [messages, currentGroupOptimisticMessages]);
+//     }, [messages, optimisticMessages]);
 
 //     // FIXED: Group messages by date first, then group consecutive messages
 //     const groupedMessages = useMemo(() => {
@@ -2085,12 +2056,8 @@ export default CoursesGroup;
 //             failed: false
 //         };
 
-//         // Add optimistic message to current group only
-//         setOptimisticMessages(prev => ({
-//             ...prev,
-//             [selectedGroup.id]: [...(prev[selectedGroup.id] || []), optimisticMessage]
-//         }));
-
+//         // Add optimistic message
+//         setOptimisticMessages(prev => [...prev, optimisticMessage]);
 //         setNewMessage('');
 //         setIsAutoScrollEnabled(true);
 
@@ -2107,10 +2074,9 @@ export default CoursesGroup;
 
 //             const res = await axiosSecure.post('/course-group-messages', messageData);
 
-//             // Update optimistic message in current group only
-//             setOptimisticMessages(prev => ({
-//                 ...prev,
-//                 [selectedGroup.id]: prev[selectedGroup.id]?.map(msg =>
+//             // ✅ UPDATED: Keep original structure, just update ID and status
+//             setOptimisticMessages(prev =>
+//                 prev.map(msg =>
 //                     msg.id === tempId
 //                         ? {
 //                             ...msg, // Keep the original optimistic message structure
@@ -2120,8 +2086,8 @@ export default CoursesGroup;
 //                             failed: false
 //                         }
 //                         : msg
-//                 ) || []
-//             }));
+//                 )
+//             );
 
 //             setSendNotice("Message sent!");
 //             setTimeout(() => setSendNotice(null), 1200);
@@ -2136,15 +2102,14 @@ export default CoursesGroup;
 //             console.error('Error sending message:', error);
 //             toast.error('Failed to send message');
 
-//             // Mark as failed in current group only
-//             setOptimisticMessages(prev => ({
-//                 ...prev,
-//                 [selectedGroup.id]: prev[selectedGroup.id]?.map(msg =>
+//             // Mark as failed
+//             setOptimisticMessages(prev =>
+//                 prev.map(msg =>
 //                     msg.id === tempId
 //                         ? { ...msg, failed: true, sending: false }
 //                         : msg
-//                 ) || []
-//             }));
+//                 )
+//             );
 
 //             setSendNotice("Failed to send message");
 //             setTimeout(() => setSendNotice(null), 2000);
@@ -2218,13 +2183,11 @@ export default CoursesGroup;
 //         };
 //     }, [queryClient]);
 
-//     // No need to clear all optimistic messages, they are now group-specific
+//     // Clear optimistic messages when group changes
 //     useEffect(() => {
-//         // When switching groups, ensure messages are fresh
-//         if (selectedGroup) {
-//             queryClient.invalidateQueries(['course-group-messages', selectedGroup.id]);
-//         }
-//     }, [selectedGroup?.id, queryClient]);
+//         // Clear all optimistic messages when selected group changes
+//         setOptimisticMessages([]);
+//     }, [selectedGroup?.id]); // This will run whenever the selected group ID changes
 
 //     // Reset skeleton when component mounts
 //     useEffect(() => {
@@ -2237,35 +2200,26 @@ export default CoursesGroup;
 //         };
 //     }, []);
 
-//     // Update the cleanup interval to keep messages for longer (group-specific)
+//     // Update the cleanup interval to keep messages for longer
 //     useEffect(() => {
 //         const cleanupOptimisticMessages = () => {
-//             setOptimisticMessages(prev => {
-//                 const updated = { ...prev };
-//                 Object.keys(updated).forEach(groupId => {
-//                     updated[groupId] = updated[groupId].filter(msg => {
-//                         const messageAge = Date.now() - new Date(msg.created_at).getTime();
+//             setOptimisticMessages(prev =>
+//                 prev.filter(msg => {
+//                     const messageAge = Date.now() - new Date(msg.created_at).getTime();
 
-//                         // Keep if still sending
-//                         if (msg.sending) return true;
+//                     // Keep if still sending
+//                     if (msg.sending) return true;
 
-//                         // Keep failed messages for 30 minutes
-//                         if (msg.failed && messageAge < 30 * 60 * 1000) return true;
+//                     // Keep failed messages for 30 minutes
+//                     if (msg.failed && messageAge < 30 * 60 * 1000) return true;
 
-//                         // Keep confirmed messages for 10 minutes  
-//                         if (!msg.failed && !msg.sending && messageAge < 10 * 60 * 1000) return true;
+//                     // Keep confirmed messages for 10 minutes
+//                     if (!msg.failed && !msg.sending && messageAge < 10 * 60 * 1000) return true;
 
-//                         // Remove everything else
-//                         return false;
-//                     });
-
-//                     // Remove empty arrays
-//                     if (updated[groupId].length === 0) {
-//                         delete updated[groupId];
-//                     }
-//                 });
-//                 return updated;
-//             });
+//                     // Remove everything else
+//                     return false;
+//                 })
+//             );
 //         };
 
 //         const interval = setInterval(cleanupOptimisticMessages, 60000);
@@ -2289,33 +2243,33 @@ export default CoursesGroup;
 //         }
 //     };
 
-//     // Debugging effect to track message flow and dates
-//     useEffect(() => {
-//         console.log('All Messages:', allMessages.length);
-//         console.log('Grouped Messages:', groupedMessages.length);
+//     // // Debugging effect to track message flow and dates
+//     // useEffect(() => {
+//     //     console.log('All Messages:', allMessages.length);
+//     //     console.log('Grouped Messages:', groupedMessages.length);
 
-//         if (allMessages.length > 0) {
-//             console.log('Sample messages with dates:');
-//             allMessages.slice(0, 3).forEach((msg, index) => {
-//                 console.log(`Message ${index + 1}:`, {
-//                     content: msg.message_content?.substring(0, 50) + '...',
-//                     date: msg.created_at,
-//                     formatted: formatMessageGroupDate(msg.created_at)
-//                 });
-//             });
-//         }
+//     //     if (allMessages.length > 0) {
+//     //         console.log('Sample messages with dates:');
+//     //         allMessages.slice(0, 3).forEach((msg, index) => {
+//     //             console.log(`Message ${index + 1}:`, {
+//     //                 content: msg.message_content?.substring(0, 50) + '...',
+//     //                 date: msg.created_at,
+//     //                 formatted: formatMessageGroupDate(msg.created_at)
+//     //             });
+//     //         });
+//     //     }
 
-//         if (groupedMessages.length > 0) {
-//             console.log('Grouped messages structure:');
-//             groupedMessages.forEach((group, index) => {
-//                 if (group.type === 'date') {
-//                     console.log(`Date Group ${index + 1}:`, group.dateString);
-//                 } else {
-//                     console.log(`Message Group ${index + 1}:`, group.messages.length, 'messages from', group.sender_name);
-//                 }
-//             });
-//         }
-//     }, [allMessages, groupedMessages]);
+//     //     if (groupedMessages.length > 0) {
+//     //         console.log('Grouped messages structure:');
+//     //         groupedMessages.forEach((group, index) => {
+//     //             if (group.type === 'date') {
+//     //                 console.log(`Date Group ${index + 1}:`, group.dateString);
+//     //             } else {
+//     //                 console.log(`Message Group ${index + 1}:`, group.messages.length, 'messages from', group.sender_name);
+//     //             }
+//     //         });
+//     //     }
+//     // }, [allMessages, groupedMessages]);
 
 //     // Derive groups with last messages from actual messages data
 //     const groupsWithLastMessages = useMemo(() =>
@@ -2926,7 +2880,8 @@ export default CoursesGroup;
 
 
 
-// // // 🔴🔴 Final Code (Don't Remove)
+
+// // // 🔴🔴 Previous Final Code (Don't Remove)
 // import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 // import { useQuery, useQueryClient } from '@tanstack/react-query';
 // import { Helmet } from 'react-helmet-async';

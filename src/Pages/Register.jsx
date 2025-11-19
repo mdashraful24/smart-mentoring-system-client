@@ -509,7 +509,7 @@ const Register = () => {
                       <span>{countryCode}</span>
                       <IoIosArrowDown className="ml-1 h-5 w-5" />
                     </div>
-                    {isCountryCodeOpen && (
+                    {/* {isCountryCodeOpen && (
                       <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-600 rounded-md shadow-lg max-h-48 overflow-auto">
                         {countryCodes.map((country) => (
                           <div
@@ -531,6 +531,50 @@ const Register = () => {
                             )}
                           </div>
                         ))}
+                      </div>
+                    )} */}
+
+                    {isCountryCodeOpen && (
+                      <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-600 rounded-lg customized-shadow max-h-48 overflow-auto">
+                        {/* Show selected country first */}
+                        {countryCodes
+                          .filter(country => country.code === countryCode)
+                          .map((country) => (
+                            <div
+                              key={country.code}
+                              className="px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center bg-teal-100"
+                              onClick={() => {
+                                setCountryCode(country.code);
+                                setIsCountryCodeOpen(false);
+                              }}
+                            >
+                              <div className="flex items-center">
+                                <span className="mr-2">{country.flag}</span>
+                                <span>{country.code}</span>
+                              </div>
+                              <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                <GiCheckMark className="h-4 w-4 text-teal-600" />
+                              </span>
+                            </div>
+                          ))}
+                        {/* Show other countries */}
+                        {countryCodes
+                          .filter(country => country.code !== countryCode)
+                          .map((country) => (
+                            <div
+                              key={country.code}
+                              className="px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center"
+                              onClick={() => {
+                                setCountryCode(country.code);
+                                setIsCountryCodeOpen(false);
+                              }}
+                            >
+                              <div className="flex items-center">
+                                <span className="mr-2">{country.flag}</span>
+                                <span>{country.code}</span>
+                              </div>
+                            </div>
+                          ))}
                       </div>
                     )}
                   </div>
@@ -570,7 +614,7 @@ const Register = () => {
                     <span className="capitalize">{role || "Select Role"}</span>
                     <IoIosArrowDown className={`transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
                   </div>
-                  {isRoleDropdownOpen && (
+                  {/* {isRoleDropdownOpen && (
                     <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
                       {roleOptions.map((option) => (
                         <li
@@ -592,6 +636,46 @@ const Register = () => {
                         </li>
                       ))}
                     </ul>
+                  )} */}
+
+                  {isRoleDropdownOpen && (
+                    <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-600  rounded-lg customized-shadow max-h-60 overflow-y-auto">
+                      {/* Show selected role first */}
+                      {roleOptions
+                        .filter(option => option.value === role)
+                        .map((option) => (
+                          <li
+                            key={option.value}
+                            onClick={() => {
+                              setRole(option.value);
+                              setIsRoleDropdownOpen(false);
+                              setRoleError("");
+                            }}
+                            className="px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center bg-teal-100"
+                          >
+                            <span className="capitalize">{option.label}</span>
+                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                              <GiCheckMark className="h-4 w-4 text-teal-600" />
+                            </span>
+                          </li>
+                        ))}
+                      {/* Show other roles */}
+                      {roleOptions
+                        .filter(option => option.value !== role)
+                        .map((option) => (
+                          <li
+                            key={option.value}
+                            onClick={() => {
+                              setRole(option.value);
+                              setIsRoleDropdownOpen(false);
+                              setRoleError("");
+                            }}
+                            className="px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer flex justify-between items-center"
+                          >
+                            <span className="capitalize">{option.label}</span>
+                          </li>
+                        ))}
+                    </ul>
                   )}
                 </div>
                 {roleError && (
@@ -607,14 +691,32 @@ const Register = () => {
               </label>
               <div className="flex items-center">
                 <label htmlFor="profileImage" className="flex flex-col items-center w-full px-4 py-3 border-2 border-dashed border-gray-400 rounded-lg cursor-pointer hover:border-teal-500 hover:bg-teal-50 transition-colors focus-within:border-teal-600">
-                  <div className="flex flex-col items-center justify-center">
+                  {/* <div className="flex flex-col items-center justify-center">
                     <p className="text-sm text-center">
                       <span className="font-medium text-teal-800">Click to upload</span>
                     </p>
                     <p className="text-sm mt-1">
                       {imageFile ? imageFile.name : 'PNG, JPG up to 5MB'}
                     </p>
-                  </div>
+                  </div> */}
+
+                  {!imageFile && (
+                    <>
+                      <p className="text-sm text-teal-800 text-center font-semibold">
+                        Click to upload
+                      </p>
+                      <p className="text-xs pt-1">
+                        PNG, JPG up to 5MB
+                      </p>
+                    </>
+                  )}
+
+                  {imageFile && (
+                    <p className="text-sm max-w-[13rem] md:max-w-md truncate text-center">
+                      {imageFile.name}
+                    </p>
+                  )}
+
                   <input
                     id="profileImage"
                     type="file"
