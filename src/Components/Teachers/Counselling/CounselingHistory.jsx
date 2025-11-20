@@ -20,7 +20,7 @@ const CounselingHistory = () => {
   const [expandedRow, setExpandedRow] = useState(null);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
   const [showDropdown, setShowDropdown] = useState(false);
   const tableRef = useRef(null);
   const rowRefs = useRef({});
@@ -198,34 +198,39 @@ const CounselingHistory = () => {
   }
 
   return (
-    <div className="pt-16 pb-8 min-h-screen">
+    <div className="pt-20 pb-8 min-h-screen">
       <Helmet>
-        <title>Course Counseling History | Smart Mentoring System</title>
+        <title>List of Course Counseling History | Smart Mentoring System</title>
       </Helmet>
 
-      <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-1 shadow-md">
-        Counseling History
-      </h2>
-
       <div className="px-3">
-        {/* Search Box */}
-        <div className="flex justify-end mb-3">
-          <div className="relative w-full md:max-w-xs">
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-              <FaSearch className="text-gray-500" />
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
+            <h3 className="text-xl font-bold text-teal-800">
+              List of Course Counseling History
+            </h3>
+          </div>
+
+          {/* Search Box */}
+          <div className="w-full md:max-w-xs">
+            <div className="relative">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FaSearch className="text-gray-500" />
+              </div>
+              <input
+                type="text"
+                value={searchText}
+                onChange={handleSearchChange}
+                placeholder="Search by name, ID or semesters..."
+                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+              />
             </div>
-            <input
-              type="text"
-              value={searchText}
-              onChange={handleSearchChange}
-              placeholder="Search name, ID or semesters..."
-              className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
-            />
           </div>
         </div>
 
         {/* Table */}
-        <div className="w-full mx-auto overflow-x-auto max-h-[68vh] lg:max-h-[71vh] relative" ref={tableRef}>
+        <div className="w-full mx-auto overflow-x-auto max-h-[75vh] lg:max-h-[74vh] relative" ref={tableRef}>
           <table className="w-full text-sm text-left border border-gray-200">
             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase whitespace-nowrap sticky -top-[0.5px] z-10">
               <tr>
@@ -235,7 +240,7 @@ const CounselingHistory = () => {
                 <th className="px-4 py-3">Student Email</th>
                 <th className="px-4 py-3 text-center">Semester</th>
                 <th className="px-4 py-3">Reason</th>
-                <th className="px-4 py-3">Session</th>
+                {/* <th className="px-4 py-3">Session</th> */}
                 <th className="px-4 py-3 text-center">Status</th>
                 <th className="px-4 py-3 text-center">Actions</th>
               </tr>
@@ -271,8 +276,8 @@ const CounselingHistory = () => {
                           {history.semester}
                         </span>
                       </td>
-                      <td className="px-4 py-2.5 border-b">{history.reason}</td>
-                      <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td>
+                      <td className="px-4 py-2.5 font-semibold border-b">{history.reason}</td>
+                      {/* <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td> */}
                       <td className="px-4 py-2.5 border-b text-center">
                         <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${history.status === 'pending'
                           ? 'bg-orange-100 text-orange-800 border border-orange-400'
@@ -356,7 +361,7 @@ const CounselingHistory = () => {
                     if (!history) return null;
 
                     return (
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="space-y-2">
                           <h4 className="font-bold text-teal-800 text-md">Student Information</h4>
                           <div className="space-y-2 text-sm">
@@ -532,3 +537,413 @@ const CounselingHistory = () => {
 }
 
 export default CounselingHistory;
+
+
+
+
+
+
+
+
+// // 🔴 Final code (Another design or style)
+// import React, { useState, useEffect, useContext, useRef } from "react";
+// import { useQuery } from "@tanstack/react-query";
+// import useAxiosSecure from "../../../Hooks/useAxiosSecure";
+// import { Helmet } from "react-helmet-async";
+// import { AuthContext } from "../../../Providers/AuthProviders";
+// import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
+// import { motion, AnimatePresence } from "framer-motion";
+// import { format } from "date-fns";
+// import { FaSearch } from "react-icons/fa";
+// import { MessagesSquare } from "lucide-react";
+
+// const CounselingHistory = () => {
+//   const { user } = useContext(AuthContext);
+//   const axiosSecure = useAxiosSecure();
+//   const [searchText, setSearchText] = useState("");
+//   const [debouncedSearch, setDebouncedSearch] = useState("");
+//   const [isTyping, setIsTyping] = useState(false);
+//   const [isFocused, setIsFocused] = useState(false);
+//   const [selectedConversation, setSelectedConversation] = useState(null);
+//   const [unreadCounts, setUnreadCounts] = useState({});
+//   const [expandedRow, setExpandedRow] = useState(null);
+//   const [isSmallScreen, setIsSmallScreen] = useState(false);
+//   const tableRef = useRef(null);
+
+//   // Check screen size on mount and resize
+//   useEffect(() => {
+//     const checkScreenSize = () => {
+//       setIsSmallScreen(window.innerWidth < 768);
+//     };
+
+//     checkScreenSize();
+//     window.addEventListener('resize', checkScreenSize);
+
+//     return () => window.removeEventListener('resize', checkScreenSize);
+//   }, []);
+
+//   // // Prevent body scrolling when modal is open
+//   // useEffect(() => {
+//   //   const handleTouchMove = (e) => {
+//   //     if (selectedConversation) {
+//   //       e.preventDefault();
+//   //     }
+//   //   };
+
+//   //   if (selectedConversation) {
+//   //     document.body.style.overflow = 'hidden';
+//   //     document.addEventListener('touchmove', handleTouchMove, { passive: false });
+//   //   } else {
+//   //     document.body.style.overflow = 'auto';
+//   //     document.removeEventListener('touchmove', handleTouchMove);
+//   //   }
+
+//   //   return () => {
+//   //     document.body.style.overflow = 'auto';
+//   //     document.removeEventListener('touchmove', handleTouchMove);
+//   //   };
+//   // }, [selectedConversation]);
+
+//   // // Close expanded row when clicking outside
+//   // useEffect(() => {
+//   //   const handleClickOutside = (event) => {
+//   //     if (expandedRow && tableRef.current && !tableRef.current.contains(event.target)) {
+//   //       setExpandedRow(null);
+//   //     }
+//   //   };
+
+//   //   document.addEventListener('mousedown', handleClickOutside);
+//   //   return () => {
+//   //     document.removeEventListener('mousedown', handleClickOutside);
+//   //   };
+//   // }, [expandedRow]);
+
+//   // Debounce Effect
+//   useEffect(() => {
+//     if (searchText) {
+//       setIsTyping(true);
+//     }
+
+//     const timer = setTimeout(() => {
+//       setDebouncedSearch(searchText);
+//       setIsTyping(false);
+//     }, 400);
+
+//     return () => clearTimeout(timer);
+//   }, [searchText]);
+
+//   const { data: histories = [], isLoading, isError, refetch } = useQuery({
+//     queryKey: ['teacherCounselingHistory', user?.email, debouncedSearch],
+//     queryFn: async () => {
+//       const [historyRes, conversationsRes] = await Promise.all([
+//         axiosSecure.get(`/counseling-history/${user.email}?search=${debouncedSearch}`),
+//         axiosSecure.get(`/messages/${user.email}`) // /conversations/ {if any problem then use this api}
+//       ]);
+
+//       // Create mapping of unread counts by student_email and counseling_id
+//       const countsMap = {};
+//       conversationsRes.data.forEach(conv => {
+//         const key = `${conv.participant_email}_${conv.counseling_id}`;
+//         countsMap[key] = conv.unread_count;
+//       });
+//       setUnreadCounts(countsMap);
+
+//       return historyRes.data.map(history => ({
+//         ...history,
+//         unread_count: countsMap[`${history.student_email}_${history.id}`] || 0
+//       }));
+//     },
+//     enabled: !!user?.email
+//   });
+
+//   const handleSearchChange = (e) => {
+//     setSearchText(e.target.value);
+//   };
+
+//   const handleSearchSubmit = () => {
+//     setDebouncedSearch(searchText);
+//   };
+
+//   const openMessageModal = (email, counselingId) => {
+//     setSelectedConversation({ email, counselingId });
+//   };
+
+//   const closeMessageModal = () => {
+//     setSelectedConversation(null);
+//     refetch();
+//   };
+
+//   const updateUnreadCount = (email, count) => {
+//     setUnreadCounts(prev => ({
+//       ...prev,
+//       [email]: count
+//     }));
+//   };
+
+//   const toggleRowExpansion = (id, e) => {
+//     // Prevent closing when clicking on message button
+//     if (e.target.closest('.message-button')) {
+//       return;
+//     }
+//     setExpandedRow(expandedRow === id ? null : id);
+//   };
+
+//   if (isError) {
+//     return (
+//       <div className="flex justify-center items-center min-h-screen">
+//         <p className="text-red-500">Failed to load counseling history. Please try again later.</p>
+//       </div>
+//     );
+//   }
+
+//   return (
+//     <div className="pt-16 pb-8 min-h-screen">
+//       <Helmet>
+//         <title>Course Counseling History | Smart Mentoring System</title>
+//       </Helmet>
+
+//       <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-4 text-center bg-teal-50 p-1 shadow-md">
+//         Counseling History
+//       </h2>
+
+//       <div className="px-3">
+//         {/* Search Box */}
+//         <div className="flex justify-end mb-3">
+//           <div className="relative w-full md:max-w-xs">
+//             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+//               <FaSearch className="text-gray-500" />
+//             </div>
+//             <input
+//               type="text"
+//               value={searchText}
+//               onChange={handleSearchChange}
+//               placeholder="Search name, ID or semesters..."
+//               className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+//             />
+//           </div>
+//         </div>
+
+//         {/* Table */}
+//         <div className="w-full mx-auto overflow-x-auto max-h-[700px] relative" ref={tableRef}>
+//           <table className="w-full text-sm text-left border border-gray-200 whitespace-nowrap">
+//             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase sticky top-0 z-10">
+//               <tr>
+//                 <th className="px-3 py-3 border">ID</th>
+//                 <th className="px-3 py-3 border">Name</th>
+//                 <th className="px-3 py-3 border">Email</th>
+//                 {/* <th className="px-3 py-3 border">Phone</th> */}
+//                 {/* <th className="px-3 py-3 border">Department</th> */}
+//                 <th className="px-3 py-3 border text-center">Semester</th>
+//                 <th className="px-3 py-3 border">Reason</th>
+//                 <th className="px-3 py-3 border">Session</th>
+//                 <th className="px-3 py-3 border text-center">Action</th>
+//               </tr>
+//             </thead>
+//             <tbody>
+//               {(isLoading || isTyping) ? (
+//                 <tr>
+//                   <td colSpan="10" className="text-center py-12">
+//                     <div className="flex flex-col justify-center items-center gap-3">
+//                       <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
+//                       <span className="ml-3">Searching...</span>
+//                     </div>
+//                   </td>
+//                 </tr>
+//               ) : histories.length > 0 ? (
+//                 histories.map((history) => (
+//                   <React.Fragment key={history.id}>
+//                     <tr
+//                       className={`cursor-pointer transition-colors duration-200 ${expandedRow === history.id
+//                         ? 'bg-teal-50 border-l-4 border-teal-700'
+//                         : 'bg-white hover:bg-teal-50'
+//                         }`}
+//                       onClick={(e) => toggleRowExpansion(history.id, e)}
+//                     >
+//                       <td className="px-3 py-2 border font-medium">{history.student_user_id}</td>
+//                       <td className="px-3 py-2 border font-medium">{history.student_name}</td>
+//                       <td className="px-3 py-2 border">{history.student_email}</td>
+//                       {/* <td className="px-3 py-2 border">{history.student_phone}</td> */}
+//                       {/* <td className="px-3 py-2 border">{history.student_department}</td> */}
+//                       <td className="px-3 py-2 border text-center">
+//                         <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
+//                           {history.semester}
+//                         </span>
+//                       </td>
+//                       <td className="px-3 py-2 border">{history.reason}</td>
+//                       <td className="px-3 py-2 border truncate">{history.counselling_title}</td>
+//                       <td className="px-3 py-2 border text-center">
+//                         <div className="relative inline-block message-button">
+//                           <button
+//                             onClick={(e) => {
+//                               e.stopPropagation();
+//                               openMessageModal(history.student_email, history.id);
+//                             }}
+//                             className="relative px-2 py-1 bg-gradient-to-bl from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
+//                             title="Send message"
+//                           >
+//                             <MessagesSquare size={22}/>
+//                           </button>
+//                           {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
+//                             <div className="absolute -top-1.5 -right-2 flex items-center justify-center">
+//                               {/* ping effect */}
+//                               <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
+
+//                               {/* badge */}
+//                               <span className="relative bg-red-600 text-white text-[0.75rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
+//                                 {unreadCounts[`${history.student_email}_${history.id}`] > 9
+//                                   ? '9+'
+//                                   : unreadCounts[`${history.student_email}_${history.id}`]
+//                                 }
+//                               </span>
+//                             </div>
+//                           )}
+//                         </div>
+//                       </td>
+//                     </tr>
+//                     {/* {expandedRow === history.id && (
+//                       <tr className="bg-teal-50">
+//                         <td colSpan="10" className="px-3 py-3 border">
+//                           <motion.div
+//                             initial={{ opacity: 0, height: 0 }}
+//                             animate={{ opacity: 1, height: 'auto' }}
+//                             transition={{ duration: 0.2 }}
+//                             className="overflow-hidden"
+//                           >
+//                             <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+//                               <h4 className="font-bold text-teal-800 mb-1">Details:</h4>
+//                               <p className="text-gray-700 whitespace-pre-line">{history.counselling_details}</p>
+
+//                               <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+//                                 <div className="space-y-1">
+//                                   <h4 className="font-bold text-teal-800">Student Information:</h4>
+//                                   <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
+//                                   <p><span className="font-semibold">Name:</span> {history.student_name}</p>
+//                                   <p><span className="font-semibold">Email:</span> {history.student_email}</p>
+//                                   <p><span className="font-semibold">Phone:</span> {history.student_phone}</p>
+//                                 </div>
+//                                 <div className="space-y-1">
+//                                   <h4 className="font-bold text-teal-800">Session Information:</h4>
+//                                   <p><span className="font-semibold">Department:</span> {history.student_department}</p>
+//                                   <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+//                                   <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+//                                   <p><span className="font-semibold">Session:</span> {history.counselling_title}</p>
+//                                 </div>
+//                               </div>
+
+//                               <div className="mt-5">
+//                                 <h4 className="font-bold text-teal-800 mb-1">Requested Timestamp:</h4>
+//                               </div>
+//                             </div>
+//                           </motion.div>
+//                         </td>
+//                       </tr>
+//                     )} */}
+
+//                     {expandedRow === history.id && (
+//                       <tr className="bg-teal-50">
+//                         {/* Content for all screens */}
+//                         <td
+//                           colSpan={isSmallScreen ? "4" : "9"}
+//                           className="px-3 py-3 border"
+//                         >
+//                           <motion.div
+//                             initial={{ opacity: 0, height: 0 }}
+//                             animate={{ opacity: 1, height: 'auto' }}
+//                             transition={{ duration: 0.2 }}
+//                             className="overflow-hidden"
+//                           >
+//                             <motion.div
+//                               initial={{ opacity: 0, height: 0 }}
+//                               animate={{ opacity: 1, height: 'auto' }}
+//                               transition={{ duration: 0.2 }}
+//                               className="overflow-hidden"
+//                             >
+//                               <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+//                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+//                                   <div className="space-y-1">
+//                                     <h4 className="font-bold text-teal-800">Student Information:</h4>
+//                                     <p><span className="font-semibold">ID:</span> {history.student_user_id}</p>
+//                                     <p><span className="font-semibold">Name:</span> {history.student_name}</p>
+//                                     <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="text-blue-700 hover:underline">
+//                                       {history.student_email}
+//                                     </a></p>
+//                                     <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="text-blue-700 hover:underline">
+//                                       {history.student_phone}
+//                                     </a></p>
+//                                     <p><span className="font-semibold">Semester:</span> {history.semester}</p>
+//                                     <p><span className="font-semibold">Department:</span> {history.student_department}</p>
+//                                   </div>
+//                                   <div className="space-y-1">
+//                                     <h4 className="font-bold text-teal-800">Counselling Request Information:</h4>
+//                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
+//                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
+//                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
+//                                     <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                   </div>
+//                                 </div>
+//                               </div>
+//                             </motion.div>
+//                           </motion.div>
+//                         </td>
+//                       </tr>
+//                     )}
+//                   </React.Fragment>
+//                 ))
+//               ) : (
+//                 <tr>
+//                   <td colSpan="10" className="text-base text-center py-8">
+//                     No counseling history found.
+//                   </td>
+//                 </tr>
+//               )}
+//             </tbody>
+//           </table>
+//         </div>
+//       </div>
+
+//       {/* Message Modal */}
+//       <AnimatePresence>
+//         {selectedConversation && (
+//           <>
+//             <motion.div
+//               initial={{ opacity: 0 }}
+//               animate={{ opacity: 1 }}
+//               exit={{ opacity: 0 }}
+//               transition={{ duration: 0.2 }}
+//               className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50"
+//               onClick={closeMessageModal}
+//             />
+
+//             <motion.div
+//               initial={{ opacity: 0, y: 20, scale: 0.95 }}
+//               animate={{ opacity: 1, y: 0, scale: 1 }}
+//               exit={{ opacity: 0, y: 20, scale: 0.95 }}
+//               transition={{
+//                 type: "spring",
+//                 damping: 20,
+//                 stiffness: 300,
+//                 duration: 0.3
+//               }}
+//               className="fixed inset-0 flex items-center justify-center z-50 px-2"
+//             >
+//               <div className="bg-white rounded-xl w-full max-w-2xl h-[90vh]">
+//                 {selectedConversation && (
+//                   <MessageComponent
+//                     receiverEmail={selectedConversation.email}
+//                     counselingId={selectedConversation.counselingId}
+//                     onClose={closeMessageModal}
+//                     updateUnreadCount={(key, count) => {
+//                       setUnreadCounts(prev => ({ ...prev, [key]: count }));
+//                     }}
+//                   />
+//                 )}
+//               </div>
+//             </motion.div>
+//           </>
+//         )}
+//       </AnimatePresence>
+//     </div>
+//   );
+// }
+
+// export default CounselingHistory;

@@ -658,7 +658,7 @@ const CounsellingRequestToMentor = () => {
                                 type="button"
                                 onClick={handleCancel}
                                 whileTap={{ scale: 0.98 }}
-                                className="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-md shadow-md hover:bg-gray-300 transition-all duration-300"
+                                className="px-4 py-2 bg-gray-200 text-gray-700 font-medium rounded-lg shadow-md hover:bg-gray-300 transition-all duration-300"
                             >
                                 Cancel
                             </motion.button>
@@ -667,7 +667,7 @@ const CounsellingRequestToMentor = () => {
                         <motion.button
                             onClick={handleSubmit}
                             whileTap={{ scale: 0.99 }}
-                            className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-md shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                             disabled={
                                 !selectedSemester ||
                                 !studentId ||
@@ -703,7 +703,7 @@ const CounsellingRequestToMentor = () => {
                             navigate('/courseCounselling/requestToMentor/historyToMentor');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        whileHover={{ scale: 1.02 }}
+                        // whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="relative px-4 py-2 bg-white text-teal-700 hover:bg-gradient-to-b from-teal-700 to-teal-950 hover:text-white font-medium rounded-lg shadow-lg flex items-center border border-teal-500"
                     >

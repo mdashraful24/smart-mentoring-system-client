@@ -785,7 +785,7 @@ const CourseCounselling = () => {
                             navigate('/courseCounselling/counselingHistory');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        whileHover={{ scale: 1.02 }}
+                        // whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         className="relative px-4 py-2 bg-white text-teal-700 hover:bg-gradient-to-b from-teal-700 to-teal-950 hover:text-white font-medium rounded-lg shadow-lg flex items-center border border-teal-500"
                     >
