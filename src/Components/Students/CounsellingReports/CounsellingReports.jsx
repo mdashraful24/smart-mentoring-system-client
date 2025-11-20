@@ -221,9 +221,9 @@ const CounsellingReports = () => {
 
             <div className="px-3">
                 {/* Table */}
-                <div className="w-full mx-auto overflow-x-auto max-h-[74.5vh] lg:max-h-[77vh] relative" ref={tableRef}>
+                <div className="w-full mx-auto overflow-x-auto max-h-[74.5vh] lg:max-h-[76vh] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border">
-                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase whitespace-nowrap sticky top-0 z-10">
+                        <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase whitespace-nowrap sticky -top-[1px] z-10">
                             <tr>
                                 <th className="px-4 py-3">Teacher ID</th>
                                 <th className="px-4 py-3">Teacher Name</th>
@@ -259,16 +259,16 @@ const CounsellingReports = () => {
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, history, e)}
                                         >
-                                            <td className="px-4 py-3 border-b font-medium">{history.mentor_user_id}</td>
-                                            <td className="px-4 py-3 border-b font-medium">{history.mentor_name}</td>
-                                            <td className="px-4 py-3 border-b">{history.mentor_email}</td>
-                                            <td className="px-4 py-3 border-b">{history.mentor_phone}</td>
-                                            <td className="px-4 py-3 border-b">{history.reason}</td>
-                                            <td className="px-4 py-3 border-b max-w-[10rem] truncate">{history.counselling_title}</td>
-                                            <td className="px-4 py-3 border-b">
+                                            <td className="px-4 py-2.5 border-b font-medium">{history.mentor_user_id}</td>
+                                            <td className="px-4 py-2.5 border-b font-medium">{history.mentor_name}</td>
+                                            <td className="px-4 py-2.5 border-b">{history.mentor_email}</td>
+                                            <td className="px-4 py-2.5 border-b">{history.mentor_phone}</td>
+                                            <td className="px-4 py-2.5 border-b">{history.reason}</td>
+                                            <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td>
+                                            <td className="px-4 py-2.5 border-b">
                                                 {format(new Date(history.created_at), "MMM d, yyyy")}
                                             </td>
-                                            <td className="px-4 py-3 border-b text-center">
+                                            <td className="px-4 py-2.5 border-b text-center">
                                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${history.status === 'pending'
                                                     ? 'bg-orange-100 text-orange-800 border border-orange-300'
                                                     : 'bg-green-100 text-green-800 border border-green-300'
@@ -276,7 +276,7 @@ const CounsellingReports = () => {
                                                     {history.status === 'pending' ? 'Pending' : 'Accepted'}
                                                 </span>
                                             </td>
-                                            <td className="px-4 py-3 border-b text-center">
+                                            <td className="px-4 py-2.5 border-b text-center">
                                                 <div className="flex items-center justify-center gap-2">
                                                     <div className="relative inline-block message-button">
                                                         <button
@@ -287,7 +287,7 @@ const CounsellingReports = () => {
                                                             className="px-2 py-1 bg-gradient-to-tr from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
                                                             title="Send message"
                                                         >
-                                                            <MessagesSquare size={22} />
+                                                            <MessagesSquare size={21} />
                                                         </button>
 
                                                         {unreadCounts[`${history.mentor_email}_${history.id}`] > 0 && (
