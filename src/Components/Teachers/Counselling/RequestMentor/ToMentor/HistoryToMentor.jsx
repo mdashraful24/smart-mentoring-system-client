@@ -870,54 +870,85 @@ const HistoryToMentor = () => {
             {/* Edit Modal */}
             <AnimatePresence>
                 {isEditModalOpen && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.1 }}
-                        className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-start md:items-center justify-center z-50 p-3"
-                    >
+                    <>
+                        {/* Backdrop */}
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="bg-white/90 backdrop-blur-lg border border-teal-100 shadow-2xl rounded-xl w-full max-w-xl max-h-[90vh] overflow-y-auto mt-4 md:mt-0"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50"
+                            onClick={() => {
+                                setIsEditModalOpen(false);
+                                toast.success("Edit Counseling Request Canceled", {
+                                    icon: <FaEdit className="text-blue-600 text-lg" />
+                                });
+                            }}
+                        />
+
+                        {/* Modal Content */}
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+                            transition={{
+                                type: "spring",
+                                damping: 25,
+                                stiffness: 200,
+                                duration: 0.3
+                            }}
+                            className="fixed inset-0 flex items-start md:items-center justify-center z-50 px-4 mt-5 md:mt-0"
                         >
-                            <div className="p-4 overflow-hidden">
-                                <div className="flex justify-between items-center mb-3">
-                                    <h3 className="text-lg md:text-xl text-teal-800 font-semibold">Edit Counseling Request</h3>
-                                    <button
-                                        onClick={() => {
-                                            setIsEditModalOpen(false);
-                                            toast.success("Edit Counseling Request Canceled", {
-                                                icon: <FaEdit className="text-blue-600 text-lg" />
-                                            });
-                                        }}
-                                        className="p-1 hover:bg-gray-300 rounded-full transition hover:scale-110"
-                                    >
-                                        <FiX className="h-5 w-5" />
-                                    </button>
+                            <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl border border-teal-100">
+                                {/* Header */}
+                                <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-4">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <div className="p-2 bg-white/20 rounded-lg">
+                                                <FaEdit className="h-5 w-5 text-white" />
+                                            </div>
+                                            <div>
+                                                <h3 className="text-xl font-bold text-white">Edit Counseling Request</h3>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={() => {
+                                                setIsEditModalOpen(false);
+                                                toast.success("Edit Counseling Request Canceled", {
+                                                    icon: <FaEdit className="text-blue-600 text-lg" />
+                                                });
+                                            }}
+                                            className="p-2 hover:bg-white/20 rounded-lg transition-all duration-200 group"
+                                        >
+                                            <FiX className="h-5 w-5 text-white group-hover:scale-110 transition-transform" />
+                                        </button>
+                                    </div>
                                 </div>
 
-                                {editingRequest && (
-                                    <form onSubmit={handleSubmit}>
-                                        <div className="grid grid-cols-1 gap-3 md:gap-5">
-                                            <div className="relative">
-                                                <label className="block font-medium mb-1">Reason</label>
+                                {/* Form Content */}
+                                <div className="p-4 overflow-y-auto max-h-[calc(90vh-80px)]">
+                                    {editingRequest && (
+                                        <form onSubmit={handleSubmit} className="space-y-6">
+                                            {/* Reason Dropdown */}
+                                            <div className="space-y-3">
+                                                <label className="block text-sm font-bold text-teal-800 uppercase tracking-wide">
+                                                    Counseling Reason
+                                                </label>
                                                 <div className="relative">
                                                     <button
                                                         type="button"
                                                         onClick={() => setIsReasonOpen(!isReasonOpen)}
-                                                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left border 
-                                        ${isReasonOpen ? 'border-teal-600 ring-1 ring-teal-500'
-                                                                : 'border-teal-600'} ${editingRequest ? 'bg-white'
-                                                                    : 'bg-white'} transition-all duration-200 
-                                            `}
+                                                        className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left border-2 transition-all duration-200 ${isReasonOpen
+                                                            ? 'border-teal-500 ring-2 ring-teal-200 bg-teal-50'
+                                                            : 'border-teal-500 hover:border-teal-400 bg-white'
+                                                            }`}
                                                     >
-                                                        <span>{editingRequest.counselling_reason}</span>
+                                                        <span className="font-medium">{editingRequest.counselling_reason}</span>
                                                         <motion.div
                                                             animate={{ rotate: isReasonOpen ? 180 : 0 }}
                                                             transition={{ duration: 0.2 }}
                                                         >
-                                                            <FiChevronDown className="w-6 h-6" />
+                                                            <FiChevronDown className="w-6 h-6 text-teal-700" />
                                                         </motion.div>
                                                     </button>
 
@@ -928,15 +959,15 @@ const HistoryToMentor = () => {
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 exit={{ opacity: 0, y: -10 }}
                                                                 transition={{ duration: 0.2 }}
-                                                                className="absolute z-10 mt-1 w-full h-52 bg-white border border-teal-600 rounded-lg customized-shadow overflow-y-auto"
+                                                                className="absolute z-10 mt-2 w-full max-h-60 bg-white border-2 border-teal-500 rounded-xl shadow-xl overflow-y-auto"
                                                             >
-                                                                {/* Show selected reason first */}
+                                                                {/* Show selected reason FIRST at the top */}
                                                                 {reasons
                                                                     .filter(reason => reason === editingRequest.counselling_reason)
                                                                     .map((reason) => (
                                                                         <li
                                                                             key={reason}
-                                                                            className="px-4 py-2 cursor-pointer bg-teal-50 text-teal-900 font-semibold hover:bg-teal-100 flex items-center justify-between"
+                                                                            className="px-4 py-3 cursor-pointer bg-gradient-to-r from-teal-50 to-teal-100 text-teal-900 font-semibold border-b border-teal-200 flex items-center justify-between"
                                                                             onClick={() => {
                                                                                 setEditingRequest(prev => ({
                                                                                     ...prev,
@@ -945,23 +976,21 @@ const HistoryToMentor = () => {
                                                                                 setIsReasonOpen(false);
                                                                             }}
                                                                         >
-                                                                            <span className="flex-grow">{reason}</span>
-                                                                            {reason === reason && (
-                                                                                <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
-                                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
-                                                                                </span>
-                                                                            )}
+                                                                            <span>{reason}</span>
+                                                                            <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
+                                                                                <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                            </span>
                                                                         </li>
                                                                     ))
                                                                 }
 
-                                                                {/* Show other reasons */}
+                                                                {/* Show other reasons AFTER the selected one */}
                                                                 {reasons
                                                                     .filter(reason => reason !== editingRequest.counselling_reason)
                                                                     .map((reason) => (
                                                                         <li
                                                                             key={reason}
-                                                                            className="px-4 py-2 cursor-pointer hover:bg-teal-50/80 hover:font-semibold"
+                                                                            className="px-4 py-3 cursor-pointer hover:bg-teal-50 transition-all duration-150"
                                                                             onClick={() => {
                                                                                 setEditingRequest(prev => ({
                                                                                     ...prev,
@@ -970,7 +999,7 @@ const HistoryToMentor = () => {
                                                                                 setIsReasonOpen(false);
                                                                             }}
                                                                         >
-                                                                            {reason}
+                                                                            <span>{reason}</span>
                                                                         </li>
                                                                     ))
                                                                 }
@@ -980,70 +1009,79 @@ const HistoryToMentor = () => {
                                                 </div>
                                             </div>
 
-                                            <div>
-                                                <label className="block font-medium mb-1">Title</label>
+                                            {/* Title Input */}
+                                            <div className="space-y-3">
+                                                <label className="block text-sm font-bold text-teal-800 uppercase tracking-wide">
+                                                    Counseling Title
+                                                </label>
                                                 <input
                                                     type="text"
                                                     name="counselling_title"
                                                     value={editingRequest.counselling_title}
                                                     onChange={handleInputChange}
-                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white"
+                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 focus:outline-none bg-white placeholder-gray-400"
+                                                    placeholder="Enter a descriptive title for your counseling request..."
                                                 />
                                             </div>
 
-                                            <div>
-                                                <label className="block font-medium mb-1">Details</label>
+                                            {/* Details Textarea */}
+                                            <div className="space-y-3">
+                                                <label className="block text-sm font-bold text-teal-800 uppercase tracking-wide">
+                                                    Counseling Details
+                                                </label>
                                                 <textarea
                                                     name="counselling_details"
                                                     value={editingRequest.counselling_details}
                                                     onChange={handleInputChange}
-                                                    rows={isSmallScreen ? "3" : "4"}
-                                                    className="w-full px-4 py-2 border border-teal-600 rounded-lg focus:ring-1 focus:ring-teal-500 focus:outline-none focus:shadow-md bg-white resize-none"
+                                                    rows={isSmallScreen ? 4 : 5}
+                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 focus:outline-none bg-white resize-none placeholder-gray-400"
+                                                    placeholder="Provide detailed information about your counseling needs..."
                                                 />
                                             </div>
-                                        </div>
 
-                                        <div className="flex justify-between items-center space-x-4 mt-5 text-sm md:text-base font-medium">
-                                            <motion.button
-                                                type="button"
-                                                onClick={() => {
-                                                    setIsEditModalOpen(false);
-                                                    toast.success("Counseling Request Edit Modal Closed", {
-                                                        icon: <FaTimesCircle className="text-red-600 text-lg" />
-                                                    });
-                                                }}
-                                                whileHover={{ scale: 1.02 }}
-                                                whileTap={{ scale: 0.97 }}
-                                                className="px-4 py-2 border border-gray-500 rounded-lg hover:bg-gray-50"
-                                            >
-                                                Cancel
-                                            </motion.button>
+                                            {/* Action Buttons */}
+                                            <div className="flex flex-col sm:flex-row gap-3">
+                                                <motion.button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setIsEditModalOpen(false);
+                                                        toast.success("Counseling Request Edit Modal Closed", {
+                                                            icon: <FaTimesCircle className="text-red-600 text-lg" />
+                                                        });
+                                                    }}
+                                                    // whileHover={{ scale: 1.02 }}
+                                                    whileTap={{ scale: 0.98 }}
+                                                    className="flex-1 px-6 py-3 border-2 border-gray-400 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-500 transition-all duration-200 flex items-center justify-center gap-2"
+                                                >
+                                                    <FiX className="w-4 h-4" />
+                                                    Cancel
+                                                </motion.button>
 
-                                            <motion.button
-                                                type="submit"
-                                                whileHover={{ scale: 1.02 }}
-                                                whileTap={{ scale: 0.97 }}
-                                                disabled={isSaving}
-                                                className="px-4 py-2 bg-gradient-to-r from-teal-700 via-teal-800 to-teal-900 hover:bg-gradient-to-br text-sm text-white font-semibold rounded-lg disabled:opacity-50"
-                                            >
-                                                {isSaving ? (
-                                                    <>
-                                                        <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                                                        </svg>
-                                                        Processing...
-                                                    </>
-                                                ) : (
-                                                    "Save Changes"
-                                                )}
-                                            </motion.button>
-                                        </div>
-                                    </form>
-                                )}
+                                                <motion.button
+                                                    type="submit"
+                                                    whileTap={{ scale: 0.98 }}
+                                                    disabled={isSaving}
+                                                    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-800 to-teal-900 hover:from-teal-800 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                >
+                                                    {isSaving ? (
+                                                        <>
+                                                            <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                                                            Updating...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <GiCheckMark className="w-4 h-4" />
+                                                            Save Changes
+                                                        </>
+                                                    )}
+                                                </motion.button>
+                                            </div>
+                                        </form>
+                                    )}
+                                </div>
                             </div>
                         </motion.div>
-                    </motion.div>
+                    </>
                 )}
             </AnimatePresence>
 
