@@ -10,6 +10,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import toast from "react-hot-toast";
 import { FaTimesCircle } from "react-icons/fa";
 import useHiddenFeatures from "../../../Hooks/useHiddenFeatures";
+import Swal from "sweetalert2";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
