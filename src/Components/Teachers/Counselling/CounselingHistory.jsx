@@ -7,7 +7,7 @@ import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch } from "react-icons/fa";
-import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown } from "lucide-react";
+import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, ArrowUpDown } from "lucide-react";
 
 const CounselingHistory = () => {
   const { user } = useContext(AuthContext);
@@ -22,6 +22,7 @@ const CounselingHistory = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'pending', 'read'
   const tableRef = useRef(null);
   const rowRefs = useRef({});
   const expansionRef = useRef(null);
@@ -72,6 +73,11 @@ const CounselingHistory = () => {
     setCurrentPage(1);
   }, [itemsPerPage]);
 
+  // Reset to first page when status filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter]);
+
   // Debounce Effect
   useEffect(() => {
     if (searchText) {
@@ -109,6 +115,21 @@ const CounselingHistory = () => {
     enabled: !!user?.email
   });
 
+  // Status filter handler - 3 click cycle
+  const handleStatusFilter = () => {
+    setStatusFilter(current => {
+      if (current === 'all') return 'pending';
+      if (current === 'pending') return 'read';
+      return 'all';
+    });
+  };
+
+  // Filter histories based on status filter
+  const filteredHistories = React.useMemo(() => {
+    if (statusFilter === 'all') return histories;
+    return histories.filter(history => history.status === statusFilter);
+  }, [histories, statusFilter]);
+
   const handleSearchChange = (e) => {
     setSearchText(e.target.value);
   };
@@ -129,14 +150,49 @@ const CounselingHistory = () => {
     setExpandedRow(expandedRow === id ? null : id);
   };
 
+  // Get status display text and style
+  const getStatusDisplay = (status) => {
+    switch (status) {
+      case 'pending':
+        return {
+          text: 'Pending',
+          style: 'bg-orange-100 text-orange-800 border border-orange-400'
+        };
+      case 'read':
+        return {
+          text: 'Read',
+          style: 'bg-green-100 text-green-800 border border-green-400'
+        };
+      default:
+        return {
+          text: status,
+          style: 'bg-gray-100 text-gray-800 border border-gray-400'
+        };
+    }
+  };
+
+  // Get filter indicator text and style
+  const getFilterIndicator = () => {
+    switch (statusFilter) {
+      case 'pending':
+        return { text: 'Showing: Pending Only', style: 'bg-orange-100 text-orange-800 border-orange-400' };
+      case 'read':
+        return { text: 'Showing: Read Only', style: 'bg-green-100 text-green-800 border-green-400' };
+      default:
+        return { text: 'Showing: All Status', style: 'bg-teal-100 text-teal-800 border-teal-400' };
+    }
+  };
+
+  const filterIndicator = getFilterIndicator();
+
   // Pagination calculations
-  const totalItems = histories.length;
+  const totalItems = filteredHistories.length;
   const totalPages = Math.ceil(totalItems / itemsPerPage);
 
   // Get current page items
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentItems = histories.slice(indexOfFirstItem, indexOfLastItem);
+  const currentItems = filteredHistories.slice(indexOfFirstItem, indexOfLastItem);
 
   // Generate page numbers with ellipsis
   const getPageNumbers = () => {
@@ -230,7 +286,7 @@ const CounselingHistory = () => {
         </div>
 
         {/* Table */}
-        <div className="w-full mx-auto overflow-x-auto max-h-[75vh] lg:max-h-[74vh] relative" ref={tableRef}>
+        <div className="w-full mx-auto overflow-x-auto max-h-[72vh] lg:max-h-[74vh] relative" ref={tableRef}>
           <table className="w-full text-sm text-left border border-gray-200">
             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase whitespace-nowrap sticky -top-[0.5px] z-10">
               <tr>
@@ -241,7 +297,20 @@ const CounselingHistory = () => {
                 <th className="px-4 py-3 text-center">Semester</th>
                 <th className="px-4 py-3">Reason</th>
                 {/* <th className="px-4 py-3">Session</th> */}
-                <th className="px-4 py-3 text-center">Status</th>
+                <th
+                  className="px-4 py-3 text-center cursor-pointer select-none hover:bg-teal-900 transition-colors duration-200 group"
+                  onClick={handleStatusFilter}
+                  title="Click to filter: All → Pending → Read → All"
+                >
+                  <div className="flex items-center justify-center gap-1">
+                    Status
+                    <ArrowUpDown
+                      size={16}
+                      className={`transition-all duration-200 ${statusFilter !== 'all' ? 'text-teal-300' : ''
+                        }`}
+                    />
+                  </div>
+                </th>
                 <th className="px-4 py-3 text-center">Actions</th>
               </tr>
             </thead>
@@ -255,69 +324,72 @@ const CounselingHistory = () => {
                   </td>
                 </tr>
               ) : currentItems.length > 0 ? (
-                currentItems.map((history, index) => (
-                  <React.Fragment key={history.id}>
-                    <tr
-                      ref={el => rowRefs.current[history.id] = el}
-                      className={`cursor-pointer transition-all duration-200 whitespace-nowrap group ${expandedRow === history.id
-                        ? 'bg-gradient-to-r from-teal-50 to-teal-50 border-l-4 border-teal-800 shadow-inner'
-                        : 'bg-white hover:bg-teal-50'
-                        }`}
-                      onClick={(e) => toggleRowExpansion(history.id, e)}
-                    >
-                      <td className="px-4 py-2.5 border-b">
-                        {indexOfFirstItem + index + 1}
-                      </td>
-                      <td className="px-4 py-2.5 border-b text-teal-800 font-bold">{history.student_user_id}</td>
-                      <td className="px-4 py-2.5 border-b font-medium">{history.student_name}</td>
-                      <td className="px-4 py-2.5 border-b">{history.student_email}</td>
-                      <td className="px-4 py-2.5 border-b text-center">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-900 border border-teal-400">
-                          {history.semester}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 font-semibold border-b">{history.reason}</td>
-                      {/* <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td> */}
-                      <td className="px-4 py-2.5 border-b text-center">
-                        <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${history.status === 'pending'
-                          ? 'bg-orange-100 text-orange-800 border border-orange-400'
-                          : 'bg-green-100 text-green-800 border border-green-400'
-                          }`}>
-                          {history.status === 'pending' ? 'Pending' : 'Accepted'}
-                        </span>
-                      </td>
-                      <td className="px-4 py-2.5 border-b text-center">
-                        <div className="relative inline-block message-button">
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openMessageModal(history.student_email, history.id);
-                            }}
-                            className="relative px-2 py-1 bg-gradient-to-bl from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
-                            title="Send message"
-                          >
-                            <MessagesSquare size={22} />
-                          </button>
-                          {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
-                            <div className="absolute -top-1.5 -right-2 flex items-center justify-center">
-                              <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
-                              <span className="relative bg-red-600 text-white text-[0.75rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
-                                {unreadCounts[`${history.student_email}_${history.id}`] > 9
-                                  ? '9+'
-                                  : unreadCounts[`${history.student_email}_${history.id}`]
-                                }
-                              </span>
-                            </div>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  </React.Fragment>
-                ))
+                currentItems.map((history, index) => {
+                  const statusDisplay = getStatusDisplay(history.status);
+                  return (
+                    <React.Fragment key={history.id}>
+                      <tr
+                        ref={el => rowRefs.current[history.id] = el}
+                        className={`cursor-pointer transition-all duration-200 whitespace-nowrap group ${expandedRow === history.id
+                          ? 'bg-gradient-to-r from-teal-50 to-teal-50 border-l-4 border-teal-800 shadow-inner'
+                          : 'bg-white hover:bg-teal-50'
+                          }`}
+                        onClick={(e) => toggleRowExpansion(history.id, e)}
+                      >
+                        <td className="px-4 py-2.5 border-b">
+                          {indexOfFirstItem + index + 1}
+                        </td>
+                        <td className="px-4 py-2.5 border-b text-teal-800 font-bold">{history.student_user_id}</td>
+                        <td className="px-4 py-2.5 border-b font-medium">{history.student_name}</td>
+                        <td className="px-4 py-2.5 border-b">{history.student_email}</td>
+                        <td className="px-4 py-2.5 border-b text-center">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-900 border border-teal-400">
+                            {history.semester}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 font-semibold border-b">{history.reason}</td>
+                        {/* <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td> */}
+                        <td className="px-4 py-2.5 border-b text-center">
+                          <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${statusDisplay.style}`}>
+                            {statusDisplay.text}
+                          </span>
+                        </td>
+                        <td className="px-4 py-2.5 border-b text-center">
+                          <div className="relative inline-block message-button">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openMessageModal(history.student_email, history.id);
+                              }}
+                              className="relative px-2 py-1 bg-gradient-to-bl from-teal-600 via-teal-800 to-teal-900 hover:bg-gradient-to-tl text-white font-semibold rounded-lg transition-colors duration-200"
+                              title="Send message"
+                            >
+                              <MessagesSquare size={22} />
+                            </button>
+                            {unreadCounts[`${history.student_email}_${history.id}`] > 0 && (
+                              <div className="absolute -top-1.5 -right-2 flex items-center justify-center">
+                                <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
+                                <span className="relative bg-red-600 text-white text-[0.75rem] font-semibold rounded-full h-[1.2rem] w-[1.2rem] flex items-center justify-center">
+                                  {unreadCounts[`${history.student_email}_${history.id}`] > 9
+                                    ? '9+'
+                                    : unreadCounts[`${history.student_email}_${history.id}`]
+                                  }
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    </React.Fragment>
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan="10" className="text-base text-center font-semibold py-20">
-                    No counseling history found.
+                    {statusFilter === 'all'
+                      ? 'No counseling history found.'
+                      : `No ${statusFilter} counseling history found.`
+                    }
                   </td>
                 </tr>
               )}
@@ -357,8 +429,9 @@ const CounselingHistory = () => {
                   </div>
 
                   {(() => {
-                    const history = histories.find(h => h.id === expandedRow);
+                    const history = filteredHistories.find(h => h.id === expandedRow);
                     if (!history) return null;
+                    const statusDisplay = getStatusDisplay(history.status);
 
                     return (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -386,11 +459,8 @@ const CounselingHistory = () => {
                             <p><span className="font-semibold">Requested Send:</span> <span className="ml-0.5">{format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
                             <p className="flex items-center">
                               <span className="font-semibold">Status:</span>
-                              <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
-                                ? 'bg-orange-100 text-orange-800 border border-orange-400'
-                                : 'bg-green-100 text-green-800 border border-green-400'
-                                }`}>
-                                {history.status === 'pending' ? 'Pending' : 'Accepted'}
+                              <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${statusDisplay.style}`}>
+                                {statusDisplay.text}
                               </span>
                             </p>
                           </div>
@@ -404,91 +474,98 @@ const CounselingHistory = () => {
           </AnimatePresence>
         </div>
 
-        {/* Stats and Controls */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-5 px-4 py-3 bg-white rounded-lg border drop-shadow">
-          <div className="hidden md:block text-sm bg-white">
-            Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === 1
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
-                }`}
-            >
-              <ChevronLeft className="w-4 h-4 lg:w-5 lg:h-5" />
-              <span className="hidden lg:block">Previous</span>
-            </button>
-
-            {getPageNumbers().map((pageNumber, index) => (
-              <button
-                key={index}
-                onClick={() => handlePageChange(pageNumber)}
-                className={`min-w-[30px] px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-sm transition-all duration-200 ${pageNumber === currentPage
-                  ? 'bg-gradient-to-b from-teal-900 to-gray-950 border border-teal-900 text-white font-bold'
-                  : pageNumber === '...'
-                    ? 'bg-transparent cursor-default'
-                    : 'bg-white border border-gray-400 hover:bg-teal-50 hover:border-teal-500 hover:drop-shadow'
-                  }`}
-                disabled={pageNumber === '...'}
-              >
-                {pageNumber === '...' ? <MoreHorizontal size={16} /> : pageNumber}
-              </button>
-            ))}
-
-            <button
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === totalPages
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
-                }`}
-            >
-              <span className="hidden lg:block">Next</span>
-              <ChevronRight className="w-4 h-4 lg:w-5 lg:h-5" />
-            </button>
-          </div>
-
-          <div className="relative" ref={dropdownRef}>
-            <button
-              onClick={() => setShowDropdown(!showDropdown)}
-              className="flex items-center gap-2 px-2 py-1 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-medium hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
-            >
-              <span className="hidden lg:block">{itemsPerPage} rows</span>
-              <span className="lg:hidden">{itemsPerPage}</span>
-              <ChevronsUpDown size={16} />
-            </button>
-
-            <AnimatePresence>
-              {showDropdown && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                  className="absolute bottom-full mb-2 left-0 w-full bg-white border border-teal-300 rounded-lg shadow-lg z-20 overflow-hidden"
-                >
-                  {dropdownOptions.map((option) => (
-                    <button
-                      key={option.value}
-                      onClick={() => handleItemsPerPageChange(option.value)}
-                      className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors duration-150 ${itemsPerPage === option.value
-                        ? 'bg-teal-100 text-teal-800 font-semibold'
-                        : ''
-                        }`}
-                    >
-                      <span className="hidden lg:block">{option.label}</span>
-                      <span className="lg:hidden">{option.shortLabel}</span>
-                    </button>
-                  ))}
-                </motion.div>
+        {/* Stats and Controls - Only show if data is available */}
+        {filteredHistories.length > 0 && (
+          <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-5 px-4 py-3 bg-white rounded-lg border drop-shadow">
+            <div className="hidden md:block text-sm bg-white">
+              Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
+              {statusFilter !== 'all' && (
+                <span className="ml-2 text-teal-800 font-medium capitalize">
+                  ({statusFilter} only)
+                </span>
               )}
-            </AnimatePresence>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => handlePageChange(currentPage - 1)}
+                disabled={currentPage === 1}
+                className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === 1
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
+                  }`}
+              >
+                <ChevronLeft className="w-4 h-4 lg:w-5 lg:h-5" />
+                <span className="hidden lg:block">Previous</span>
+              </button>
+
+              {getPageNumbers().map((pageNumber, index) => (
+                <button
+                  key={index}
+                  onClick={() => handlePageChange(pageNumber)}
+                  className={`min-w-[30px] px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-sm transition-all duration-200 ${pageNumber === currentPage
+                    ? 'bg-gradient-to-b from-teal-900 to-gray-950 border border-teal-900 text-white font-bold'
+                    : pageNumber === '...'
+                      ? 'bg-transparent cursor-default'
+                      : 'bg-white border border-gray-400 hover:bg-teal-50 hover:border-teal-500 hover:drop-shadow'
+                    }`}
+                  disabled={pageNumber === '...'}
+                >
+                  {pageNumber === '...' ? <MoreHorizontal size={16} /> : pageNumber}
+                </button>
+              ))}
+
+              <button
+                onClick={() => handlePageChange(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === totalPages
+                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                  : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
+                  }`}
+              >
+                <span className="hidden lg:block">Next</span>
+                <ChevronRight className="w-4 h-4 lg:w-5 lg:h-5" />
+              </button>
+            </div>
+
+            <div className="relative" ref={dropdownRef}>
+              <button
+                onClick={() => setShowDropdown(!showDropdown)}
+                className="flex items-center gap-2 px-2 py-1 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-medium hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
+              >
+                <span className="hidden lg:block">{itemsPerPage} rows</span>
+                <span className="lg:hidden">{itemsPerPage}</span>
+                <ChevronsUpDown size={16} />
+              </button>
+
+              <AnimatePresence>
+                {showDropdown && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute bottom-full mb-2 left-0 w-full bg-white border border-teal-300 rounded-lg shadow-lg z-20 overflow-hidden"
+                  >
+                    {dropdownOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={() => handleItemsPerPageChange(option.value)}
+                        className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors duration-150 ${itemsPerPage === option.value
+                          ? 'bg-teal-100 text-teal-800 font-semibold'
+                          : ''
+                          }`}
+                      >
+                        <span className="hidden lg:block">{option.label}</span>
+                        <span className="lg:hidden">{option.shortLabel}</span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* Message Modal */}
