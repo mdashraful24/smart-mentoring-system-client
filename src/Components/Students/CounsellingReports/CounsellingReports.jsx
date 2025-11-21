@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { format } from "date-fns";
-import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown } from "lucide-react";
+import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, Search } from "lucide-react";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
@@ -16,8 +16,9 @@ const CounsellingReports = () => {
     const [expandedRow, setExpandedRow] = useState(null);
     const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [itemsPerPage, setItemsPerPage] = useState(12);
     const [showDropdown, setShowDropdown] = useState(false);
+    const [searchTerm, setSearchTerm] = useState("");
     const tableRef = useRef(null);
     const rowRefs = useRef({});
     const expansionRef = useRef(null);
@@ -64,10 +65,10 @@ const CounsellingReports = () => {
         }
     }, [expandedRow]);
 
-    // Reset to first page when items per page changes
+    // Reset to first page when items per page changes or search term changes
     useEffect(() => {
         setCurrentPage(1);
-    }, [itemsPerPage]);
+    }, [itemsPerPage, searchTerm]);
 
     // Function to update status to read
     const updateStatusToRead = async (counselingId) => {
@@ -102,6 +103,13 @@ const CounsellingReports = () => {
         enabled: !!user?.email
     });
 
+    // Filter histories based on search term
+    const filteredHistories = histories.filter(history =>
+        history.mentor_user_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        history.mentor_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        history.mentor_email?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
     const openMessageModal = (email, counselingId) => {
         setSelectedConversation({ email, counselingId });
     };
@@ -134,13 +142,13 @@ const CounsellingReports = () => {
     };
 
     // Pagination calculations
-    const totalItems = histories.length;
+    const totalItems = filteredHistories.length;
     const totalPages = Math.ceil(totalItems / itemsPerPage);
 
     // Get current page items
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const currentItems = histories.slice(indexOfFirstItem, indexOfLastItem);
+    const currentItems = filteredHistories.slice(indexOfFirstItem, indexOfLastItem);
 
     // Generate page numbers with ellipsis
     const getPageNumbers = () => {
@@ -187,9 +195,9 @@ const CounsellingReports = () => {
 
     // Custom dropdown options with responsive labels
     const dropdownOptions = [
-        { value: 5, label: '5 rows', shortLabel: '5' },
         { value: 10, label: '10 rows', shortLabel: '10' },
         { value: 20, label: '20 rows', shortLabel: '20' },
+        { value: 30, label: '30 rows', shortLabel: '30' },
         { value: 50, label: '50 rows', shortLabel: '50' }
     ];
 
@@ -204,34 +212,56 @@ const CounsellingReports = () => {
     if (isError) {
         return (
             <div className="flex justify-center items-center min-h-screen">
-                <p className="text-red-500">Failed to load counseling history. Please try again later.</p>
+                <p className="text-red-500">Failed to load counselling history. Please try again later.</p>
             </div>
         );
     }
 
     return (
-        <div className="pt-16 pb-8 min-h-screen">
+        <div className="pt-20 pb-8 min-h-screen">
             <Helmet>
-                <title>Counseling Report | Smart Mentoring System</title>
+                <title>List of Course Counselling Reports | Smart Mentoring System</title>
             </Helmet>
 
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-5 text-center bg-teal-50 p-1 shadow-md">
-                Counseling Reports
-            </h2>
-
             <div className="px-3">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+                    <div className="flex items-center gap-3">
+                        <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
+                        <h3 className="text-xl font-bold text-teal-800">
+                            List of Course Counselling Reports
+                        </h3>
+                    </div>
+
+                    {/* Search Bar */}
+                    <div className="w-full md:max-w-sm">
+                        <div className="relative">
+                            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <Search className="h-5 w-5 text-gray-600" />
+                            </div>
+                            <input
+                                type="text"
+                                placeholder="Search by teacher ID, name, or email..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                className="block w-full pl-10 pr-3 py-2 border border-gray-400 rounded-lg bg-white shadow-sm focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700 placeholder:text-gray-600"
+                            />
+                        </div>
+                    </div>
+                </div>
+
                 {/* Table */}
-                <div className="w-full mx-auto overflow-x-auto max-h-[74.5vh] lg:max-h-[76vh] relative" ref={tableRef}>
+                <div className="w-full mx-auto overflow-x-auto max-h-[71vh] lg:max-h-[74vh] relative" ref={tableRef}>
                     <table className="w-full text-sm text-left border">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white uppercase whitespace-nowrap sticky -top-[1px] z-10">
                             <tr>
+                                <th className="px-4 py-3">SL</th>
                                 <th className="px-4 py-3">Teacher ID</th>
                                 <th className="px-4 py-3">Teacher Name</th>
                                 <th className="px-4 py-3">Teacher Email</th>
                                 <th className="px-4 py-3">Teacher Phone</th>
-                                <th className="px-4 py-3">Reason</th>
-                                <th className="px-4 py-3">Session</th>
-                                <th className="px-4 py-3">Request Date</th>
+                                <th className="px-4 py-3">Counselling Reason</th>
+                                <th className="px-4 py-3">Counselling Session</th>
+                                <th className="px-4 py-3">Counselling Date</th>
                                 <th className="px-4 py-3 text-center">Status</th>
                                 <th className="px-4 py-3 text-center">Actions</th>
                             </tr>
@@ -246,7 +276,7 @@ const CounsellingReports = () => {
                                     </td>
                                 </tr>
                             ) : currentItems.length > 0 ? (
-                                currentItems.map((history) => (
+                                currentItems.map((history, index) => (
                                     <React.Fragment key={history.id}>
                                         <tr
                                             ref={el => rowRefs.current[history.id] = el}
@@ -259,19 +289,22 @@ const CounsellingReports = () => {
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, history, e)}
                                         >
+                                            <td className="px-4 py-2.5 border-b">
+                                                {indexOfFirstItem + index + 1}
+                                            </td>
                                             <td className="px-4 py-2.5 border-b font-medium">{history.mentor_user_id}</td>
-                                            <td className="px-4 py-2.5 border-b font-medium">{history.mentor_name}</td>
+                                            <td className="px-4 py-2.5 border-b">{history.mentor_name}</td>
                                             <td className="px-4 py-2.5 border-b">{history.mentor_email}</td>
                                             <td className="px-4 py-2.5 border-b">{history.mentor_phone}</td>
-                                            <td className="px-4 py-2.5 border-b">{history.reason}</td>
+                                            <td className="px-4 py-2.5 border-b font-semibold">{history.reason}</td>
                                             <td className="px-4 py-2.5 border-b max-w-[10rem] truncate">{history.counselling_title}</td>
                                             <td className="px-4 py-2.5 border-b">
-                                                {format(new Date(history.created_at), "MMM d, yyyy")}
+                                                {format(new Date(history.created_at), "MMM d, yyyy 'at' h:mm a")}
                                             </td>
                                             <td className="px-4 py-2.5 border-b text-center">
                                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${history.status === 'pending'
-                                                    ? 'bg-orange-100 text-orange-800 border border-orange-300'
-                                                    : 'bg-green-100 text-green-800 border border-green-300'
+                                                    ? 'bg-orange-100 text-orange-800 border border-orange-400'
+                                                    : 'bg-green-100 text-green-800 border border-green-400'
                                                     }`}>
                                                     {history.status === 'pending' ? 'Pending' : 'Accepted'}
                                                 </span>
@@ -313,7 +346,7 @@ const CounsellingReports = () => {
                                 <tr>
                                     <td colSpan="9" className="text-center py-8">
                                         <div className="text-lg font-medium">
-                                            No counseling history found.
+                                            {searchTerm ? "No matching counseling history found." : "No counseling history found."}
                                         </div>
                                     </td>
                                 </tr>
@@ -350,7 +383,7 @@ const CounsellingReports = () => {
                                             title="Close details"
                                         >
                                             <X size={16} />
-                                            <span className="hidden md:block">Close</span>
+                                            <span className="hidden lg:block">Close</span>
                                         </button>
                                     </div>
 
@@ -385,8 +418,8 @@ const CounsellingReports = () => {
                                                         <p className="flex items-center">
                                                             <span className="font-semibold">Status:</span>
                                                             <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
-                                                                ? 'bg-orange-100 text-orange-800 border border-orange-300'
-                                                                : 'bg-green-100 text-green-800 border border-green-300'
+                                                                ? 'bg-orange-100 text-orange-800 border border-orange-400'
+                                                                : 'bg-green-100 text-green-800 border border-green-400'
                                                                 }`}>
                                                                 {history.status === 'pending' ? 'Pending' : 'Accepted'}
                                                             </span>
@@ -402,97 +435,99 @@ const CounsellingReports = () => {
                     </AnimatePresence>
                 </div>
 
-                {/* Stats and Controls */}
-                <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-5 px-4 py-3 bg-white rounded-lg border drop-shadow">
-                    <div className="hidden md:block text-sm bg-white">
-                        Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
-                    </div>
+                {/* Stats and Controls - Only show if there are items */}
+                {filteredHistories.length > 0 && (
+                    <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-5 px-4 py-3 bg-white rounded-lg border drop-shadow">
+                        <div className="hidden md:block text-sm bg-white">
+                            Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
+                        </div>
 
-                    <div className="flex items-center gap-1">
-                        {/* Previous Button */}
-                        <button
-                            onClick={() => handlePageChange(currentPage - 1)}
-                            disabled={currentPage === 1}
-                            className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === 1
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
-                                }`}
-                        >
-                            <ChevronLeft className="w-4 h-4 lg:w-5 lg:h-5" />
-                            <span className="hidden lg:block">Previous</span>
-                        </button>
-
-                        {/* Page Numbers */}
-                        {getPageNumbers().map((pageNumber, index) => (
+                        <div className="flex items-center gap-1">
+                            {/* Previous Button */}
                             <button
-                                key={index}
-                                onClick={() => handlePageChange(pageNumber)}
-                                className={`min-w-[30px] px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-sm transition-all duration-200 ${pageNumber === currentPage
-                                    ? 'bg-gradient-to-b from-teal-900 to-gray-950 border border-teal-900 text-white font-bold'
-                                    : pageNumber === '...'
-                                        ? 'bg-transparent cursor-default'
-                                        : 'bg-white border border-gray-400 hover:bg-teal-50 hover:border-teal-500 hover:drop-shadow'
+                                onClick={() => handlePageChange(currentPage - 1)}
+                                disabled={currentPage === 1}
+                                className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === 1
+                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
                                     }`}
-                                disabled={pageNumber === '...'}
                             >
-                                {pageNumber === '...' ? <MoreHorizontal size={16} /> : pageNumber}
+                                <ChevronLeft className="w-4 h-4 lg:w-5 lg:h-5" />
+                                <span className="hidden lg:block">Previous</span>
                             </button>
-                        ))}
 
-                        {/* Next Button */}
-                        <button
-                            onClick={() => handlePageChange(currentPage + 1)}
-                            disabled={currentPage === totalPages}
-                            className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === totalPages
-                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                                : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
-                                }`}
-                        >
-                            <span className="hidden lg:block">Next</span>
-                            <ChevronRight className="w-4 h-4 lg:w-5 lg:h-5" />
-                        </button>
-                    </div>
-
-                    {/* Custom Dropdown for Rows per page */}
-                    <div className="relative" ref={dropdownRef}>
-                        <button
-                            onClick={() => setShowDropdown(!showDropdown)}
-                            className="flex items-center gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-medium hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
-                        >
-                            {/* Responsive label */}
-                            <span className="hidden lg:block">{itemsPerPage} rows</span>
-                            <span className="lg:hidden">{itemsPerPage}</span>
-                            <ChevronsUpDown size={16} />
-                        </button>
-
-                        <AnimatePresence>
-                            {showDropdown && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                                    transition={{ duration: 0.2 }}
-                                    className="absolute bottom-full mb-2 left-0 w-full bg-white border border-teal-300 rounded-lg shadow-lg z-20 overflow-hidden"
+                            {/* Page Numbers */}
+                            {getPageNumbers().map((pageNumber, index) => (
+                                <button
+                                    key={index}
+                                    onClick={() => handlePageChange(pageNumber)}
+                                    className={`min-w-[30px] px-2 py-1 lg:px-3 lg:py-1.5 rounded-lg text-sm transition-all duration-200 ${pageNumber === currentPage
+                                        ? 'bg-gradient-to-b from-teal-900 to-gray-950 border border-teal-900 text-white font-bold'
+                                        : pageNumber === '...'
+                                            ? 'bg-transparent cursor-default'
+                                            : 'bg-white border border-gray-400 hover:bg-teal-50 hover:border-teal-500 hover:drop-shadow'
+                                        }`}
+                                    disabled={pageNumber === '...'}
                                 >
-                                    {dropdownOptions.map((option) => (
-                                        <button
-                                            key={option.value}
-                                            onClick={() => handleItemsPerPageChange(option.value)}
-                                            className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors duration-150 ${itemsPerPage === option.value
-                                                ? 'bg-teal-100 text-teal-800 font-semibold'
-                                                : ''
-                                                }`}
-                                        >
-                                            {/* Responsive labels in dropdown */}
-                                            <span className="hidden lg:block">{option.label}</span>
-                                            <span className="lg:hidden">{option.shortLabel}</span>
-                                        </button>
-                                    ))}
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
+                                    {pageNumber === '...' ? <MoreHorizontal size={16} /> : pageNumber}
+                                </button>
+                            ))}
+
+                            {/* Next Button */}
+                            <button
+                                onClick={() => handlePageChange(currentPage + 1)}
+                                disabled={currentPage === totalPages}
+                                className={`flex items-center gap-0.5 p-1.5 rounded-lg text-sm transition-all duration-200 ${currentPage === totalPages
+                                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                                    : 'bg-teal-50 text-teal-700 font-semibold border border-teal-500 hover:drop-shadow'
+                                    }`}
+                            >
+                                <span className="hidden lg:block">Next</span>
+                                <ChevronRight className="w-4 h-4 lg:w-5 lg:h-5" />
+                            </button>
+                        </div>
+
+                        {/* Custom Dropdown for Rows per page */}
+                        <div className="relative" ref={dropdownRef}>
+                            <button
+                                onClick={() => setShowDropdown(!showDropdown)}
+                                className="flex items-center gap-2 px-2 py-1 lg:px-3 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-medium hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
+                            >
+                                {/* Responsive label */}
+                                <span className="hidden lg:block">{itemsPerPage} rows</span>
+                                <span className="lg:hidden">{itemsPerPage}</span>
+                                <ChevronsUpDown size={16} />
+                            </button>
+
+                            <AnimatePresence>
+                                {showDropdown && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                                        transition={{ duration: 0.2 }}
+                                        className="absolute bottom-full mb-2 left-0 w-full bg-white border border-teal-300 rounded-lg shadow-lg z-20 overflow-hidden"
+                                    >
+                                        {dropdownOptions.map((option) => (
+                                            <button
+                                                key={option.value}
+                                                onClick={() => handleItemsPerPageChange(option.value)}
+                                                className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors duration-150 ${itemsPerPage === option.value
+                                                    ? 'bg-teal-100 text-teal-800 font-semibold'
+                                                    : 'font-medium'
+                                                    }`}
+                                            >
+                                                {/* Responsive labels in dropdown */}
+                                                <span className="hidden lg:block">{option.label}</span>
+                                                <span className="lg:hidden">{option.shortLabel}</span>
+                                            </button>
+                                        ))}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
 
             {/* Message Modal */}
