@@ -10,7 +10,7 @@ import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { GiCheckMark } from "react-icons/gi";
-import { ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal } from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal } from "lucide-react";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -57,6 +57,7 @@ const HistoryToMentor = () => {
     const [showDropdown, setShowDropdown] = useState(false);
     const [detailModalOpen, setDetailModalOpen] = useState(false);
     const [selectedHistory, setSelectedHistory] = useState(null);
+    const [statusFilter, setStatusFilter] = useState('all');
     const tableRef = useRef(null);
     const rowRefs = useRef({});
     const expansionRef = useRef(null);
@@ -124,6 +125,11 @@ const HistoryToMentor = () => {
         setCurrentPage(1);
     }, [itemsPerPage]);
 
+    // Reset to first page when status filter changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [statusFilter]);
+
     // Debounce Effect
     useEffect(() => {
         if (searchText) {
@@ -146,6 +152,16 @@ const HistoryToMentor = () => {
         },
         enabled: !!user?.email
     });
+
+    // Filter histories based on status filter
+    const filteredHistories = React.useMemo(() => {
+        if (statusFilter === 'all') {
+            return histories;
+        } else if (statusFilter === 'pending') {
+            return histories.filter(history => history.status === 'pending');
+        }
+        return histories;
+    }, [histories, statusFilter]);
 
     // Fetch response data for ALL histories to ensure modal has access to responses
     const { data: responsesData = {} } = useQuery({
@@ -427,14 +443,29 @@ const HistoryToMentor = () => {
         });
     };
 
-    // Pagination calculations
-    const totalItems = histories.length;
+    // Handle status header click
+    const handleStatusHeaderClick = () => {
+        if (statusFilter === 'all') {
+            setStatusFilter('pending');
+            toast.success("Showing only pending requests", {
+                icon: "⏳"
+            });
+        } else {
+            setStatusFilter('all');
+            toast.success("Showing all requests", {
+                icon: "📋"
+            });
+        }
+    };
+
+    // Pagination calculations - using filteredHistories
+    const totalItems = filteredHistories.length;
     const totalPages = Math.ceil(totalItems / itemsPerPage);
 
-    // Get current page items
+    // Get current page items from filteredHistories
     const indexOfLastItem = currentPage * itemsPerPage;
     const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-    const currentItems = histories.slice(indexOfFirstItem, indexOfLastItem);
+    const currentItems = filteredHistories.slice(indexOfFirstItem, indexOfLastItem);
 
     // Generate page numbers with ellipsis
     const getPageNumbers = () => {
@@ -538,7 +569,21 @@ const HistoryToMentor = () => {
                                 <th className="px-4 py-3 border-b">Student Email</th>
                                 <th className="px-4 py-3 border-b">Student Phone</th>
                                 <th className="px-4 py-3 border-b">Reason</th>
-                                <th className="px-4 py-3 border-b">Status</th>
+                                <th className="px-4 py-3 border-b cursor-pointer hover:bg-teal-800 transition-colors duration-200 group relative text-center"
+                                    onClick={handleStatusHeaderClick}
+                                    title="Click to filter by status"
+                                >
+                                    <div
+                                        className={`flex items-center justify-center gap-1 transition-all duration-200 ${statusFilter !== 'all' ? 'text-yellow-400' : ''
+                                            }`}
+                                    >
+                                        <span>Status</span>
+                                        <ArrowUpDown size={16} />
+                                    </div>
+                                    {statusFilter === 'pending' && (
+                                        <div className="absolute bottom-0 left-0 w-full h-1 bg-yellow-400"></div>
+                                    )}
+                                </th>
                                 <th className="px-4 py-3 text-center border-b">Action</th>
                             </tr>
                         </thead>
@@ -560,16 +605,16 @@ const HistoryToMentor = () => {
                                                 ? 'bg-gradient-to-r from-teal-50 to-teal-50 border-l-4 border-teal-800 shadow-inner'
                                                 : 'bg-white hover:bg-teal-50'
                                                 } ${unreadCounts[history.id] > 0
-                                                    ? 'border-l-4 border-red-500'
+                                                    ? 'border-l-4 border-red-600'
                                                     : 'border-l'
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, history, e)}
                                         >
-                                            <td className="px-4 py-2.5 border-b font-medium">
+                                            <td className="px-4 py-2.5 border-b">
                                                 {indexOfFirstItem + index + 1}
                                             </td>
-                                            <td className="px-4 py-2.5 border-b font-semibold text-teal-800">{history.student_id}</td>
-                                            <td className="px-4 py-2.5 border-b font-medium">{history.student_name}</td>
+                                            <td className="px-4 py-2.5 border-b font-bold text-teal-800">{history.student_id}</td>
+                                            <td className="px-4 py-2.5 border-b">{history.student_name}</td>
                                             <td className="px-4 py-2.5 border-b">{history.student_email}</td>
                                             <td className="px-4 py-2.5 border-b">{history.student_phone}</td>
                                             {/* <td className="px-4 py-2.5 border-b">{history.student_department}</td> */}
@@ -578,8 +623,8 @@ const HistoryToMentor = () => {
                                                     {history.student_semester}
                                                 </span>
                                             </td> */}
-                                            <td className="px-4 py-2.5 border-b font-semibold">{history.counselling_reason}</td>
-                                            <td className="px-4 py-2.5 border-b">
+                                            <td className="px-4 py-2.5 border-b font-semibold max-w-xs truncate">{history.counselling_reason}</td>
+                                            <td className="px-4 py-2.5 border-b text-center">
                                                 {history.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-400">
                                                         Pending
@@ -635,7 +680,10 @@ const HistoryToMentor = () => {
                                 <tr>
                                     <td colSpan="8" className="text-center py-20">
                                         <div className="text-lg font-medium">
-                                            No counseling history found.
+                                            {statusFilter === 'pending'
+                                                ? "No pending counseling requests found."
+                                                : "No counseling history found."
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -675,7 +723,7 @@ const HistoryToMentor = () => {
                                         </div>
 
                                         {(() => {
-                                            const history = histories.find(h => h.id === expandedRow);
+                                            const history = filteredHistories.find(h => h.id === expandedRow);
                                             if (!history) return null;
 
                                             return (
@@ -724,7 +772,7 @@ const HistoryToMentor = () => {
                                                                 <p className="flex items-center">
                                                                     <span className="font-semibold">Status:</span>
                                                                     <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
-                                                                        ? 'bg-orange-100 text-orange-800 border border-orange-500'
+                                                                        ? 'bg-yellow-100 text-yellow-800 border border-yellow-500'
                                                                         : 'bg-green-100 text-green-800 border border-green-500'
                                                                         }`}>
                                                                         {history.status === 'pending' ? 'Pending' : 'Completed'}
@@ -777,6 +825,11 @@ const HistoryToMentor = () => {
                     <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-4 px-4 py-3 bg-white rounded-lg border drop-shadow">
                         <div className="hidden md:block text-sm bg-white">
                             Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
+                            {statusFilter === 'pending' && (
+                                <span className="ml-2 text-yellow-600 font-semibold">
+                                    (Pending only)
+                                </span>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-1">
