@@ -22,7 +22,7 @@ const CounselingHistory = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all', 'pending', 'read'
+  const [statusFilter, setStatusFilter] = useState('all');
   const tableRef = useRef(null);
   const rowRefs = useRef({});
   const expansionRef = useRef(null);
@@ -170,20 +170,6 @@ const CounselingHistory = () => {
         };
     }
   };
-
-  // Get filter indicator text and style
-  const getFilterIndicator = () => {
-    switch (statusFilter) {
-      case 'pending':
-        return { text: 'Showing: Pending Only', style: 'bg-orange-100 text-orange-800 border-orange-400' };
-      case 'read':
-        return { text: 'Showing: Read Only', style: 'bg-green-100 text-green-800 border-green-400' };
-      default:
-        return { text: 'Showing: All Status', style: 'bg-teal-100 text-teal-800 border-teal-400' };
-    }
-  };
-
-  const filterIndicator = getFilterIndicator();
 
   // Pagination calculations
   const totalItems = filteredHistories.length;
@@ -531,7 +517,7 @@ const CounselingHistory = () => {
             <div className="relative" ref={dropdownRef}>
               <button
                 onClick={() => setShowDropdown(!showDropdown)}
-                className="flex items-center gap-2 px-2 py-1 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-medium hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
+                className="flex items-center gap-2 px-2 py-1 lg:py-1.5 bg-white border border-gray-400 rounded-lg text-sm font-semibold hover:bg-teal-50 hover:border-teal-500 transition-all duration-200"
               >
                 <span className="hidden lg:block">{itemsPerPage} rows</span>
                 <span className="lg:hidden">{itemsPerPage}</span>
@@ -553,7 +539,7 @@ const CounselingHistory = () => {
                         onClick={() => handleItemsPerPageChange(option.value)}
                         className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors duration-150 ${itemsPerPage === option.value
                           ? 'bg-teal-100 text-teal-800 font-semibold'
-                          : ''
+                          : 'font-medium'
                           }`}
                       >
                         <span className="hidden lg:block">{option.label}</span>
