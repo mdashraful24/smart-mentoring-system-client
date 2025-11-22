@@ -447,14 +447,14 @@ const HistoryToMentor = () => {
     const handleStatusHeaderClick = () => {
         if (statusFilter === 'all') {
             setStatusFilter('pending');
-            toast.success("Showing only pending requests", {
-                icon: "⏳"
-            });
+            // toast.success("Showing only pending requests", {
+            //     icon: "⏳"
+            // });
         } else {
             setStatusFilter('all');
-            toast.success("Showing all requests", {
-                icon: "📋"
-            });
+            // toast.success("Showing all requests", {
+            //     icon: "📋"
+            // });
         }
     };
 
@@ -536,7 +536,7 @@ const HistoryToMentor = () => {
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
-                        <h3 className="text-xl font-bold text-teal-800">
+                        <h3 className="text-lg md:text-xl font-bold text-teal-800">
                             List of Counseling Request To Mentor
                         </h3>
                     </div>
@@ -569,7 +569,7 @@ const HistoryToMentor = () => {
                                 <th className="px-4 py-3 border-b">Student Email</th>
                                 <th className="px-4 py-3 border-b">Student Phone</th>
                                 <th className="px-4 py-3 border-b">Reason</th>
-                                <th className="px-4 py-3 border-b cursor-pointer hover:bg-teal-800 transition-colors duration-200 group relative text-center"
+                                <th className="px-4 py-3 border-b cursor-pointer hover:bg-teal-900 transition-colors duration-200 group relative text-center"
                                     onClick={handleStatusHeaderClick}
                                     title="Click to filter by status"
                                 >
@@ -718,7 +718,8 @@ const HistoryToMentor = () => {
                                                 className="flex items-center gap-1 px-2 py-1.5 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg"
                                                 title="Close details"
                                             >
-                                                <FiX size={16} />
+                                                <FiX size={20} />
+                                                {/* <span className="hidden lg:block">Close</span> */}
                                             </button>
                                         </div>
 
@@ -950,11 +951,11 @@ const HistoryToMentor = () => {
                                 stiffness: 200,
                                 duration: 0.3
                             }}
-                            className="fixed inset-0 flex items-start md:items-center justify-center z-50 px-4 mt-5 md:mt-0"
+                            className="fixed inset-0 flex items-start md:items-center justify-center z-50 px-3 mt-5 md:mt-0"
                         >
                             <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl border border-teal-100">
                                 {/* Header */}
-                                <div className="bg-gradient-to-r from-teal-700 to-teal-900 p-4">
+                                <div className="bg-gradient-to-r from-teal-700 to-teal-900 px-4 py-2 lg:p-4">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-white/20 rounded-lg">
@@ -992,7 +993,7 @@ const HistoryToMentor = () => {
                                                         type="button"
                                                         onClick={() => setIsReasonOpen(!isReasonOpen)}
                                                         className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-left border-2 transition-all duration-200 ${isReasonOpen
-                                                            ? 'border-teal-500 ring-2 ring-teal-200 bg-teal-50'
+                                                            ? 'border-teal-600 ring-1 ring-teal-600 bg-teal-50'
                                                             : 'border-teal-500 hover:border-teal-400 bg-white'
                                                             }`}
                                                     >
@@ -1012,7 +1013,7 @@ const HistoryToMentor = () => {
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 exit={{ opacity: 0, y: -10 }}
                                                                 transition={{ duration: 0.2 }}
-                                                                className="absolute z-10 mt-2 w-full max-h-60 bg-white border-2 border-teal-500 rounded-xl shadow-xl overflow-y-auto"
+                                                                className="absolute z-10 mt-2 w-full max-h-60 bg-white border-2 border-teal-500 rounded-xl customized-shadow overflow-y-auto"
                                                             >
                                                                 {/* Show selected reason FIRST at the top */}
                                                                 {reasons
@@ -1072,7 +1073,7 @@ const HistoryToMentor = () => {
                                                     name="counselling_title"
                                                     value={editingRequest.counselling_title}
                                                     onChange={handleInputChange}
-                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 focus:outline-none bg-white placeholder-gray-400"
+                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-600 focus:ring-1 focus:ring-teal-600 focus:outline-none bg-white placeholder-gray-400 transition-colors duration-200"
                                                     placeholder="Enter a descriptive title for your counseling request..."
                                                 />
                                             </div>
@@ -1087,7 +1088,7 @@ const HistoryToMentor = () => {
                                                     value={editingRequest.counselling_details}
                                                     onChange={handleInputChange}
                                                     rows={isSmallScreen ? 4 : 5}
-                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-500 focus:ring-2 focus:ring-teal-200 focus:outline-none bg-white resize-none placeholder-gray-400"
+                                                    className="w-full px-4 py-3 border-2 border-teal-500 rounded-xl focus:border-teal-600 focus:ring-1 focus:ring-teal-600 focus:outline-none bg-white resize-none placeholder-gray-400 transition-colors duration-200"
                                                     placeholder="Provide detailed information about your counseling needs..."
                                                 />
                                             </div>
@@ -1164,18 +1165,22 @@ const HistoryToMentor = () => {
                             className="fixed inset-0 flex items-center justify-center z-50 p-3"
                         >
                             <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-                                <div className="p-4">
-                                    <div className="flex justify-between items-center mb-4">
-                                        <h3 className="text-xl font-bold text-teal-800">Request Details</h3>
+                                {/* Sticky Header */}
+                                <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-gray-200 transition-all duration-300">
+                                    <div className="flex justify-between items-center px-4 py-2">
+                                        <h3 className="text-lg md:text-xl font-bold text-teal-800">Request Details</h3>
                                         <button
                                             onClick={() => setDetailModalOpen(false)}
-                                            className="flex items-center gap-1 px-2 py-1.5 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg"
+                                            className="flex items-center gap-1 p-1.5 md:px-3 md:py-2 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
                                         >
                                             <FiX size={16} />
                                             <span className="hidden lg:block">Close</span>
                                         </button>
                                     </div>
+                                </div>
 
+                                {/* Scrollable Content */}
+                                <div className="p-4">
                                     <div className="space-y-4">
                                         <div className="space-y-2">
                                             <h4 className="font-bold text-teal-800 text-md">Student Information</h4>
@@ -1222,7 +1227,7 @@ const HistoryToMentor = () => {
                                                 <p className="flex items-center">
                                                     <span className="font-semibold">Status:</span>
                                                     <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${selectedHistory.status === 'pending'
-                                                        ? 'bg-orange-100 text-orange-800 border border-orange-500'
+                                                        ? 'bg-yellow-100 text-yellow-800 border border-yellow-500'
                                                         : 'bg-green-100 text-green-800 border border-green-500'
                                                         }`}>
                                                         {selectedHistory.status === 'pending' ? 'Pending' : 'Completed'}
@@ -1235,7 +1240,7 @@ const HistoryToMentor = () => {
                                         {responsesData[selectedHistory.id] && (
                                             <div className="space-y-2">
                                                 <h4 className="font-bold text-teal-800 text-md">Mentor's Response</h4>
-                                                <div className="space-y-1.5 text-sm bg-teal-50 p-3 rounded-lg border border-teal-500">
+                                                <div className="space-y-1.5 text-sm bg-teal-50 p-3 rounded-lg border border-teal-500 shadow-md">
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
                                                             <FiMessageSquare className="h-4 w-4 text-teal-600" />

@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { format } from "date-fns";
-import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, Search } from "lucide-react";
+import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, Search, ArrowUpDown } from "lucide-react";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
@@ -19,6 +19,7 @@ const CounsellingReports = () => {
     const [itemsPerPage, setItemsPerPage] = useState(12);
     const [showDropdown, setShowDropdown] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
+    const [statusFilter, setStatusFilter] = useState('all');
     const tableRef = useRef(null);
     const rowRefs = useRef({});
     const expansionRef = useRef(null);
@@ -65,10 +66,10 @@ const CounsellingReports = () => {
         }
     }, [expandedRow]);
 
-    // Reset to first page when items per page changes or search term changes
+    // Reset to first page when items per page changes or search term changes or status filter changes
     useEffect(() => {
         setCurrentPage(1);
-    }, [itemsPerPage, searchTerm]);
+    }, [itemsPerPage, searchTerm, statusFilter]);
 
     // Function to update status to read
     const updateStatusToRead = async (counselingId) => {
@@ -103,12 +104,48 @@ const CounsellingReports = () => {
         enabled: !!user?.email
     });
 
-    // Filter histories based on search term
+    // Filter histories based on search term and status filter
     const filteredHistories = histories.filter(history =>
-        history.mentor_user_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        history.mentor_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        history.mentor_email?.toLowerCase().includes(searchTerm.toLowerCase())
+        (history.mentor_user_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            history.mentor_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            history.mentor_email?.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        (statusFilter === 'all' || history.status === statusFilter)
     );
+
+    // Handle status header click - cycle through filters
+    const handleStatusHeaderClick = () => {
+        if (statusFilter === 'all') {
+            setStatusFilter('pending');
+        } else if (statusFilter === 'pending') {
+            setStatusFilter('read');
+        } else {
+            setStatusFilter('all');
+        }
+    };
+
+    // Get status filter indicator color
+    const getStatusFilterColor = () => {
+        switch (statusFilter) {
+            case 'pending':
+                return 'text-yellow-400';
+            case 'read':
+                return 'text-green-400';
+            default:
+                return '';
+        }
+    };
+
+    // Get status filter indicator bar color
+    const getStatusFilterBarColor = () => {
+        switch (statusFilter) {
+            case 'pending':
+                return 'bg-yellow-400';
+            case 'read':
+                return 'bg-green-400';
+            default:
+                return '';
+        }
+    };
 
     const openMessageModal = (email, counselingId) => {
         setSelectedConversation({ email, counselingId });
@@ -224,10 +261,10 @@ const CounsellingReports = () => {
             </Helmet>
 
             <div className="px-3">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:gap-5 mb-4">
                     <div className="flex items-center gap-3">
                         <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
-                        <h3 className="text-xl font-bold text-teal-800">
+                        <h3 className="text-lg md:text-xl font-bold text-teal-800">
                             List of Course Counselling Reports
                         </h3>
                     </div>
@@ -262,14 +299,26 @@ const CounsellingReports = () => {
                                 <th className="px-4 py-3">Counselling Reason</th>
                                 <th className="px-4 py-3">Counselling Session</th>
                                 <th className="px-4 py-3">Counselling Date</th>
-                                <th className="px-4 py-3 text-center">Status</th>
+                                <th
+                                    className="px-4 py-3 text-center cursor-pointer hover:bg-teal-900 transition-colors duration-200 group relative"
+                                    onClick={handleStatusHeaderClick}
+                                    title="Click to filter by status"
+                                >
+                                    <div className={`flex items-center justify-center gap-1 transition-all duration-200 ${getStatusFilterColor()}`}>
+                                        <span>Status</span>
+                                        <ArrowUpDown size={16} />
+                                    </div>
+                                    {(statusFilter === 'pending' || statusFilter === 'read') && (
+                                        <div className={`absolute bottom-0 left-0 w-full h-1 ${getStatusFilterBarColor()}`}></div>
+                                    )}
+                                </th>
                                 <th className="px-4 py-3 text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
                             {isLoading ? (
                                 <tr>
-                                    <td colSpan="9" className="text-center py-8">
+                                    <td colSpan="10" className="text-center py-20">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                         </div>
@@ -284,7 +333,7 @@ const CounsellingReports = () => {
                                                 ? 'bg-gradient-to-r from-teal-50 to-teal-50 border-l-4 border-teal-800 shadow-inner'
                                                 : 'bg-white hover:bg-teal-50'
                                                 } ${history.status === 'pending'
-                                                    ? 'border-l-4 border-red-500'
+                                                    ? 'border-l-4 border-red-600'
                                                     : 'border-l'
                                                 }`}
                                             onClick={(e) => toggleRowExpansion(history.id, history, e)}
@@ -303,7 +352,7 @@ const CounsellingReports = () => {
                                             </td>
                                             <td className="px-4 py-2.5 border-b text-center">
                                                 <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${history.status === 'pending'
-                                                    ? 'bg-orange-100 text-orange-800 border border-orange-400'
+                                                    ? 'bg-yellow-100 text-yellow-800 border border-yellow-400'
                                                     : 'bg-green-100 text-green-800 border border-green-400'
                                                     }`}>
                                                     {history.status === 'pending' ? 'Pending' : 'Accepted'}
@@ -344,9 +393,12 @@ const CounsellingReports = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="9" className="text-center py-8">
+                                    <td colSpan="10" className="text-center py-20">
                                         <div className="text-lg font-medium">
-                                            {searchTerm ? "No matching counseling history found." : "No counseling history found."}
+                                            {searchTerm || statusFilter !== 'all'
+                                                ? `No matching counseling history found${statusFilter !== 'all' ? ` with status: ${statusFilter}` : ''}.`
+                                                : "No counseling history found."
+                                            }
                                         </div>
                                     </td>
                                 </tr>
@@ -382,8 +434,8 @@ const CounsellingReports = () => {
                                             className="flex items-center gap-1 px-2 py-1.5 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg"
                                             title="Close details"
                                         >
-                                            <X size={16} />
-                                            <span className="hidden lg:block">Close</span>
+                                            <X size={20} />
+                                            {/* <span className="hidden lg:block">Close</span> */}
                                         </button>
                                     </div>
 
@@ -399,10 +451,10 @@ const CounsellingReports = () => {
                                                         <p><span className="font-semibold">ID:</span> <span className="ml-0.5">{history.mentor_user_id}</span></p>
                                                         <p><span className="font-semibold">Name:</span> <span className="ml-0.5">{history.mentor_name}</span></p>
                                                         <p><span className="font-semibold">Designation:</span> <span className="ml-0.5">{history.mentor_designation}</span></p>
-                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="ml-0.5 text-blue-600 hover:text-blue-800 hover:underline">
+                                                        <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="ml-0.5 text-blue-600 font-medium hover:text-blue-800 hover:underline">
                                                             {history.mentor_email}
                                                         </a></p>
-                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="ml-0.5 text-blue-600 hover:text-blue-800">
+                                                        <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="ml-0.5 text-blue-600 font-medium hover:text-blue-800">
                                                             {history.mentor_phone}
                                                         </a></p>
                                                         <p><span className="font-semibold">Department:</span> <span className="ml-0.5">{history.mentor_department}</span></p>
@@ -418,7 +470,7 @@ const CounsellingReports = () => {
                                                         <p className="flex items-center">
                                                             <span className="font-semibold">Status:</span>
                                                             <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
-                                                                ? 'bg-orange-100 text-orange-800 border border-orange-400'
+                                                                ? 'bg-yellow-100 text-yellow-800 border border-yellow-400'
                                                                 : 'bg-green-100 text-green-800 border border-green-400'
                                                                 }`}>
                                                                 {history.status === 'pending' ? 'Pending' : 'Accepted'}
@@ -435,11 +487,16 @@ const CounsellingReports = () => {
                     </AnimatePresence>
                 </div>
 
-                {/* Stats and Controls - Only show if there are items */}
-                {filteredHistories.length > 0 && (
+                {/* Stats and Controls - Only show if there are items to paginate */}
+                {filteredHistories.length > itemsPerPage && (
                     <div className="flex flex-col md:flex-row justify-between items-center gap-5 md:gap-3 mt-5 px-4 py-3 bg-white rounded-lg border drop-shadow">
                         <div className="hidden md:block text-sm bg-white">
                             Showing <strong>{indexOfFirstItem + 1}-{Math.min(indexOfLastItem, totalItems)}</strong> of{" "} <strong>{totalItems}</strong>
+                            {statusFilter !== 'all' && (
+                                <span className="ml-2 text-teal-800 font-medium capitalize">
+                                    ({statusFilter} only)
+                                </span>
+                            )}
                         </div>
 
                         <div className="flex items-center gap-1">

@@ -156,7 +156,7 @@ const CounselingHistory = () => {
       case 'pending':
         return {
           text: 'Pending',
-          style: 'bg-orange-100 text-orange-800 border border-orange-400'
+          style: 'bg-yellow-100 text-yellow-800 border border-yellow-400'
         };
       case 'read':
         return {
@@ -168,6 +168,30 @@ const CounselingHistory = () => {
           text: status,
           style: 'bg-gray-100 text-gray-800 border border-gray-400'
         };
+    }
+  };
+
+  // Get status filter indicator color
+  const getStatusFilterColor = () => {
+    switch (statusFilter) {
+      case 'pending':
+        return 'text-yellow-400';
+      case 'read':
+        return 'text-green-400';
+      default:
+        return '';
+    }
+  };
+
+  // Get status filter indicator bar color
+  const getStatusFilterBarColor = () => {
+    switch (statusFilter) {
+      case 'pending':
+        return 'bg-yellow-400';
+      case 'read':
+        return 'bg-green-400';
+      default:
+        return '';
     }
   };
 
@@ -283,19 +307,22 @@ const CounselingHistory = () => {
                 <th className="px-4 py-3 text-center">Semester</th>
                 <th className="px-4 py-3">Reason</th>
                 {/* <th className="px-4 py-3">Session</th> */}
-                <th
-                  className="px-4 py-3 text-center cursor-pointer select-none hover:bg-teal-900 transition-colors duration-200 group"
+                <th className="px-4 py-3 text-center cursor-pointer select-none hover:bg-teal-900 transition-colors duration-200 relative"
                   onClick={handleStatusFilter}
                   title="Click to filter: All → Pending → Read → All"
                 >
-                  <div className="flex items-center justify-center gap-1">
-                    Status
-                    <ArrowUpDown
-                      size={16}
-                      className={`transition-all duration-200 ${statusFilter !== 'all' ? 'text-teal-300' : ''
-                        }`}
-                    />
+                  <div
+                    className={`flex items-center justify-center gap-1 transition-all duration-200 ${getStatusFilterColor()}`}
+                  >
+                    <span>Status</span>
+                    <ArrowUpDown size={16} />
                   </div>
+
+                  {(statusFilter === 'pending' || statusFilter === 'read') && (
+                    <div
+                      className={`absolute bottom-0 left-0 w-full h-1 ${getStatusFilterBarColor()}`}
+                    ></div>
+                  )}
                 </th>
                 <th className="px-4 py-3 text-center">Actions</th>
               </tr>
@@ -409,8 +436,8 @@ const CounselingHistory = () => {
                       className="flex items-center gap-1 px-2 py-1.5 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg"
                       title="Close details"
                     >
-                      <X size={16} />
-                      <span className="hidden lg:block">Close</span>
+                      <X size={20} />
+                      {/* <span className="hidden lg:block">Close</span> */}
                     </button>
                   </div>
 
