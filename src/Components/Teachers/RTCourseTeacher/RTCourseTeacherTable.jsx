@@ -155,10 +155,12 @@ const RTCourseTeacherTable = () => {
     // Filter requests based on search term and status filter
     const filteredRequests = requestsData.filter(request =>
         (request.student_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            request.request_title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            request.teacher_id?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            request.course_code?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             request.teacher_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            request.course_title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            request.request_reason?.toLowerCase().includes(searchTerm.toLowerCase())) &&
+            request.course_title?.toLowerCase().includes(searchTerm.toLowerCase())) &&
+        // request.request_title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        // request.request_reason?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (statusFilter === 'all' || request.status === statusFilter)
     );
 
@@ -333,24 +335,24 @@ const RTCourseTeacherTable = () => {
                 <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
-                            <h3 className="text-lg md:text-xl text-teal-800 font-bold">
+                            <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
+                            <h3 className="text-xl text-teal-800 font-bold">
                                 List of Requests to Mentor
                             </h3>
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className="w-full md:max-w-xs">
                             <div className="relative w-full">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <FaSearch className="text-gray-500" />
+                                    <FaSearch className="text-gray-600" />
                                 </div>
                                 <input
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search by ID or request title"
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                 />
                                 {searchTerm && (
                                     <motion.button
@@ -360,7 +362,7 @@ const RTCourseTeacherTable = () => {
                                         onClick={() => setSearchTerm("")}
                                         className="absolute inset-y-0 right-0 pr-3 flex items-center no-expand"
                                     >
-                                        <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                        <FaTimes className="text-gray-600" />
                                     </motion.button>
                                 )}
                             </div>
@@ -396,9 +398,9 @@ const RTCourseTeacherTable = () => {
                                         setSearchTerm("");
                                         setStatusFilter('all');
                                     }}
-                                    className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                            className="mt-4 px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br text-white rounded-lg hover:bg-teal-700"
                                 >
-                                    Clear Search & Filter
+                                    Clear All
                                 </button>
                             )}
                         </div>
@@ -415,7 +417,7 @@ const RTCourseTeacherTable = () => {
                                             <tr>
                                                 <th className="px-6 py-3">SL</th>
                                                 <th className="px-6 py-3">Student ID</th>
-                                                <th className="px-6 py-3">Mentor Name</th>
+                                                <th className="px-6 py-3">Student Name</th>
                                                 <th className="px-6 py-3">Course Code</th>
                                                 <th className="px-6 py-3">Course Title</th>
                                                 <th className="px-6 py-3">Request Title</th>
@@ -460,7 +462,7 @@ const RTCourseTeacherTable = () => {
                                                             {indexOfFirstItem + index + 1}
                                                         </td>
                                                         <td className="px-6 py-3 text-teal-800 font-bold">{request.student_id}</td>
-                                                        <td className="px-6 py-3">{request.submitted_by_name}</td>
+                                                        <td className="px-6 py-3">{request.student_name}</td>
                                                         <td className="px-6 py-3">{request.course_code}</td>
                                                         <td className="px-6 py-3">{request.course_title}</td>
                                                         <td className="px-6 py-3 font-semibold max-w-xs truncate">{request.request_title}</td>
