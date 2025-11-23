@@ -359,7 +359,7 @@ const AIRecommendations = () => {
                                         {/* X-axis labels loading */}
                                         <div className="flex mb-1 pl-1">
                                             {Array.from({ length: 52 }).map((_, index) => (
-                                                <div key={index} className="text-sm font-medium drop-shadow min-w-[1.3rem] flex-shrink-0">
+                                                <div key={index} className="text-sm font-medium drop-shadow min-w-[1.45rem] flex-shrink-0">
                                                     {index % 4 === 0 ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Math.floor(index / 4)] : ''}
                                                 </div>
                                             ))}
