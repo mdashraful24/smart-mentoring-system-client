@@ -44,6 +44,19 @@ const CourseTeachersMeetings = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
+    // Disable background scroll when modal is open
+    useEffect(() => {
+        if (detailModalOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [detailModalOpen]);
+
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -342,7 +355,7 @@ const CourseTeachersMeetings = () => {
     const getStatusBadge = (status) => {
         const config = getStatusBadgeConfig(status);
         return (
-            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${config.color}`}>
+            <span className={`px-2 py-0.5 rounded-full text-xs font-bold border ${config.color}`}>
                 {config.label}
             </span>
         );
@@ -390,27 +403,27 @@ const CourseTeachersMeetings = () => {
             </Helmet>
 
             <div className="px-3 lg:px-4">
-                <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start">
+                <div className="bg-white rounded-xl customized-shadow border border-gray-200 p-4 self-start">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
-                            <h3 className="text-lg md:text-xl text-teal-800 font-bold">
+                            <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
+                            <h3 className="text-xl text-teal-800 font-bold">
                                 List of Mentor Meetings with Me
                             </h3>
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className="w-full md:max-w-xs">
                             <div className="relative w-full">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <FaSearch className="text-gray-500" />
+                                    <FaSearch className="text-gray-600" />
                                 </div>
                                 <input
                                     type="text"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    placeholder="Search by ID, name or course..."
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                    placeholder="Search by id, name or course..."
+                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                 />
                                 {searchTerm && (
                                     <motion.button
@@ -420,7 +433,7 @@ const CourseTeachersMeetings = () => {
                                         onClick={() => setSearchTerm("")}
                                         className="absolute inset-y-0 right-0 pr-3 flex items-center no-expand"
                                     >
-                                        <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                        <FaTimes className="text-gray-600" />
                                     </motion.button>
                                 )}
                             </div>
@@ -456,9 +469,9 @@ const CourseTeachersMeetings = () => {
                                         setSearchTerm("");
                                         setStatusFilter('all');
                                     }}
-                                    className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                    className="mt-4 px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br text-white font-semibold rounded-lg hover:bg-teal-700"
                                 >
-                                    Clear Search & Filter
+                                    Clear All
                                 </button>
                             )}
                         </div>
@@ -478,7 +491,8 @@ const CourseTeachersMeetings = () => {
                                                 <th className="px-6 py-3">Student Name</th>
                                                 <th className="px-6 py-3">Course Code</th>
                                                 <th className="px-6 py-3">Course Title</th>
-                                                <th className="px-6 py-3">Reason</th>
+                                                <th className="px-6 py-3">Reason Title</th>
+                                                <th className="px-6 py-3 text-center">Sending Date</th>
                                                 <th
                                                     className={`px-6 py-3 text-center ${availableStatuses.length > 1 ? 'cursor-pointer hover:bg-teal-900 transition-colors duration-200 group relative' : ''}`}
                                                     onClick={availableStatuses.length > 1 ? handleStatusHeaderClick : undefined}
@@ -496,7 +510,6 @@ const CourseTeachersMeetings = () => {
                                                     )}
                                                 </th>
                                                 <th className="px-6 py-3">Attachment</th>
-                                                <th className="px-6 py-3 text-center">Date</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-gray-200">
@@ -526,28 +539,28 @@ const CourseTeachersMeetings = () => {
                                                             </td>
                                                             <td className="px-6 py-3 text-teal-800 font-bold">{meeting.student_id}</td>
                                                             <td className="px-6 py-3">{meeting.student_name}</td>
-                                                            <td className="px-6 py-3 font-semibold">{meeting.course_code || 'N/A'}</td>
-                                                            <td className="px-6 py-3">{meeting.course_title || 'N/A'}</td>
-                                                            <td className="px-6 py-3 font-semibold max-w-xs truncate">{meeting.reason || 'N/A'}</td>
+                                                            <td className="px-6 py-3">{meeting.course_code || 'N/A'}</td>
+                                                            <td className="px-6 py-3 font-medium">{meeting.course_title || 'N/A'}</td>
+                                                            <td className="px-6 py-3 max-w-xs truncate">{meeting.reason || 'N/A'}</td>
+                                                            <td className="px-6 py-3 text-center">
+                                                                {format(new Date(meeting.created_at), 'MMMM d, yyyy')}
+                                                            </td>
                                                             <td className="px-6 py-3 text-center">
                                                                 {getStatusBadge(meeting.status)}
                                                             </td>
-                                                            <td className="px-6 py-3">
+                                                            <td className="px-6 py-3 flex justify-center">
                                                                 {meeting.file_name ? (
                                                                     <button
                                                                         onClick={(e) => {
                                                                             e.stopPropagation();
                                                                             handleDownloadFile(meeting.id, meeting.file_name);
                                                                         }}
-                                                                        className="text-teal-700 hover:text-teal-800 flex items-center gap-1 no-expand"
+                                                                        className="text-teal-800 flex items-center gap-1 no-expand"
                                                                     >
                                                                         <FaDownload />
                                                                         <span className="font-semibold">Download</span>
                                                                     </button>
                                                                 ) : 'N/A'}
-                                                            </td>
-                                                            <td className="px-6 py-3 text-center">
-                                                                {format(new Date(meeting.created_at), 'MMMM d, yyyy')}
                                                             </td>
                                                         </tr>
 
@@ -609,6 +622,7 @@ const CourseTeachersMeetings = () => {
                                                                                     )}
                                                                                     <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(meeting.status)}</p>
                                                                                     <p><span className="font-semibold mr-1">Course:</span> {meeting.course_code} - {meeting.course_title}</p>
+                                                                                    <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                                     {meeting.file_name && (
                                                                                         <div className="flex items-center justify-between mt-2">
                                                                                             <div>
@@ -627,7 +641,6 @@ const CourseTeachersMeetings = () => {
                                                                                             </button>
                                                                                         </div>
                                                                                     )}
-                                                                                    <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                                                 </div>
                                                                             </div>
                                                                         </div>
@@ -770,6 +783,7 @@ const CourseTeachersMeetings = () => {
                                 duration: 0.3
                             }}
                             className="fixed inset-0 flex items-center justify-center z-50 p-3"
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                                 {/* Sticky Header */}
@@ -831,6 +845,7 @@ const CourseTeachersMeetings = () => {
                                                 )}
                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(selectedMeeting.status)}</p>
                                                 <p><span className="font-semibold mr-1">Course:</span> {selectedMeeting.course_code} - {selectedMeeting.course_title}</p>
+                                                <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(selectedMeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                                 {selectedMeeting.file_name && (
                                                     <div className="flex items-center justify-between mt-2">
                                                         <div>
@@ -846,7 +861,6 @@ const CourseTeachersMeetings = () => {
                                                         </button>
                                                     </div>
                                                 )}
-                                                <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(selectedMeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
                                             </div>
                                         </div>
                                     </div>

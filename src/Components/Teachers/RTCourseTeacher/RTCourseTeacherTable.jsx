@@ -43,6 +43,19 @@ const RTCourseTeacherTable = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
+    // Disable background scroll when modal is open
+    useEffect(() => {
+        if (detailModalOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [detailModalOpen]);
+
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -332,7 +345,7 @@ const RTCourseTeacherTable = () => {
             </Helmet>
 
             <div className="px-3 lg:px-4">
-                <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-4 self-start">
+                <div className="bg-white rounded-xl customized-shadow border border-gray-200 p-4 self-start">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
                             <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
@@ -352,7 +365,7 @@ const RTCourseTeacherTable = () => {
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search by ID or request title"
-                                    className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-700 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                    className="w-full px-9 py-2 bg-gray-50 border border-gray-400 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                 />
                                 {searchTerm && (
                                     <motion.button
@@ -398,7 +411,7 @@ const RTCourseTeacherTable = () => {
                                         setSearchTerm("");
                                         setStatusFilter('all');
                                     }}
-                                            className="mt-4 px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br text-white rounded-lg hover:bg-teal-700"
+                                    className="mt-4 px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br text-white font-semibold rounded-lg"
                                 >
                                     Clear All
                                 </button>
@@ -497,7 +510,8 @@ const RTCourseTeacherTable = () => {
                                                                         </div>
 
                                                                         {/* Dynamic grid columns based on mentor response availability */}
-                                                                        <div className={`grid ${request?.teacher_response ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1 lg:grid-cols-3'} gap-5`}>
+                                                                        <div className={`grid ${request?.teacher_response ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1 lg:grid-cols-3'} gap-5 items-start`}>
+                                                                            {/* Student Details - will take only needed height */}
                                                                             <div className="space-y-1.5">
                                                                                 <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
                                                                                 <p><span className="font-semibold mr-1">ID:</span> {request.student_id}</p>
@@ -511,6 +525,8 @@ const RTCourseTeacherTable = () => {
                                                                                 <p><span className="font-semibold mr-1">Semester:</span> {request.semester}</p>
                                                                                 <p><span className="font-semibold mr-1">Department:</span> {request.student_department}</p>
                                                                             </div>
+
+                                                                            {/* Mentor Details - will take only needed height */}
                                                                             <div className="space-y-1.5">
                                                                                 <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
                                                                                 <p><span className="font-semibold mr-1">ID:</span> {request.submitted_by_user_id}</p>
@@ -521,22 +537,25 @@ const RTCourseTeacherTable = () => {
                                                                                 <p><span className="font-semibold mr-1">Designation:</span> {request.submitted_by_designation}</p>
                                                                                 <p><span className="font-semibold mr-1">Department:</span> {request.submitted_by_department}</p>
                                                                             </div>
+
+                                                                            {/* Request Details - will take only needed height */}
                                                                             <div className="space-y-1.5">
                                                                                 <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
                                                                                 <p><span className="font-semibold mr-1">Request Title:</span> {request.request_title}</p>
                                                                                 <p><span className="font-semibold mr-1">Request Reason:</span> {request.request_reason}</p>
                                                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(request.status)}</p>
-                                                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
-                                                                                {request.received_date && (
-                                                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
-                                                                                )}
                                                                                 <p><span className="font-semibold mr-1">Submitted By:</span> {request.submitted_by_name} ({request.submitted_by_designation})</p>
+                                                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                                {/* {request.received_date && (
+                                                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                                )} */}
                                                                                 <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                                 <p className="bg-teal-100 shadow-md p-2 rounded-md border border-teal-400">{request.request_details}</p>
                                                                             </div>
-                                                                            {/* Mentor Response - Conditionally rendered */}
+
+                                                                            {/* Mentor Response - Will have independent height based on content */}
                                                                             {request?.teacher_response && (
-                                                                                <div className="p-3 bg-teal-50 rounded-xl border border-teal-500 shadow-md">
+                                                                                <div className="p-3 bg-teal-50 rounded-xl border border-teal-500 shadow-md h-auto">
                                                                                     <div className="flex items-center justify-between mb-3">
                                                                                         <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
                                                                                         <div className="flex items-center gap-2">
@@ -552,7 +571,7 @@ const RTCourseTeacherTable = () => {
                                                                                             <FiMessageSquare className="h-5 w-5 text-teal-600" />
                                                                                         </div>
                                                                                         <div className="flex-1 min-w-0">
-                                                                                            <p className="whitespace-pre-wrap font-medium leading-relaxed">
+                                                                                            <p className="whitespace-pre-wrap font-medium leading-relaxed break-words">
                                                                                                 {request?.teacher_response}
                                                                                             </p>
                                                                                         </div>
@@ -702,6 +721,7 @@ const RTCourseTeacherTable = () => {
                                 duration: 0.3
                             }}
                             className="fixed inset-0 flex items-center justify-center z-50 p-3"
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                                 {/* Sticky Header */}
@@ -750,12 +770,12 @@ const RTCourseTeacherTable = () => {
                                                 <p><span className="font-semibold mr-1">Request Reason:</span> {selectedRequest.request_reason}</p>
                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(selectedRequest.status)}</p>
                                                 <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(selectedRequest.created_at), 'MMMM d, yyyy, h:mm a')}</p>
-                                                {selectedRequest.received_date && (
+                                                {/* {selectedRequest.received_date && (
                                                     <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(selectedRequest.received_date), 'MMMM d, yyyy, h:mm a')}</p>
-                                                )}
+                                                )} */}
                                                 <p><span className="font-semibold mr-1">Submitted By:</span> {selectedRequest.submitted_by_name} ({selectedRequest.submitted_by_designation})</p>
                                                 <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
-                                                <p className="bg-teal-100 shadow p-2 rounded-md border border-teal-400">{selectedRequest.request_details}</p>
+                                                <p className="bg-teal-50 shadow p-2 rounded-lg border border-teal-500">{selectedRequest.request_details}</p>
                                             </div>
                                         </div>
 
@@ -763,7 +783,7 @@ const RTCourseTeacherTable = () => {
                                         {selectedRequest?.teacher_response && (
                                             <div className="space-y-2">
                                                 <h4 className="font-bold text-teal-800 text-md">Mentor's Response</h4>
-                                                <div className="space-y-1.5 text-sm bg-teal-50 p-3 rounded-lg border border-teal-400 shadow-md">
+                                                <div className="text-sm bg-teal-50 p-3 rounded-lg border border-teal-400 shadow-md">
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
                                                             <FiMessageSquare className="h-4 w-4 text-teal-600" />
@@ -778,7 +798,7 @@ const RTCourseTeacherTable = () => {
                                                     <p className="whitespace-pre-wrap font-medium">
                                                         {selectedRequest?.teacher_response}
                                                     </p>
-                                                    <p className="text-xs mt-2 text-gray-700">
+                                                    <p className="text-xs mt-3">
                                                         Responded on: {format(new Date(selectedRequest.response_date), 'MMMM d, yyyy - h:mm a')}
                                                     </p>
                                                 </div>

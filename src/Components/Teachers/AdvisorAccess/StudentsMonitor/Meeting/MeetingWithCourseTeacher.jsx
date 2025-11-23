@@ -70,6 +70,21 @@ const MeetingWithCourseTeacher = () => {
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
 
+    // Disable background scroll when any modal is open
+    useEffect(() => {
+        const isModalOpen = detailModalOpen || previewFile;
+
+        if (isModalOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [detailModalOpen, previewFile]);
+
     // Scroll to expanded row within table container
     useEffect(() => {
         if (expandedRow && rowRefs.current[expandedRow] && tableContainerRef.current) {
@@ -769,7 +784,7 @@ const MeetingWithCourseTeacher = () => {
                             initial={{ opacity: 0, height: 0 }}
                             animate={{ opacity: 1, height: "auto" }}
                             transition={{ duration: 0.3 }}
-                            className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-400 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5 italic"
+                            className="mt-4 bg-teal-50 p-4 rounded-xl border border-teal-200 shadow-[0_4px_6px_1px_rgba(0,0,0,0.2)] mb-5 italic break-all"
                         >
                             <div className="mb-3 pb-2 border-b border-teal-500">
                                 <h4 className="font-semibold text-teal-800 flex items-center">
@@ -777,7 +792,7 @@ const MeetingWithCourseTeacher = () => {
                                     Student Information
                                 </h4>
                             </div>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic break-all">
                                 <div>
                                     <p className="text-xs pb-0.5">Name</p>
                                     <p className="text-teal-800 font-semibold">{formatName(studentData)}</p>
@@ -1167,7 +1182,7 @@ const MeetingWithCourseTeacher = () => {
                 <div className="lg:col-span-3 bg-white rounded-xl shadow-[0_2px_6px_1px_rgba(0,0,0,0.2)] border border-white/30 p-4 self-start sticky top-20">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                         <div className="flex items-center gap-3">
-                            <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
+                            <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
                             <h3 className="text-xl font-bold text-teal-800">
                                 Meeting List with Course Teacher
                             </h3>
@@ -1179,7 +1194,7 @@ const MeetingWithCourseTeacher = () => {
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className="w-full md:max-w-sm">
                             <div className="relative w-full">
                                 <div className="absolute left-3 top-3 flex items-center cursor-pointer">
                                     <FaSearch className="text-gray-600" />
@@ -1196,8 +1211,8 @@ const MeetingWithCourseTeacher = () => {
                     </div>
 
                     {meetingsLoading ? (
-                        <div className="flex justify-center items-center h-96">
-                            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-teal-700"></div>
+                        <div className="flex justify-center items-center py-40">
+                            <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-teal-700"></div>
                         </div>
                     ) : isError ? (
                         <div className="text-center py-12">
@@ -1228,7 +1243,7 @@ const MeetingWithCourseTeacher = () => {
                                         setSearchTerm("");
                                         setStatusFilter('all');
                                     }}
-                                    className="mt-4 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br focus:ring-1 focus:outline-none focus:ring-teal-300 dark:focus:ring-teal-800 font-medium rounded-lg text-sm px-4 py-2 text-center"
+                                    className="mt-4 text-white bg-gradient-to-b from-teal-700 to-teal-950 hover:bg-gradient-to-br focus:ring-1 focus:outline-none focus:ring-teal-300 dark:focus:ring-teal-800 rounded-lg text-sm font-semibold px-4 py-2 text-center"
                                 >
                                     Clear All
                                 </button>
@@ -1326,11 +1341,10 @@ const MeetingWithCourseTeacher = () => {
                                                             >
                                                                 <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
                                                                     <div className="flex justify-between items-center pb-2">
-                                                                        <h3 className="text-base font-bold text-teal-800">Meeting Details</h3>
+                                                                        <h3 className="text-[1.05rem] font-bold text-teal-800">Meeting Details</h3>
                                                                         <button
                                                                             onClick={() => setExpandedRow(null)}
                                                                             className="flex items-center gap-1 p-1.5 md:px-3 md:py-2 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg no-expand"
-                                                                            title="Close Details"
                                                                         >
                                                                             <X size={16} />
                                                                         </button>
@@ -1516,6 +1530,7 @@ const MeetingWithCourseTeacher = () => {
                                 duration: 0.3
                             }}
                             className="fixed inset-0 flex items-center justify-center z-50 p-3"
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                                 {/* Sticky Header */}
@@ -1526,7 +1541,7 @@ const MeetingWithCourseTeacher = () => {
                                             onClick={() => setDetailModalOpen(false)}
                                             className="flex items-center gap-1 p-1.5 md:px-3 md:py-2 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
                                         >
-                                            <X size={16} />
+                                            <FiX size={16} />
                                             <span className="hidden lg:block">Close</span>
                                         </button>
                                     </div>
@@ -1595,48 +1610,62 @@ const MeetingWithCourseTeacher = () => {
 
             {/* File Preview Modal */}
             {previewFile && (
-                <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 px-4">
-                    <div className="bg-white p-4 rounded-lg max-w-xl max-h-[90vh] overflow-auto">
-                        <div className="flex justify-end items-center gap-5 mb-2">
-                            <button
-                                onClick={() => setPreviewFile(null)}
-                                className="text-gray-500 hover:text-gray-700"
-                            >
-                                <FaTimes className="w-5 h-5" />
-                            </button>
-                        </div>
-                        {previewFile.type.startsWith('image/') ? (
-                            <img
-                                src={URL.createObjectURL(previewFile)}
-                                alt="Preview"
-                                className="max-w-full max-h-[70vh]"
-                            />
-                        ) : (
-                            <div className="p-4 text-center">
-                                <FaPaperclip className="mx-auto text-4xl text-gray-400 mb-5" />
-                                <p className="text- font-bold px-3 mt-2">
-                                    {previewFile.name} ({formatFileSize(previewFile.size)})
-                                </p>
+                <>
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50"
+                        onClick={() => setPreviewFile(null)}
+                    />
+
+                    <div className="fixed inset-0 flex items-center justify-center z-50 px-4">
+                        <div
+                            className="bg-white p-4 rounded-lg max-w-xl max-h-[90vh] overflow-auto"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="flex justify-end items-center gap-5 mb-2">
                                 <button
-                                    onClick={() => {
-                                        const url = URL.createObjectURL(previewFile);
-                                        const a = document.createElement('a');
-                                        a.href = url;
-                                        a.download = previewFile.name;
-                                        document.body.appendChild(a);
-                                        a.click();
-                                        URL.revokeObjectURL(url);
-                                        document.body.removeChild(a);
-                                    }}
-                                    className="mt-4 inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                    onClick={() => setPreviewFile(null)}
+                                    className="text-gray-500 hover:text-gray-700"
                                 >
-                                    <FaDownload className="mr-2" />
-                                    Download File
+                                    <FaTimes className="w-5 h-5" />
                                 </button>
                             </div>
-                        )}
+                            {previewFile.type.startsWith('image/') ? (
+                                <img
+                                    src={URL.createObjectURL(previewFile)}
+                                    alt="Preview"
+                                    className="max-w-full max-h-[70vh]"
+                                />
+                            ) : (
+                                <div className="p-4 text-center">
+                                    <FaPaperclip className="mx-auto text-4xl text-gray-400 mb-5" />
+                                    <p className="text- font-bold px-3 mt-2">
+                                        {previewFile.name} ({formatFileSize(previewFile.size)})
+                                    </p>
+                                    <button
+                                        onClick={() => {
+                                            const url = URL.createObjectURL(previewFile);
+                                            const a = document.createElement('a');
+                                            a.href = url;
+                                            a.download = previewFile.name;
+                                            document.body.appendChild(a);
+                                            a.click();
+                                            URL.revokeObjectURL(url);
+                                            document.body.removeChild(a);
+                                        }}
+                                        className="mt-4 inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700"
+                                    >
+                                        <FaDownload className="mr-2" />
+                                        Download File
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     </div>
-                </div>
+                </>
             )}
         </div>
     );

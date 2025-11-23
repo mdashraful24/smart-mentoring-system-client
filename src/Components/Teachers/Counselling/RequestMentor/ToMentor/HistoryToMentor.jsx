@@ -10,7 +10,7 @@ import { FiChevronDown, FiMessageSquare, FiX } from "react-icons/fi";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { GiCheckMark } from "react-icons/gi";
-import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal } from "lucide-react";
+import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal, X } from "lucide-react";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -58,9 +58,8 @@ const HistoryToMentor = () => {
     const [detailModalOpen, setDetailModalOpen] = useState(false);
     const [selectedHistory, setSelectedHistory] = useState(null);
     const [statusFilter, setStatusFilter] = useState('all');
-    const tableRef = useRef(null);
+    const tableContainerRef = useRef(null);
     const rowRefs = useRef({});
-    const expansionRef = useRef(null);
     const dropdownRef = useRef(null);
 
     const reasons = [
@@ -81,8 +80,8 @@ const HistoryToMentor = () => {
     useEffect(() => {
         const checkScreenSize = () => {
             const width = window.innerWidth;
-            setIsSmallScreen(width < 768);  // Small: < 768px
-            setIsMediumScreen(width >= 768 && width < 1024); // Medium: 768px - 1023px
+            setIsSmallScreen(width < 768);
+            setIsMediumScreen(width >= 768 && width < 1024);
         };
 
         checkScreenSize();
@@ -90,6 +89,58 @@ const HistoryToMentor = () => {
 
         return () => window.removeEventListener('resize', checkScreenSize);
     }, []);
+
+    // Disable background scroll when any modal is open
+    useEffect(() => {
+        const isModalOpen = detailModalOpen || isEditModalOpen;
+
+        if (isModalOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [detailModalOpen, isEditModalOpen]);
+
+    // Scroll to expanded row within table container
+    useEffect(() => {
+        if (expandedRow && rowRefs.current[expandedRow] && tableContainerRef.current) {
+            const rowElement = rowRefs.current[expandedRow];
+            const container = tableContainerRef.current;
+
+            setTimeout(() => {
+                const rowTop = rowElement.offsetTop;
+                const rowHeight = rowElement.offsetHeight;
+                const containerHeight = container.clientHeight;
+
+                // Calculate the position to ensure the entire expanded row is visible
+                const targetScroll = rowTop - 20;
+
+                // Check if we need to scroll further to show the expanded content
+                const expandedContentHeight = 300;
+                const totalRowHeight = rowHeight + expandedContentHeight;
+
+                // If the expanded content would extend beyond the container, adjust scroll position
+                if (rowTop + totalRowHeight > container.scrollTop + containerHeight) {
+                    // Scroll so that the bottom of expanded content is visible
+                    const adjustedScroll = rowTop + totalRowHeight - containerHeight + 20;
+                    container.scrollTo({
+                        top: adjustedScroll,
+                        behavior: 'smooth'
+                    });
+                } else {
+                    // Use normal scroll position
+                    container.scrollTo({
+                        top: targetScroll,
+                        behavior: 'smooth'
+                    });
+                }
+            }, 150);
+        }
+    }, [expandedRow]);
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -104,21 +155,6 @@ const HistoryToMentor = () => {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
-
-    // Scroll to expanded row
-    useEffect(() => {
-        if (expandedRow && rowRefs.current[expandedRow]) {
-            const rowElement = rowRefs.current[expandedRow];
-
-            setTimeout(() => {
-                rowElement.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'center',
-                    inline: 'nearest'
-                });
-            }, 100);
-        }
-    }, [expandedRow]);
 
     // Reset to first page when items per page changes
     useEffect(() => {
@@ -157,10 +193,9 @@ const HistoryToMentor = () => {
     const filteredHistories = React.useMemo(() => {
         if (statusFilter === 'all') {
             return histories;
-        } else if (statusFilter === 'pending') {
-            return histories.filter(history => history.status === 'pending');
         }
-        return histories;
+
+        return histories.filter(history => history.status === statusFilter);
     }, [histories, statusFilter]);
 
     // Fetch response data for ALL histories to ensure modal has access to responses
@@ -324,8 +359,9 @@ const HistoryToMentor = () => {
         setSearchText(e.target.value);
     };
 
-    const toggleRowExpansion = async (id, history, e) => {
-        if (e.target.closest('.edit-button')) {
+    // Row expansion function - same as RTCourseTeacherTable
+    const toggleRowExpansion = (history, e) => {
+        if (e.target.closest('.no-expand')) {
             return;
         }
 
@@ -335,7 +371,7 @@ const HistoryToMentor = () => {
             setDetailModalOpen(true);
 
             // Mark as read if there's an unread response
-            const response = responsesData[id];
+            const response = responsesData[history.id];
             if (response && !response.is_read) {
                 markResponseAsRead(response.id);
             }
@@ -343,11 +379,11 @@ const HistoryToMentor = () => {
         }
 
         // On larger screens, use the normal expand behavior
-        const newExpandedRow = expandedRow === id ? null : id;
+        const newExpandedRow = expandedRow === history.id ? null : history.id;
         setExpandedRow(newExpandedRow);
 
-        if (newExpandedRow === id && responsesData[id] && !responsesData[id].is_read) {
-            markResponseAsRead(responsesData[id].id);
+        if (newExpandedRow === history.id && responsesData[history.id] && !responsesData[history.id].is_read) {
+            markResponseAsRead(responsesData[history.id].id);
         }
     };
 
@@ -447,14 +483,13 @@ const HistoryToMentor = () => {
     const handleStatusHeaderClick = () => {
         if (statusFilter === 'all') {
             setStatusFilter('pending');
-            // toast.success("Showing only pending requests", {
-            //     icon: "⏳"
-            // });
+            // toast.success("Showing only pending requests", { icon: "⏳" });
+        } else if (statusFilter === 'pending') {
+            setStatusFilter('approved');
+            // toast.success("Showing only approved requests", { icon: "✅" });
         } else {
             setStatusFilter('all');
-            // toast.success("Showing all requests", {
-            //     icon: "📋"
-            // });
+            // toast.success("Showing all requests", { icon: "📋" });
         }
     };
 
@@ -501,13 +536,20 @@ const HistoryToMentor = () => {
     const handlePageChange = (pageNumber) => {
         if (pageNumber !== '...' && pageNumber >= 1 && pageNumber <= totalPages) {
             setCurrentPage(pageNumber);
-            setExpandedRow(null); // Close expanded row when changing page
+            setExpandedRow(null);
         }
     };
 
     const handleItemsPerPageChange = (value) => {
         setItemsPerPage(value);
         setShowDropdown(false);
+    };
+
+    // Status style map
+    const statusStyles = {
+        all: { text: "", bar: "" },
+        pending: { text: "text-yellow-400", bar: "bg-yellow-400" },
+        approved: { text: "text-green-400", bar: "bg-green-400" }
     };
 
     // Custom dropdown options with responsive labels
@@ -545,21 +587,21 @@ const HistoryToMentor = () => {
                     <div className="w-full md:max-w-xs">
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <FaSearch className="text-gray-600" />
+                                <FaSearch className="text-gray-700" />
                             </div>
                             <input
                                 type="text"
                                 value={searchText}
                                 onChange={handleSearchChange}
                                 placeholder="Search by name, ID or semesters..."
-                                className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg placeholder:text-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
+                                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
                             />
                         </div>
                     </div>
                 </div>
 
                 {/* Table */}
-                <div className="w-full mx-auto overflow-x-auto max-h-[75vh] lg:max-h-[74vh] relative" ref={tableRef}>
+                <div className="w-full mx-auto overflow-x-auto max-h-[75vh] lg:max-h-[74vh] relative" ref={tableContainerRef}>
                     <table className="w-full text-sm text-left border border-gray-200">
                         <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white font-bold tracking-wider uppercase whitespace-nowrap sticky -top-[1px] z-10">
                             <tr>
@@ -568,20 +610,23 @@ const HistoryToMentor = () => {
                                 <th className="px-4 py-3 border-b">Student Name</th>
                                 <th className="px-4 py-3 border-b">Student Email</th>
                                 <th className="px-4 py-3 border-b">Student Phone</th>
-                                <th className="px-4 py-3 border-b">Reason</th>
-                                <th className="px-4 py-3 border-b cursor-pointer hover:bg-teal-900 transition-colors duration-200 group relative text-center"
+                                <th className="px-4 py-3 border-b">Reason Title</th>
+                                <th
+                                    className="relative px-4 py-3 border-b cursor-pointer hover:bg-teal-900 transition-colors duration-200 text-center"
                                     onClick={handleStatusHeaderClick}
                                     title="Click to filter by status"
                                 >
                                     <div
-                                        className={`flex items-center justify-center gap-1 transition-all duration-200 ${statusFilter !== 'all' ? 'text-yellow-400' : ''
-                                            }`}
+                                        className={`flex items-center justify-center gap-1 transition-all duration-200 ${statusStyles[statusFilter].text}`}
                                     >
                                         <span>Status</span>
                                         <ArrowUpDown size={16} />
                                     </div>
-                                    {statusFilter === 'pending' && (
-                                        <div className="absolute bottom-0 left-0 w-full h-1 bg-yellow-400"></div>
+
+                                    {statusFilter !== "all" && (
+                                        <div
+                                            className={`absolute bottom-0 left-0 w-full h-1 ${statusStyles[statusFilter].bar}`}
+                                        />
                                     )}
                                 </th>
                                 <th className="px-4 py-3 text-center border-b">Action</th>
@@ -608,7 +653,7 @@ const HistoryToMentor = () => {
                                                     ? 'border-l-4 border-red-600'
                                                     : 'border-l'
                                                 }`}
-                                            onClick={(e) => toggleRowExpansion(history.id, history, e)}
+                                            onClick={(e) => toggleRowExpansion(history, e)}
                                         >
                                             <td className="px-4 py-2.5 border-b">
                                                 {indexOfFirstItem + index + 1}
@@ -617,13 +662,7 @@ const HistoryToMentor = () => {
                                             <td className="px-4 py-2.5 border-b">{history.student_name}</td>
                                             <td className="px-4 py-2.5 border-b">{history.student_email}</td>
                                             <td className="px-4 py-2.5 border-b">{history.student_phone}</td>
-                                            {/* <td className="px-4 py-2.5 border-b">{history.student_department}</td> */}
-                                            {/* <td className="px-4 py-2.5 border-b">
-                                                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-teal-800">
-                                                    {history.student_semester}
-                                                </span>
-                                            </td> */}
-                                            <td className="px-4 py-2.5 border-b font-semibold max-w-xs truncate">{history.counselling_reason}</td>
+                                            <td className="px-4 py-2.5 border-b font-medium max-w-xs truncate">{history.counselling_reason}</td>
                                             <td className="px-4 py-2.5 border-b text-center">
                                                 {history.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-400">
@@ -632,7 +671,6 @@ const HistoryToMentor = () => {
                                                 )}
                                                 {history.status === 'approved' && (
                                                     <div className="relative inline-flex items-center">
-                                                        {/* Status badge */}
                                                         <span
                                                             className={`px-2 py-1 rounded-full text-xs font-bold ${unreadCounts[history.id] > 0
                                                                 ? "bg-green-100 ring-1 ring-green-400"
@@ -643,9 +681,7 @@ const HistoryToMentor = () => {
                                                         </span>
                                                         {unreadCounts[history.id] > 0 && (
                                                             <div className="absolute -top-1 -right-1 flex items-center justify-center">
-                                                                {/* Ping animation */}
                                                                 <span className="absolute w-4 h-4 bg-red-500 rounded-full opacity-75 animate-ping"></span>
-                                                                {/* Actual unread indicator dot */}
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
@@ -664,9 +700,9 @@ const HistoryToMentor = () => {
                                                         e.stopPropagation();
                                                         handleEditClick(history);
                                                     }}
-                                                    className={`edit-button px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${history.status === 'approved'
+                                                    className={`no-expand px-3 py-2 text-white font-medium rounded-md transition-colors duration-200 ${history.status === 'approved'
                                                         ? 'bg-gray-400 cursor-not-allowed'
-                                                        : 'bg-teal-800 hover:bg-teal-700'
+                                                        : 'bg-teal-900 hover:scale-105'
                                                         }`}
                                                     disabled={history.status === 'approved'}
                                                 >
@@ -674,6 +710,107 @@ const HistoryToMentor = () => {
                                                 </button>
                                             </td>
                                         </tr>
+
+                                        {/* Row Expansion for Large Screens */}
+                                        {!isSmallScreen && !isMediumScreen && expandedRow === history.id && (
+                                            <tr className="bg-teal-50">
+                                                <td colSpan="8" className="px-3 py-3 border">
+                                                    <motion.div
+                                                        initial={{ opacity: 0, height: 0 }}
+                                                        animate={{ opacity: 1, height: 'auto' }}
+                                                        exit={{ opacity: 0, height: 0 }}
+                                                        transition={{ duration: 0.2 }}
+                                                        className="overflow-hidden"
+                                                    >
+                                                        <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                            <div className="flex justify-between items-center pb-2">
+                                                                <h3 className="text-[1.05rem] font-bold text-teal-800">Request Details</h3>
+                                                                <button
+                                                                    onClick={() => setExpandedRow(null)}
+                                                                    className="flex items-center gap-1 p-1.5 md:px-3 md:py-2 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-all duration-200 shadow-md hover:shadow-lg no-expand"
+                                                                >
+                                                                    <X size={16} />
+                                                                </button>
+                                                            </div>
+
+                                                            {/* Dynamic grid columns based on mentor response availability */}
+                                                            <div className={`grid ${responsesData[history.id] ? 'grid-cols-1 lg:grid-cols-4' : 'grid-cols-1 lg:grid-cols-3'} gap-5 items-start`}>
+                                                                <div className="space-y-1.5">
+                                                                    <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
+                                                                    <p><span className="font-semibold mr-1">ID:</span> {history.student_id}</p>
+                                                                    <p><span className="font-semibold mr-1">Name:</span> {history.student_name}</p>
+                                                                    <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800 hover:underline">
+                                                                        {history.student_email}
+                                                                    </a></p>
+                                                                    <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800">
+                                                                        {history.student_phone}
+                                                                    </a></p>
+                                                                    <p><span className="font-semibold mr-1">Semester:</span> {history.student_semester}</p>
+                                                                    <p><span className="font-semibold mr-1">Department:</span> {history.student_department}</p>
+                                                                </div>
+                                                                <div className="space-y-1.5">
+                                                                    <h4 className="font-bold text-teal-800 mb-1">Mentor Details:</h4>
+                                                                    <p><span className="font-semibold mr-1">ID:</span> {history.mentor_id}</p>
+                                                                    <p><span className="font-semibold mr-1">Name:</span> {history.mentor_name}</p>
+                                                                    <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800 hover:underline">
+                                                                        {history.mentor_email}
+                                                                    </a></p>
+                                                                    <p><span className="font-semibold mr-1">Designation:</span> {history.mentor_designation}</p>
+                                                                    <p><span className="font-semibold mr-1">Department:</span> {history.mentor_department}</p>
+                                                                </div>
+                                                                <div className="space-y-1.5">
+                                                                    <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
+                                                                    <p><span className="font-semibold mr-1">Reason:</span> {history.counselling_reason}</p>
+                                                                    <p><span className="font-semibold mr-1">Title:</span> {history.counselling_title}</p>
+                                                                    <p><span className="font-semibold mr-1">Status:</span>
+                                                                        <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
+                                                                            ? 'bg-yellow-100 text-yellow-800 border border-yellow-500'
+                                                                            : 'bg-green-100 text-green-800 border border-green-500'
+                                                                            }`}>
+                                                                            {history.status === 'pending' ? 'Pending' : 'Completed'}
+                                                                        </span>
+                                                                    </p>
+                                                                    <p><span className="font-semibold mr-1">Request Date:</span> {format(new Date(history.request_date), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                    {history.updated_at && (
+                                                                        <p><span className="font-semibold mr-1">Last Updated:</span> {format(new Date(history.updated_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                    )}
+                                                                    <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
+                                                                    <p className="bg-teal-50 shadow-md p-2 rounded-lg border border-teal-400">{history.counselling_details}</p>
+                                                                </div>
+                                                                {/* Mentor Response - Conditionally rendered */}
+                                                                {responsesData[history.id] && (
+                                                                    <div className="p-3 bg-teal-50 rounded-xl border border-teal-500 shadow-md h-auto">
+                                                                        <div className="flex items-center justify-between mb-3">
+                                                                            <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
+                                                                            <div className="flex items-center gap-2">
+                                                                                {!responsesData[history.id].is_read && (
+                                                                                    <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800 font-semibold">
+                                                                                        New
+                                                                                    </span>
+                                                                                )}
+                                                                            </div>
+                                                                        </div>
+                                                                        <div className="flex items-start space-x-2">
+                                                                            <div className="flex-shrink-0">
+                                                                                <FiMessageSquare className="h-5 w-5 text-teal-600" />
+                                                                            </div>
+                                                                            <div className="flex-1 min-w-0">
+                                                                                <p className="whitespace-pre-wrap font-medium leading-relaxed">
+                                                                                    {responsesData[history.id].counselling_details}
+                                                                                </p>
+                                                                            </div>
+                                                                        </div>
+                                                                        <p className="text-xs mt-3">
+                                                                            Responded on: {format(new Date(responsesData[history.id].created_at), 'MMMM d, yyyy - h:mm a')}
+                                                                        </p>
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </motion.div>
+                                                </td>
+                                            </tr>
+                                        )}
                                     </React.Fragment>
                                 ))
                             ) : (
@@ -690,135 +827,6 @@ const HistoryToMentor = () => {
                             )}
                         </tbody>
                     </table>
-
-                    {/* Row Expansion Content - Only for larger screens (1024px and above) */}
-                    {!isSmallScreen && !isMediumScreen && (
-                        <AnimatePresence>
-                            {expandedRow && (
-                                <motion.div
-                                    ref={expansionRef}
-                                    initial={{ opacity: 0, height: 0, marginTop: 0 }}
-                                    animate={{ opacity: 1, height: 'auto', marginTop: 8 }}
-                                    exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="overflow-hidden border border-teal-500 rounded-md sticky bottom-0 z-5"
-                                    style={{
-                                        position: 'sticky',
-                                        bottom: 0,
-                                        backgroundColor: 'white',
-                                        zIndex: 5
-                                    }}
-                                >
-                                    <div className="bg-teal-50 p-3 lg:p-4">
-                                        {/* Close Button in Header */}
-                                        <div className="flex justify-between items-center mb-2">
-                                            <h3 className="md:text-lg font-bold text-teal-800">Request Details</h3>
-                                            <button
-                                                onClick={() => setExpandedRow(null)}
-                                                className="flex items-center gap-1 px-2 py-1.5 text-sm bg-gradient-to-br from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg"
-                                                title="Close details"
-                                            >
-                                                <FiX size={20} />
-                                                {/* <span className="hidden lg:block">Close</span> */}
-                                            </button>
-                                        </div>
-
-                                        {(() => {
-                                            const history = filteredHistories.find(h => h.id === expandedRow);
-                                            if (!history) return null;
-
-                                            return (
-                                                <>
-                                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-                                                        <div className="space-y-1">
-                                                            <h4 className="font-bold text-teal-800 text-md">Student Information</h4>
-                                                            <div className="space-y-1.5 text-sm">
-                                                                <p><span className="font-semibold">ID:</span> <span className="ml-1">{history.student_id}</span></p>
-                                                                <p><span className="font-semibold">Name:</span> <span className="ml-1">{history.student_name}</span></p>
-                                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.student_email}`} className="ml-1 text-blue-600 hover:text-blue-800 hover:underline">
-                                                                    {history.student_email}
-                                                                </a></p>
-                                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.student_phone}`} className="ml-1 text-blue-600 hover:text-blue-800">
-                                                                    {history.student_phone}
-                                                                </a></p>
-                                                                <p><span className="font-semibold">Semester:</span> <span className="ml-1">{history.student_semester}</span></p>
-                                                                <p><span className="font-semibold">Department:</span> <span className="ml-1">{history.student_department}</span></p>
-                                                            </div>
-                                                        </div>
-                                                        <div className="space-y-1">
-                                                            <h4 className="font-bold text-teal-800 text-md">Mentor Information</h4>
-                                                            <div className="space-y-1.5 text-sm">
-                                                                <p><span className="font-semibold">ID:</span> <span className="ml-1">{history.mentor_id}</span></p>
-                                                                <p><span className="font-semibold">Name:</span> <span className="ml-1">{history.mentor_name}</span></p>
-                                                                <p><span className="font-semibold">Designation:</span> <span className="ml-1">{history.mentor_designation}</span></p>
-                                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${history.mentor_email}`} className="ml-1 text-blue-600 hover:text-blue-800 hover:underline">
-                                                                    {history.mentor_email}
-                                                                </a></p>
-                                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${history.mentor_phone}`} className="ml-1 text-blue-600 hover:text-blue-800">
-                                                                    {history.mentor_phone}
-                                                                </a></p>
-                                                                <p><span className="font-semibold">Department:</span> <span className="ml-1">{history.mentor_department}</span></p>
-                                                            </div>
-                                                        </div>
-                                                        <div className="space-y-1 md:col-span-3 lg:col-span-1">
-                                                            <h4 className="font-bold text-teal-800 text-md">Counselling Request Information</h4>
-                                                            <div className="space-y-1.5 text-sm">
-                                                                <p><span className="font-semibold">Reason:</span> <span className="ml-1">{history.counselling_reason}</span></p>
-                                                                <p><span className="font-semibold">Title:</span> <span className="ml-1">{history.counselling_title}</span></p>
-                                                                <p><span className="font-semibold">Details:</span> <span className="ml-1">{history.counselling_details}</span></p>
-                                                                <p><span className="font-semibold">Request Date:</span> <span className="ml-1">{format(new Date(history.request_date), "MMMM d, yyyy 'at' h:mm a")}</span></p>
-                                                                {history.updated_at && (
-                                                                    <p><span className="font-semibold">Last Updated:</span> <span className="ml-1">{format(new Date(history.updated_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
-                                                                )}
-                                                                <p className="flex items-center">
-                                                                    <span className="font-semibold">Status:</span>
-                                                                    <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
-                                                                        ? 'bg-yellow-100 text-yellow-800 border border-yellow-500'
-                                                                        : 'bg-green-100 text-green-800 border border-green-500'
-                                                                        }`}>
-                                                                        {history.status === 'pending' ? 'Pending' : 'Completed'}
-                                                                    </span>
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Display mentor's response if available */}
-                                                    {responsesData[history.id] && (
-                                                        <div className="mt-4 p-2 lg:p-3 bg-teal-50 rounded-lg border border-teal-500">
-                                                            <div className="flex items-center justify-between mb-1.5">
-                                                                <h4 className="font-bold text-teal-800">Mentor's Response:</h4>
-                                                                <div className="flex items-center gap-2">
-                                                                    {!responsesData[history.id].is_read && (
-                                                                        <span className="px-2 py-1 rounded-full text-xs bg-red-100 text-red-800 font-semibold">
-                                                                            New
-                                                                        </span>
-                                                                    )}
-                                                                </div>
-                                                            </div>
-                                                            <div className="flex items-start space-x-2">
-                                                                <div className="flex-shrink-0">
-                                                                    <FiMessageSquare className="h-5 w-5 text-teal-600" />
-                                                                </div>
-                                                                <div className="flex-1 min-w-0">
-                                                                    <p className="whitespace-pre-wrap font-medium">
-                                                                        {responsesData[history.id].counselling_details}
-                                                                    </p>
-                                                                    <p className="text-xs mt-1.5">
-                                                                        Responded on: {format(new Date(responsesData[history.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
-                                                                    </p>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </>
-                                            );
-                                        })()}
-                                    </div>
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                    )}
                 </div>
 
                 {/* Stats and Controls - Only show if there are items to paginate */}
@@ -955,14 +963,14 @@ const HistoryToMentor = () => {
                         >
                             <div className="bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden shadow-2xl border border-teal-100">
                                 {/* Header */}
-                                <div className="bg-gradient-to-r from-teal-700 to-teal-900 px-4 py-2 lg:p-4">
+                                <div className="bg-gradient-to-r from-teal-800 to-teal-950 px-4 py-2 lg:p-4">
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <div className="p-2 bg-white/20 rounded-lg">
                                                 <FaEdit className="h-5 w-5 text-white" />
                                             </div>
                                             <div>
-                                                <h3 className="text-xl font-bold text-white">Edit Counseling Request</h3>
+                                                <h3 className="text-xl font-semibold text-white">Edit Counseling Request</h3>
                                             </div>
                                         </div>
                                         <button
@@ -1115,7 +1123,7 @@ const HistoryToMentor = () => {
                                                     type="submit"
                                                     whileTap={{ scale: 0.98 }}
                                                     disabled={isSaving}
-                                                    className="flex-1 px-6 py-3 bg-gradient-to-r from-teal-800 to-teal-900 hover:from-teal-800 hover:to-teal-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                                    className="flex-1 px-6 py-3 bg-gradient-to-bl from-teal-800 to-teal-950 hover:bg-gradient-to-br text-white font-semibold rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                                 >
                                                     {isSaving ? (
                                                         <>
@@ -1163,10 +1171,11 @@ const HistoryToMentor = () => {
                                 duration: 0.3
                             }}
                             className="fixed inset-0 flex items-center justify-center z-50 p-3"
+                            onClick={(e) => e.stopPropagation()}
                         >
                             <div className="bg-white rounded-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                                 {/* Sticky Header */}
-                                <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-gray-200 transition-all duration-300">
+                                <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-md transition-all duration-300">
                                     <div className="flex justify-between items-center px-4 py-2">
                                         <h3 className="text-lg md:text-xl font-bold text-teal-800">Request Details</h3>
                                         <button
@@ -1187,10 +1196,10 @@ const HistoryToMentor = () => {
                                             <div className="space-y-1.5 text-sm bg-gray-50 p-3 rounded-lg">
                                                 <p><span className="font-semibold">ID:</span> <span className="ml-1">{selectedHistory.student_id}</span></p>
                                                 <p><span className="font-semibold">Name:</span> <span className="ml-1">{selectedHistory.student_name}</span></p>
-                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${selectedHistory.student_email}`} className="ml-1 text-blue-600 hover:text-blue-800 hover:underline">
+                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${selectedHistory.student_email}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800 hover:underline">
                                                     {selectedHistory.student_email}
                                                 </a></p>
-                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${selectedHistory.student_phone}`} className="ml-1 text-blue-600 hover:text-blue-800">
+                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${selectedHistory.student_phone}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800">
                                                     {selectedHistory.student_phone}
                                                 </a></p>
                                                 <p><span className="font-semibold">Semester:</span> <span className="ml-1">{selectedHistory.student_semester}</span></p>
@@ -1204,10 +1213,10 @@ const HistoryToMentor = () => {
                                                 <p><span className="font-semibold">ID:</span> <span className="ml-1">{selectedHistory.mentor_id}</span></p>
                                                 <p><span className="font-semibold">Name:</span> <span className="ml-1">{selectedHistory.mentor_name}</span></p>
                                                 <p><span className="font-semibold">Designation:</span> <span className="ml-1">{selectedHistory.mentor_designation}</span></p>
-                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${selectedHistory.mentor_email}`} className="ml-1 text-blue-600 hover:text-blue-800 hover:underline">
+                                                <p><span className="font-semibold">Email:</span> <a href={`mailto:${selectedHistory.mentor_email}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800 hover:underline">
                                                     {selectedHistory.mentor_email}
                                                 </a></p>
-                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${selectedHistory.mentor_phone}`} className="ml-1 text-blue-600 hover:text-blue-800">
+                                                <p><span className="font-semibold">Phone:</span> <a href={`tel:${selectedHistory.mentor_phone}`} className="ml-1 text-blue-600 font-medium hover:text-blue-800">
                                                     {selectedHistory.mentor_phone}
                                                 </a></p>
                                                 <p><span className="font-semibold">Department:</span> <span className="ml-1">{selectedHistory.mentor_department}</span></p>
@@ -1219,11 +1228,6 @@ const HistoryToMentor = () => {
                                             <div className="space-y-1.5 text-sm bg-gray-50 p-3 rounded-lg">
                                                 <p><span className="font-semibold">Reason:</span> <span className="ml-1">{selectedHistory.counselling_reason}</span></p>
                                                 <p><span className="font-semibold">Title:</span> <span className="ml-1">{selectedHistory.counselling_title}</span></p>
-                                                <p><span className="font-semibold">Details:</span> <span className="ml-1">{selectedHistory.counselling_details}</span></p>
-                                                <p><span className="font-semibold">Request Date:</span> <span className="ml-1">{format(new Date(selectedHistory.request_date), "MMMM d, yyyy 'at' h:mm a")}</span></p>
-                                                {selectedHistory.updated_at && (
-                                                    <p><span className="font-semibold">Last Updated:</span> <span className="ml-1">{format(new Date(selectedHistory.updated_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
-                                                )}
                                                 <p className="flex items-center">
                                                     <span className="font-semibold">Status:</span>
                                                     <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${selectedHistory.status === 'pending'
@@ -1233,6 +1237,12 @@ const HistoryToMentor = () => {
                                                         {selectedHistory.status === 'pending' ? 'Pending' : 'Completed'}
                                                     </span>
                                                 </p>
+                                                <p className="mt-2"><span className="font-semibold">Details:</span></p>
+                                                <p className="bg-teal-50 shadow p-2 rounded-lg border border-teal-400">{selectedHistory.counselling_details}</p>
+                                                <p><span className="font-semibold">Sending Date:</span> <span className="ml-1">{format(new Date(selectedHistory.request_date), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                                {selectedHistory.updated_at && (
+                                                    <p><span className="font-semibold">Last Updated:</span> <span className="ml-1">{format(new Date(selectedHistory.updated_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                                )}
                                             </div>
                                         </div>
 
@@ -1240,7 +1250,7 @@ const HistoryToMentor = () => {
                                         {responsesData[selectedHistory.id] && (
                                             <div className="space-y-2">
                                                 <h4 className="font-bold text-teal-800 text-md">Mentor's Response</h4>
-                                                <div className="space-y-1.5 text-sm bg-teal-50 p-3 rounded-lg border border-teal-500 shadow-md">
+                                                <div className="text-sm bg-teal-50 p-3 rounded-lg border border-teal-500 shadow">
                                                     <div className="flex items-center justify-between mb-2">
                                                         <div className="flex items-center gap-2">
                                                             <FiMessageSquare className="h-4 w-4 text-teal-600" />
@@ -1255,7 +1265,7 @@ const HistoryToMentor = () => {
                                                     <p className="whitespace-pre-wrap font-medium">
                                                         {responsesData[selectedHistory.id].counselling_details}
                                                     </p>
-                                                    <p className="text-xs mt-2 text-gray-700">
+                                                    <p className="text-xs mt-3">
                                                         Responded on: {format(new Date(responsesData[selectedHistory.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
                                                     </p>
                                                 </div>
@@ -1273,6 +1283,7 @@ const HistoryToMentor = () => {
 }
 
 export default HistoryToMentor;
+
 
 
 
