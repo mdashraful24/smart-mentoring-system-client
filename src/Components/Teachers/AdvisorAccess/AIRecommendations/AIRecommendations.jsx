@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
 import { X, RotateCcw, ChevronLeft, ChevronRight, Search, Filter, FunnelPlus, FunnelX, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
@@ -26,13 +26,33 @@ const AIRecommendationsTable = () => {
         search: '',
         page: 1,
         limit: 10,
-        is_resolved: 'all' // New filter for resolved status
+        is_resolved: 'all'
     });
 
     const [searchInput, setSearchInput] = useState('');
     const [selectedRecommendation, setSelectedRecommendation] = useState(null);
     const [showModal, setShowModal] = useState(false);
     const [isModalVisible, setIsModalVisible] = useState(false);
+
+    useEffect(() => {
+        if (showModal) {
+            const scrollY = window.scrollY;
+            const body = document.body;
+
+            body.style.position = 'fixed';
+            body.style.top = `-${scrollY}px`;
+            body.style.width = '100%';
+            body.style.overflow = 'hidden';
+
+            return () => {
+                body.style.position = '';
+                body.style.top = '';
+                body.style.width = '';
+                body.style.overflow = '';
+                window.scrollTo(0, scrollY);
+            };
+        }
+    }, [showModal]);
 
     // Mutation for resolving recommendations
     const resolveMutation = useMutation({
@@ -168,18 +188,22 @@ const AIRecommendationsTable = () => {
 
     // Get resolved status options based on actual data
     const resolvedOptions = useMemo(() => {
-        if (!recommendationsData?.data?.recommendations) return ['all'];
+        return ['all', 'false', 'true'];
+    }, []);
 
-        const recommendations = recommendationsData.data.recommendations;
-        const hasNew = recommendations.some(rec => !rec.is_resolved);
-        const hasResolved = recommendations.some(rec => rec.is_resolved);
+    // const resolvedOptions = useMemo(() => {
+    //     if (!recommendationsData?.data?.recommendations) return ['all'];
 
-        const options = ['all'];
-        if (hasNew) options.push('false');
-        if (hasResolved) options.push('true');
+    //     const recommendations = recommendationsData.data.recommendations;
+    //     const hasNew = recommendations.some(rec => !rec.is_resolved);
+    //     const hasResolved = recommendations.some(rec => rec.is_resolved);
 
-        return options;
-    }, [recommendationsData]);
+    //     const options = ['all'];
+    //     if (hasNew) options.push('false');
+    //     if (hasResolved) options.push('true');
+
+    //     return options;
+    // }, [recommendationsData]);
 
     // Get priority counts from backend
     const priorityCounts = useMemo(() => {
@@ -278,12 +302,12 @@ const AIRecommendationsTable = () => {
     const PriorityBadge = ({ priority }) => {
         const safePriority = priority || 'medium';
         const styles = {
-            high: 'bg-red-100 text-red-700 border border-red-200',
-            medium: 'bg-amber-100 text-amber-700 border border-amber-200',
-            low: 'bg-emerald-100 text-emerald-700 border border-emerald-200',
+            high: 'bg-red-100 text-red-700 border border-red-400',
+            medium: 'bg-amber-100 text-amber-700 border border-amber-400',
+            low: 'bg-emerald-100 text-emerald-700 border border-emerald-400',
         };
         return (
-            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safePriority] || styles.medium}`}>
+            <span className={`px-2 py-0.5 text-xs rounded-full ${styles[safePriority] || styles.medium}`}>
                 {safePriority.charAt(0).toUpperCase() + safePriority.slice(1)}
             </span>
         );
@@ -293,14 +317,14 @@ const AIRecommendationsTable = () => {
     const CategoryBadge = ({ category }) => {
         const safeCategory = category || 'other';
         const styles = {
-            academic: 'bg-blue-100 text-blue-700 border border-blue-200',
-            financial: 'bg-purple-100 text-purple-700 border border-purple-200',
-            attendance: 'bg-orange-100 text-orange-700 border border-orange-200',
-            risk: 'bg-rose-100 text-rose-700 border border-rose-200',
-            other: 'bg-gray-100 text-gray-700 border border-gray-200',
+            academic: 'bg-blue-100 text-blue-700 border border-blue-400',
+            financial: 'bg-purple-100 text-purple-700 border border-purple-400',
+            attendance: 'bg-orange-100 text-orange-700 border border-orange-400',
+            risk: 'bg-rose-100 text-rose-700 border border-rose-400',
+            other: 'bg-gray-100 text-gray-700 border border-gray-400',
         };
         return (
-            <span className={`px-2.5 py-1 text-xs rounded-full ${styles[safeCategory] || styles.other}`}>
+            <span className={`px-2 py-0.5 text-xs rounded-full ${styles[safeCategory] || styles.other}`}>
                 {safeCategory.charAt(0).toUpperCase() + safeCategory.slice(1)}
             </span>
         );
@@ -405,8 +429,8 @@ const AIRecommendationsTable = () => {
                     }`}
             >
                 {displayText}
-                {status !== 'all' && count > 0 && (
-                    <span className="text-xs opacity-75">
+                {status !== 'all' && (
+                    <span className="text-xs opacity-75 ml-1">
                         {/* ({count}) */}
                     </span>
                 )}
@@ -414,13 +438,60 @@ const AIRecommendationsTable = () => {
         );
     };
 
+    // // Resolved Status Filter Badge component
+    // const ResolvedFilterBadge = ({ status, count, isSelected, onClick }) => {
+    //     const getResolvedStyles = (status) => {
+    //         const styles = {
+    //             all: {
+    //                 base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+    //                 selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+    //             },
+    //             false: {
+    //                 base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+    //                 selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+    //             },
+    //             true: {
+    //                 base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
+    //                 selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700'
+    //             }
+    //         };
+    //         return styles[status] || styles.all;
+    //     };
+
+    //     const styles = getResolvedStyles(status);
+
+    //     // Determine display text based on status
+    //     const displayText = {
+    //         all: 'All',
+    //         false: 'New',
+    //         true: 'Resolved'
+    //     }[status];
+
+    //     return (
+    //         <button
+    //             onClick={onClick}
+    //             className={`px-3 py-1.5 text-sm font-semibold rounded-md border transition-all customized-shadow ${isSelected
+    //                 ? styles.selected
+    //                 : `bg-white ${styles.base}`
+    //                 }`}
+    //         >
+    //             {displayText}
+    //             {status !== 'all' && count > 0 && (
+    //                 <span className="text-xs opacity-75">
+    //                     {/* ({count}) */}
+    //                 </span>
+    //             )}
+    //         </button>
+    //     );
+    // };
+
     // Get priority badge styles for modal
     const getPriorityBadge = (priority) => {
         const safePriority = priority || 'medium';
         const styles = {
-            high: 'bg-red-100 text-red-800 border border-red-200',
-            medium: 'bg-yellow-100 text-yellow-800 border border-yellow-200',
-            low: 'bg-green-200 text-green-800 border border-green-300'
+            high: 'bg-red-100 text-red-800 border border-red-400',
+            medium: 'bg-yellow-100 text-yellow-800 border border-yellow-400',
+            low: 'bg-green-200 text-green-800 border border-green-400'
         };
         return styles[safePriority] || styles.medium;
     };
@@ -497,9 +568,9 @@ const AIRecommendationsTable = () => {
                                     <th className="px-4 py-3.5"> Student Email </th>
                                     <th className="px-4 py-3.5"> Priority </th>
                                     <th className="px-4 py-3.5"> Category </th>
-                                    <th className="px-4 py-3.5"> Status </th>
                                     <th className="px-4 py-3.5"> Title </th>
                                     <th className="px-4 py-3.5"> Recommendation </th>
+                                    <th className="px-4 py-3.5"> Status </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -814,7 +885,7 @@ const AIRecommendationsTable = () => {
 
                 {/* Table */}
                 <div className="overflow-hidden border border-gray-200 bg-white shadow-sm">
-                    <div className="max-h-[56vh] md:max-h-[60vh] lg:max-h-[63vh] overflow-x-auto">
+                    <div className="max-h-[56vh] md:max-h-[66vh] lg:max-h-[63vh] overflow-x-auto">
                         <table className="min-w-full text-sm whitespace-nowrap">
                             <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-sm text-white text-left font-bold tracking-wider uppercase sticky top-0 z-10">
                                 <tr>
@@ -841,18 +912,18 @@ const AIRecommendationsTable = () => {
                                         <td className="px-4 py-3.5 text-teal-800 font-bold"> {r.studentId} </td>
                                         <td className="px-4 py-3.5"> {r.studentName} </td>
                                         <td className="px-4 py-3.5"> {r.studentEmail} </td>
-                                        <td className="px-4 py-3.5 font-semibold"> <PriorityBadge priority={r.priority} /></td>
-                                        <td className="px-4 py-3.5 font-semibold"> <CategoryBadge category={r.category} /></td>
-                                        <td className="px-4 py-3.5 max-w-[180px]">
-                                            <p className="truncate" title={r.title}> {r.title} </p>
+                                        <td className="px-4 py-3.5 font-bold"> <PriorityBadge priority={r.priority} /></td>
+                                        <td className="px-4 py-3.5 font-bold"> <CategoryBadge category={r.category} /></td>
+                                        <td className="px-4 py-3.5 font-semibold max-w-[180px]">
+                                            <p className="truncate"> {r.title} </p>
                                         </td>
                                         <td className="px-4 py-3.5 max-w-[220px]">
                                             <p className="truncate" title={r.message}> {r.message} </p>
                                         </td>
                                         <td className="px-4 py-3.5 text-center">
-                                            <span className={`px-2.5 py-1 text-xs rounded-full font-bold ${r.is_resolved
-                                                ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                                                : 'bg-teal-100 text-teal-700 border border-teal-200'
+                                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${r.is_resolved
+                                                ? 'bg-blue-100 text-blue-700 border border-blue-400'
+                                                : 'bg-green-100 text-green-700 border border-green-400'
                                                 }`}>
                                                 {r.is_resolved ? 'Resolved' : 'New'}
                                             </span>
@@ -912,23 +983,24 @@ const AIRecommendationsTable = () => {
             {/* Details Modal */}
             {showModal && (
                 <div className={`fixed inset-0 flex items-center justify-center z-50 p-3 transition-all duration-300 ease-in-out ${isModalVisible ? 'bg-black bg-opacity-50' : 'bg-black bg-opacity-0'}`}>
-                    <div className={`bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
+                    <div className={`bg-white border rounded-xl shadow-xl w-full max-w-2xl max-h-[95vh] md:max-h-screen overflow-hidden overflow-y-auto mx-auto transform transition-all duration-300 ease-in-out ${isModalVisible ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`}>
                         {/* Modal Header */}
-                        <div className="flex justify-between items-center px-4 py-2 border-b border-gray-200 shadow">
+                        <div className="bg-gradient-to-b from-teal-900 to-gray-950 flex justify-between items-center text-white px-4 py-1.5 border-b border-gray-200 shadow">
                             <h3 className="text-lg font-semibold"> AI Recommendation Details </h3>
                             <button
                                 onClick={handleCloseModal}
-                                className="p-2 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
+                                className="p-2 hover:bg-teal-800 rounded-lg transition-colors flex-shrink-0"
+                                title='Close'
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
                         {/* Modal Content */}
-                        <div className="p-4 overflow-y-auto">
+                        <div className="p-3 md:p-4 overflow-y-auto">
                             {/* Student Info */}
                             <h4 className="font-semibold mb-2"> Student Information </h4>
-                            <div className="bg-gray-100 rounded-lg p-3 mb-4">
+                            <div className="bg-gray-100 rounded-lg p-3 mb-3 md:mb-4">
                                 <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm">
                                     <div className="flex gap-2">
                                         <span>Name: </span>
@@ -955,7 +1027,7 @@ const AIRecommendationsTable = () => {
 
                             {/* Recommendation Details */}
                             <h4 className="font-semibold mb-2"> Recommendation Details </h4>
-                            <div className='bg-gray-100 rounded-lg p-3 mb-4'>
+                            <div className='bg-gray-100 rounded-lg p-3 mb-3 md:mb-4'>
                                 <div className="flex flex-col md:grid md:grid-cols-2 gap-2 md:gap-3 text-sm capitalize">
                                     <div className="flex gap-2">
                                         <span>Title: </span>
@@ -965,7 +1037,7 @@ const AIRecommendationsTable = () => {
                                     </div>
                                     <div className="flex gap-2">
                                         <span>Priority: </span>
-                                        <span className={`w-16 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`}>
+                                        <span className={`px-2 py-0.5 rounded-full text-xs text-center font-semibold ${getPriorityBadge(selectedRecommendation?.priority)}`}>
                                             {selectedRecommendation?.priority || 'medium'}
                                         </span>
                                     </div>
@@ -980,7 +1052,7 @@ const AIRecommendationsTable = () => {
                                     {/* Show resolved status */}
                                     <div className="md:col-span-2 flex gap-2">
                                         <span>Status: </span>
-                                        <span className={`font-medium ${selectedRecommendation?.is_resolved ? 'text-blue-600' : 'text-teal-700'}`}>
+                                        <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${selectedRecommendation?.is_resolved ? 'bg-blue-100 text-blue-700 border border-blue-400' : 'bg-green-100 text-green-700 border border-green-400'}`}>
                                             {selectedRecommendation?.is_resolved ? 'Resolved' : 'New'}
                                         </span>
                                     </div>
@@ -988,7 +1060,7 @@ const AIRecommendationsTable = () => {
                             </div>
 
                             {/* AI Analysis */}
-                            <div className="mb-4">
+                            <div className="mb-3 md:mb-4">
                                 <h4 className="font-semibold mb-2"> AI Analysis </h4>
                                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                                     <p className="text-sm font-medium leading-relaxed">
