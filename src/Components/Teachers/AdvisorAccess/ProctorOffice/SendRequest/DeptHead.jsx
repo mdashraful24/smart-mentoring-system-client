@@ -675,8 +675,8 @@ const DeptHead = () => {
                 ) : (
                     <div className="overflow-x-auto">
                         <div className="max-h-[60vh] overflow-y-auto">
-                            <table className="min-w-full text-sm border whitespace-nowrap">
-                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
+                            <table className="min-w-full text-sm border">
+                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase whitespace-nowrap tracking-wider sticky top-0 z-10">
                                     <tr>
                                         <th className="px-6 py-3">SL</th>
                                         <th className="px-6 py-3">Student ID</th>
@@ -690,7 +690,7 @@ const DeptHead = () => {
                                     {requests.map((request, index) => (
                                         <React.Fragment key={request.id}>
                                             <tr
-                                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === request.id
+                                                className={`cursor-pointer transition-colors duration-200 whitespace-nowrap ${expandedRow === request.id
                                                     ? 'bg-teal-50'
                                                     : 'bg-white hover:bg-teal-50'
                                                     }`}

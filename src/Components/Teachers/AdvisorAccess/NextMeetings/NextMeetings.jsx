@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { FiBook, FiSend, FiCalendar, FiUser, FiChevronDown } from "react-icons/fi";
+import { FiBook, FiSend, FiCalendar, FiUser, FiChevronDown, FiX, FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import useAuth from "../../../../Hooks/useAuth";
@@ -138,7 +138,16 @@ const NextMeetings = () => {
     const [studentIdInput, setStudentIdInput] = useState("");
     const [meetingTitles, setMeetingTitles] = useState([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+    const [selectedMeetingForModal, setSelectedMeetingForModal] = useState(null);
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
+    // Pagination states
+    const [currentPage, setCurrentPage] = useState(1);
+    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [isPaginationDropdownOpen, setIsPaginationDropdownOpen] = useState(false);
+
     const dropdownRef = React.useRef(null);
+    const paginationDropdownRef = React.useRef(null);
 
     const {
         register,
@@ -148,11 +157,27 @@ const NextMeetings = () => {
         formState: { errors, isSubmitting }
     } = useForm();
 
-    // Close dropdown when clicking outside
+    // Prevent background scroll when modal is open
+    useEffect(() => {
+        if (isModalOpen) {
+            document.body.style.overflow = 'hidden';
+        } else {
+            document.body.style.overflow = 'unset';
+        }
+
+        return () => {
+            document.body.style.overflow = 'unset';
+        };
+    }, [isModalOpen]);
+
+    // Close dropdowns when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setIsDropdownOpen(false);
+            }
+            if (paginationDropdownRef.current && !paginationDropdownRef.current.contains(event.target)) {
+                setIsPaginationDropdownOpen(false);
             }
         };
         document.addEventListener("mousedown", handleClickOutside);
@@ -225,6 +250,18 @@ const NextMeetings = () => {
             meeting.mentor_name.toLowerCase().includes(searchTerm.toLowerCase());
     });
 
+    // Pagination calculations
+    const totalItems = filteredNextMeetings.length;
+    const totalPages = Math.ceil(totalItems / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentMeetings = filteredNextMeetings.slice(startIndex, endIndex);
+
+    // Reset to first page when search term changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchTerm, itemsPerPage]);
+
     const hasInput = studentIdInput || selectedMeeting;
 
     // Submit form
@@ -268,6 +305,17 @@ const NextMeetings = () => {
         setExpandedRow(expandedRow === id ? null : id);
     };
 
+    const handleRowClick = (meeting) => {
+        // For large screens: use row expansion
+        // For medium/small screens: use modal
+        if (window.innerWidth >= 1024) {
+            toggleRowExpansion(meeting.id);
+        } else {
+            setSelectedMeetingForModal(meeting);
+            setIsModalOpen(true);
+        }
+    };
+
     const handleCancel = () => {
         reset();
         setSelectedMeeting(null);
@@ -279,6 +327,37 @@ const NextMeetings = () => {
             icon: <FaTimesCircle className="text-red-600 text-lg" />
         });
     };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setSelectedMeetingForModal(null);
+    };
+
+    // Pagination functions
+    const goToPage = (page) => {
+        setCurrentPage(page);
+    };
+
+    const nextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage(currentPage + 1);
+        }
+    };
+
+    const prevPage = () => {
+        if (currentPage > 1) {
+            setCurrentPage(currentPage - 1);
+        }
+    };
+
+    const handleItemsPerPageChange = (value) => {
+        setItemsPerPage(value);
+        setCurrentPage(1);
+        setIsPaginationDropdownOpen(false);
+    };
+
+    // Items per page options
+    const itemsPerPageOptions = [10, 20, 30, 40, 50];
 
     return (
         <div className='grid grid-cols-1 lg:grid-cols-4 gap-5'>
@@ -321,7 +400,7 @@ const NextMeetings = () => {
                                         setMeetingTitles([]);
                                         setIsDropdownOpen(false);
                                     }}
-                                    className="block w-full pl-14 pr-3 py-3 rounded-lg text-sm md:text-base placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                    className="block w-full pl-14 pr-3 py-3 rounded-lg text-sm md:text-base placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-100 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent"
                                     placeholder="Enter student ID"
                                 />
                             </div>
@@ -373,7 +452,7 @@ const NextMeetings = () => {
                                                     ? "bg-white text-gray-900"
                                                     : meetingTitles.length === 0 && studentIdInput
                                                         ? "bg-red-50 text-red-600"
-                                                        : "bg-gray-100 text-gray-500 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                                        : "bg-gray-100 text-gray-500 transition-all duration-100 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent"
                                                     } ${!studentIdInput || meetingTitles.length === 0
                                                         ? "cursor-not-allowed"
                                                         : "cursor-pointer"
@@ -386,7 +465,7 @@ const NextMeetings = () => {
                                                         : "Select a meeting"}
                                                 {meetingTitles.length > 0 && (
                                                     <FiChevronDown
-                                                        className={`absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""
+                                                        className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-6 h-6 text-gray-500 transition-transform duration-200 ${isDropdownOpen ? "rotate-180" : ""
                                                             }`}
                                                     />
                                                 )}
@@ -413,7 +492,7 @@ const NextMeetings = () => {
                                                                         key={index}
                                                                         type="button"
                                                                         className={`w-full text-left px-4 py-2 hover:bg-teal-50 transition-colors border-b ${selectedMeeting?.title === meeting.title
-                                                                            ? "bg-teal-100 text-teal-800 font-medium"
+                                                                            ? "bg-gradient-to-r from-teal-100/80 to-teal-200/80 text-teal-800 font-medium"
                                                                             : "text-gray-700"
                                                                             }`}
                                                                         onClick={() => {
@@ -433,7 +512,7 @@ const NextMeetings = () => {
                                                                             </div>
                                                                             {selectedMeeting?.title === meeting.title && (
                                                                                 <span className="bg-gradient-to-r from-teal-100/80 to-teal-300/80 p-1 rounded-full shadow-[0_2px_4px_1px_rgba(0,0,0,0.2)]">
-                                                                                    <GiCheckMark className="h-4 w-4 text-teal-600" />
+                                                                                    <GiCheckMark className="h-4 w-4 text-teal-700" />
                                                                                 </span>
                                                                             )}
                                                                         </div>
@@ -474,7 +553,7 @@ const NextMeetings = () => {
                                 initial={{ opacity: 0, height: 0 }}
                                 animate={{ opacity: 1, height: "auto" }}
                                 transition={{ duration: 0.3 }}
-                                className="bg-teal-50 p-4 rounded-xl border border-teal-400 shadow-md"
+                                className="bg-teal-50 p-4 rounded-xl border border-teal-500 shadow-md"
                             >
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm font-medium italic">
                                     <div>
@@ -510,7 +589,7 @@ const NextMeetings = () => {
                                     <input
                                         {...register("next_meeting_date", { required: "Meeting date is required" })}
                                         type="date"
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-sm md:text-base shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg text-sm md:text-base shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-100 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:border-transparent"
                                     />
                                 </div>
                                 {errors.next_meeting_date && (
@@ -572,12 +651,12 @@ const NextMeetings = () => {
                     <div className="w-full md:w-5/12 lg:w-3/12">
                         <div className="relative w-full">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <FaSearch className="text-gray-500" />
+                                <FaSearch className="text-gray-600" />
                             </div>
                             <input
                                 type="text"
                                 placeholder="Search by ID or meetings Title"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -586,7 +665,7 @@ const NextMeetings = () => {
                                     onClick={() => setSearchTerm("")}
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                                 >
-                                    <FaTimes className="text-gray-400 hover:text-gray-600" />
+                                    <FaTimes className="text-gray-600" />
                                 </button>
                             )}
                         </div>
@@ -615,90 +694,276 @@ const NextMeetings = () => {
                         {searchTerm && (
                             <button
                                 onClick={() => setSearchTerm("")}
-                                className="mt-4 px-4 py-2 bg-teal-800 text-white rounded-lg hover:bg-teal-700"
+                                className="mt-4 px-4 py-2 bg-gradient-to-b from-teal-800 to-gray-900 hover:bg-gradient-to-bl text-white rounded-lg"
                             >
                                 Clear Search
                             </button>
                         )}
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <div className="max-h-[70vh] overflow-y-auto">
-                            <table className="min-w-full text-sm border whitespace-nowrap">
-                                <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase tracking-wider sticky top-0 z-10">
-                                    <tr>
-                                        <th className="px-6 py-3">SL</th>
-                                        <th className="px-6 py-3">Student ID</th>
-                                        <th className="px-6 py-3">Semester</th>
-                                        <th className="px-6 py-3">Mentor</th>
-                                        <th className="px-6 py-3">Last Meeting</th>
-                                        <th className="px-6 py-3">Next Meeting</th>
-                                    </tr>
-                                </thead>
-                                <tbody className="divide-y divide-gray-200">
-                                    {filteredNextMeetings.map((meeting, index) => (
-                                        <React.Fragment key={meeting.id}>
-                                            <tr
-                                                className={`cursor-pointer transition-colors duration-200 ${expandedRow === meeting.id
-                                                    ? 'bg-teal-50'
-                                                    : 'bg-white hover:bg-teal-50'
-                                                    }`}
-                                                onClick={() => toggleRowExpansion(meeting.id)}
-                                            >
-                                                <td className={`px-6 py-2.5 ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
-                                                    }`}>{index + 1}</td>
-                                                <td className="px-6 py-2.5 text-teal-800 font-semibold">{meeting.student_id}</td>
-                                                <td className="px-6 py-2.5">{meeting.student_semester}</td>
-                                                <td className="px-6 py-2.5">
-                                                    <span className="w-40 line-clamp-1">{meeting.mentor_name}</span>
-                                                </td>
-                                                <td className="px-6 py-2.5">
-                                                    <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
-                                                </td>
-                                                <td className="px-6 py-2.5">
-                                                    {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
-                                                </td>
-                                            </tr>
-
-                                            {expandedRow === meeting.id && (
-                                                <tr className="bg-teal-50">
-                                                    <td colSpan="6" className="px-3 py-3 border">
-                                                        <motion.div
-                                                            initial={{ opacity: 0, height: 0 }}
-                                                            animate={{ opacity: 1, height: 'auto' }}
-                                                            exit={{ opacity: 0, height: 0 }}
-                                                            transition={{ duration: 0.2 }}
-                                                            className="overflow-hidden"
-                                                        >
-                                                            <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
-                                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                                                    <div className="space-y-1.5">
-                                                                        <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
-                                                                        <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
-                                                                        <p><span className="font-semibold">Student Name:</span> {meeting.student_name}</p>
-                                                                        <p><span className="font-semibold">Student Email:</span> {meeting.student_email}</p>
-                                                                        <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
-                                                                    </div>
-                                                                    <div className="space-y-1.5">
-                                                                        <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
-                                                                        <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
-                                                                        <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
-                                                                        <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </motion.div>
+                    <>
+                        <div className="overflow-x-auto">
+                            <div className="max-h-[70vh] overflow-y-auto">
+                                <table className="min-w-full text-sm border">
+                                    <thead className="bg-gradient-to-b from-teal-900 to-gray-950 text-white text-left font-semibold uppercase whitespace-nowrap tracking-wider sticky top-0 z-10">
+                                        <tr>
+                                            <th className="px-6 py-3">SL</th>
+                                            <th className="px-6 py-3">Student ID</th>
+                                            <th className="px-6 py-3">Semester</th>
+                                            <th className="px-6 py-3">Mentor</th>
+                                            <th className="px-6 py-3">Last Meeting</th>
+                                            <th className="px-6 py-3">Next Meeting</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-gray-200">
+                                        {currentMeetings.map((meeting, index) => (
+                                            <React.Fragment key={meeting.id}>
+                                                <tr
+                                                    className={`cursor-pointer transition-colors duration-200 whitespace-nowrap ${expandedRow === meeting.id
+                                                        ? 'bg-teal-50'
+                                                        : 'bg-white hover:bg-teal-50'
+                                                        }`}
+                                                    onClick={() => handleRowClick(meeting)}
+                                                >
+                                                    <td className={`px-6 py-2.5 ${expandedRow === meeting.id ? 'border-l-4 border-teal-700' : ''
+                                                        }`}>{startIndex + index + 1}</td>
+                                                    <td className="px-6 py-2.5 text-teal-800 font-semibold">{meeting.student_id}</td>
+                                                    <td className="px-6 py-2.5">{meeting.student_semester}</td>
+                                                    <td className="px-6 py-2.5">
+                                                        <span className="w-40 line-clamp-1">{meeting.mentor_name}</span>
+                                                    </td>
+                                                    <td className="px-6 py-2.5">
+                                                        <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
+                                                    </td>
+                                                    <td className="px-6 py-2.5">
+                                                        {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
                                                     </td>
                                                 </tr>
-                                            )}
-                                        </React.Fragment>
-                                    ))}
-                                </tbody>
-                            </table>
+
+                                                {/* Row expansion for large screens only */}
+                                                {expandedRow === meeting.id && (
+                                                    <tr className="bg-teal-50 hidden lg:table-row">
+                                                        <td colSpan="6" className="px-3 py-3 border">
+                                                            <motion.div
+                                                                initial={{ opacity: 0, height: 0 }}
+                                                                animate={{ opacity: 1, height: 'auto' }}
+                                                                exit={{ opacity: 0, height: 0 }}
+                                                                transition={{ duration: 0.2 }}
+                                                                className="overflow-hidden"
+                                                            >
+                                                                <div className="p-4 bg-white rounded-lg shadow-inner border border-teal-100">
+                                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Student Details:</h4>
+                                                                            <p><span className="font-semibold">Student ID:</span> {meeting.student_id}</p>
+                                                                            <p><span className="font-semibold">Student Name:</span> {meeting.student_name}</p>
+                                                                            <p><span className="font-semibold">Student Email:</span> {meeting.student_email}</p>
+                                                                            <p><span className="font-semibold">Semester:</span> {meeting.student_semester}</p>
+                                                                        </div>
+                                                                        <div className="space-y-1.5">
+                                                                            <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
+                                                                            <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
+                                                                            <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
+                                                                            <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </motion.div>
+                                                        </td>
+                                                    </tr>
+                                                )}
+                                            </React.Fragment>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
-                    </div>
+
+                        {/* Pagination Controls */}
+                        <div className="flex flex-col sm:flex-row items-center justify-between bg-white p-2 border rounded-lg shadow mt-4 gap-3">
+                            {/* Page info */}
+                            <div className="text-sm hidden md:block">
+                                Showing <strong>{startIndex + 1}</strong> to <strong>{Math.min(endIndex, totalItems)}</strong> of <strong>{totalItems}</strong> entries
+                            </div>
+
+                            {/* Pagination buttons */}
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={prevPage}
+                                    disabled={currentPage === 1}
+                                    className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+                                >
+                                    <FiChevronLeft size={16} />
+                                </button>
+
+                                {/* Page numbers */}
+                                <div className="flex gap-1">
+                                    {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                                        let pageNum;
+                                        if (totalPages <= 5) {
+                                            pageNum = i + 1;
+                                        } else if (currentPage <= 3) {
+                                            pageNum = i + 1;
+                                        } else if (currentPage >= totalPages - 2) {
+                                            pageNum = totalPages - 4 + i;
+                                        } else {
+                                            pageNum = currentPage - 2 + i;
+                                        }
+
+                                        return (
+                                            <button
+                                                key={pageNum}
+                                                onClick={() => goToPage(pageNum)}
+                                                className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
+                                                    ? 'bg-teal-900 text-white'
+                                                    : 'border border-gray-300 text-gray-600 hover:bg-gray-50'
+                                                    }`}
+                                            >
+                                                {pageNum}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                <button
+                                    onClick={nextPage}
+                                    disabled={currentPage === totalPages}
+                                    className="p-2 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50 transition-colors"
+                                >
+                                    <FiChevronRight size={16} />
+                                </button>
+                            </div>
+
+                            {/* Items per page dropdown */}
+                            <div className="flex items-center gap-2">
+                                <div className="relative" ref={paginationDropdownRef}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsPaginationDropdownOpen(!isPaginationDropdownOpen)}
+                                        className="flex items-center gap-2 px-2 py-1.5 text-sm font-semibold border border-gray-400 rounded-lg shadow-md bg-white hover:bg-gray-50 transition-colors"
+                                    >
+                                        {itemsPerPage} rows
+                                        <FiChevronDown className={`w-4 h-4 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}`} />
+                                    </button>
+
+                                    <AnimatePresence>
+                                        {isPaginationDropdownOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: -10 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                exit={{ opacity: 0, y: -10 }}
+                                                className="absolute bottom-full mb-1 left-0 bg-white border border-gray-300 rounded-lg overflow-hidden customized-shadow z-20 min-w-[80px]"
+                                            >
+                                                {itemsPerPageOptions.map(option => (
+                                                    <button
+                                                        key={option}
+                                                        type="button"
+                                                        onClick={() => handleItemsPerPageChange(option)}
+                                                        className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors ${itemsPerPage === option ? 'bg-teal-50 text-teal-800 font-semibold' : 'font-medium'
+                                                            }`}
+                                                    >
+                                                        {option} rows
+                                                    </button>
+                                                ))}
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            </div>
+                        </div>
+                    </>
                 )}
             </div>
+
+            {/* Meeting Detail Modal for medium and small screens */}
+            <AnimatePresence>
+                {isModalOpen && selectedMeetingForModal && (
+                    <>
+                        {/* Backdrop */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            className="fixed inset-0 bg-black/50 z-50 flex items-start justify-center p-4 pt-20 lg:hidden"
+                            onClick={closeModal}
+                        >
+                            {/* Modal */}
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9, y: 20 }}
+                                animate={{ opacity: 1, scale: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                                transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                                className="bg-white rounded-xl shadow-xl w-full max-w-3xl max-h-[80vh] border overflow-hidden"
+                                onClick={(e) => e.stopPropagation()}
+                            >
+                                {/* Header */}
+                                <div className="bg-gradient-to-br from-teal-900 to-gray-950 text-white px-4 py-2 flex justify-between items-center">
+                                    <h3 className="text-lg font-bold">Meeting Details</h3>
+                                    <button
+                                        onClick={closeModal}
+                                        className="p-1.5 hover:bg-white/20 rounded-lg transition-colors"
+                                    >
+                                        <FiX className="w-5 h-5" />
+                                    </button>
+                                </div>
+
+                                {/* Content */}
+                                <div className="p-4 overflow-y-auto max-h-[calc(80vh-80px)]">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        {/* Student Details */}
+                                        <div>
+                                            <h4 className="font-bold text-teal-800 mb-2 text-lg">
+                                                Student Details
+                                            </h4>
+                                            <div className="space-y-2">
+                                                <div className="flex gap-2">
+                                                    <span>ID:</span>
+                                                    <span className="font-semibold">{selectedMeetingForModal.student_id}</span>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span>Name:</span>
+                                                    <span className="font-semibold">{selectedMeetingForModal.student_name}</span>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span>Email:</span>
+                                                    <span className="font-semibold">{selectedMeetingForModal.student_email}</span>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span>Semester:</span>
+                                                    <span className="font-semibold">{selectedMeetingForModal.student_semester}</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        {/* Meeting Details */}
+                                        <div>
+                                            <h4 className="font-bold text-teal-800 mb-2 text-lg">
+                                                Meeting Details
+                                            </h4>
+                                            <div className="space-y-2">
+                                                <div className="flex gap-2">
+                                                    <span>Last Meeting Title:</span>
+                                                    <p className="font-semibold">{selectedMeetingForModal.last_meet_title}</p>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span>Meeting Reason:</span>
+                                                    <p className="font-semibold">{selectedMeetingForModal.last_meet_reason || 'N/A'}</p>
+                                                </div>
+                                                <div className="flex gap-2">
+                                                    <span>Next Meeting Date:</span>
+                                                    <span className="font-semibold">
+                                                        {format(new Date(selectedMeetingForModal.next_meeting_date), 'MMMM d, yyyy')}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </motion.div>
+                    </>
+                )}
+            </AnimatePresence>
         </div>
     );
 };
