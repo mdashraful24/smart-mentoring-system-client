@@ -33,11 +33,11 @@ const MentoringStudents = () => {
                 <h2 className="text-lg font-semibold">Mentoring Student List</h2>
                 <div className="relative w-full md:max-w-xs">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center cursor-pointer">
-                        <FaSearch className="text-gray-500" />
+                        <FaSearch className="text-gray-600" />
                     </div>
                     <input
                         type="text"
-                        className="block w-full pl-10 pr-3 py-2 border border-gray-400 rounded-lg leading-5 bg-white placeholder-gray-600 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                        className="block w-full pl-10 pr-3 py-2 border border-gray-500 rounded-lg leading-5 bg-gray-50 placeholder-black focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                         placeholder="Search by ID or name..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}

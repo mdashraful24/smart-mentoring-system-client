@@ -354,7 +354,7 @@ const DeptHead = () => {
                                 </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <input
                                         type="text"
@@ -362,7 +362,7 @@ const DeptHead = () => {
                                         onChange={(e) => setStudentId(e.target.value)}
                                         onFocus={() => setIsStudentIdFocused(true)}
                                         onBlur={() => setIsStudentIdFocused(false)}
-                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-[60px] pr-3 py-3 rounded-lg placeholder:text-gray-800 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isStudentIdFocused && studentId === "" ? "Enter Student ID" : ""}
                                     />
                                 </div>
@@ -386,7 +386,7 @@ const DeptHead = () => {
                                         initial={{ opacity: 0, height: 0 }}
                                         animate={{ opacity: 1, height: "auto" }}
                                         transition={{ duration: 0.3 }}
-                                        className={`mt-4 md:-mb-1 p-4 rounded-lg border customized-shadow ${studentData ? 'bg-teal-50 border-teal-200' : 'bg-red-50 border-red-200 italic'
+                                        className={`mt-4 md:-mb-1 p-3 rounded-lg border customized-shadow ${studentData ? 'bg-teal-50 border-teal-200' : 'bg-red-50 border-red-200 italic'
                                             }`}
                                     >
                                         {studentData ? (
@@ -511,7 +511,7 @@ const DeptHead = () => {
                                 </label>
                                 <div className="relative">
                                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <FiBook className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        <FiBook className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <input
                                         type="text"
@@ -519,7 +519,7 @@ const DeptHead = () => {
                                         onChange={(e) => setRequestsTitle(e.target.value)}
                                         onFocus={() => setIsTitleFocused(true)}
                                         onBlur={() => setIsTitleFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-800 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isTitleFocused && requestsTitle === "" ? "Enter a title for Department Head Request" : ""}
                                     />
                                 </div>
@@ -532,7 +532,7 @@ const DeptHead = () => {
                                 </label>
                                 <div className="relative">
                                     <div className="absolute top-2 left-3">
-                                        <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm" />
+                                        <FiMessageSquare className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                     </div>
                                     <textarea
                                         rows={4}
@@ -540,7 +540,7 @@ const DeptHead = () => {
                                         onChange={(e) => setRequestsDetails(e.target.value)}
                                         onFocus={() => setIsDetailsFocused(true)}
                                         onBlur={() => setIsDetailsFocused(false)}
-                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-500 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                        className="block w-full pl-14 pr-3 py-3 rounded-lg placeholder:text-gray-800 placeholder:font-normal shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                         placeholder={!isDetailsFocused && requestsDetails === "" ? "Describe department head request in detail" : ""}
                                     />
                                 </div>
@@ -549,13 +549,13 @@ const DeptHead = () => {
                     </div>
 
                     {/* Submit Button */}
-                    <div className="flex justify-between gap-3 mt-3">
+                    <div className="flex justify-between gap-3">
                         {hasInput &&
                             <motion.button
                                 type="button"
                                 onClick={handleCancel}
                                 whileTap={{ scale: 0.98 }}
-                                className="px-4 py-2 bg-gray-200 text-gray-800 font-medium rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                                className="px-4 py-1.5 bg-gray-200 text-gray-800 font-medium border border-gray-300 rounded-lg shadow transition-all duration-300 hover:bg-gray-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                             >
                                 Cancel
                             </motion.button>
@@ -564,7 +564,7 @@ const DeptHead = () => {
                         <motion.button
                             onClick={handleSubmit}
                             whileTap={{ scale: 0.99 }}
-                            className="px-4 py-2 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="px-4 py-1.5 bg-gradient-to-b from-teal-700 to-teal-950 text-white font-medium rounded-lg shadow-xl transition-all duration-300 flex items-center justify-center disabled:opacity-60 disabled:cursor-not-allowed"
                             disabled={
                                 !studentId ||
                                 !selectedReason ||
@@ -613,33 +613,33 @@ const DeptHead = () => {
             <div className="lg:col-span-3 bg-white rounded-xl customized-shadow p-4 self-start sticky top-20">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-4">
                     <div className="flex items-center gap-3">
-                        <div className="h-7 w-1 bg-teal-700 rounded-full"></div>
+                        <div className="h-7 w-1 bg-teal-800 rounded-full"></div>
                         <h3 className="text-lg md:text-xl text-teal-800 font-bold">
-                            Request List
+                            List of Requests
                         </h3>
                     </div>
 
                     {/* Search Box */}
-                    <div className="w-full md:w-5/12 lg:w-3/12">
+                    <div className="w-full md:max-w-xs">
                         <div className="relative w-full">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <FaSearch className="text-gray-500" />
+                                <FaSearch className="text-gray-600" />
                             </div>
                             <input
                                 type="text"
-                                placeholder="Search by ID or requests Title"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
+                                placeholder="Search by ID or requests title"
+                                className="w-full pl-9 pr-2 py-2 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
-                            {searchTerm && (
+                            {/* {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                                 >
                                     <FaTimes className="text-gray-400 hover:text-gray-600" />
                                 </button>
-                            )}
+                            )} */}
                         </div>
                     </div>
                 </div>

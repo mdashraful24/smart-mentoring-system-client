@@ -335,7 +335,7 @@ const AIRecommendationsTable = () => {
         const getPriorityStyles = (priority) => {
             const styles = {
                 high: {
-                    base: 'bg-white border-gray-300 hover:bg-red-100 customized-shadow',
+                    base: 'bg-white border-gray-300 hover:bg-teal-100 customized-shadow',
                     selected: 'bg-gradient-to-b from-teal-900 to-gray-950 text-white border-teal-700',
                     badge: 'bg-red-600 text-white'
                 },
@@ -374,14 +374,16 @@ const AIRecommendationsTable = () => {
         return (
             <button
                 onClick={onClick}
-                className={`relative px-3 py-1.5 text-sm font-semibold rounded-md border transition-all customized-shadow ${isSelected
+                className={`relative px-3 py-1.5 text-sm font-semibold rounded-lg border transition-all customized-shadow ${isSelected
                     ? styles.selected
                     : `bg-white ${styles.base}`
                     }`}
             >
                 {displayText}
                 {shouldShowBadge && (
-                    <span className={`absolute -top-0.5 -right-0.5 min-w-3 h-3 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
+                    <span className="absolute -top-0 -right-0">
+                        <div className="w-3 h-3 bg-red-600 rounded-full shadow-lg"></div>
+                        <div className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-600 rounded-full opacity-75 animate-ping"></div>
                     </span>
                     // <span className={`absolute -top-2 -right-2 min-w-5 h-5 flex items-center justify-center px-1 text-xs rounded-full ${styles.badge} font-bold`}>
                     //     {count > 99 ? '99+' : count}
@@ -645,7 +647,7 @@ const AIRecommendationsTable = () => {
                         {/* Category Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <Filter size={14} /> Filter by Category </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {categories.map(c => (
                                     <button
                                         key={`category-${c}`}
@@ -664,7 +666,7 @@ const AIRecommendationsTable = () => {
                         {/* Priority Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelPlus size={14} /> Filter by Priority </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
                                         key={`priority-${p}`}
@@ -680,7 +682,7 @@ const AIRecommendationsTable = () => {
                         {/* Resolved Status Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelX size={14} /> Filter by Status </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {resolvedOptions.map(status => (
                                     <ResolvedFilterBadge
                                         key={`resolved-${status}`}
@@ -707,7 +709,7 @@ const AIRecommendationsTable = () => {
                                         value={searchInput}
                                         onChange={e => handleSearchChange(e.target.value)}
                                         onKeyPress={handleSearchKeyPress}
-                                        className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+                                        className="px-3 py-1.5 bg-gray-50 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-black w-full"
                                     />
                                 </div>
                                 <button
@@ -779,7 +781,7 @@ const AIRecommendationsTable = () => {
                         {/* Category Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <Filter size={14} /> Filter by Category </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {categories.map(c => (
                                     <button
                                         key={`category-${c}`}
@@ -798,7 +800,7 @@ const AIRecommendationsTable = () => {
                         {/* Priority Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelPlus size={14} /> Filter by Priority </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {priorities.map(p => (
                                     <PriorityFilterBadge
                                         key={`priority-${p}`}
@@ -814,7 +816,7 @@ const AIRecommendationsTable = () => {
                         {/* Resolved Status Filters */}
                         <div className="md:flex-1 lg:flex-none">
                             <h4 className="text-sm font-semibold mb-2 flex items-center gap-1"> <FunnelX size={14} /> Filter by Status </h4>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-3">
                                 {resolvedOptions.map(status => (
                                     <ResolvedFilterBadge
                                         key={`resolved-${status}`}
@@ -841,7 +843,7 @@ const AIRecommendationsTable = () => {
                                         value={searchInput}
                                         onChange={e => handleSearchChange(e.target.value)}
                                         onKeyPress={handleSearchKeyPress}
-                                        className="px-3 py-1.5 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-gray-500 w-full"
+                                        className="px-3 py-1.5 bg-gray-50 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-black w-full"
                                     />
                                 </div>
                                 <button
@@ -936,7 +938,7 @@ const AIRecommendationsTable = () => {
 
                     {/* Pagination */}
                     {recommendationsData?.data?.pagination && recommendationsData.data.pagination.totalPages > 1 && (
-                        <div className="flex flex-col sm:flex-row justify-between items-center p-3 border-t border-gray-200 bg-gray-50 gap-3">
+                        <div className="flex flex-col sm:flex-row justify-between items-center p-2 border-t border-gray-200 bg-gray-50 gap-3">
                             <div className="text-sm">
                                 Showing <strong>{processedData.length}</strong> of <strong>{recommendationsData.data.totalCount}</strong> results
                                 {filters.search && (
@@ -947,17 +949,17 @@ const AIRecommendationsTable = () => {
                                 <button
                                     onClick={handlePrevPage}
                                     disabled={!recommendationsData.data.pagination.hasPrev || isFetching}
-                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasPrev || isFetching
+                                    className={`flex items-center gap-1 px-2 py-1 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasPrev || isFetching
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                         : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
                                         }`}
                                 >
-                                    <ChevronLeft size={16} />
-                                    Previous
+                                    <ChevronLeft size={17} />
+                                    <span className='hidden lg:block'>Previous</span>
                                 </button>
 
                                 <div className="flex items-center gap-1">
-                                    <span className="px-2 py-1 text-sm font-semibold bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded">
+                                    <span className="px-2 py-1 text-sm font-semibold bg-gradient-to-b from-teal-900 to-gray-950 text-white rounded-md">
                                         {filters.page}
                                     </span>
                                     <span className="text-sm"> of {recommendationsData.data.pagination.totalPages} </span>
@@ -966,13 +968,13 @@ const AIRecommendationsTable = () => {
                                 <button
                                     onClick={handleNextPage}
                                     disabled={!recommendationsData.data.pagination.hasNext || isFetching}
-                                    className={`flex items-center gap-1 px-2 py-1.5 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasNext || isFetching
+                                    className={`flex items-center gap-1 px-2 py-1 text-sm rounded-lg border transition-all ${!recommendationsData.data.pagination.hasNext || isFetching
                                         ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                                         : 'bg-teal-100 text-gray-700 font-semibold hover:border-gray-400'
                                         }`}
                                 >
-                                    Next
-                                    <ChevronRight size={16} />
+                                    <span className='hidden lg:block'>Next</span>
+                                    <ChevronRight size={17} />
                                 </button>
                             </div>
                         </div>

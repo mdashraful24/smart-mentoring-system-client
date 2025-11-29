@@ -656,7 +656,7 @@ const NextMeetings = () => {
                             <input
                                 type="text"
                                 placeholder="Search by ID or meetings Title"
-                                className="w-full pl-10 pr-4 py-2 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
+                                className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
@@ -783,7 +783,7 @@ const NextMeetings = () => {
                         <div className="flex flex-col sm:flex-row items-center justify-between bg-white p-2 border rounded-lg shadow mt-4 gap-3">
                             {/* Page info */}
                             <div className="text-sm hidden md:block">
-                                Showing <strong>{startIndex + 1}</strong> to <strong>{Math.min(endIndex, totalItems)}</strong> of <strong>{totalItems}</strong> entries
+                                Showing <strong>{startIndex + 1}</strong> to <strong>{Math.min(endIndex, totalItems)}</strong> of <strong>{totalItems}</strong>
                             </div>
 
                             {/* Pagination buttons */}
@@ -815,7 +815,7 @@ const NextMeetings = () => {
                                                 key={pageNum}
                                                 onClick={() => goToPage(pageNum)}
                                                 className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${currentPage === pageNum
-                                                    ? 'bg-teal-900 text-white'
+                                                    ? 'bg-gradient-to-b from-teal-900 to-gray-950 text-white'
                                                     : 'border border-gray-300 text-gray-600 hover:bg-gray-50'
                                                     }`}
                                             >
@@ -842,7 +842,7 @@ const NextMeetings = () => {
                                         onClick={() => setIsPaginationDropdownOpen(!isPaginationDropdownOpen)}
                                         className="flex items-center gap-2 px-2 py-1.5 text-sm font-semibold border border-gray-400 rounded-lg shadow-md bg-white hover:bg-gray-50 transition-colors"
                                     >
-                                        {itemsPerPage} rows
+                                        {itemsPerPage} <span className="hidden lg:block">rows</span>
                                         <FiChevronDown className={`w-4 h-4 transition-transform ${isPaginationDropdownOpen ? 'rotate-180' : ''}`} />
                                     </button>
 
@@ -852,17 +852,17 @@ const NextMeetings = () => {
                                                 initial={{ opacity: 0, y: -10 }}
                                                 animate={{ opacity: 1, y: 0 }}
                                                 exit={{ opacity: 0, y: -10 }}
-                                                className="absolute bottom-full mb-1 left-0 bg-white border border-gray-300 rounded-lg overflow-hidden customized-shadow z-20 min-w-[80px]"
+                                                className="absolute bottom-full mb-1 left-0 bg-white border border-gray-300 rounded-lg overflow-hidden customized-shadow z-20 min-w-xs"
                                             >
                                                 {itemsPerPageOptions.map(option => (
                                                     <button
                                                         key={option}
                                                         type="button"
                                                         onClick={() => handleItemsPerPageChange(option)}
-                                                        className={`w-full px-3 py-2 text-sm text-center hover:bg-teal-50 transition-colors ${itemsPerPage === option ? 'bg-teal-50 text-teal-800 font-semibold' : 'font-medium'
+                                                        className={`w-full p-2 text-sm text-center hover:bg-teal-50 transition-colors ${itemsPerPage === option ? 'bg-teal-100 text-teal-800 font-semibold' : 'font-medium'
                                                             }`}
                                                     >
-                                                        {option} rows
+                                                        {option} <span className="hidden lg:block">rows</span>
                                                     </button>
                                                 ))}
                                             </motion.div>
@@ -915,7 +915,7 @@ const NextMeetings = () => {
                                             <h4 className="font-bold text-teal-800 mb-2 text-lg">
                                                 Student Details
                                             </h4>
-                                            <div className="space-y-2">
+                                            <div className="space-y-2 text-sm">
                                                 <div className="flex gap-2">
                                                     <span>ID:</span>
                                                     <span className="font-semibold">{selectedMeetingForModal.student_id}</span>
@@ -940,7 +940,7 @@ const NextMeetings = () => {
                                             <h4 className="font-bold text-teal-800 mb-2 text-lg">
                                                 Meeting Details
                                             </h4>
-                                            <div className="space-y-2">
+                                            <div className="space-y-2 text-sm">
                                                 <div className="flex gap-2">
                                                     <span>Last Meeting Title:</span>
                                                     <p className="font-semibold">{selectedMeetingForModal.last_meet_title}</p>

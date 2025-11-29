@@ -15,10 +15,10 @@ const DropdownButton = ({ isOpen, onClick, selectedValue, placeholder, icon }) =
         }}
     >
         <div className="flex items-center">
-            <span className="text-teal-600 mr-3 bg-teal-50/50 p-2 rounded-lg backdrop-blur-sm">
+            <span className="text-teal-600 mr-3 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm">
                 {icon}
             </span>
-            <span className={`${selectedValue ? "text-gray-800" : "text-gray-500"}`}>
+            <span className={`${selectedValue ? "text-gray-800" : "text-gray-800"}`}>
                 {selectedValue || placeholder}
             </span>
         </div>
@@ -27,7 +27,7 @@ const DropdownButton = ({ isOpen, onClick, selectedValue, placeholder, icon }) =
             transition={{ duration: 0.3 }}
             className="text-gray-500"
         >
-            <FiChevronDown className="h-6 w-6 text-black" />
+            <FiChevronDown className="h-6 w-6 text-gray-600" />
         </motion.span>
     </motion.button>
 );
