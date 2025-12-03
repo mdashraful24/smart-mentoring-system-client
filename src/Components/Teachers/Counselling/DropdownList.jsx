@@ -31,7 +31,7 @@ const DropdownList = ({ items, isVisible, onSelect, selectedValue, onClose, titl
                         animate={{ y: 0 }}
                         exit={{ y: 20 }}
                     >
-                        <div className="sticky top-0 bg-white p-4 border-b flex justify-between items-center z-10 rounded-t-lg">
+                        <div className="sticky top-0 bg-white px-4 py-2 border-b flex justify-between items-center z-10 rounded-t-lg">
                             <h3 className="font-medium">{title}</h3>
                             <button
                                 onClick={onClose}
