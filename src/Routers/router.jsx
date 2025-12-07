@@ -51,6 +51,7 @@ import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextM
 import RTCourseTeacher from "../Components/Teachers/RTCourseTeacher/RTCourseTeacher";
 import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeetings/CourseTeachersMeetings";
 import RTCourseTeacherTable from "../Components/Teachers/RTCourseTeacher/RTCourseTeacherTable";
+import SmartMentoringSystem from "../WorkNeeds/SmartMentoringSystem";
 
 const router = createBrowserRouter([
   {
@@ -229,7 +230,7 @@ const router = createBrowserRouter([
       },
       {
         path: "course-teacher",
-        children:[
+        children: [
           {
             path: "request-to-mentor",
             element: <PrivateRoute><TeacherRoute><RTCourseTeacher /></TeacherRoute></PrivateRoute>
@@ -247,6 +248,10 @@ const router = createBrowserRouter([
       {
         path: "demo",
         element: <PrivateRoute><DemoForm /></PrivateRoute>
+      },
+      {
+        path: "sms",
+        element: <SmartMentoringSystem></SmartMentoringSystem>
       }
     ],
   },
