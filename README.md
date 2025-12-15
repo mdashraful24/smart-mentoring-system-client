@@ -36,7 +36,7 @@ A modern web application designed to streamline mentoring and communication betw
 
 ## 🗃️ Project Structure: smart-mentoring-system
 
-   ```bash
+   <!-- ```bash
    ├── src/
    │   ├── Components/
    │   │   ├── ComComponents/
@@ -142,7 +142,7 @@ A modern web application designed to streamline mentoring and communication betw
    │   ├── App.jsx
    │   ├── index.css
    │   └── main.jsx
-   ```
+   ``` -->
 
 ## 🔧 Installation & Setup
 

@@ -244,7 +244,7 @@ const ThoughtShare = () => {
     const currentThoughts = filteredThoughts.slice(startIndex, endIndex);
 
     // Available items per page options
-    const itemsPerPageOptions = [5, 10, 15, 20, 25, 50];
+    const itemsPerPageOptions = [5, 10, 30, 50];
 
     // Initialize active comment sections when thoughts load
     useEffect(() => {
