@@ -23,7 +23,7 @@ const SmartMentoringSystem = () => {
                     <h1>
                         Smart Mentoring System
                     </h1>
-                    <p>(SMS)</p>
+                    {/* <p>(SMS)</p> */}
                 </div>
 
                 {/* Circular Items */}
