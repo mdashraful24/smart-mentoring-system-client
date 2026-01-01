@@ -36,113 +36,29 @@ A modern web application designed to streamline mentoring and communication betw
 
 ## 🗃️ Project Structure: smart-mentoring-system
 
-   <!-- ```bash
+   ```bash
    ├── src/
    │   ├── Components/
    │   │   ├── ComComponents/
    │   │   │   ├── Announcement/
-   │   │   │   │   ├── AnnounceForm.jsx
-   │   │   │   │   ├── AnnouncementDetails.jsx
-   │   │   │   │   ├── AnnouncementEdit.jsx
-   │   │   │   │   ├── AnnouncementsList.jsx
-   │   │   │   │   └── NewsMarquee.jsx
    │   │   │   ├── Dashboard/
-   │   │   │   │   ├── Others/
-   │   │   │   │   │   ├── AIRecommendations.jsx
-   │   │   │   │   │   ├── ChartCard.jsx
-   │   │   │   │   │   ├── StatCard.jsx
-   │   │   │   │   │   └── TinyLineChart.jsx
-   │   │   │   │   └── Dashboard.jsx
    │   │   │   ├── OpenDiscussion/
-   │   │   │   │   ├── MessageSkeleton.jsx
-   │   │   │   │   └── OpenDiscussion.jsx
    │   │   │   ├── ProfileRelatedCom/
-   │   │   │   │   ├── CustomSelect/
-   │   │   │   │   │   └── CustomSelect.jsx
-   │   │   │   │   ├── EditMyProfile/
-   │   │   │   │   │   ├── EditUserInfo/
-   │   │   │   │   │   │   ├── EditStudentInfo.jsx
-   │   │   │   │   │   │   └── TeacherInfoEdit.jsx
-   │   │   │   │   │   └── MyProfileEdit.jsx
-   │   │   │   │   ├── MyProfile/
-   │   │   │   │   │   ├── UserRole/
-   │   │   │   │   │   │   ├── StudentProfile.jsx
-   │   │   │   │   │   │   └── TeachersProfile.jsx
-   │   │   │   │   │   └── MyProfile.jsx
-   │   │   │   │   └── MyProfileForm/
-   │   │   │   │       ├── UserInfoForm/
-   │   │   │   │       │   ├── StudentForm.jsx
-   │   │   │   │       │   └── TeacherForm.jsx
-   │   │   │   │       └── MyProfileForm.jsx
    │   │   │   └── ThoughtShare/
-   │   │   │       ├── EditThought.jsx
-   │   │   │       ├── PostThought.jsx
-   │   │   │       ├── ThoughtShare.jsx
-   │   │   │       └── ThoughtSkeleton.jsx
    │   │   ├── Students/
    │   │   │   └── CounsellingReports/
-   │   │   │       └── CounsellingReports.jsx
    │   │   └── Teachers/
    │   │       ├── AdvisorAccess/
    │   │       │   ├── CourseTeacher/
-   │   │       │   │   └── CourseTeacher.jsx
    │   │       │   ├── MentorGroup/
-   │   │       │   │   └── MentorGroup.jsx
    │   │       │   ├── NextMeetings/
-   │   │       │   │   └── NextMeetings.jsx
    │   │       │   ├── ProctorOffice/
-   │   │       │   │   ├── SendRequest/
-   │   │       │   │   │   ├── DeptHead.jsx
-   │   │       │   │   │   └── Mentor.jsx
-   │   │       │   │   └── ProctorOffice.jsx
    │   │       │   ├── StudentsMonitor/
    │   │       │   │   ├── Meeting/
-   │   │       │   │   │   ├── MeetingWithCourseTeacher.jsx
-   │   │       │   │   │   ├── MeetingWithGuardian.jsx
-   │   │       │   │   │   └── MeetingWithStudent.jsx
-   │   │       │   │   └── StudentMonitoring.jsx
-   │   │       │   ├── AdvisorAccess.jsx
-   │   │       │   └── SummaryDropdown.jsx
    │   │       ├── AssociateHeadAccess/
-   │   │       │   └── AssociateHeadAccess.jsx
    │   │       ├── Counselling/
-   │   │       │   ├── RequestMentor/
-   │   │       │   │   ├── FromMentor/
-   │   │       │   │   │   └── CounsellingRequestFromMentor.jsx
-   │   │       │   │   └── ToMentor/
-   │   │       │   │       ├── CounsellingRequestToMentor.jsx
-   │   │       │   │       └── HistoryToMentor.jsx
-   │   │       │   ├── CounselingHistory.jsx
-   │   │       │   ├── CourseCounselling.jsx
-   │   │       │   ├── DropdownButton.jsx
-   │   │       │   └── DropdownList.jsx
    │   │       └── HeadAccess/
-   │   │           └── HeadAccess.jsx
-   │   ├── Shared/
-   │   │   ├── ErrorPage/
-   │   │   │   └── ErrorPage.jsx
-   │   │   ├── Footer/
-   │   │   │   └── Footer.jsx
-   │   │   ├── Loading/
-   │   │   │   └── Loading.jsx
-   │   │   ├── MessageCom/
-   │   │   │   └── MessageComponent.jsx
-   │   │   ├── Navbar/
-   │   │   │   └── Navbar.jsx
-   │   │   ├── Notification/
-   │   │   │   └── Notification.jsx
-   │   │   └── ScrollToTop/
-   │   │       └── ScrollToTop.jsx
-   │   ├── WorkNeeds/
-   │   │   ├── CoursesGroup/
-   │   │   │   └── CoursesGroup.jsx
-   │   │   ├── CounsellingMessage.jsx
-   │   │   └── DemoForm.jsx
-   │   ├── App.css
-   │   ├── App.jsx
-   │   ├── index.css
-   │   └── main.jsx
-   ``` -->
+   ```
 
 ## 🔧 Installation & Setup
 
