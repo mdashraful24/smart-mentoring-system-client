@@ -20,7 +20,7 @@ const Dashboard = () => {
   const {
     user, totalStudentsCount, totalMentorsCount, underMentorshipCount, lastMonthCounselledCount, lastMonthGuardianMeetingsCount,
     lastMonthOpenDiscussionMessagesSentCount, lastMonthOpenDiscussionMessagesReceivedCount, lastMonthCounselingMessagesSentCount,
-    lastMonthCounselingMessagesReceivedCount, lastMonthMentorRequestsToCounselCount, lastMonthMentorResponsesFromCounselCount,
+    lastMonthCounselingMessagesReceivedCount, lastMonthMentorRequestsToCounselCount, lastMonthMentorResponsesFromCounselCount, lastMonthAiRecommendationsCount,
   } = useDataFetch();
 
   // Handle window resize
@@ -46,6 +46,7 @@ const Dashboard = () => {
       lastMonthGuardianMeetings: lastMonthGuardianMeetingsCount,
       lastMonthRequestsToMentor: lastMonthMentorRequestsToCounselCount,
       lastMonthRequestsFromMentor: lastMonthMentorResponsesFromCounselCount,
+      lastMonthAIRecommendation: lastMonthAiRecommendationsCount,
     }),
     // Student-specific stats
     ...(isStudent && {
@@ -66,7 +67,7 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            // 'Course Advising', ' ',
+            'SMS Recommendations', ' ',
             'Request To Mentor', ' ',
             'Response From Mentor', ' ',
             'Guardian Meetings', ' ',
@@ -80,7 +81,7 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                // lastMonthCounselledCount, ' ',
+                lastMonthAiRecommendationsCount, ' ',
                 lastMonthMentorRequestsToCounselCount, ' ',
                 lastMonthMentorResponsesFromCounselCount, ' ',
                 lastMonthGuardianMeetingsCount, ' ',
@@ -101,7 +102,7 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            // 'Course Advising', ' ',
+            'SMS Recommendations', ' ',
             'Request To Mentor', ' ',
             'Response From Mentor', ' ',
             'Guardian Meetings',
@@ -111,7 +112,7 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                // lastMonthCounselledCount, ' ',
+                lastMonthAiRecommendationsCount, ' ',
                 lastMonthMentorRequestsToCounselCount, ' ',
                 lastMonthMentorResponsesFromCounselCount, ' ',
                 lastMonthGuardianMeetingsCount,
@@ -190,7 +191,7 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+          { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
@@ -204,7 +205,7 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          // { name: 'Course Advising', sessions: [lastMonthCounselledCount] },
+          { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
           { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
           { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
@@ -278,12 +279,21 @@ const Dashboard = () => {
                 </>
               )}
               {isMentor &&
-                <StatCard
-                  title="Under Mentorship"
-                  value={stats.studentsUnderMentor}
-                  icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
-                  isVisible={isVisible}
-                />
+                <>
+                  <StatCard
+                    title="Under Mentorship"
+                    value={stats.studentsUnderMentor}
+                    icon={<FaUserFriends className="w-6 h-6 text-teal-300" />}
+                    isVisible={isVisible}
+                  />
+
+                  <StatCard
+                    title="SMS Recommendations (30d)"
+                    value={stats.lastMonthAIRecommendation}
+                    icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
+                    isVisible={isVisible}
+                  />
+                </>
               }
               <StatCard
                 title="Course Counselling (30d)"
@@ -291,12 +301,6 @@ const Dashboard = () => {
                 icon={<FaHandshake className="w-6 h-6 text-teal-300" />}
                 isVisible={isVisible}
               />
-              {/* <StatCard
-                title="Course Advising (30d)"
-                value={stats.lastMonthCounselledStudents}
-                icon={<FaChartLine className="w-5 h-5 text-teal-300" />}
-                isVisible={isVisible}
-              /> */}
               <StatCard
                 title="Guardian Meeting (30d)"
                 value={stats.lastMonthGuardianMeetings}
@@ -405,7 +409,7 @@ export default Dashboard;
 // ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 // const Dashboard = () => {
-//   const { isTeacher, isStudent, isMentor, isHead, isNotShow } = useHiddenFeatures();
+//   const { isTeacher, isStudent, isMentor, isHead } = useHiddenFeatures();
 //   const [isVisible, setIsVisible] = useState(false);
 //   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
 
@@ -635,12 +639,16 @@ export default Dashboard;
 //   }, []);
 
 //   return (
-//     <div className="min-h-screen pt-16 pb-8">
+//     <div className="min-h-screen pt-32 pb-8">
 //       <Helmet>
 //         <title>Dashboard | Smart Mentoring System</title>
 //       </Helmet>
 
-//       <div className="bg-white/80 backdrop-blur-md border-b border-gray-200 shadow-sm mb-5">
+//       {/* Marquee */}
+//       <div className="fixed top-16 left-0 w-full z-40 bg-white/90 backdrop-blur-xl shadow-md drop-shadow flex items-center">
+//         <h4 className="hidden lg:block uppercase bg-gradient-to-br from-red-600 to-gray-950 text-white font-semibold px-4 py-2.5 shadow-sm">
+//           Announcements:
+//         </h4>
 //         <NewsMarquee />
 //       </div>
 

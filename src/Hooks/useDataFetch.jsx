@@ -630,6 +630,17 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
         refetchOnWindowFocus: true,
     });
 
+    // Last month's AI recommendations count
+    const { data: lastMonthAiRecommendationsCount, isLoading: lastMonthAiRecommendationsLoading, error: lastMonthAiRecommendationsError, isError: lastMonthAiRecommendationsIsError } = useQuery({
+        queryKey: ['lastMonthAiRecommendations', user?.user_id],
+        queryFn: async () => {
+            // Fetch last month's recommendation count from API
+            const res = await axiosSecure.get('/ai-recommendations/last-months');
+            return res.data.total_recommendations || 0;
+        },
+        enabled: !!user?.user_id,
+    });
+
     return {
         user,
         // student: studentData,
@@ -647,6 +658,7 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
         lastMonthCounselingMessagesReceivedCount: lastMonthReceivedCounselingCount || 43,
         lastMonthOpenDiscussionMessagesSentCount: lastMonthSentMessagesCount || 30,
         lastMonthOpenDiscussionMessagesReceivedCount: lastMonthReceivedMessagesCount || 27,
+        lastMonthAiRecommendationsCount: lastMonthAiRecommendationsCount || 25,
 
         // Unread Notifications
         unreadMessageCount: unreadCount || 0,
@@ -686,7 +698,8 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
             groupIdLoading || courseGroupUnreadCountsLoading || unreadNotificationsLoading ||
             pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
             unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading ||
-            pendingMeetingsWithCourseTeacherLoading || aiRecommendationsLoading,
+            pendingMeetingsWithCourseTeacherLoading || aiRecommendationsLoading ||
+            lastMonthAiRecommendationsLoading,
 
         // Updated error
         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
@@ -694,7 +707,8 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupUnreadCountsError ||
             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
             pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError ||
-            courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError || aiRecommendationsError,
+            courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError || aiRecommendationsError ||
+            lastMonthAiRecommendationsError,
 
         // Updated isError
         isError: unreadMessagesIsError ||
@@ -704,7 +718,8 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
             unreadNotificationsIsError || pendingMeetingsIsError || courseGroupUnreadCountsIsError ||
             pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError ||
             pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError ||
-            pendingMeetingsWithCourseTeacherIsError || aiRecommendationsIsError,
+            pendingMeetingsWithCourseTeacherIsError || aiRecommendationsIsError ||
+            lastMonthAiRecommendationsIsError,
     };
 };
 
@@ -1190,11 +1205,11 @@ export default useDataFetch;
 //         enabled: !!user?.user_id && !!groupId,
 //     });
 
-//     // Unread course group messages - Get all course groups and count unread messages
-//     const { data: unreadCourseGroupMessagesCount, isLoading: courseGroupUnreadLoading } = useQuery({
-//         queryKey: ['unreadCourseGroupMessages', user?.user_id],
+//     // Course group unread counts - Individual groups + Total count
+//     const { data: courseGroupUnreadData = {}, isLoading: courseGroupUnreadCountsLoading, error: courseGroupUnreadCountsError, isError: courseGroupUnreadCountsIsError } = useQuery({
+//         queryKey: ['course-group-unread-counts', user?.user_id],
 //         queryFn: async () => {
-//             if (!user?.user_id) return 0;
+//             if (!user?.user_id) return { groupCounts: {}, totalCount: 0 };
 
 //             try {
 //                 // Get user's courses from courseLoad.json
@@ -1226,10 +1241,13 @@ export default useDataFetch;
 //                     }
 //                 });
 
-//                 if (userCourses.length === 0) return 0;
+//                 if (userCourses.length === 0) return { groupCounts: {}, totalCount: 0 };
 
-//                 // Use Promise.all for parallel API calls instead of sequential
-//                 const unreadCounts = await Promise.all(
+//                 const groupCounts = {};
+//                 let totalCount = 0;
+
+//                 // Use Promise.all for parallel API calls
+//                 await Promise.all(
 //                     userCourses.map(async (course) => {
 //                         try {
 //                             // Get or create course group
@@ -1240,30 +1258,49 @@ export default useDataFetch;
 //                             if (groupResponse.data) {
 //                                 const group = groupResponse.data;
 
-//                                 // Get unread count for this group
+//                                 // Get unread count for this specific group
 //                                 const unreadResponse = await axiosSecure.get(
 //                                     `/course-group-messages/${group.id}/unread/${user.user_id}`
 //                                 );
-//                                 return unreadResponse.data.unread_count || 0;
+
+//                                 const groupUnreadCount = unreadResponse.data.unread_count || 0;
+
+//                                 // Store unread count by group ID
+//                                 groupCounts[group.id] = groupUnreadCount;
+
+//                                 // Add to total count
+//                                 totalCount += groupUnreadCount;
 //                             }
-//                             return 0;
 //                         } catch (error) {
 //                             console.error(`Error fetching unread count for course ${course.courseCode}:`, error);
-//                             return 0; // Return 0 instead of failing the entire operation
+//                             // Don't fail the entire operation for one group error
 //                         }
 //                     })
 //                 );
 
-//                 // Sum all unread counts
-//                 return unreadCounts.reduce((total, count) => total + count, 0);
+//                 return {
+//                     groupCounts,
+//                     totalCount
+//                 };
 //             } catch (error) {
-//                 console.error('Error fetching total unread count:', error);
-//                 return 0;
+//                 console.error('Error fetching course group unread counts:', error);
+//                 return { groupCounts: {}, totalCount: 0 };
 //             }
 //         },
 //         enabled: !!user?.user_id,
 //         refetchInterval: 3000,
 //         refetchOnWindowFocus: true,
+
+//         retry: (failureCount, error) => {
+//             const isNetworkError =
+//                 error?.code === 'ERR_NETWORK' || !error?.response;
+
+//             if (isNetworkError && failureCount < 2) {
+//                 return true;
+//             }
+//             return false;
+//         },
+//         retryOnMount: false,
 //     });
 
 //     // Total unread announcements count
@@ -1353,17 +1390,23 @@ export default useDataFetch;
 //         pendingRequest: pendingRequestsCount || 0,
 //         totalUnreadRequestFromMentorCount: totalUnreadNotificationsCount || 0,
 //         unreadGroupMessagesCount: unreadGroupMessagesCount || 0,
-//         unreadCoursesGroupMessagesCount: unreadCourseGroupMessagesCount || 0,
+
+//         // Course group unread counts
+//         courseGroupUnreadCounts: courseGroupUnreadData.groupCounts || {}, // Individual group counts
+//         unreadCoursesGroupMessagesCount: courseGroupUnreadData.totalCount || 0, // Total count across all groups
+
 //         // Meetings
 //         totalPendingMeetingsCount: totalPendingMeetingsCount || 0,
 //         totalPendingNextMeetingsCount: totalPendingNextMeetingsCount || 0,
 //         totalPendingMeetingsWithCourseTeacherCount: totalPendingMeetingsWithCourseTeacherCount || 0,
 //         totalPendingCounsellingReportsCount: totalPendingCounsellingReportsCount || 0,
 //         totalUnreadAnnouncementsCount: totalUnreadAnnouncementsCount || 0,
+
 //         // Course teacher requests
 //         totalPendingCourseTeacherRequestsCount: totalPendingCourseTeacherRequestsCount || 0,
 //         totalAcceptedCourseTeacherRequestsCount: courseTeacherResponseCounts?.accepted_count || 0,
 //         totalRejectedCourseTeacherRequestsCount: courseTeacherResponseCounts?.rejected_count || 0,
+
 //         // AI Recommendations
 //         pendingAiRecommendationsCount: pendingAiRecommendationsCount || 0,
 
@@ -1376,7 +1419,7 @@ export default useDataFetch;
 //             guardianMeetingsLoading || sentMessagesLoading || receivedMessagesLoading ||
 //             sentCounselingLoading || receivedCounselingLoading || requestsLoading ||
 //             mentorResponsesLoading || pendingRequestsLoading || groupUnreadLoading ||
-//             groupIdLoading || courseGroupUnreadLoading || unreadNotificationsLoading ||
+//             groupIdLoading || courseGroupUnreadCountsLoading || unreadNotificationsLoading ||
 //             pendingMeetingsLoading || pendingNextMeetingsLoading || pendingCounsellingReportsLoading ||
 //             unreadAnnouncementsLoading || pendingCourseTeacherRequestsLoading || courseTeacherResponseCountsLoading ||
 //             pendingMeetingsWithCourseTeacherLoading || aiRecommendationsLoading,
@@ -1384,7 +1427,7 @@ export default useDataFetch;
 //         // Updated error
 //         error: unreadMessagesError || mentorshipError || studentsError || mentorsError ||
 //             counsellingError || guardianMeetingsError || requestsError || mentorResponsesError ||
-//             pendingRequestsError || studentError || groupUnreadError || groupIdError ||
+//             pendingRequestsError || studentError || groupUnreadError || groupIdError || courseGroupUnreadCountsError ||
 //             unreadNotificationsError || pendingMeetingsError || pendingNextMeetingsError ||
 //             pendingCounsellingReportsError || unreadAnnouncementsError || pendingCourseTeacherRequestsError ||
 //             courseTeacherResponseCountsError || pendingMeetingsWithCourseTeacherError || aiRecommendationsError,
@@ -1394,7 +1437,7 @@ export default useDataFetch;
 //             mentorshipIsError || studentsIsError || mentorsIsError || counsellingIsError ||
 //             guardianMeetingsIsError || requestsIsError || mentorResponsesIsError ||
 //             pendingRequestsIsError || studentIsError || groupUnreadIsError || !!groupIdError ||
-//             unreadNotificationsIsError || pendingMeetingsIsError ||
+//             unreadNotificationsIsError || pendingMeetingsIsError || courseGroupUnreadCountsIsError ||
 //             pendingNextMeetingsIsError || pendingCounsellingReportsIsError || unreadAnnouncementsIsError ||
 //             pendingCourseTeacherRequestsIsError || courseTeacherResponseCountsIsError ||
 //             pendingMeetingsWithCourseTeacherIsError || aiRecommendationsIsError,
