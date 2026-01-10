@@ -710,7 +710,7 @@ const OpenDiscussion = () => {
                                                         onMouseLeave={() => setHoveredDate(null)}
                                                     >
                                                         <motion.div
-                                                            className="bg-gray-300 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu"
+                                                            className="bg-gradient-to-b from-teal-700 to-teal-950 text-white border border-teal-700 text-xs font-semibold px-3 py-1 rounded-full transition-all duration-100 cursor-context-menu"
                                                             style={{
                                                                 boxShadow: hoveredDate === item.key
                                                                     ? '0 2px 6px rgba(0,0,0,0.50)'
@@ -781,7 +781,7 @@ const OpenDiscussion = () => {
                                                                         >
                                                                             {/* Message source indicator and sender name */}
                                                                             <div className="flex items-center justify-between gap-2 mb-1">
-                                                                                <span className="font-medium text-xs text-gray-500">
+                                                                                <span className="font-medium text-xs text-gray-700">
                                                                                     {isCurrentUser ? "You" : message.sender_name}
                                                                                 </span>
                                                                                 <span

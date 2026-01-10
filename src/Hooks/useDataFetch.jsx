@@ -658,7 +658,7 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
         lastMonthCounselingMessagesReceivedCount: lastMonthReceivedCounselingCount || 43,
         lastMonthOpenDiscussionMessagesSentCount: lastMonthSentMessagesCount || 30,
         lastMonthOpenDiscussionMessagesReceivedCount: lastMonthReceivedMessagesCount || 27,
-        lastMonthAiRecommendationsCount: lastMonthAiRecommendationsCount || 25,
+        lastMonthAiRecommendationsCount: lastMonthAiRecommendationsCount || 18,
 
         // Unread Notifications
         unreadMessageCount: unreadCount || 0,
