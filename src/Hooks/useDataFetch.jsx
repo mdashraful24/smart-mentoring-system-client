@@ -634,8 +634,13 @@ const useDataFetch = (priorityConfig = PRIORITY_BADGE_CONFIG) => {
     const { data: lastMonthAiRecommendationsCount, isLoading: lastMonthAiRecommendationsLoading, error: lastMonthAiRecommendationsError, isError: lastMonthAiRecommendationsIsError } = useQuery({
         queryKey: ['lastMonthAiRecommendations', user?.user_id],
         queryFn: async () => {
-            // Fetch last month's recommendation count from API
-            const res = await axiosSecure.get('/ai-recommendations/last-months');
+            // Check if user exists and has user_id
+            if (!user?.user_id) {
+                throw new Error('User ID is required');
+            }
+
+            // Fetch last month's recommendation count from API with mentorId parameter
+            const res = await axiosSecure.get(`/ai-recommendations/last-months/${user.user_id}/counts`);
             return res.data.total_recommendations || 0;
         },
         enabled: !!user?.user_id,
