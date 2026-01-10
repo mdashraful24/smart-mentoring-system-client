@@ -1209,11 +1209,11 @@ const CoursesGroup = () => {
                                                         return (
                                                             <div
                                                                 key={`date-${item.id}-${groupIndex}`}
-                                                                className="w-[8.4rem] mx-auto flex justify-center my-4"
+                                                                className="mx-auto flex justify-center my-4"
                                                             >
                                                                 <div>
                                                                     <div
-                                                                        className="bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300"
+                                                                        className="bg-gradient-to-b from-teal-700 to-teal-950 text-white border border-teal-700 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu"
                                                                     >
                                                                         {item.dateString}
                                                                     </div>
@@ -1260,7 +1260,7 @@ const CoursesGroup = () => {
                                                                                 className={`max-w-xs md:max-w-sm lg:max-w-xl mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
                                                                             >
                                                                                 <div
-                                                                                    className={`p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
+                                                                                    className={`p-2 space-y-1 rounded-lg relative transition-all duration-200 ${isCurrentUser
                                                                                         ? isOptimistic
                                                                                             ? 'bg-gray-200 rounded-br-none'
                                                                                             : 'bg-gray-100 border rounded-br-none'
@@ -1273,7 +1273,7 @@ const CoursesGroup = () => {
                                                                                     }}
                                                                                 >
                                                                                     {!isCurrentUser && isFirstInGroup && (
-                                                                                        <span className="font-medium text-xs text-teal-700 block">
+                                                                                        <span className="font-semibold text-xs text-teal-800 block">
                                                                                             {message.sender_name}
                                                                                         </span>
                                                                                     )}
@@ -1287,7 +1287,7 @@ const CoursesGroup = () => {
 
                                                                                     {/* Show timestamp for every message */}
                                                                                     {showTimestamp && (
-                                                                                        <div className="flex justify-end items-center mt-3 gap-2">
+                                                                                        <div className="flex justify-end items-center gap-2">
                                                                                             <p className="text-[11px] font-medium">
                                                                                                 {format(new Date(message.created_at), 'h:mm a')}
                                                                                             </p>
