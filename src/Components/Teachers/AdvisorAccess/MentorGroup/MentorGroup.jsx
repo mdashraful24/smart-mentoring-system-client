@@ -1278,7 +1278,7 @@ const MentorGroup = () => {
                                                                 return (
                                                                     <div
                                                                         key={item.id}
-                                                                        className="w-[8.4rem] mx-auto flex justify-center my-4"
+                                                                        className="mx-auto flex justify-center my-4"
                                                                         onMouseEnter={() => setHoveredDate(item.id)}
                                                                         onMouseLeave={() => setHoveredDate(null)}
                                                                     >
@@ -1369,7 +1369,7 @@ const MentorGroup = () => {
                                                                                         >
                                                                                             {/* Sender name - only show for first message in group from other users */}
                                                                                             {!isCurrentUser && isFirstInGroup && (
-                                                                                                <span className="font-medium text-xs text-teal-700 block mb-1">
+                                                                                                <span className="font-semibold text-xs text-teal-800 block mb-1">
                                                                                                     {message.sender_name}
                                                                                                 </span>
                                                                                             )}
