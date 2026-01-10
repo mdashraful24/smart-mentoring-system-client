@@ -1288,7 +1288,7 @@ const MentorGroup = () => {
                                                                             transition={{ delay: 0.05 }}
                                                                         >
                                                                             <div
-                                                                                className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300`}
+                                                                                className={`bg-gradient-to-b from-teal-700 to-teal-950 text-white border border-teal-700 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu`}
                                                                                 style={hoveredDate === item.id
                                                                                     ? { boxShadow: hoveredDate ? '0 2px 6px rgba(0,0,0,0.50)' : 'none' }
                                                                                     : {}
