@@ -60,3 +60,91 @@
 .modal-body-scroll::-webkit-scrollbar-thumb:hover {
     background: #a1a1a1;
 }
+
+
+/* Thought Share Component */
+
+/* These styles ensure the sticky header works properly */
+.sticky-header {
+    position: relative;
+    top: auto;
+    z-index: 40;
+}
+
+.sticky-header.sticky-active {
+    position: sticky;
+    top: 0;
+}
+
+/* Hide body and html scrollbars - main page only */
+body,
+html {
+    overflow: hidden !important;
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+/* Custom styles for this component's scrollable container */
+.thought-share-container {
+    overflow-y: auto;
+    height: 100vh;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+/* Keep default scrollbar for other elements */
+.thought-share-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.thought-share-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 4px;
+}
+
+.thought-share-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+}
+
+.thought-share-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+/* Ensure modal scrollbars work normally */
+.modal-content,
+.dropdown-content,
+.comments-list {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 #f1f5f9;
+}
+
+.modal-content::-webkit-scrollbar,
+.dropdown-content::-webkit-scrollbar,
+.comments-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.modal-content::-webkit-scrollbar-track,
+.dropdown-content::-webkit-scrollbar-track,
+.comments-list::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+.modal-content::-webkit-scrollbar-thumb,
+.dropdown-content::-webkit-scrollbar-thumb,
+.comments-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+
+.modal-content::-webkit-scrollbar-thumb:hover,
+.dropdown-content::-webkit-scrollbar-thumb:hover,
+.comments-list::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+

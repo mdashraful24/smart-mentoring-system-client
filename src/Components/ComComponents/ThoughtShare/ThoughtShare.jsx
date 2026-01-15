@@ -172,6 +172,7 @@ const ThoughtShare = () => {
     const [showOnlyMyPosts, setShowOnlyMyPosts] = useState(false);
     const [hasUserPosts, setHasUserPosts] = useState(false);
     const [commentsModal, setCommentsModal] = useState({ isOpen: false, thought: null });
+    const [isHeaderSticky, setIsHeaderSticky] = useState(false);
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
@@ -184,6 +185,41 @@ const ThoughtShare = () => {
     const reactionDetailsRefs = useRef({});
     const pageDropdownRef = useRef(null);
     const itemsPerPageDropdownRef = useRef(null);
+    const mainContainerRef = useRef(null);
+
+    // Effect to hide body/html scrollbar on mount
+    useEffect(() => {
+        // Store original styles
+        const originalBodyOverflow = document.body.style.overflow;
+        const originalHtmlOverflow = document.documentElement.style.overflow;
+
+        // Hide scrollbar on body and html
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+
+        // Cleanup on unmount - restore original styles
+        return () => {
+            document.body.style.overflow = originalBodyOverflow;
+            document.documentElement.style.overflow = originalHtmlOverflow;
+        };
+    }, []);
+
+    // Scroll event listener for sticky header
+    useEffect(() => {
+        const handleScroll = () => {
+            if (mainContainerRef.current) {
+                const scrollTop = mainContainerRef.current.scrollTop;
+                // Header sticky when scrolled 10px or more
+                setIsHeaderSticky(scrollTop > 10);
+            }
+        };
+
+        const container = mainContainerRef.current;
+        if (container) {
+            container.addEventListener('scroll', handleScroll);
+            return () => container.removeEventListener('scroll', handleScroll);
+        }
+    }, []);
 
     // Fetch thoughts with optimized settings
     const {
@@ -734,23 +770,26 @@ const ThoughtShare = () => {
     const currentThought = thoughts.find(t => t.id === commentsModal.thought?.id) || commentsModal.thought;
 
     return (
-        <div className='pt-20 pb-8 px-3 min-h-screen'>
+        <div
+            className={`${isHeaderSticky ? "pt-16" : "pt-20"} pb-8 px-3 min-h-screen thought-share-container`}
+            ref={mainContainerRef}
+        >
             <Helmet>
                 <title>Thought Share | Smart Mentoring System</title>
             </Helmet>
 
             <div className="max-w-6xl w-full mx-auto">
-                {/* Header */}
+                {/* Header - sticky on scroll */}
                 <motion.div
-                    initial={{ opacity: 0, y: -20 }}
+                    initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}
-                    className="flex flex-row sm:items-center justify-between gap-4 mb-6"
+                    className={`flex flex-row sm:items-center justify-between gap-2 md:gap-4 mb-6 transition-all duration-300 z-10 ${isHeaderSticky ? 'sticky top-0 p-3 bg-white/90 backdrop-blur-sm shadow-lg rounded-b-xl sticky-header sticky-active' : 'relative sticky-header'}`}
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
                     </div>
-                    <div className="flex flex-row flex-wrap items-center gap-3 lg:gap-5">
+                    <div className="flex flex-row flex-wrap items-center gap-2 md:gap-3 lg:gap-5">
                         <button
                             onClick={handleRefresh}
                             disabled={isLoading || isManualRefreshing}
@@ -787,7 +826,7 @@ const ThoughtShare = () => {
                 </motion.div>
 
                 {/* Filter Status Message */}
-                {showOnlyMyPosts && (
+                {showOnlyMyPosts && !isHeaderSticky && (
                     <motion.div
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -1368,7 +1407,7 @@ const ThoughtShare = () => {
                                             )}
                                         </button>
                                         {showItemsPerPageDropdown && (
-                                            <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg customized-shadow z-10 overflow-hidden">
+                                            <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg customized-shadow z-10 overflow-hidden dropdown-content">
                                                 {itemsPerPageOptions.map(option => (
                                                     <button
                                                         key={option}
@@ -1419,7 +1458,7 @@ const ThoughtShare = () => {
                                                 )}
                                             </button>
                                             {showPageDropdown && (
-                                                <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg customized-shadow z-10 max-h-48 overflow-y-auto">
+                                                <div className="absolute bottom-full left-0 mb-2 bg-white border border-gray-400 rounded-lg customized-shadow z-10 max-h-48 overflow-y-auto dropdown-content">
                                                     {pageNumbers.map(page => (
                                                         <button
                                                             key={page}
