@@ -76,14 +76,14 @@
     top: 0;
 }
 
-/* Hide body and html scrollbars - main page only */
+/* Hide body and html scrollbars - main page only
 body,
 html {
     overflow: hidden !important;
     margin: 0;
     padding: 0;
     height: 100%;
-}
+} */
 
 /* Custom styles for this component's scrollable container */
 .thought-share-container {

@@ -784,7 +784,7 @@ const ThoughtShare = () => {
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4 }}
-                    className={`flex flex-row sm:items-center justify-between gap-2 md:gap-4 mb-6 transition-all duration-300 z-10 ${isHeaderSticky ? 'sticky top-0 p-3 bg-white/90 backdrop-blur-sm shadow-lg rounded-b-xl sticky-header sticky-active' : 'relative sticky-header'}`}
+                    className={`flex flex-row sm:items-center justify-between gap-2 md:gap-4 mb-6 transition-all duration-300 z-10 ${isHeaderSticky ? 'sticky top-0 p-3 bg-white/90 backdrop-blur-lg shadow-lg rounded-b-xl sticky-header sticky-active' : 'relative sticky-header'}`}
                 >
                     <div>
                         <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
