@@ -75,7 +75,7 @@ const NewsMarquee = () => {
     if (!filteredAnnouncements || filteredAnnouncements.length === 0) {
         return (
             <div className="w-full py-2 text-lg text-center font-medium">
-                No announcements available for your department
+                No announcements available
             </div>
         );
     }
