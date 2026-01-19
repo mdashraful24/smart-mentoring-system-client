@@ -247,7 +247,7 @@ const Login = () => {
             {/* Forgot Password */}
             <div className="mt-1 mb-6 text-right">
               <Link
-                to="/forgot-password"
+                to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
                 className="text-sm font-medium text-teal-800 hover:underline transition-all duration-300 mt-2"
               >
                 Forgot Password?

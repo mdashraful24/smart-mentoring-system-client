@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaEnvelope, FaArrowLeft } from "react-icons/fa";
 import toast from "react-hot-toast";
 import Swal from "sweetalert2";
@@ -9,12 +9,24 @@ import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 
 const ForgotPassword = () => {
     const axiosPublic = useAxiosPublic();
+    const location = useLocation();
     const [recoveryEmail, setRecoveryEmail] = useState("");
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
     const [focusedField, setFocusedField] = useState(null);
     const [successMessage, setSuccessMessage] = useState("");
     const [isFormValid, setIsFormValid] = useState(false);
+
+    // Get email from URL query parameter on component mount
+    useEffect(() => {
+        const queryParams = new URLSearchParams(location.search);
+        const emailFromQuery = queryParams.get('email');
+
+        if (emailFromQuery) {
+            const decodedEmail = decodeURIComponent(emailFromQuery);
+            setRecoveryEmail(decodedEmail);
+        }
+    }, [location.search]);
 
     // Check form validity whenever recoveryEmail changes
     useEffect(() => {
@@ -104,7 +116,7 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden pt-20 md:pt-0">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
             <Helmet>
                 <title>Password Recovery | Smart Mentoring System</title>
             </Helmet>
@@ -113,7 +125,7 @@ const ForgotPassword = () => {
             <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
             <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-            <div className="w-full max-w-md px-4 md:pt-20 pb-4 lg:px-0">
+            <div className="w-full max-w-md p-4 md:pt-20 lg:p-0">
                 <div className="bg-white/90 backdrop-blur-md p-8 rounded-lg frosted-card w-full">
                     <div className="flex justify-center mb-5">
                         <img
