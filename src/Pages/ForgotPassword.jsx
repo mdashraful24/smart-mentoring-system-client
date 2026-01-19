@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { FaEnvelope, FaArrowLeft } from "react-icons/fa";
 import toast from "react-hot-toast";
@@ -14,6 +14,13 @@ const ForgotPassword = () => {
     const [loading, setLoading] = useState(false);
     const [focusedField, setFocusedField] = useState(null);
     const [successMessage, setSuccessMessage] = useState("");
+    const [isFormValid, setIsFormValid] = useState(false);
+
+    // Check form validity whenever recoveryEmail changes
+    useEffect(() => {
+        const isValid = recoveryEmail.trim() !== "" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail);
+        setIsFormValid(isValid);
+    }, [recoveryEmail]);
 
     const handleFocus = (field) => {
         setFocusedField(field);
@@ -26,13 +33,16 @@ const ForgotPassword = () => {
     const handlePasswordRecovery = async (e) => {
         e.preventDefault();
 
-        if (!recoveryEmail) {
-            setError("Please enter your email address");
-            return;
-        }
-
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
-            setError("Please enter a valid email address");
+        // Prevent submission if form is invalid
+        if (!isFormValid) {
+            if (!recoveryEmail.trim()) {
+                setError("Please enter your email address");
+                return;
+            }
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
+                setError("Please enter a valid email address");
+                return;
+            }
             return;
         }
 
@@ -79,6 +89,7 @@ const ForgotPassword = () => {
                 toast.success("Password reset link sent to your email. Please check it.");
                 setSuccessMessage("Password reset link has been sent to your email. Please check your inbox and follow the instructions.");
                 setRecoveryEmail("");
+                setIsFormValid(false);
             } else {
                 setError(response.data.error || "Failed to send reset email");
             }
@@ -104,7 +115,7 @@ const ForgotPassword = () => {
 
             <div className="w-full max-w-md px-4 md:pt-20 pb-4 lg:px-0">
                 <div className="bg-white/90 backdrop-blur-md p-8 rounded-lg frosted-card w-full">
-                    <div className="flex justify-center mb-6">
+                    <div className="flex justify-center mb-5">
                         <img
                             src={diuLogo}
                             alt="Daffodil International University"
@@ -115,7 +126,7 @@ const ForgotPassword = () => {
                     <h2 className="text-center text-2xl font-bold text-teal-800 mb-2">
                         Password Recovery
                     </h2>
-                    <p className="text-center text-gray-600 mb-6">
+                    <p className="text-center text-gray-600 mb-3">
                         Enter your registered email to receive a password reset link
                     </p>
 
@@ -123,7 +134,7 @@ const ForgotPassword = () => {
 
                     {error && (
                         <div
-                            className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-3 mb-4 rounded"
+                            className="bg-red-50 border-l-4 border-red-500 text-sm font-medium text-red-700 p-2 mb-7 rounded"
                             role="alert"
                         >
                             <p>{error}</p>
@@ -171,33 +182,27 @@ const ForgotPassword = () => {
                             </div>
                         </div>
 
-                        <div className="space-y-4">
+                        <div className="space-y-6">
                             <button
                                 type="submit"
-                                className={`w-full bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 font-semibold text-white py-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg ${loading ? "opacity-70 cursor-not-allowed" : ""
+                                className={`w-full font-semibold text-white py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${!isFormValid || loading
+                                    ? "bg-gradient-to-b from-gray-400 to-gray-500 cursor-none opacity-70"
+                                    : "bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 hover:shadow-lg"
                                     }`}
-                                disabled={loading}
+                                disabled={!isFormValid || loading}
                             >
                                 {loading ? "Sending Request..." : "Send Reset Link"}
                             </button>
 
                             <Link
                                 to="/login"
-                                className="flex items-center justify-center gap-2 text-teal-800 hover:text-teal-700 font-medium py-2 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                                className="flex items-center justify-center gap-2 text-teal-800 hover:text-teal-700 font-medium py-2 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50 group"
                             >
-                                <FaArrowLeft /> Back to Login
+                                <FaArrowLeft className="group-hover:-translate-x-2 transition-transform duration-300" />
+                                Back to Login
                             </Link>
                         </div>
                     </form>
-
-                    <div className="text-center mt-6 text-sm text-gray-600">
-                        <p>
-                            Remember your password?{" "}
-                            <Link to="/login" className="text-teal-800 hover:underline font-medium">
-                                Login here
-                            </Link>
-                        </p>
-                    </div>
                 </div>
             </div>
         </div>
