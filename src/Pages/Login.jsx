@@ -245,7 +245,7 @@ const Login = () => {
             </div>
 
             {/* Forgot Password */}
-            <div className="mb-6 text-right">
+            <div className="mt-1 mb-6 text-right">
               <Link
                 to="/forgot-password"
                 className="text-sm font-medium text-teal-800 hover:underline transition-all duration-300 mt-2"
