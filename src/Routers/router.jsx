@@ -52,6 +52,7 @@ import RTCourseTeacher from "../Components/Teachers/RTCourseTeacher/RTCourseTeac
 import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeetings/CourseTeachersMeetings";
 import RTCourseTeacherTable from "../Components/Teachers/RTCourseTeacher/RTCourseTeacherTable";
 import SmartMentoringSystem from "../WorkNeeds/SmartMentoringSystem";
+import ForgotPassword from "../Pages/ForgotPassword";
 
 const router = createBrowserRouter([
   {
@@ -73,6 +74,10 @@ const router = createBrowserRouter([
       {
         path: "register",
         element: <RegisterRoute><Register /></RegisterRoute>
+      },
+      {
+        path: "forgot-password",
+        element: <ForgotPassword />
       },
       {
         path: "reset-password",

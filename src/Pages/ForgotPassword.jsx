@@ -1,0 +1,207 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { FaEnvelope, FaArrowLeft } from "react-icons/fa";
+import toast from "react-hot-toast";
+import Swal from "sweetalert2";
+import { Helmet } from "react-helmet-async";
+import useAxiosPublic from "../Hooks/useAxiosPublic";
+import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
+
+const ForgotPassword = () => {
+    const axiosPublic = useAxiosPublic();
+    const [recoveryEmail, setRecoveryEmail] = useState("");
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [focusedField, setFocusedField] = useState(null);
+    const [successMessage, setSuccessMessage] = useState("");
+
+    const handleFocus = (field) => {
+        setFocusedField(field);
+    };
+
+    const handleBlur = () => {
+        setFocusedField(null);
+    };
+
+    const handlePasswordRecovery = async (e) => {
+        e.preventDefault();
+
+        if (!recoveryEmail) {
+            setError("Please enter your email address");
+            return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recoveryEmail)) {
+            setError("Please enter a valid email address");
+            return;
+        }
+
+        setLoading(true);
+        setError("");
+        setSuccessMessage("");
+
+        const recoveryMail = Swal.fire({
+            title: '<span id="deleting-text" class="text-xl text-white text-center">Sending recovery email<span class="dot-animate inline-block w-[1.5ch] text-white text-left">.</span></span>',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            background: 'none',
+            backdrop: `
+                url("/images/confetti-teal.svg")
+                rgba(0,0,0,0.6)
+                no-repeat
+                center top
+            `,
+            didOpen: () => {
+                const dotSpan = document.querySelector('.dot-animate');
+                if (!dotSpan) return;
+                let dots = 1;
+                const interval = setInterval(() => {
+                    dots = (dots % 3) + 1;
+                    dotSpan.textContent = '.'.repeat(dots);
+                }, 400);
+                recoveryMail.interval = interval;
+            },
+            willClose: () => {
+                if (recoveryMail.interval) {
+                    clearInterval(recoveryMail.interval);
+                }
+            },
+        });
+
+        try {
+            const response = await axiosPublic.post("/forgot-password", {
+                email: recoveryEmail,
+            });
+
+            recoveryMail.close();
+
+            if (response.data.success) {
+                toast.success("Password reset link sent to your email. Please check it.");
+                setSuccessMessage("Password reset link has been sent to your email. Please check your inbox and follow the instructions.");
+                setRecoveryEmail("");
+            } else {
+                setError(response.data.error || "Failed to send reset email");
+            }
+        } catch (err) {
+            console.error("Password recovery error:", err);
+            recoveryMail.close();
+            const errorMsg = err.response?.data?.error || "Failed to send reset email. Please try again.";
+            setError(errorMsg);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden pt-20 md:pt-0">
+            <Helmet>
+                <title>Password Recovery | Smart Mentoring System</title>
+            </Helmet>
+
+            {/* Decorative blurred circles */}
+            <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
+            <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
+
+            <div className="w-full max-w-md px-4 md:pt-20 pb-4 lg:px-0">
+                <div className="bg-white/90 backdrop-blur-md p-8 rounded-lg frosted-card w-full">
+                    <div className="flex justify-center mb-6">
+                        <img
+                            src={diuLogo}
+                            alt="Daffodil International University"
+                            className="h-12"
+                        />
+                    </div>
+
+                    <h2 className="text-center text-2xl font-bold text-teal-800 mb-2">
+                        Password Recovery
+                    </h2>
+                    <p className="text-center text-gray-600 mb-6">
+                        Enter your registered email to receive a password reset link
+                    </p>
+
+                    <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full mb-6" />
+
+                    {error && (
+                        <div
+                            className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-3 mb-4 rounded"
+                            role="alert"
+                        >
+                            <p>{error}</p>
+                        </div>
+                    )}
+
+                    {successMessage && (
+                        <div
+                            className="bg-green-50 border-l-4 border-green-500 text-sm text-green-700 p-3 mb-4 rounded"
+                            role="alert"
+                        >
+                            <p>{successMessage}</p>
+                        </div>
+                    )}
+
+                    <form onSubmit={handlePasswordRecovery} className="space-y-6">
+                        {/* Recovery Email */}
+                        <div className="relative group">
+                            <label
+                                className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
+                                    ? "-top-4 text-teal-800 font-medium"
+                                    : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                                    }`}
+                            >
+                                Enter your registered email
+                            </label>
+                            <div className="relative">
+                                <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                                    <input
+                                        type="email"
+                                        className="w-full py-2 focus:outline-none bg-transparent"
+                                        value={recoveryEmail}
+                                        onChange={(e) => setRecoveryEmail(e.target.value)}
+                                        onFocus={() => handleFocus("recoveryEmail")}
+                                        onBlur={handleBlur}
+                                        aria-label="Recovery Email"
+                                        required
+                                    />
+                                    <FaEnvelope className="ml-2 text-gray-500 group-focus-within:text-teal-700" />
+                                </div>
+                                <div
+                                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "recoveryEmail" ? "w-full" : "w-0"
+                                        }`}
+                                ></div>
+                            </div>
+                        </div>
+
+                        <div className="space-y-4">
+                            <button
+                                type="submit"
+                                className={`w-full bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 font-semibold text-white py-3 rounded flex justify-center items-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg ${loading ? "opacity-70 cursor-not-allowed" : ""
+                                    }`}
+                                disabled={loading}
+                            >
+                                {loading ? "Sending Request..." : "Send Reset Link"}
+                            </button>
+
+                            <Link
+                                to="/login"
+                                className="flex items-center justify-center gap-2 text-teal-800 hover:text-teal-700 font-medium py-2 rounded border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50"
+                            >
+                                <FaArrowLeft /> Back to Login
+                            </Link>
+                        </div>
+                    </form>
+
+                    <div className="text-center mt-6 text-sm text-gray-600">
+                        <p>
+                            Remember your password?{" "}
+                            <Link to="/login" className="text-teal-800 hover:underline font-medium">
+                                Login here
+                            </Link>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ForgotPassword;
