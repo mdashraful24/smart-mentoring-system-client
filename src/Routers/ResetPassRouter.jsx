@@ -13,7 +13,7 @@ function ResetPassRouter() {
         if (token) {
             (async () => {
                 await logout();
-                navigate("/");
+                navigate("/login");
             })();
         }
     }, [navigate, logout]);
