@@ -116,7 +116,7 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden p-4">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden p-4 pb-36 md:pb-4">
             <Helmet>
                 <title>Password Recovery | Smart Mentoring System</title>
             </Helmet>
@@ -125,97 +125,95 @@ const ForgotPassword = () => {
             <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
             <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-            <div className="-mt-36 md:mt-0">
-                <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full max-w-md">
-                    <div className="flex justify-center mb-5">
-                        <img
-                            src={diuLogo}
-                            alt="Daffodil International University"
-                            className="h-12"
-                        />
+            <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full max-w-md">
+                <div className="flex justify-center mb-5">
+                    <img
+                        src={diuLogo}
+                        alt="Daffodil International University"
+                        className="h-12"
+                    />
+                </div>
+
+                <h2 className="text-center text-2xl font-bold text-teal-800 mb-2">
+                    Password Recovery
+                </h2>
+                <p className="text-center text-gray-00 mb-2">
+                    Enter your registered email to receive a password reset link
+                </p>
+
+                <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
+
+                {error && (
+                    <div
+                        className="bg-red-50 border-l-4 border-red-500 text-sm font-medium text-red-700 p-2 mt-6 rounded"
+                        role="alert"
+                    >
+                        <p>{error}</p>
+                    </div>
+                )}
+
+                {successMessage && (
+                    <div
+                        className="bg-green-50 border-l-4 border-green-500 text-sm text-green-700 p-2 mt-6 rounded"
+                        role="alert"
+                    >
+                        <p>{successMessage}</p>
+                    </div>
+                )}
+
+                <form onSubmit={handlePasswordRecovery} className="space-y-7 mt-8">
+                    {/* Recovery Email */}
+                    <div className="relative group">
+                        <label
+                            className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
+                                ? "-top-4 text-teal-800 font-medium"
+                                : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                                }`}
+                        >
+                            Enter your registered email
+                        </label>
+                        <div className="relative">
+                            <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                                <input
+                                    type="email"
+                                    className="w-full py-2 focus:outline-none bg-transparent"
+                                    value={recoveryEmail}
+                                    onChange={(e) => setRecoveryEmail(e.target.value)}
+                                    onFocus={() => handleFocus("recoveryEmail")}
+                                    onBlur={handleBlur}
+                                    aria-label="Recovery Email"
+                                    required
+                                />
+                                <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
+                            </div>
+                            <div
+                                className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "recoveryEmail" ? "w-full" : "w-0"
+                                    }`}
+                            ></div>
+                        </div>
                     </div>
 
-                    <h2 className="text-center text-2xl font-bold text-teal-800 mb-2">
-                        Password Recovery
-                    </h2>
-                    <p className="text-center text-gray-600 mb-2">
-                        Enter your registered email to receive a password reset link
-                    </p>
-
-                    <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full mb-6" />
-
-                    {error && (
-                        <div
-                            className="bg-red-50 border-l-4 border-red-500 text-sm font-medium text-red-700 p-2 mb-7 rounded"
-                            role="alert"
+                    <div className="space-y-8">
+                        <button
+                            type="submit"
+                            className={`w-full font-semibold text-white py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${!isFormValid || loading
+                                ? "bg-gradient-to-b from-gray-400 to-gray-500 cursor-none opacity-70"
+                                : "bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 hover:shadow-lg"
+                                }`}
+                            disabled={!isFormValid || loading}
                         >
-                            <p>{error}</p>
-                        </div>
-                    )}
+                            {loading ? "Sending Request..." : "Send Reset Link"}
+                        </button>
 
-                    {successMessage && (
-                        <div
-                            className="bg-green-50 border-l-4 border-green-500 text-sm text-green-700 p-3 mb-4 rounded"
-                            role="alert"
+                        <Link
+                            to="/login"
+                            className="flex items-center justify-center gap-2 text-teal-800 hover:text-teal-700 font-medium py-2 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50 group"
                         >
-                            <p>{successMessage}</p>
-                        </div>
-                    )}
-
-                    <form onSubmit={handlePasswordRecovery} className="space-y-6">
-                        {/* Recovery Email */}
-                        <div className="relative group">
-                            <label
-                                className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
-                                    ? "-top-4 text-teal-800 font-medium"
-                                    : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-800 group-focus-within:font-semibold"
-                                    }`}
-                            >
-                                Enter your registered email
-                            </label>
-                            <div className="relative">
-                                <div className="flex items-center border-b-2 border-slate-400 pt-2">
-                                    <input
-                                        type="email"
-                                        className="w-full py-2 focus:outline-none bg-transparent"
-                                        value={recoveryEmail}
-                                        onChange={(e) => setRecoveryEmail(e.target.value)}
-                                        onFocus={() => handleFocus("recoveryEmail")}
-                                        onBlur={handleBlur}
-                                        aria-label="Recovery Email"
-                                        required
-                                    />
-                                    <FaEnvelope className="ml-2 text-gray-500 group-focus-within:text-teal-700" />
-                                </div>
-                                <div
-                                    className={`absolute bottom-0 left-0 h-[2.5px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "recoveryEmail" ? "w-full" : "w-0"
-                                        }`}
-                                ></div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-6">
-                            <button
-                                type="submit"
-                                className={`w-full font-semibold text-white py-2 rounded-md flex justify-center items-center gap-2 transition-all duration-300 shadow-md ${!isFormValid || loading
-                                    ? "bg-gradient-to-b from-gray-400 to-gray-500 cursor-none opacity-70"
-                                    : "bg-gradient-to-b from-teal-700 to-gray-800 hover:to-gray-950 hover:shadow-lg"
-                                    }`}
-                                disabled={!isFormValid || loading}
-                            >
-                                {loading ? "Sending Request..." : "Send Reset Link"}
-                            </button>
-
-                            <Link
-                                to="/login"
-                                className="flex items-center justify-center gap-2 text-teal-800 hover:text-teal-700 font-medium py-2 rounded-md border border-teal-600 hover:border-teal-700 transition-all duration-300 hover:bg-teal-50 group"
-                            >
-                                <FaArrowLeft className="group-hover:-translate-x-2 transition-transform duration-300" />
-                                Back to Login
-                            </Link>
-                        </div>
-                    </form>
-                </div>
+                            <FaArrowLeft className="group-hover:-translate-x-2 transition-transform duration-300" />
+                            Back to Login
+                        </Link>
+                    </div>
+                </form>
             </div>
         </div>
     );

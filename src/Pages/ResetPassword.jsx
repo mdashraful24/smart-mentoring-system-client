@@ -158,10 +158,10 @@ const ResetPassword = () => {
                     </div>
                     <div className="flex justify-center mb-4">
                         <div className="bg-red-100 p-3 rounded-full shadow-md">
-                            <FaTimes className="text-red-600 text-2xl md:text-3xl" />
+                            <FaTimes className="text-red-600 text-3xl" />
                         </div>
                     </div>
-                    <h2 className="text-xl md:text-2xl font-bold text-red-600 mb-2">Invalid or Expired Link</h2>
+                    <h2 className="text-2xl font-bold text-red-600 mb-2">Invalid or Expired Link</h2>
                     <p className="mb-6 text-base">This password reset link is invalid or has expired.</p>
                     
                     {/* <button
