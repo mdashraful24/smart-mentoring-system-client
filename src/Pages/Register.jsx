@@ -372,8 +372,8 @@ const Register = () => {
           <div className="lg:hidden flex justify-center">
             <img src={diuLogo} alt="Daffodil International University" className="h-10 drop-shadow mb-4" />
           </div>
-          <div className="text-center mb-8">
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-1">Create a New Account</h2>
+          <div className="text-center mb-7">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-2">Create a New Account</h2>
             <div className="h-[2px] max-w-xs mx-auto bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
           </div>
 
