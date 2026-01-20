@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { FaLock, FaCheck, FaEyeSlash, FaEye, FaLocationArrow, FaTimes, FaArrowLeft, } from "react-icons/fa";
 import toast from "react-hot-toast";
 import useAxiosPublic from "../Hooks/useAxiosPublic";
@@ -131,8 +131,8 @@ const ResetPassword = () => {
     if (tokenValid === null) {
         // Still checking token validity
         return (
-            <div className="flex justify-center items-center min-h-screen px-3">
-                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+            <div className="flex justify-center items-center min-h-screen px-4">
+                <div className="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-lg shadow-lg w-full max-w-md text-center">
                     <div className="flex justify-center mb-6">
                         <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
                     </div>
@@ -148,11 +148,11 @@ const ResetPassword = () => {
 
     if (!token || tokenValid === false) {
         return (
-            <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden px-3">
+            <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden px-4">
                 <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
                 <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+                <div className="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-lg shadow-lg w-full max-w-md text-center">
                     <div className="flex justify-center mb-6">
                         <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
                     </div>
@@ -162,13 +162,22 @@ const ResetPassword = () => {
                         </div>
                     </div>
                     <h2 className="text-xl md:text-2xl font-bold text-red-600 mb-2">Invalid or Expired Link</h2>
-                    <p className="mb-6 text-sm md:text-base">This password reset link is invalid or has expired.</p>
-                    <button
+                    <p className="mb-6 text-base">This password reset link is invalid or has expired.</p>
+                    
+                    {/* <button
                         onClick={() => navigate("/login")}
                         className="w-full bg-gradient-to-t from-teal-700 to-teal-950 text-white font-medium py-2 px-4 rounded-md transition duration-300 flex items-center justify-center gap-2"
                     >
                         <FaArrowLeft /> Request a new reset link
-                    </button>
+                    </button> */}
+
+                    <Link
+                        to="/forgot-password"
+                        className="flex items-center justify-center gap-2 bg-gradient-to-t from-teal-700 to-teal-950 text-white font-medium py-2 rounded-md transition-all duration-300 group"
+                    >
+                        <FaArrowLeft className="group-hover:-translate-x-2 transition-transform duration-300" />
+                        Request a new reset link
+                    </Link>
                 </div>
             </div>
         );
@@ -176,8 +185,8 @@ const ResetPassword = () => {
 
     if (success) {
         return (
-            <div className="flex justify-center items-center min-h-screen px-3">
-                <div className="bg-white/90 backdrop-blur-sm p-5 md:p-7 rounded-lg shadow-lg w-full max-w-md text-center">
+            <div className="flex justify-center items-center min-h-screen px-4">
+                <div className="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-lg shadow-lg w-full max-w-md text-center">
                     <div className="flex justify-center mb-6">
                         <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
                     </div>
@@ -195,12 +204,12 @@ const ResetPassword = () => {
     }
 
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden px-3 md:px-0">
+        <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden px-4 md:px-0">
             {/* Blurred circles */}
             <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
             <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-            <div className="bg-white/70 backdrop-blur-md p-5 md:p-7 rounded-lg customized-shadow w-full max-w-md">
+            <div className="bg-white/70 backdrop-blur-md p-6 md:p-8 rounded-lg customized-shadow w-full max-w-md">
                 <div className="flex justify-center">
                     <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5 drop-shadow-md" />
                 </div>
