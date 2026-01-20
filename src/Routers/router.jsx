@@ -53,6 +53,7 @@ import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeeting
 import RTCourseTeacherTable from "../Components/Teachers/RTCourseTeacher/RTCourseTeacherTable";
 import SmartMentoringSystem from "../WorkNeeds/SmartMentoringSystem";
 import ForgotPassword from "../Pages/ForgotPassword";
+import ForgotPassRouter from "./ForgotPassRouter";
 
 const router = createBrowserRouter([
   {
@@ -77,7 +78,7 @@ const router = createBrowserRouter([
       },
       {
         path: "forgot-password",
-        element: <ForgotPassword />
+        element: <ForgotPassRouter><ForgotPassword /></ForgotPassRouter>
       },
       {
         path: "reset-password",
