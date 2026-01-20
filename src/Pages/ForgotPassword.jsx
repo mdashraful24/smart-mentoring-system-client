@@ -116,7 +116,7 @@ const ForgotPassword = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden">
+        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden p-4">
             <Helmet>
                 <title>Password Recovery | Smart Mentoring System</title>
             </Helmet>
@@ -125,8 +125,8 @@ const ForgotPassword = () => {
             <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
             <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-            <div className="w-full max-w-md p-4 md:pt-20 lg:p-0">
-                <div className="bg-white/90 backdrop-blur-md p-8 rounded-lg frosted-card w-full">
+            <div className="-mt-36 md:mt-0">
+                <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full max-w-md">
                     <div className="flex justify-center mb-5">
                         <img
                             src={diuLogo}
@@ -138,7 +138,7 @@ const ForgotPassword = () => {
                     <h2 className="text-center text-2xl font-bold text-teal-800 mb-2">
                         Password Recovery
                     </h2>
-                    <p className="text-center text-gray-600 mb-3">
+                    <p className="text-center text-gray-600 mb-2">
                         Enter your registered email to receive a password reset link
                     </p>
 
