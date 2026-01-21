@@ -67,9 +67,11 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            'SMS Recommendations', ' ',
-            'Request To Mentor', ' ',
-            'Response From Mentor', ' ',
+            ...(isMentor ? [
+              'SMS Recommendations', ' ',
+              'Request To Mentor', ' ',
+              'Response From Mentor', ' ',
+            ] : []),
             'Guardian Meetings', ' ',
             'Messages Sent (CC)', ' ',
             'Messages Received (CC)', ' ',
@@ -81,9 +83,11 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                lastMonthAiRecommendationsCount, ' ',
-                lastMonthMentorRequestsToCounselCount, ' ',
-                lastMonthMentorResponsesFromCounselCount, ' ',
+                ...(isMentor ? [
+                  lastMonthAiRecommendationsCount, ' ',
+                  lastMonthMentorRequestsToCounselCount, ' ',
+                  lastMonthMentorResponsesFromCounselCount, ' ',
+                ] : []),
                 lastMonthGuardianMeetingsCount, ' ',
                 lastMonthCounselingMessagesSentCount, ' ',
                 lastMonthCounselingMessagesReceivedCount, ' ',
@@ -102,9 +106,11 @@ const Dashboard = () => {
         return {
           labels: [
             'Course Counselling', ' ',
-            'SMS Recommendations', ' ',
-            'Request To Mentor', ' ',
-            'Response From Mentor', ' ',
+            ...(isMentor ? [
+              'SMS Recommendations', ' ',
+              'Request To Mentor', ' ',
+              'Response From Mentor', ' ',
+            ] : []),
             'Guardian Meetings',
           ],
           datasets: [
@@ -112,9 +118,11 @@ const Dashboard = () => {
               label: 'Monthly Activities',
               data: [
                 lastMonthCounselledCount, ' ',
-                lastMonthAiRecommendationsCount, ' ',
-                lastMonthMentorRequestsToCounselCount, ' ',
-                lastMonthMentorResponsesFromCounselCount, ' ',
+                ...(isMentor ? [
+                  lastMonthAiRecommendationsCount, ' ',
+                  lastMonthMentorRequestsToCounselCount, ' ',
+                  lastMonthMentorResponsesFromCounselCount, ' ',
+                ] : []),
                 lastMonthGuardianMeetingsCount,
               ],
               backgroundColor: [
@@ -191,9 +199,11 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
-          { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
-          { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+          ...(isMentor ? [
+            { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
+            { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
+            { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+          ] : []),
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
           { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
@@ -205,9 +215,11 @@ const Dashboard = () => {
         return [
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
-          { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
-          { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
-          { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+          ...(isMentor ? [
+            { name: 'SMS Recommendations', sessions: [lastMonthAiRecommendationsCount] },
+            { name: 'Request To Mentor', sessions: [lastMonthMentorRequestsToCounselCount] },
+            { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
+          ] : []),
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
         ];
       }
