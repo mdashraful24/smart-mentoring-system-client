@@ -32,7 +32,7 @@ const InfoItem = ({ label, value, icon, last = false }) => (
         </div>
         <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-blue-800">{label}</p>
-            <div className="text-[15px] mt-1">{value || 'Not specified'}</div>
+            <div className="text-sm mt-1">{value || 'Not specified'}</div>
         </div>
     </div>
 );
@@ -184,7 +184,7 @@ const TeachersProfile = () => {
                 Teacher Profile
             </h2>
 
-            <div className="max-w-4xl mx-auto px-3">
+            <div className="max-w-5xl mx-auto px-3">
                 <div className="grid grid-cols-1 gap-8">
                     <div>
                         <GradientCard>
