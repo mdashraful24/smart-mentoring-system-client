@@ -131,16 +131,28 @@ const ResetPassword = () => {
     if (tokenValid === null) {
         // Still checking token validity
         return (
-            <div className="flex justify-center items-center min-h-screen px-4">
+            <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden px-4">
+                <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
+                <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
+
                 <div className="bg-white/90 backdrop-blur-sm p-6 md:p-8 rounded-lg shadow-lg w-full max-w-md text-center">
                     <div className="flex justify-center mb-6">
-                        <img src={diuLogo} alt="Daffodil International University" className="h-10 md:h-12" />
+                        <img
+                            src={diuLogo}
+                            alt="Daffodil International University"
+                            className="h-10 md:h-12"
+                        />
                     </div>
-                    <div className="animate-pulse flex flex-col items-center">
-                        <div className="h-4 w-48 bg-gray-200 rounded mb-4"></div>
-                        <div className="h-3 w-64 bg-gray-200 rounded"></div>
+
+                    {/* Spinner */}
+                    <div className="flex justify-center mb-4">
+                        <div className="h-10 w-10 border-4 border-gray-300 border-t-teal-700 rounded-full animate-spin"></div>
                     </div>
-                    <p className="mt-4 text-sm">Verifying your reset link...</p>
+
+                    <h2 className="text-lg font-semibold">Verifying Link</h2>
+                    <p className="mt-2">
+                        Please wait while we verify your reset link…
+                    </p>
                 </div>
             </div>
         );
@@ -163,7 +175,7 @@ const ResetPassword = () => {
                     </div>
                     <h2 className="text-2xl font-bold text-red-600 mb-2">Invalid or Expired Link</h2>
                     <p className="mb-6 text-base">This password reset link is invalid or has expired.</p>
-                    
+
                     {/* <button
                         onClick={() => navigate("/login")}
                         className="w-full bg-gradient-to-t from-teal-700 to-teal-950 text-white font-medium py-2 px-4 rounded-md transition duration-300 flex items-center justify-center gap-2"
@@ -213,7 +225,11 @@ const ResetPassword = () => {
                 <div className="flex justify-center">
                     <img src={diuLogo} alt="Daffodil International University" className="h-10 mb-5 drop-shadow-md" />
                 </div>
-                <h2 className="text-center font-semibold text-teal-900 mb-2">Please enter your new password below. Make sure it's <strong className="text-red-600">strong</strong> and <strong className="text-red-600">secure</strong>.</h2>
+                <h2 className="text-center font-semibold text-teal-900 mb-2">
+                    Please enter your new password below. Make sure it is at least
+                    <strong className="text-red-600"> 12 characters long </strong>
+                    and <strong className="text-red-600"> secure</strong>.
+                </h2>
                 <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
 
                 {/* Error */}
@@ -257,7 +273,7 @@ const ResetPassword = () => {
                     </div>
 
                     {/* Confirm Password */}
-                    <div className="space-y-2 mb-8">
+                    <div className="space-y-2 mb-10">
                         <label className="block text-sm md:text-base font-medium">Confirm New Password</label>
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
