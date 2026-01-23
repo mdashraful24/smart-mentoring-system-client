@@ -81,7 +81,7 @@ const router = createBrowserRouter([
         element: <ForgotPassRouter><ForgotPassword /></ForgotPassRouter>
       },
       {
-        path: "reset-password",
+        path: "/reset-password/:resetId",
         element: <ResetPassRouter><ResetPassword /></ResetPassRouter>
       },
       {
