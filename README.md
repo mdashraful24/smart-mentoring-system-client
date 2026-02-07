@@ -247,10 +247,10 @@ rm -rf node_modules
 npm install
 ```
 
-**Issue: Environment variables not loaded**
+<!-- **Issue: Environment variables not loaded**
 - Ensure `.env.local` file exists in project root
 - Restart development server after updating `.env.local`
-- Variables must start with `VITE_` prefix
+- Variables must start with `VITE_` prefix -->
 
 ## Browser Support
 
@@ -274,7 +274,7 @@ npm install
 - Input validation and sanitization
 - Protected API routes with role-based checks
 
-## Contributing
+<!-- ## Contributing
 
 We welcome contributions! Please follow these steps:
 
@@ -290,7 +290,7 @@ We welcome contributions! Please follow these steps:
 - Follow React best practices
 - Use meaningful variable and function names
 - Add comments for complex logic
-- Keep components modular and reusable
+- Keep components modular and reusable -->
 
 ## License
 
