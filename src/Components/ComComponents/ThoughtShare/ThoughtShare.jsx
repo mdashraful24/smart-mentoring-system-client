@@ -176,7 +176,7 @@ const ThoughtShare = () => {
 
     // Pagination states
     const [currentPage, setCurrentPage] = useState(1);
-    const [itemsPerPage, setItemsPerPage] = useState(10);
+    const [itemsPerPage, setItemsPerPage] = useState(20);
     const [showPageDropdown, setShowPageDropdown] = useState(false);
     const [showItemsPerPageDropdown, setShowItemsPerPageDropdown] = useState(false);
 
@@ -280,7 +280,7 @@ const ThoughtShare = () => {
     const currentThoughts = filteredThoughts.slice(startIndex, endIndex);
 
     // Available items per page options
-    const itemsPerPageOptions = [5, 10, 30, 50];
+    const itemsPerPageOptions = [10, 20, 30, 50];
 
     // Initialize active comment sections when thoughts load
     useEffect(() => {
@@ -775,7 +775,7 @@ const ThoughtShare = () => {
             ref={mainContainerRef}
         >
             <Helmet>
-                <title>Thought Share | Smart Mentoring System</title>
+                <title>Think & Share | Smart Mentoring System</title>
             </Helmet>
 
             <div className="max-w-6xl w-full mx-auto">
@@ -787,7 +787,7 @@ const ThoughtShare = () => {
                     className={`flex flex-row sm:items-center justify-between gap-2 md:gap-4 mb-6 transition-all duration-300 z-10 ${isHeaderSticky ? 'sticky top-0 p-3 bg-white/90 backdrop-blur-lg shadow-lg rounded-b-xl sticky-header sticky-active' : 'relative sticky-header'}`}
                 >
                     <div>
-                        <h1 className="text-xl md:text-2xl font-bold">Thought Share</h1>
+                        <h1 className="text-xl md:text-2xl font-bold">Think & Share</h1>
                     </div>
                     <div className="flex flex-row flex-wrap items-center gap-2 md:gap-3 lg:gap-5">
                         <button
@@ -795,7 +795,7 @@ const ThoughtShare = () => {
                             disabled={isLoading || isManualRefreshing}
                             className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex flex-wrap items-center justify-center gap-2 shadow-sm ${isManualRefreshing
                                 ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
-                                : 'bg-gray-300 hover:bg-gray-200'
+                                : 'bg-gray-300 hover:bg-gradient-to-t from-teal-700 to-gray-800 hover:text-white'
                                 }`}
                         >
                             <span className={`${isManualRefreshing ? 'animate-spin' : ''}`}><RefreshCw className="w-4 h-4" /></span>
@@ -807,7 +807,7 @@ const ThoughtShare = () => {
                                 onClick={toggleShowOnlyMyPosts}
                                 className={`px-3 py-2 font-medium rounded-lg transition-all duration-0 flex items-center justify-center gap-2 shadow-sm ${showOnlyMyPosts
                                     ? 'bg-teal-100 text-teal-800 border-b-2 border-teal-700'
-                                    : 'bg-gray-300 hover:bg-gray-200'
+                                    : 'bg-gray-300 hover:bg-gradient-to-t from-teal-700 to-gray-800 hover:text-white'
                                     }`}
                             >
                                 <ShieldCheck className="w-4 h-4" />
@@ -820,7 +820,7 @@ const ThoughtShare = () => {
                             className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
                         >
                             <SquarePen className="w-4 h-4" />
-                            <span className="hidden md:block">Post Thought</span>
+                            <span className="hidden md:block">Post</span>
                         </Link>
                     </div>
                 </motion.div>

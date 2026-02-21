@@ -1,13 +1,9 @@
 import axios from "axios";
 
 const axiosInstance = axios.create({
-    baseURL: "http://localhost:3000",
+    baseURL: import.meta.env.VITE_API_URL,
     withCredentials: true
 });
-
-// https://smart-mentoring-system-server-chi.vercel.app
-// http://localhost:3000
-// https://smart-mentoring-system-server-seven.vercel.app
 
 // Token synchronization and validation
 const validateTokens = () => {
@@ -80,12 +76,9 @@ export default useAxiosSecure;
 // import axios from "axios";
 
 // const axiosInstance = axios.create({
-//     baseURL: "http://localhost:3000",
+//     baseURL: import.meta.env.VITE_API_URL,
 //     withCredentials: true // This is crucial for cookies
 // });
-
-// // http://localhost:3000,
-// // http://localhost:3000
 
 // axiosInstance.interceptors.request.use(
 //     (config) => {

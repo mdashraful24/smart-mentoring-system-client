@@ -24,4 +24,5 @@ dist-ssr
 *.sw?
 
 
-store_code
+# OTHERS
+WorkNeeds/
