@@ -5,7 +5,6 @@ import Register from "../Pages/Register";
 import ResetPassword from "../Pages/ResetPassword";
 import PrivateRoute from "./PrivateRoute";
 import AuthProvider from "../Providers/AuthProviders";
-import DemoForm from "../WorkNeeds/DemoForm";
 import ErrorPage from "../Shared/ErrorPage/ErrorPage";
 import Dashboard from "../Components/ComComponents/Dashboard/Dashboard";
 import OpenDiscussion from "../Components/ComComponents/OpenDiscussion/OpenDiscussion";
@@ -51,9 +50,10 @@ import MyNextMeeting from "../Components/Students/Meetings/MyNextMeeting/MyNextM
 import RTCourseTeacher from "../Components/Teachers/RTCourseTeacher/RTCourseTeacher";
 import CourseTeachersMeetings from "../Components/Teachers/CourseTeachersMeetings/CourseTeachersMeetings";
 import RTCourseTeacherTable from "../Components/Teachers/RTCourseTeacher/RTCourseTeacherTable";
-import SmartMentoringSystem from "../WorkNeeds/SmartMentoringSystem";
 import ForgotPassword from "../Pages/ForgotPassword";
 import ForgotPassRouter from "./ForgotPassRouter";
+// import DemoForm from "../WorkNeeds/DemoForm";
+// import SmartMentoringSystem from "../WorkNeeds/SmartMentoringSystem";
 
 const router = createBrowserRouter([
   {
@@ -251,14 +251,14 @@ const router = createBrowserRouter([
         path: "meetings-with-course-teachers",
         element: <PrivateRoute><TeacherRoute><CourseTeachersMeetings /></TeacherRoute></PrivateRoute>
       },
-      {
-        path: "demo",
-        element: <PrivateRoute><DemoForm /></PrivateRoute>
-      },
-      {
-        path: "sms",
-        element: <SmartMentoringSystem></SmartMentoringSystem>
-      }
+      // {
+      //   path: "demo",
+      //   element: <PrivateRoute><DemoForm /></PrivateRoute>
+      // },
+      // {
+      //   path: "sms",
+      //   element: <SmartMentoringSystem></SmartMentoringSystem>
+      // }
     ],
   },
   {
