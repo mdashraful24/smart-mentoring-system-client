@@ -29,11 +29,11 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
 
     const navItemClass = ({ isActive }) =>
         `flex items-center gap-3 px-4 py-2 text-lg rounded-lg transition-all duration-100 ${isActive
-            ? "text-teal-300 font-semibold bg-teal-900/20 border-l-2 border-r-2 border-teal-400"
-            : "font-medium hover:text-teal-300 hover:bg-teal-900/10"
+            ? "text-teal-300 font-medium bg-teal-600/20 border-x-2 border-teal-200"
+            : "font-medium hover:text-teal-300 hover:bg-teal-400/10"
         }`;
 
-    const logoutButtonClass = "md:hidden flex items-center gap-3 px-4 py-3 text-lg font-medium text-gray-300 hover:text-red-400 hover:bg-red-900/20 hover:border-l-2 hover:border-r-2 border-red-400 rounded-lg w-full text-left";
+    const logoutButtonClass = "md:hidden flex items-center gap-3 px-4 py-2 text-lg font-medium text-gray-300 hover:text-red-500 hover:bg-red-900/20 hover:border-x-2 border-red-500 rounded-lg w-full text-left";
 
     const renderProfileSection = () => (
         <li>
@@ -92,7 +92,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             <li>
                 <button
                     onClick={() => setIsMeetingOpen(!isMeetingOpen)}
-                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-900/10"
+                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-400/10"
                 >
                     <div className="flex items-center gap-3">
                         <RiFileList3Fill className="text-lg" />
@@ -192,7 +192,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             <li>
                 <button
                     onClick={() => setIsTeacherRequestsOpen(!isTeacherRequestsOpen)}
-                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-900/10"
+                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-400/10"
                 >
                     <div className="flex items-center gap-3">
                         <FiUserCheck className="text-lg" />
@@ -234,7 +234,7 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
             <li>
                 <button
                     onClick={() => setIsAnnouncementOpen(!isAnnouncementOpen)}
-                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-900/10"
+                    className="flex items-center justify-between gap-3 px-4 py-2 text-lg rounded-lg w-full text-left transition-all duration-100 font-medium hover:text-teal-300 hover:bg-teal-400/10"
                 >
                     <div className="flex items-center gap-3">
                         <MdAnnouncement className="text-lg" />
@@ -378,7 +378,7 @@ export default UsersLayout;
 //     const navItemClass = ({ isActive }) =>
 //         `flex items-center gap-3 px-4 py-2 text-lg rounded-lg transition-all duration-100 ${isActive
 //             ? "text-teal-300 font-semibold bg-teal-900/20 border-l-2 border-teal-400"
-//             : "font-medium hover:text-teal-300 hover:bg-teal-900/10"
+//             : "font-medium hover:text-teal-300 hover:bg-teal-400/10"
 //         }`;
 
 //     const logoutButtonClass = "md:hidden flex items-center gap-3 px-4 py-3 text-lg font-medium text-gray-300 hover:text-red-400 hover:bg-red-900/10 rounded-lg transition-all duration-100 w-full text-left";
