@@ -17,6 +17,10 @@ const Notification = () => {
         handleNotificationLeave,
     } = useNotifications();
 
+    // Filter links that have notifications (count > 0)
+    const availableNotifications = filteredQuickLinks.filter(link => link.count > 0);
+    const hasNotifications = availableNotifications.length > 0;
+
     if (!user || filteredQuickLinks.length === 0) return null;
 
     return (
@@ -24,7 +28,10 @@ const Notification = () => {
             {/* Bell Icon */}
             <button
                 onClick={toggleNotificationsClick}
-                className="relative p-1.5 rounded-full hover:bg-teal-700 transition-colors"
+                className={`relative p-1.5 rounded-full transition-colors ${notificationOpen
+                        ? 'bg-teal-800 text-white'
+                        : 'hover:bg-teal-700'
+                    }`}
                 aria-label="Notifications"
                 aria-expanded={notificationOpen}
                 title="Notification Bell"
@@ -37,7 +44,7 @@ const Notification = () => {
                         <span className="absolute w-5 h-5 bg-red-600 rounded-full opacity-70 animate-ping"></span>
 
                         {/* badge count */}
-                        <span className="relative bg-red-600 text-white text-xs font-semibold rounded-full h-5 w-5 flex items-center justify-center">
+                        <span className="relative bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
                             {formatNotificationCount(totalNotifications)}
                         </span>
                     </div>
@@ -60,26 +67,33 @@ const Notification = () => {
                         onMouseLeave={handleNotificationLeave}
                     >
                         <div>
-                            {filteredQuickLinks.map((link, index) => (
-                                <NavLink
-                                    key={index}
-                                    to={link.path}
-                                    onClick={toggleNotificationsClick}
-                                    className="flex items-center justify-between p-2 hover:bg-teal-100 transition-colors"
-                                >
-                                    <span className="flex items-center gap-2">
-                                        <span className={`p-1 rounded ${link.color}`}>
-                                            {link.icon}
+                            {hasNotifications ? (
+                                // Show only available notifications
+                                availableNotifications.map((link, index) => (
+                                    <NavLink
+                                        key={index}
+                                        to={link.path}
+                                        onClick={toggleNotificationsClick}
+                                        className="flex items-center justify-between p-2 hover:bg-teal-100 transition-colors"
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <span className={`p-1 rounded ${link.color}`}>
+                                                {link.icon}
+                                            </span>
+                                            <span className="font-medium italic">{link.title}</span>
                                         </span>
-                                        <span className="font-medium italic">{link.title}</span>
-                                    </span>
-                                    {link.count > 0 && (
                                         <span className="bg-red-600 text-white text-sm rounded-full h-5 w-5 flex items-center justify-center">
                                             {formatNotificationCount(link.count)}
                                         </span>
-                                    )}
-                                </NavLink>
-                            ))}
+                                    </NavLink>
+                                ))
+                            ) : (
+                                // Show message
+                                <div className="p-4 text-center">
+                                    <p className="font-medium">No notifications</p>
+                                    <p className="text-sm mt-1">You're all caught up!</p>
+                                </div>
+                            )}
                         </div>
                     </motion.div>
                 )}
