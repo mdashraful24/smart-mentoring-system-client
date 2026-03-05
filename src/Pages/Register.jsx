@@ -506,8 +506,8 @@ const Register = () => {
                       className="flex items-center cursor-pointer pr-2"
                       onClick={() => setIsCountryCodeOpen(!isCountryCodeOpen)}
                     >
-                      <span>{countryCode}</span>
-                      <IoIosArrowDown className="ml-1 h-5 w-5" />
+                      <span className="text-gray-700">{countryCode}</span>
+                      <IoIosArrowDown className="ml-1 h-5 w-5 text-gray-500" />
                     </div>
                     {/* {isCountryCodeOpen && (
                       <div className="absolute z-10 bottom-full -left-3.5 mb-3 w-60 bg-white border border-teal-600 rounded-md shadow-lg max-h-48 overflow-auto">
@@ -612,7 +612,7 @@ const Register = () => {
                     className="flex items-center justify-between border-2 border-gray-400 rounded-lg px-3 py-2 cursor-pointer focus:border-teal-600 transition-colors"
                   >
                     <span className="capitalize">{role || "Select Role"}</span>
-                    <IoIosArrowDown className={`transition-transform duration-200 h-5 w-5 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
+                    <IoIosArrowDown className={`transition-transform duration-200 h-5 w-5 text-gray-500 ${isRoleDropdownOpen ? 'transform rotate-180' : ''}`} />
                   </div>
                   {/* {isRoleDropdownOpen && (
                     <ul className="absolute z-10 bottom-full w-full mb-1 bg-white border border-teal-600 rounded-md shadow-lg max-h-60 overflow-y-auto">
@@ -702,10 +702,10 @@ const Register = () => {
 
                   {!imageFile && (
                     <>
-                      <p className="text-sm text-teal-800 text-center font-semibold">
+                      <p className="text-xs text-teal-800 text-center font-semibold">
                         Click to upload
                       </p>
-                      <p className="text-xs pt-1">
+                      <p className="text-xs pt-0.5">
                         PNG, JPG up to 5MB
                       </p>
                     </>
@@ -758,7 +758,7 @@ const Register = () => {
                   />
                   <button
                     type="button"
-                    className="ml-3 focus:outline-none text-gray-600 hover:text-gray-700"
+                    className="ml-3 focus:outline-none text-gray-500 hover:text-gray-600"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
@@ -795,7 +795,7 @@ const Register = () => {
                   />
                   <button
                     type="button"
-                    className="ml-3 focus:outline-none text-gray-600 hover:text-gray-700"
+                    className="ml-3 focus:outline-none text-gray-500 hover:text-gray-600"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? "Hide password" : "Show password"}
                   >
