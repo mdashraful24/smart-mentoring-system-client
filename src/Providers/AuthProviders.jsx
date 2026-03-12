@@ -133,7 +133,7 @@ const AuthProvider = ({ children }) => {
         error: error.response?.data?.error || "Login failed"
       };
     }
-  }; 
+  };
 
 
   // In your logout function
