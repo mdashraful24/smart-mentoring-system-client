@@ -186,8 +186,8 @@ const ForgotPassword = () => {
                                 <label
                                     htmlFor="recoveryEmail"
                                     className={`absolute left-0 transition-all duration-300 pointer-events-none ${recoveryEmail
-                                        ? "-top-4 text-teal-800 font-medium"
-                                        : "top-4 text-gray-700 group-focus-within:-top-4 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                                        ? "-top-2 text-sm text-teal-700 font-medium"
+                                        : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
                                         }`}
                                 >
                                     Enter your registered email

@@ -12,7 +12,7 @@ const Login = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
-  const [employeeId, setEmployeeId] = useState("");
+  const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -24,18 +24,18 @@ const Login = () => {
   useEffect(() => {
     // Check if we have data from registration
     if (location.state?.registeredId && location.state?.registeredEmail) {
-      setEmployeeId(location.state.registeredId);
+      setUserId(location.state.registeredId);
       setEmail(location.state.registeredEmail);
 
       // Clear the state so it doesn't persist on refresh
       window.history.replaceState({}, document.title);
     } else {
-      // Load saved credentials from localStorage (your existing logic)
-      const savedEmployeeId = localStorage.getItem("rememberedEmployeeId");
+      // Load saved credentials from localStorage
+      const savedUserId = localStorage.getItem("rememberedUserId");
       const savedEmail = localStorage.getItem("rememberedEmail");
 
-      if (savedEmployeeId && savedEmail) {
-        setEmployeeId(savedEmployeeId);
+      if (savedUserId && savedEmail) {
+        setUserId(savedUserId);
         setEmail(savedEmail);
         setRememberMe(true);
       }
@@ -57,7 +57,7 @@ const Login = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!employeeId || !email || !password) {
+    if (!userId || !email || !password) {
       toast.error("Please fill in all fields.");
       return;
     }
@@ -94,20 +94,20 @@ const Login = () => {
     });
 
     try {
-      const result = await login(employeeId, email, password);
+      const result = await login(userId, email, password);
 
       if (result.success) {
         // Handle remember me functionality
         if (rememberMe) {
-          localStorage.setItem("rememberedEmployeeId", employeeId);
+          localStorage.setItem("rememberedUserId", userId);
           localStorage.setItem("rememberedEmail", email);
         } else {
-          localStorage.removeItem("rememberedEmployeeId");
+          localStorage.removeItem("rememberedUserId");
           localStorage.removeItem("rememberedEmail");
         }
 
         loginSwal.close();
-        setEmployeeId("");
+        setUserId("");
         setEmail("");
         setPassword("");
         toast.success("Successfully Login!");
@@ -138,9 +138,9 @@ const Login = () => {
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 items-center px-4">
+      <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 place-items-center px-4">
         {/* Left / Branding Panel */}
-        <div className="hidden md:flex flex-col items-center md:items-start text-center md:text-left gap-4">
+        <div className="hidden md:flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
           <img
             src={diuLogo}
             alt="Daffodil International University"
@@ -149,13 +149,13 @@ const Login = () => {
           <h1 className="text-2xl md:text-3xl font-bold">
             Welcome back
           </h1>
-          <p className="max-w-xs lg:max-w-sm">
+          <p className="lg:max-w-sm">
             Log in to access your account, continue your progress, and stay connected.
           </p>
         </div>
 
         {/* Right / Form Card */}
-        <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full max-w-md mx-auto">
+        <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full lg:max-w-md mx-auto">
           <div className="flex justify-center md:hidden mb-4">
             <img
               src={diuLogo}
@@ -183,10 +183,10 @@ const Login = () => {
             {/* Employee / Student ID */}
             <div className="relative group">
               <label
-                htmlFor="employeeId"
-                className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
-                  ? "-top-3 text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                htmlFor="userId"
+                className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
+                  ? "-top-2 text-sm text-teal-700 font-medium"
+                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
                   }`}
               >
                 Employee or Student ID
@@ -195,12 +195,12 @@ const Login = () => {
                 <div className="flex items-center border-b-2 border-slate-400 pt-2">
                   <input
                     type="text"
-                    id="employeeId"
-                    name="employeeId"
+                    id="userId"
+                    name="userId"
                     className="w-full py-1.5 focus:outline-none bg-transparent"
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    onFocus={() => handleFocus("employeeId")}
+                    value={userId}
+                    onChange={(e) => setUserId(e.target.value)}
+                    onFocus={() => handleFocus("userId")}
                     onBlur={handleBlur}
                     aria-label="Employee or Student ID"
                     autoComplete="username"
@@ -208,19 +208,19 @@ const Login = () => {
                   <FaUser className="ml-2 group-focus-within:text-teal-700" />
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
             </div>
 
             {/* Email */}
-            <div className="relative mt-8 group">
+            <div className="relative mt-6 group">
               <label
                 htmlFor="email"
                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${email
-                  ? "-top-3 text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                  ? "-top-2 text-sm text-teal-700 font-medium"
+                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
                   }`}
               >
                 Email
@@ -249,12 +249,12 @@ const Login = () => {
             </div>
 
             {/* Password */}
-            <div className="relative mt-8 group">
+            <div className="relative mt-6 group">
               <label
                 htmlFor="password"
                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${password
-                  ? "-top-3 text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
+                  ? "-top-2 text-sm text-teal-700 font-medium"
+                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
                   }`}
               >
                 Password
@@ -294,7 +294,7 @@ const Login = () => {
             </div>
 
             {/* Remember Me and Forgot Password */}
-            <div className="mt-4 mb-6 flex items-center justify-between">
+            <div className="mt-3 mb-8 flex items-center justify-between">
               <div className="flex items-center">
                 <input
                   type="checkbox"
@@ -304,13 +304,13 @@ const Login = () => {
                   onChange={handleRememberMeChange}
                   className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
                 />
-                <label htmlFor="rememberMe" className="ml-2 block text-sm text-gray-700">
+                <label htmlFor="rememberMe" className="ml-2 block text-[0.8rem] md:text-sm">
                   Remember me
                 </label>
               </div>
               <Link
                 to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                className="text-sm font-medium text-teal-800 hover:underline transition-all duration-300"
+                className="text-[0.8rem] md:text-sm font-medium text-teal-800 hover:underline transition-all duration-300"
               >
                 Forgot Password?
               </Link>
@@ -371,7 +371,7 @@ export default Login;
 //   const { login } = useContext(AuthContext);
 //   const navigate = useNavigate();
 //   const [showPassword, setShowPassword] = useState(false);
-//   const [employeeId, setEmployeeId] = useState("");
+//   const [userId, setUserId] = useState("");
 //   const [email, setEmail] = useState("");
 //   const [password, setPassword] = useState("");
 //   const [error, setError] = useState("");
@@ -381,11 +381,11 @@ export default Login;
 
 //   // Load saved credentials on component mount
 //   useEffect(() => {
-//     const savedEmployeeId = localStorage.getItem("rememberedEmployeeId");
+//     const savedUserId = localStorage.getItem("rememberedUserId");
 //     const savedEmail = localStorage.getItem("rememberedEmail");
 
-//     if (savedEmployeeId && savedEmail) {
-//       setEmployeeId(savedEmployeeId);
+//     if (savedUserId && savedEmail) {
+//       setUserId(savedUserId);
 //       setEmail(savedEmail);
 //       setRememberMe(true);
 //     }
@@ -406,7 +406,7 @@ export default Login;
 //   const handleSubmit = async (event) => {
 //     event.preventDefault();
 
-//     if (!employeeId || !email || !password) {
+//     if (!userId || !email || !password) {
 //       toast.error("Please fill in all fields.");
 //       return;
 //     }
@@ -443,20 +443,20 @@ export default Login;
 //     });
 
 //     try {
-//       const result = await login(employeeId, email, password);
+//       const result = await login(userId, email, password);
 
 //       if (result.success) {
 //         // Handle remember me functionality
 //         if (rememberMe) {
-//           localStorage.setItem("rememberedEmployeeId", employeeId);
+//           localStorage.setItem("rememberedUserId", userId);
 //           localStorage.setItem("rememberedEmail", email);
 //         } else {
-//           localStorage.removeItem("rememberedEmployeeId");
+//           localStorage.removeItem("rememberedUserId");
 //           localStorage.removeItem("rememberedEmail");
 //         }
 
 //         loginSwal.close();
-//         setEmployeeId("");
+//         setUserId("");
 //         setEmail("");
 //         setPassword("");
 //         toast.success("Successfully Login!");
@@ -532,7 +532,7 @@ export default Login;
 //             {/* Employee / Student ID */}
 //             <div className="relative group">
 //               <label
-//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
+//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
 //                   ? "-top-3 text-teal-700 font-medium"
 //                   : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
 //                   }`}
@@ -544,16 +544,16 @@ export default Login;
 //                   <input
 //                     type="text"
 //                     className="w-full py-1.5 focus:outline-none bg-transparent"
-//                     value={employeeId}
-//                     onChange={(e) => setEmployeeId(e.target.value)}
-//                     onFocus={() => handleFocus("employeeId")}
+//                     value={userId}
+//                     onChange={(e) => setUserId(e.target.value)}
+//                     onFocus={() => handleFocus("userId")}
 //                     onBlur={handleBlur}
 //                     aria-label="Employee or Student ID"
 //                   />
 //                   <FaUser className="ml-2 group-focus-within:text-teal-700" />
 //                 </div>
 //                 <div
-//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
 //                     }`}
 //                 ></div>
 //               </div>
@@ -706,7 +706,7 @@ export default Login;
 //   const { login } = useContext(AuthContext);
 //   const navigate = useNavigate();
 //   const [showPassword, setShowPassword] = useState(false);
-//   const [employeeId, setEmployeeId] = useState("");
+//   const [userId, setUserId] = useState("");
 //   const [email, setEmail] = useState("");
 //   const [password, setPassword] = useState("");
 //   const [error, setError] = useState("");
@@ -724,7 +724,7 @@ export default Login;
 //   const handleSubmit = async (event) => {
 //     event.preventDefault();
 
-//     if (!employeeId || !email || !password) {
+//     if (!userId || !email || !password) {
 //       toast.error("Please fill in all fields.");
 //       return;
 //     }
@@ -761,11 +761,11 @@ export default Login;
 //     });
 
 //     try {
-//       const result = await login(employeeId, email, password);
+//       const result = await login(userId, email, password);
 
 //       if (result.success) {
 //         loginSwal.close();
-//         setEmployeeId("");
+//         setUserId("");
 //         setEmail("");
 //         setPassword("");
 //         toast.success("Successfully Login!");
@@ -841,7 +841,7 @@ export default Login;
 //             {/* Employee / Student ID */}
 //             <div className="relative group">
 //               <label
-//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
+//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
 //                   ? "-top-3 text-teal-700 font-medium"
 //                   : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
 //                   }`}
@@ -853,16 +853,16 @@ export default Login;
 //                   <input
 //                     type="text"
 //                     className="w-full py-1.5 focus:outline-none bg-transparent"
-//                     value={employeeId}
-//                     onChange={(e) => setEmployeeId(e.target.value)}
-//                     onFocus={() => handleFocus("employeeId")}
+//                     value={userId}
+//                     onChange={(e) => setUserId(e.target.value)}
+//                     onFocus={() => handleFocus("userId")}
 //                     onBlur={handleBlur}
 //                     aria-label="Employee or Student ID"
 //                   />
 //                   <FaUser className="ml-2 group-focus-within:text-teal-700" />
 //                 </div>
 //                 <div
-//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
 //                     }`}
 //                 ></div>
 //               </div>
@@ -1004,7 +1004,7 @@ export default Login;
 //   const axiosPublic = useAxiosPublic();
 //   const navigate = useNavigate();
 //   const [showPassword, setShowPassword] = useState(false);
-//   const [employeeId, setEmployeeId] = useState("");
+//   const [userId, setUserId] = useState("");
 //   const [email, setEmail] = useState("");
 //   const [password, setPassword] = useState("");
 //   const [error, setError] = useState("");
@@ -1024,7 +1024,7 @@ export default Login;
 //   const handleSubmit = async (event) => {
 //     event.preventDefault();
 
-//     if (!employeeId || !email || !password) {
+//     if (!userId || !email || !password) {
 //       toast.error("Please fill in all fields.");
 //       return;
 //     }
@@ -1061,11 +1061,11 @@ export default Login;
 //     });
 
 //     try {
-//       const result = await login(employeeId, email, password);
+//       const result = await login(userId, email, password);
 
 //       if (result.success) {
 //         loginSwal.close();
-//         setEmployeeId("");
+//         setUserId("");
 //         setEmail("");
 //         setPassword("");
 //         toast.success("Successfully Login!");
@@ -1268,7 +1268,7 @@ export default Login;
 //               {/* Employee / Student ID */}
 //               <div className="relative group">
 //                 <label
-//                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${employeeId
+//                   className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
 //                     ? "-top-3 text-teal-700 font-medium"
 //                     : "top-4 text-gray-700 group-focus-within:-top-3 group-focus-within:text-teal-800 group-focus-within:font-semibold"
 //                     }`}
@@ -1280,16 +1280,16 @@ export default Login;
 //                     <input
 //                       type="text"
 //                       className="w-full py-1.5 focus:outline-none bg-transparent"
-//                       value={employeeId}
-//                       onChange={(e) => setEmployeeId(e.target.value)}
-//                       onFocus={() => handleFocus("employeeId")}
+//                       value={userId}
+//                       onChange={(e) => setUserId(e.target.value)}
+//                       onFocus={() => handleFocus("userId")}
 //                       onBlur={handleBlur}
 //                       aria-label="Employee or Student ID"
 //                     />
 //                     <FaUser className="ml-2 group-focus-within:text-teal-700" />
 //                   </div>
 //                   <div
-//                     className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "employeeId" ? "w-full" : "w-0"
+//                     className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
 //                       }`}
 //                   ></div>
 //                 </div>

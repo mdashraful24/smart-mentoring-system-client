@@ -365,7 +365,7 @@ const Register = () => {
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-7xl grid lg:grid-cols-2 gap-5 items-center lg:px-0">
+      <div className="w-full max-w-6xl grid lg:grid-cols-2 gap-5 items-center lg:px-0">
         {/* Left Side */}
         <div className="hidden lg:block">
           <img src={diuLogo} alt="Daffodil International University" className="h-12 md:h-14 drop-shadow mb-4" />
@@ -456,7 +456,7 @@ const Register = () => {
                     name="id"
                     type="text"
                     className="w-full focus:outline-none bg-transparent placeholder:text-gray-500"
-                    placeholder={shouldShowPlaceholder('id') ? 'Employee/Student ID' : ''}
+                    placeholder={shouldShowPlaceholder('id') ? 'Enter your ID' : ''}
                     value={id}
                     onChange={(e) => {
                       setIdError("");
