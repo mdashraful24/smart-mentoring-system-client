@@ -1,5 +1,5 @@
 import { useContext, useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
 import toast from "react-hot-toast";
@@ -9,6 +9,7 @@ import { Helmet } from "react-helmet-async";
 
 const Login = () => {
   const { login } = useContext(AuthContext);
+  const location = useLocation();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [employeeId, setEmployeeId] = useState("");
@@ -19,17 +20,27 @@ const Login = () => {
   const [focusedField, setFocusedField] = useState(null);
   const [rememberMe, setRememberMe] = useState(false);
 
-  // Load saved credentials on component mount
+  // Set initial values from registration if available
   useEffect(() => {
-    const savedEmployeeId = localStorage.getItem("rememberedEmployeeId");
-    const savedEmail = localStorage.getItem("rememberedEmail");
+    // Check if we have data from registration
+    if (location.state?.registeredId && location.state?.registeredEmail) {
+      setEmployeeId(location.state.registeredId);
+      setEmail(location.state.registeredEmail);
 
-    if (savedEmployeeId && savedEmail) {
-      setEmployeeId(savedEmployeeId);
-      setEmail(savedEmail);
-      setRememberMe(true);
+      // Clear the state so it doesn't persist on refresh
+      window.history.replaceState({}, document.title);
+    } else {
+      // Load saved credentials from localStorage (your existing logic)
+      const savedEmployeeId = localStorage.getItem("rememberedEmployeeId");
+      const savedEmail = localStorage.getItem("rememberedEmail");
+
+      if (savedEmployeeId && savedEmail) {
+        setEmployeeId(savedEmployeeId);
+        setEmail(savedEmail);
+        setRememberMe(true);
+      }
     }
-  }, []);
+  }, [location.state]);
 
   const handleFocus = (field) => {
     setFocusedField(field);

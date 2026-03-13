@@ -313,7 +313,13 @@ const Register = () => {
 
       if (result.success) {
         toast.success("Registration successful! You can now login.");
-        navigate("/login");
+        // Pass the registered user's ID and email to login page
+        navigate("/login", {
+          state: {
+            registeredId: id,
+            registeredEmail: email
+          }
+        });
       } else {
         if (result.error.includes("Email already registered")) {
           setEmailError(result.error);
