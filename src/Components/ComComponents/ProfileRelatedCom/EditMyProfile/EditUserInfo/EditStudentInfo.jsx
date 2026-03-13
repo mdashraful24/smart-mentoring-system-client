@@ -1,6 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { AuthContext } from '../../../../../Providers/AuthProviders';
+import useAuth from '../../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../../Hooks/useAxiosSecure';
 import CustomSelect from '../../CustomSelect/CustomSelect';
 import departmentData from '../../../../../data/departments.json';
@@ -14,7 +14,7 @@ import Loading from '../../../../../Shared/Loading/Loading';
 
 // Start Component
 const EditStudentInfo = () => {
-    const { user } = useContext(AuthContext);
+    const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
@@ -682,6 +682,7 @@ const EditStudentInfo = () => {
                                                     </div>
                                                 )}
 
+
                                                 {/* {imagePreview ? (
                                                     <img
                                                         className="w-full h-full object-cover"
@@ -715,11 +716,13 @@ const EditStudentInfo = () => {
                                         )}
                                         <input
                                             id="profile-image"
+                                            name="profileImage"
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
                                             onChange={handleFileChange}
                                             disabled={isUploading}
+                                            aria-label="Upload profile picture"
                                         />
                                     </label>
                                     {errors.imageUrl && (
@@ -733,13 +736,15 @@ const EditStudentInfo = () => {
                                     <div className='grid grid-cols-1 md:grid-cols-3 gap-6'>
                                         {/* First Name */}
                                         <div>
-                                            <label className="block font-medium mb-1">First Name</label>
+                                            <label htmlFor="first_name" className="block font-medium mb-1">First Name</label>
                                             <input
+                                                id="first_name"
                                                 type="text"
                                                 name="first_name"
                                                 value={student.first_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.firstName ? 'border-red-600' : 'border-gray-400'}`}
+                                                autoComplete="given-name"
                                             />
                                             {errors.firstName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
@@ -748,28 +753,32 @@ const EditStudentInfo = () => {
 
                                         {/* Last Name */}
                                         <div>
-                                            <label className="block font-medium mb-1">Last Name</label>
+                                            <label htmlFor="last_name" className="block font-medium mb-1">Last Name</label>
                                             <input
+                                                id="last_name"
                                                 type="text"
                                                 name="last_name"
                                                 value={student.last_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.lastName ? 'border-red-500' : 'border-gray-400'}`}
+                                                autoComplete="family-name"
                                             />
                                             {errors.lastName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
                                             )}
                                         </div>
 
-                                        {/* Nick Name */}
+                                        {/* Nick Name - Use "off" since there's no standard autocomplete for nicknames */}
                                         <div>
-                                            <label className="block font-medium mb-1">Nick Name</label>
+                                            <label htmlFor="nick_name" className="block font-medium mb-1">Nick Name</label>
                                             <input
+                                                id="nick_name"
                                                 type="text"
                                                 name="nick_name"
                                                 value={student.nick_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.nickName ? 'border-red-500' : 'border-gray-400'}`}
+                                                autoComplete="off"
                                             />
                                             {errors.nickName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.nickName}</p>
@@ -780,18 +789,20 @@ const EditStudentInfo = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                         {/* Email */}
                                         <div>
-                                            <label className="block font-medium mb-1">Email</label>
+                                            <label htmlFor="email" className="block font-medium mb-1">Email</label>
                                             <div className="relative">
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiMail className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="email"
                                                     type="email"
                                                     name="email"
                                                     value={student.email || ''}
                                                     onChange={handleChange}
                                                     readOnly
                                                     className={`block w-full pl-14 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 cursor-none ${errors.email ? 'border-red-500' : 'border-gray-400'}`}
+                                                    autoComplete="email"
                                                 />
                                             </div>
                                             {errors.email && (
@@ -801,17 +812,19 @@ const EditStudentInfo = () => {
 
                                         {/* Phone Number */}
                                         <div>
-                                            <label className="block font-medium mb-1">Phone</label>
+                                            <label htmlFor="phone_number" className="block font-medium mb-1">Phone</label>
                                             <div className="relative">
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiPhone className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="phone_number"
                                                     type="tel"
                                                     name="phone_number"
                                                     value={student.phone_number || ''}
                                                     onChange={handleChange}
                                                     className={`block w-full pl-14 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.phoneNumber ? 'border-red-500' : 'border-gray-400'}`}
+                                                    autoComplete="tel"
                                                 />
                                             </div>
                                             {errors.phoneNumber && (
@@ -821,17 +834,19 @@ const EditStudentInfo = () => {
 
                                         {/* Birthday */}
                                         <div>
-                                            <label className="block font-medium mb-1">Date of Birth</label>
+                                            <label htmlFor="date_of_birth" className="block font-medium mb-1">Date of Birth</label>
                                             <div className="relative">
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiCalendar className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="date_of_birth"
                                                     type="date"
                                                     name="date_of_birth"
                                                     value={student.date_of_birth || ''}
                                                     onChange={handleChange}
                                                     className={`block w-full pl-14 pr-3 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.dateOfBirth ? 'border-red-500' : 'border-gray-400'}`}
+                                                    autoComplete="bday"
                                                 />
                                             </div>
                                             {errors.dateOfBirth && (
@@ -841,8 +856,9 @@ const EditStudentInfo = () => {
 
                                         {/* Gender */}
                                         <div>
-                                            <label className="block font-medium mb-1">Gender</label>
+                                            <label htmlFor="gender" className="block font-medium mb-1">Gender</label>
                                             <CustomSelect
+                                                id="gender"
                                                 options={genderOptions}
                                                 value={student.gender || ''}
                                                 onChange={(value) => handleSelectChange('gender', value)}
@@ -851,8 +867,9 @@ const EditStudentInfo = () => {
 
                                         {/* Blood Group */}
                                         <div>
-                                            <label className="block font-medium">Blood Group</label>
+                                            <label htmlFor="blood_group" className="block font-medium">Blood Group</label>
                                             <CustomSelect
+                                                id="blood_group"
                                                 options={bloodGroupOptions}
                                                 value={student.blood_group || ''}
                                                 onChange={(value) => handleSelectChange('blood_group', value)}
@@ -861,8 +878,9 @@ const EditStudentInfo = () => {
 
                                         {/* Marital Status */}
                                         <div>
-                                            <label className="block font-medium">Marital Status</label>
+                                            <label htmlFor="marital_status" className="block font-medium">Marital Status</label>
                                             <CustomSelect
+                                                id="marital_status"
                                                 options={maritalStatusOptions}
                                                 value={student.marital_status || ''}
                                                 onChange={(value) => handleSelectChange('marital_status', value)}
@@ -874,40 +892,46 @@ const EditStudentInfo = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                                         {/* Religion */}
                                         <div>
-                                            <label className="block font-medium mb-1">Religion</label>
+                                            <label htmlFor="religion" className="block font-medium mb-1">Religion</label>
                                             <input
+                                                id="religion"
                                                 type="text"
                                                 name="religion"
                                                 value={student.religion || ''}
                                                 onChange={handleChange}
                                                 className="block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Enter your religion"
+                                                autoComplete="off"
                                             />
                                         </div>
 
                                         {/* Nationality */}
                                         <div>
-                                            <label className="block font-medium mb-1">Nationality</label>
+                                            <label htmlFor="nationality" className="block font-medium mb-1">Nationality</label>
                                             <input
+                                                id="nationality"
                                                 type="text"
                                                 name="nationality"
                                                 value={student.nationality || ''}
                                                 onChange={handleChange}
                                                 className="block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Enter your nationality"
+                                                autoComplete="country"
                                             />
                                         </div>
 
                                         {/* Social Network ID */}
                                         <div>
-                                            <label className="block font-medium mb-1">Social Network ID</label>
+                                            <label htmlFor="social_network_id" className="block font-medium mb-1">Social Network ID</label>
                                             <input
+                                                id="social_network_id"
                                                 type="text"
                                                 name="social_network_id"
                                                 value={student.social_network_id || ''}
                                                 onChange={handleChange}
-                                                className="block w-full px-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                                className="block w-full px-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] text-sm"
                                                 placeholder="Facebook, LinkedIn, etc."
+                                                autoComplete="off"
                                             />
                                         </div>
                                     </div>
@@ -924,153 +948,171 @@ const EditStudentInfo = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                                 {/* Father's Name */}
                                 <div>
-                                    <label className="block font-medium mb-1">Father's Name</label>
+                                    <label htmlFor="fathers_name" className="block font-medium mb-1">Father's Name</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FaUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="fathers_name"
                                             type="text"
                                             name="fathers_name"
                                             value={student.fathers_name || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Father's Phone */}
                                 <div>
-                                    <label className="block font-medium mb-1">Father's Phone</label>
+                                    <label htmlFor="fathers_number" className="block font-medium mb-1">Father's Phone</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FiPhone className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="fathers_number"
                                             type="tel"
                                             name="fathers_number"
                                             value={student.fathers_number || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Father's Occupation */}
                                 <div>
-                                    <label className="block font-medium mb-1">Father's Occupation</label>
+                                    <label htmlFor="fathers_occupation" className="block font-medium mb-1">Father's Occupation</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="fathers_occupation"
                                             type="text"
                                             name="fathers_occupation"
                                             value={student.fathers_occupation || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Mother's Name */}
                                 <div>
-                                    <label className="block font-medium mb-1">Mother's Name</label>
+                                    <label htmlFor="mothers_name" className="block font-medium mb-1">Mother's Name</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FaUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="mothers_name"
                                             type="text"
                                             name="mothers_name"
                                             value={student.mothers_name || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Mother's Phone */}
                                 <div>
-                                    <label className="block font-medium mb-1">Mother's Phone</label>
+                                    <label htmlFor="mothers_number" className="block font-medium mb-1">Mother's Phone</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FiPhone className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="mothers_number"
                                             type="tel"
                                             name="mothers_number"
                                             value={student.mothers_number || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Mother's Occupation */}
                                 <div>
-                                    <label className="block font-medium mb-1">Mother's Occupation</label>
+                                    <label htmlFor="mothers_occupation" className="block font-medium mb-1">Mother's Occupation</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="mothers_occupation"
                                             type="text"
                                             name="mothers_occupation"
                                             value={student.mothers_occupation || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Local Guardian Name */}
                                 <div>
-                                    <label className="block font-medium mb-1">Local Guardian Name</label>
+                                    <label htmlFor="local_guardian_name" className="block font-medium mb-1">Local Guardian Name</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FaUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="local_guardian_name"
                                             type="text"
                                             name="local_guardian_name"
                                             value={student.local_guardian_name || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Guardian's Phone */}
                                 <div>
-                                    <label className="block font-medium mb-1">Local Guardian Phone</label>
+                                    <label htmlFor="local_guardian_number" className="block font-medium mb-1">Local Guardian Phone</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <FiPhone className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="local_guardian_number"
                                             type="tel"
                                             name="local_guardian_number"
                                             value={student.local_guardian_number || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Guardian's Occupation */}
                                 <div>
-                                    <label className="block font-medium mb-1">Local Guardian Occupation</label>
+                                    <label htmlFor="local_guardian_occupation" className="block font-medium mb-1">Local Guardian Occupation</label>
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <MdOutlineWorkHistory className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="local_guardian_occupation"
                                             type="text"
                                             name="local_guardian_occupation"
                                             value={student.local_guardian_occupation || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="off"
                                         />
                                     </div>
                                 </div>
@@ -1086,32 +1128,36 @@ const EditStudentInfo = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {/* Present Address */}
                                 <div>
-                                    <label className="block font-medium mb-1">Present Address</label>
+                                    <label htmlFor="present_address" className="block font-medium mb-1">Present Address</label>
                                     <div className='relative'>
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <HiHomeModern className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="present_address"
                                             name="present_address"
                                             value={student.present_address || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 pr-2 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="address-line1"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Permanent Address */}
                                 <div>
-                                    <label className="block font-medium mb-1">Permanent Address</label>
+                                    <label htmlFor="permanent_address" className="block font-medium mb-1">Permanent Address</label>
                                     <div className='relative'>
                                         <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                             <MdMapsHomeWork className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                         </div>
                                         <input
+                                            id="permanent_address"
                                             name="permanent_address"
                                             value={student.permanent_address || ''}
                                             onChange={handleChange}
                                             className="block w-full pl-14 pr-2 py-3 rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
+                                            autoComplete="address-line2"
                                         />
                                     </div>
                                 </div>
@@ -1199,7 +1245,7 @@ const EditStudentInfo = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                 {/* NID/Birth Certificate */}
                                 <div>
-                                    <label className="block font-medium mb-2">NID/Birth Certificate</label>
+                                    <label htmlFor="nid-upload" className="block font-medium mb-2">NID/Birth Certificate</label>
                                     <div className="flex items-center">
                                         {isUploading ? (
                                             <div className="flex items-center">
@@ -1218,17 +1264,20 @@ const EditStudentInfo = () => {
                                         ) : (
                                             <span className="text-gray-500 mr-4">No document uploaded</span>
                                         )}
-                                        <label className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                                        <label htmlFor="nid-upload" className={`cursor-pointer bg-gray-100 hover:bg-gray-200 px-3 py-1 rounded-md text-sm font-medium text-gray-700 transition-colors ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                             <FiUpload className="inline mr-1" />
                                             {nidPreview ? 'Change' : 'Upload'}
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                className="hidden"
-                                                onChange={handleNidFileChange}
-                                                disabled={isUploading}
-                                            />
                                         </label>
+                                        <input
+                                            id="nid-upload"
+                                            name="nidImage"
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handleNidFileChange}
+                                            disabled={isUploading}
+                                            aria-label="Upload NID or Birth Certificate"
+                                        />
                                     </div>
                                     {errors.nidImage && (
                                         <p className="mt-1 text-sm text-red-600">{errors.nidImage}</p>
