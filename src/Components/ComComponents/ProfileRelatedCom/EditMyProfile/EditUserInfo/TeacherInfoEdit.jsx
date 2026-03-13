@@ -10,7 +10,7 @@ import { SquareUserRound } from 'lucide-react';
 import Loading from '../../../../../Shared/Loading/Loading';
 
 // Custom Dropdown Component
-const DesignationDropdown = ({ value, onChange, options, disabled = false }) => {
+const DesignationDropdown = ({ value, onChange, options, disabled = false, id, label }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [selectedOption, setSelectedOption] = useState(null);
 
@@ -37,6 +37,25 @@ const DesignationDropdown = ({ value, onChange, options, disabled = false }) => 
 
     return (
         <div className="relative w-full">
+            {/* Hidden select for form submission and accessibility */}
+            <select
+                id={id}
+                name={id}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden="true"
+                autoComplete="off"
+            >
+                <option value="">Select Designation...</option>
+                {options.map((option) => (
+                    <option key={option.value} value={option.value}>
+                        {option.label}
+                    </option>
+                ))}
+            </select>
+
             {/* Dropdown Trigger */}
             <button
                 type="button"
@@ -44,6 +63,9 @@ const DesignationDropdown = ({ value, onChange, options, disabled = false }) => 
                     } ${isOpen ? 'border-teal-500 ring-2 ring-teal-100' : ''}`}
                 onClick={() => !disabled && setIsOpen(!isOpen)}
                 disabled={disabled}
+                aria-expanded={isOpen}
+                aria-haspopup="listbox"
+                aria-labelledby={label ? id : undefined}
             >
                 <div className="flex items-center justify-between">
                     <span className={`${!selectedOption ? 'text-gray-500' : ''}`}>
@@ -58,7 +80,11 @@ const DesignationDropdown = ({ value, onChange, options, disabled = false }) => 
 
             {/* Dropdown Menu */}
             {isOpen && (
-                <div className="absolute z-50 w-full bottom-full mb-1 bg-white rounded-lg customized-shadow shadow-teal-500/20 backdrop-blur-sm max-h-60 overflow-y-auto animate-in fade-in-0 zoom-in-95">
+                <div
+                    className="absolute z-50 w-full bottom-full mb-1 bg-white rounded-lg customized-shadow shadow-teal-500/20 backdrop-blur-sm max-h-60 overflow-y-auto animate-in fade-in-0 zoom-in-95"
+                    role="listbox"
+                    aria-labelledby={label ? id : undefined}
+                >
                     <div>
                         {sortedOptions.map((option, index) => (
                             <button
@@ -69,6 +95,8 @@ const DesignationDropdown = ({ value, onChange, options, disabled = false }) => 
                                     : ''
                                     } ${index !== sortedOptions.length - 1 ? 'border-b border-gray-100' : ''}`}
                                 onClick={() => handleSelect(option)}
+                                role="option"
+                                aria-selected={selectedOption?.value === option.value}
                             >
                                 <div className="flex items-center justify-between">
                                     <span className="font-medium">{option.label}</span>
@@ -730,11 +758,13 @@ const TeacherInfoEdit = () => {
                                         )}
                                         <input
                                             id="profile-image"
+                                            name="profileImage"
                                             type="file"
                                             accept="image/*"
                                             className="hidden"
                                             onChange={handleFileChange}
                                             disabled={isUploading}
+                                            aria-label="Upload profile picture"
                                         />
                                     </label>
                                     {errors.imageUrl && (
@@ -748,13 +778,15 @@ const TeacherInfoEdit = () => {
                                     <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'>
                                         {/* First Name */}
                                         <div>
-                                            <label className="block font-medium mb-1">First Name</label>
+                                            <label htmlFor="first_name" className="block font-medium mb-1">First Name</label>
                                             <input
+                                                id="first_name"
                                                 type="text"
                                                 name="first_name"
                                                 value={student.first_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.firstName ? 'border-red-600' : 'border-gray-400'}`}
+                                                autoComplete="given-name"
                                             />
                                             {errors.firstName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
@@ -763,13 +795,15 @@ const TeacherInfoEdit = () => {
 
                                         {/* Last Name */}
                                         <div>
-                                            <label className="block font-medium mb-1">Last Name</label>
+                                            <label htmlFor="last_name" className="block font-medium mb-1">Last Name</label>
                                             <input
+                                                id="last_name"
                                                 type="text"
                                                 name="last_name"
                                                 value={student.last_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.lastName ? 'border-red-500' : 'border-gray-400'}`}
+                                                autoComplete="family-name"
                                             />
                                             {errors.lastName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
@@ -778,13 +812,15 @@ const TeacherInfoEdit = () => {
 
                                         {/* Nick Name */}
                                         <div>
-                                            <label className="block font-medium mb-1">Nick Name</label>
+                                            <label htmlFor="nick_name" className="block font-medium mb-1">Nick Name</label>
                                             <input
+                                                id="nick_name"
                                                 type="text"
                                                 name="nick_name"
                                                 value={student.nick_name || ''}
                                                 onChange={handleChange}
                                                 className={`block w-full pl-3 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.nickName ? 'border-red-500' : 'border-gray-400'}`}
+                                                autoComplete="off"
                                             />
                                             {errors.nickName && (
                                                 <p className="mt-1 text-sm text-red-600">{errors.nickName}</p>
@@ -793,18 +829,20 @@ const TeacherInfoEdit = () => {
 
                                         {/* Email */}
                                         <div>
-                                            <label className="block font-medium mb-1">Email</label>
+                                            <label htmlFor="email" className="block font-medium mb-1">Email</label>
                                             <div className="relative">
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiMail className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="email"
                                                     type="email"
                                                     name="email"
                                                     value={student.email || ''}
                                                     onChange={handleChange}
                                                     readOnly
                                                     className={`block w-full pl-14 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 cursor-none ${errors.email ? 'border-red-500' : 'border-gray-400'}`}
+                                                    autoComplete="email"
                                                 />
                                             </div>
                                             {errors.email && (
@@ -814,17 +852,19 @@ const TeacherInfoEdit = () => {
 
                                         {/* Phone Number */}
                                         <div>
-                                            <label className="block font-medium mb-1">Phone</label>
+                                            <label htmlFor="phone_number" className="block font-medium mb-1">Phone</label>
                                             <div className="relative">
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none">
                                                     <FiPhone className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="phone_number"
                                                     type="tel"
                                                     name="phone_number"
                                                     value={student.phone_number || ''}
                                                     onChange={handleChange}
                                                     className={`block w-full pl-14 py-3 rounded-lg placeholder:text-gray-700 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)] ${errors.phoneNumber ? 'border-red-500' : 'border-gray-400'}`}
+                                                    autoComplete="tel"
                                                 />
                                             </div>
                                             {errors.phoneNumber && (
@@ -834,12 +874,14 @@ const TeacherInfoEdit = () => {
 
                                         {/* Designation */}
                                         <div>
-                                            <label className="block font-medium mb-1">Designation</label>
+                                            <label htmlFor="designation" className="block font-medium mb-1">Designation</label>
                                             <div className='relative'>
                                                 <div className="absolute inset-y-0 left-0 pl-2 flex items-center pointer-events-none z-10">
                                                     <SquareUserRound className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <DesignationDropdown
+                                                    id="designation"
+                                                    label="Designation"
                                                     value={student.designation || ''}
                                                     onChange={(value) => handleSelectChange('designation', value)}
                                                     options={designationOptions}

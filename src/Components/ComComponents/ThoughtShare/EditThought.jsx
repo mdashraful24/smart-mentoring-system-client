@@ -238,7 +238,7 @@ const EditThought = () => {
 
     const removeFile = () => {
         setUploadedFile(null);
-        
+
         setValue('file_name', '');
         setValue('file_type', '');
         setValue('file_size', 0);
@@ -528,7 +528,7 @@ const EditThought = () => {
                                     {/* Author Info (readonly fields) */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div>
-                                            <label className="block font-medium mb-2">
+                                            <label htmlFor="author_name" className="block font-medium mb-2">
                                                 Your Name
                                             </label>
                                             <div className="relative">
@@ -536,16 +536,18 @@ const EditThought = () => {
                                                     <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="author_name"
                                                     type="text"
                                                     value={thought.author_name}
                                                     readOnly
                                                     className="block w-full pl-[3.3rem] pr-3 py-3 text-sm lg:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
+                                                    autoComplete="off"
                                                 />
                                             </div>
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium mb-2">
+                                            <label htmlFor="author_department" className="block font-medium mb-2">
                                                 Department
                                             </label>
                                             <div className="relative">
@@ -553,10 +555,12 @@ const EditThought = () => {
                                                     <FiUser className="h-9 w-9 text-teal-600 mr-5 bg-teal-100/50 p-2 rounded-lg backdrop-blur-sm" />
                                                 </div>
                                                 <input
+                                                    id="author_department"
                                                     type="text"
                                                     value={thought.author_department}
                                                     readOnly
                                                     className="block w-full pl-[3.3rem] pr-3 py-3 text-sm lg:text-base rounded-lg shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] focus:outline-none bg-gray-50 cursor-not-allowed"
+                                                    autoComplete="off"
                                                 />
                                             </div>
                                         </div>
@@ -564,15 +568,17 @@ const EditThought = () => {
 
                                     {/* Post Content */}
                                     <div>
-                                        <label className="block font-medium mb-2 ml-1">
+                                        <label htmlFor="content" className="block font-medium mb-2 ml-1">
                                             Your Thought <span className="text-red-500">*</span>
                                         </label>
                                         <div className="relative">
                                             <textarea
+                                                id="content"
                                                 {...register("content")}
                                                 rows="10"
                                                 className="block w-full pl-3 pr-3 py-3 text-sm lg:text-base rounded-lg placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 focus:border-b focus:border-teal-500 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                 placeholder="Share your thoughts, ideas, or experiences..."
+                                                autoComplete="off"
                                             ></textarea>
                                             {errors.content && (
                                                 <p className="mt-1 text-sm text-red-600 flex items-center">
@@ -587,7 +593,7 @@ const EditThought = () => {
 
                                     {/* File Upload */}
                                     <div>
-                                        <label className="block font-medium mb-2">
+                                        <label htmlFor="file-upload" className="block font-medium mb-2">
                                             Attach File (Optional)
                                         </label>
                                         <div className="relative">
@@ -601,10 +607,12 @@ const EditThought = () => {
                                                         </div>
                                                         <input
                                                             id="file-upload"
+                                                            name="file-upload"
                                                             type="file"
                                                             className="hidden"
                                                             onChange={handleFileUpload}
                                                             accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                                            aria-label="Upload file"
                                                         />
                                                     </label>
                                                 </div>
@@ -623,6 +631,7 @@ const EditThought = () => {
                                                         type="button"
                                                         onClick={removeFile}
                                                         className="text-red-500 hover:text-red-700 transition-colors duration-300"
+                                                        aria-label="Remove file"
                                                     >
                                                         <FaTrash className="w-4 h-4" />
                                                     </button>

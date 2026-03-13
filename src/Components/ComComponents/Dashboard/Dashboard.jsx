@@ -75,8 +75,8 @@ const Dashboard = () => {
             'Guardian Meetings', ' ',
             'Messages Sent (CC)', ' ',
             'Messages Received (CC)', ' ',
-            'Messages Sent (OD)', ' ',
-            'Messages Received (OD)',
+            // 'Messages Sent (OD)', ' ',
+            // 'Messages Received (OD)',
           ],
           datasets: [
             {
@@ -91,8 +91,8 @@ const Dashboard = () => {
                 lastMonthGuardianMeetingsCount, ' ',
                 lastMonthCounselingMessagesSentCount, ' ',
                 lastMonthCounselingMessagesReceivedCount, ' ',
-                lastMonthOpenDiscussionMessagesSentCount, ' ',
-                lastMonthOpenDiscussionMessagesReceivedCount,
+                // lastMonthOpenDiscussionMessagesSentCount, ' ',
+                // lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
                 '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
@@ -207,8 +207,8 @@ const Dashboard = () => {
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
           { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
-          { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
-          { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
+          // { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+          // { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
         ];
       } else {
         // Small screens - show limited data

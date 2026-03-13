@@ -597,13 +597,15 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
                                         {/* First Name */}
                                         <div>
-                                            <label className="block font-medium">First Name</label>
+                                            <label htmlFor="firstName" className="block font-medium">First Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="firstName"
                                                     type="text"
                                                     {...register("firstName")}
                                                     className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="given-name"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -611,13 +613,15 @@ const StudentForm = () => {
 
                                         {/* Last Name */}
                                         <div>
-                                            <label className="block font-medium">Last Name</label>
+                                            <label htmlFor="lastName" className="block font-medium">Last Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="lastName"
                                                     type="text"
                                                     {...register("lastName")}
                                                     className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="family-name"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -625,15 +629,17 @@ const StudentForm = () => {
 
                                         {/* Nick Name (Optional) */}
                                         <div>
-                                            <label className="block font-medium">Nick Name (Optional)</label>
+                                            <label htmlFor="nickName" className="block font-medium">Nick Name (Optional)</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="nickName"
                                                     type="text"
                                                     {...register("nickName")}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.nickName ? "" : "Enter your nickname"}
                                                     onFocus={() => handleFocus("nickName")}
                                                     onBlur={() => handleBlur("nickName")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -643,26 +649,30 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
                                         {/* Email */}
                                         <div>
-                                            <label className="block font-medium">Email</label>
+                                            <label htmlFor="email" className="block font-medium">Email</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="email"
                                                     type="email"
                                                     {...register("email")}
                                                     className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="email"
                                                 />
                                             </div>
                                         </div>
 
                                         {/* Phone Number */}
                                         <div>
-                                            <label className="block font-medium">Phone Number</label>
+                                            <label htmlFor="phoneNumber" className="block font-medium">Phone Number</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="phoneNumber"
                                                     type="text"
                                                     {...register("phoneNumber")}
                                                     className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="tel"
                                                 />
                                                 <FaPhone className="text-teal-800" />
                                             </div>
@@ -670,12 +680,14 @@ const StudentForm = () => {
 
                                         {/* Date of Birth */}
                                         <div>
-                                            <label className="block font-medium">Date of Birth <span className="text-red-500">*</span></label>
+                                            <label htmlFor="dateOfBirth" className="block font-medium">Date of Birth <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="dateOfBirth"
                                                     type="date"
                                                     {...register("dateOfBirth", { required: "Date of birth is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
+                                                    autoComplete="bday"
                                                 />
                                             </div>
                                             {errors.dateOfBirth && (
@@ -687,15 +699,16 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* Present Address */}
                                         <div>
-                                            <label className="block font-medium">Present Address <span className="text-red-500">*</span></label>
+                                            <label htmlFor="presentAddress" className="block font-medium">Present Address <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="presentAddress"
                                                     {...register("presentAddress", { required: "Present address is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
-                                                    rows="2"
                                                     placeholder={focusedFields.presentAddress ? "" : "Enter present address"}
                                                     onFocus={() => handleFocus("presentAddress")}
                                                     onBlur={() => handleBlur("presentAddress")}
+                                                    autoComplete="address-line1"
                                                 />
                                                 <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
                                             </div>
@@ -706,15 +719,16 @@ const StudentForm = () => {
 
                                         {/* Permanent Address */}
                                         <div>
-                                            <label className="block font-medium">Permanent Address <span className="text-red-500">*</span></label>
+                                            <label htmlFor="permanentAddress" className="block font-medium">Permanent Address <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="permanentAddress"
                                                     {...register("permanentAddress", { required: "Permanent address is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
-                                                    rows="2"
                                                     placeholder={focusedFields.permanentAddress ? "" : "Enter address"}
                                                     onFocus={() => handleFocus("permanentAddress")}
                                                     onBlur={() => handleBlur("permanentAddress")}
+                                                    autoComplete="address-line2"
                                                 />
                                                 <FaMapMarkerAlt className="text-teal-800 self-start mt-2" />
                                             </div>
@@ -727,8 +741,8 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:space-x-6">
                                         {/* Religion */}
                                         <div>
-                                            <label className="block font-medium">Religion <span className="text-red-500">*</span></label>
-                                            <div className="grid grid-cols-3 md:grid-cols-5 gap-3 mt-2">
+                                            <label className="block font-medium mb-2">Religion <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
                                                 {religions.map((religion) => (
                                                     <div key={religion} className="flex items-center">
                                                         <input
@@ -737,11 +751,12 @@ const StudentForm = () => {
                                                             {...register("religion", { required: "Religion is required" })}
                                                             value={religion}
                                                             className="hidden peer"
+                                                            autoComplete="off"
                                                         />
                                                         <label
                                                             htmlFor={`religion-${religion}`}
                                                             className="w-full py-2 px-2 text-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
+                                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
                                                             {religion}
                                                         </label>
@@ -755,10 +770,8 @@ const StudentForm = () => {
 
                                         {/* Blood Group */}
                                         <div>
-                                            <div className="flex items-center">
-                                                <label className="block font-medium">Blood Group <span className="text-red-500">*</span></label>
-                                            </div>
-                                            <div className="grid grid-cols-4 md:grid-cols-8 gap-3 mt-2">
+                                            <label className="block font-medium mb-2">Blood Group <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-4 md:grid-cols-8 gap-3">
                                                 {bloodGroups.map((group) => (
                                                     <div key={group} className="flex items-center">
                                                         <input
@@ -767,6 +780,7 @@ const StudentForm = () => {
                                                             {...register("bloodGroup", { required: "Blood group is required" })}
                                                             value={group}
                                                             className="hidden peer"
+                                                            autoComplete="off"
                                                         />
                                                         <label
                                                             htmlFor={`blood-${group}`}
@@ -786,8 +800,8 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:space-x-6">
                                         {/* Gender */}
                                         <div>
-                                            <label className="block font-medium">Gender <span className="text-red-500">*</span></label>
-                                            <div className="grid grid-cols-2 gap-3 mt-2">
+                                            <label className="block font-medium mb-2">Gender <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-2 gap-3">
                                                 {genders.map((gender) => (
                                                     <div key={gender} className="flex items-center">
                                                         <input
@@ -796,11 +810,12 @@ const StudentForm = () => {
                                                             {...register("gender", { required: "Gender is required" })}
                                                             value={gender}
                                                             className="hidden peer"
+                                                            autoComplete="off"
                                                         />
                                                         <label
                                                             htmlFor={`gender-${gender}`}
                                                             className="w-full py-2 px-2 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
+                                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
                                                             {gender}
                                                         </label>
@@ -814,8 +829,8 @@ const StudentForm = () => {
 
                                         {/* Marital Status */}
                                         <div>
-                                            <label className="block font-medium">Marital Status <span className="text-red-500">*</span></label>
-                                            <div className="grid grid-cols-2 gap-3 mt-2">
+                                            <label className="block font-medium mb-2">Marital Status <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-2 gap-3">
                                                 {maritalStatuses.map((status) => (
                                                     <div key={status} className="flex items-center">
                                                         <input
@@ -824,11 +839,12 @@ const StudentForm = () => {
                                                             {...register("maritalStatus", { required: "Marital status is required" })}
                                                             value={status}
                                                             className="hidden peer"
+                                                            autoComplete="off"
                                                         />
                                                         <label
                                                             htmlFor={`marital-${status}`}
                                                             className="w-full py-2 px-2 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
+                                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
                                                             {status}
                                                         </label>
@@ -842,8 +858,8 @@ const StudentForm = () => {
 
                                         {/* Nationality */}
                                         <div>
-                                            <label className="block font-medium">Nationality <span className="text-red-500">*</span></label>
-                                            <div className="grid grid-cols-2 gap-3 mt-2">
+                                            <label className="block font-medium mb-2">Nationality <span className="text-red-500">*</span></label>
+                                            <div className="grid grid-cols-2 gap-3">
                                                 {nationalities.map((nationality) => (
                                                     <div key={nationality} className="flex items-center">
                                                         <input
@@ -852,11 +868,12 @@ const StudentForm = () => {
                                                             {...register("nationality", { required: "Nationality is required" })}
                                                             value={nationality}
                                                             className="hidden peer"
+                                                            autoComplete="country"
                                                         />
                                                         <label
                                                             htmlFor={`nationality-${nationality}`}
                                                             className="w-full py-2 px-3 flex items-center justify-center border border-teal-800 rounded-lg cursor-pointer 
-                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
+                                                                    peer-checked:bg-teal-800 peer-checked:text-white hover:bg-teal-200 hover:border-teal-200 transition-colors"
                                                         >
                                                             <FaGlobe className="mr-2 hidden md:block" />
                                                             {nationality}
@@ -872,15 +889,17 @@ const StudentForm = () => {
 
                                     {/* Social Network ID (Optional) */}
                                     <div>
-                                        <label className="block font-medium">Social Network ID (Optional)</label>
+                                        <label htmlFor="socialNetworkId" className="block font-medium">Social Network ID (Optional)</label>
                                         <div className="flex items-center border-b border-teal-800">
                                             <input
+                                                id="socialNetworkId"
                                                 type="text"
                                                 {...register("socialNetworkId")}
                                                 className="w-full py-2 focus:outline-none bg-transparent"
                                                 placeholder={focusedFields.socialNetworkId ? "" : "e.g., Facebook, Twitter username"}
                                                 onFocus={() => handleFocus("socialNetworkId")}
                                                 onBlur={() => handleBlur("socialNetworkId")}
+                                                autoComplete="off"
                                             />
                                             <FaLink className="text-teal-800" />
                                         </div>
@@ -904,40 +923,46 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         {/* User ID */}
                                         <div>
-                                            <label className="block font-medium">Student ID</label>
+                                            <label htmlFor="userId" className="block font-medium">Student ID</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="userId"
                                                     type="text"
                                                     {...register("userId")}
                                                     className="w-full py-2 focus:outline-none bg-transparent cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="username"
                                                 />
                                             </div>
                                         </div>
 
                                         {/* Role */}
                                         <div>
-                                            <label className="block font-medium">Role</label>
+                                            <label htmlFor="role" className="block font-medium">Role</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="role"
                                                     type="text"
                                                     {...register("role")}
                                                     className="w-full py-2 focus:outline-none bg-transparent capitalize cursor-not-allowed"
                                                     readOnly
+                                                    autoComplete="off"
                                                 />
                                             </div>
                                         </div>
 
                                         {/* Mentor Name Input */}
                                         <div>
-                                            <label className="block font-medium">Mentor Name</label>
+                                            <label htmlFor="mentorName" className="block font-medium">Mentor Name</label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="mentorName"
                                                     type="text"
                                                     {...register("mentorName")}
                                                     className="w-full py-2 focus:outline-none bg-transparent placeholder:text-gray-500 cursor-not-allowed"
                                                     placeholder="Mentor not assign"
                                                     readOnly
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -948,12 +973,14 @@ const StudentForm = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
                                         {/* ID Card Issue Date */}
                                         <div>
-                                            <label className="block font-medium">ID Card Issue Date <span className="text-red-500">*</span></label>
+                                            <label htmlFor="idCardIssueDate" className="block font-medium">ID Card Issue Date <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="idCardIssueDate"
                                                     type="date"
                                                     {...register("idCardIssueDate", { required: "ID card issue date is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
+                                                    autoComplete="off"
                                                 />
                                             </div>
                                             {errors.idCardIssueDate && (
@@ -963,12 +990,14 @@ const StudentForm = () => {
 
                                         {/* ID Card Expiry Date */}
                                         <div>
-                                            <label className="block font-medium">ID Card Expiry Date <span className="text-red-500">*</span></label>
+                                            <label htmlFor="idCardExpiryDate" className="block font-medium">ID Card Expiry Date <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="idCardExpiryDate"
                                                     type="date"
                                                     {...register("idCardExpiryDate", { required: "ID card expiry date is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
+                                                    autoComplete="off"
                                                 />
                                             </div>
                                             {errors.idCardExpiryDate && (
@@ -979,8 +1008,8 @@ const StudentForm = () => {
 
                                     {/* Student Level */}
                                     <div>
-                                        <label className="block font-medium">Student Level <span className="text-red-500">*</span></label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-10 mt-2">
+                                        <label className="block font-medium mb-2">Student Level <span className="text-red-500">*</span></label>
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-10">
                                             {studentLevels.map((level) => (
                                                 <div key={level} className="flex items-center">
                                                     <input
@@ -992,6 +1021,7 @@ const StudentForm = () => {
                                                         })}
                                                         value={level}
                                                         className="hidden peer"
+                                                        autoComplete="off"
                                                     />
                                                     <label
                                                         htmlFor={`level-${level}`}
@@ -1017,11 +1047,16 @@ const StudentForm = () => {
                                         {/* Department Dropdown */}
                                         {getValues("studentLevel") && (
                                             <div className="relative">
-                                                <label className="block font-medium">Department <span className="text-red-500">*</span></label>
+                                                <label htmlFor="department" className="block font-medium">Department <span className="text-red-500">*</span></label>
                                                 <div
+                                                    id="department"
                                                     onClick={() => setIsDepartmentOpen(!isDepartmentOpen)}
                                                     className={`flex items-center justify-between py-2 border-b cursor-pointer ${errors.department ? "border-red-500" : "border-teal-800"
                                                         }`}
+                                                    role="combobox"
+                                                    aria-expanded={isDepartmentOpen}
+                                                    aria-haspopup="listbox"
+                                                    aria-labelledby="department-label"
                                                 >
                                                     <span>{selectedDepartment || "Select Department"}</span>
                                                     <IoIosArrowDown className={`transition-transform ${isDepartmentOpen ? "transform rotate-180" : ""}`} />
@@ -1030,7 +1065,9 @@ const StudentForm = () => {
                                                 {/* Hidden input for validation */}
                                                 <input
                                                     type="hidden"
+                                                    id="department-hidden"
                                                     {...register("department", { required: "Department is required" })}
+                                                    autoComplete="off"
                                                 />
 
                                                 <AnimatePresence>
@@ -1042,6 +1079,8 @@ const StudentForm = () => {
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className={`absolute z-10 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-52 overflow-auto ${isMobile ? 'bottom-full mb-2' : 'mt-1'
                                                                 }`}
+                                                            role="listbox"
+                                                            aria-labelledby="department-label"
                                                         >
                                                             {availableDepartments.map((dept) => (
                                                                 <div
@@ -1049,6 +1088,8 @@ const StudentForm = () => {
                                                                     onClick={() => handleDepartmentSelect(dept)}
                                                                     className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer ${selectedDepartment === dept ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-semibold" : ""
                                                                         }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedDepartment === dept}
                                                                 >
                                                                     <div className="flex justify-between">
                                                                         {dept}
@@ -1072,11 +1113,16 @@ const StudentForm = () => {
                                         {/* Semester Dropdown */}
                                         {availableSemesters.length > 0 && (
                                             <div className="relative">
-                                                <label className="block font-medium">Semester <span className="text-red-500">*</span></label>
+                                                <label htmlFor="semester" className="block font-medium">Semester <span className="text-red-500">*</span></label>
                                                 <div
+                                                    id="semester"
                                                     onClick={() => setIsSemesterOpen(!isSemesterOpen)}
                                                     className={`flex items-center justify-between py-2 border-b cursor-pointer ${errors.semester ? "border-red-500" : "border-teal-800"
                                                         }`}
+                                                    role="combobox"
+                                                    aria-expanded={isSemesterOpen}
+                                                    aria-haspopup="listbox"
+                                                    aria-labelledby="semester-label"
                                                 >
                                                     <span>{selectedSemester || "Select Semester"}</span>
                                                     <IoIosArrowDown className={`transition-transform ${isSemesterOpen ? "transform rotate-180" : ""}`} />
@@ -1085,7 +1131,9 @@ const StudentForm = () => {
                                                 {/* Hidden input for validation */}
                                                 <input
                                                     type="hidden"
+                                                    id="semester-hidden"
                                                     {...register("semester", { required: "Semester is required" })}
+                                                    autoComplete="off"
                                                 />
 
                                                 <AnimatePresence>
@@ -1097,6 +1145,8 @@ const StudentForm = () => {
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className={`absolute z-10 w-full bg-white rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] border border-gray-200 max-h-52 overflow-auto ${isMobile ? 'bottom-full mb-2' : 'mt-1'
                                                                 }`}
+                                                            role="listbox"
+                                                            aria-labelledby="semester-label"
                                                         >
                                                             {availableSemesters.map((semester) => (
                                                                 <div
@@ -1104,6 +1154,8 @@ const StudentForm = () => {
                                                                     onClick={() => handleSemesterSelect(semester.value)}
                                                                     className={`px-4 py-2 hover:bg-gradient-to-r from-teal-100/80 to-teal-50/80 cursor-pointer ${selectedSemester === semester.value ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-700 font-semibold" : ""
                                                                         }`}
+                                                                    role="option"
+                                                                    aria-selected={selectedSemester === semester.value}
                                                                 >
                                                                     <div className="flex justify-between">
                                                                         {semester.label}
@@ -1145,15 +1197,17 @@ const StudentForm = () => {
                                     {/* Father's Information */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block font-medium">Father's Name <span className="text-red-500">*</span></label>
+                                            <label htmlFor="fathersName" className="block font-medium">Father's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="fathersName"
                                                     type="text"
                                                     {...register("fathersName", { required: "Father's name is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.fathersName ? "" : "Enter father's name"}
                                                     onFocus={() => handleFocus("fathersName")}
                                                     onBlur={() => handleBlur("fathersName")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1163,9 +1217,10 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label htmlFor="fathersNumber" className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="fathersNumber"
                                                     type="text"
                                                     {...register("fathersNumber", {
                                                         required: "Father's number is required",
@@ -1178,6 +1233,7 @@ const StudentForm = () => {
                                                     placeholder={focusedFields.fathersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("fathersNumber")}
                                                     onBlur={() => handleBlur("fathersNumber")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaPhone className="text-teal-800" />
                                             </div>
@@ -1187,15 +1243,17 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Father's Occupation <span className="text-red-500">*</span></label>
+                                            <label htmlFor="fathersOccupation" className="block font-medium">Father's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="fathersOccupation"
                                                     type="text"
                                                     {...register("fathersOccupation", { required: "Father's occupation is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.fathersOccupation ? "" : "Enter guardian's occupation"}
                                                     onFocus={() => handleFocus("fathersOccupation")}
                                                     onBlur={() => handleBlur("fathersOccupation")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1208,15 +1266,17 @@ const StudentForm = () => {
                                     {/* Mother's Information */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block font-medium">Mother's Name <span className="text-red-500">*</span></label>
+                                            <label htmlFor="mothersName" className="block font-medium">Mother's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="mothersName"
                                                     type="text"
                                                     {...register("mothersName", { required: "Mother's name is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.mothersName ? "" : "Enter mother's name"}
                                                     onFocus={() => handleFocus("mothersName")}
                                                     onBlur={() => handleBlur("mothersName")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1226,9 +1286,10 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label htmlFor="mothersNumber" className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="mothersNumber"
                                                     type="text"
                                                     {...register("mothersNumber", {
                                                         required: "Mother's number is required",
@@ -1241,6 +1302,7 @@ const StudentForm = () => {
                                                     placeholder={focusedFields.mothersNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("mothersNumber")}
                                                     onBlur={() => handleBlur("mothersNumber")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaPhone className="text-teal-800" />
                                             </div>
@@ -1250,15 +1312,17 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Mother's Occupation <span className="text-red-500">*</span></label>
+                                            <label htmlFor="mothersOccupation" className="block font-medium">Mother's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="mothersOccupation"
                                                     type="text"
                                                     {...register("mothersOccupation", { required: "Mother's occupation is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.mothersOccupation ? "" : "Enter mother's occupation"}
                                                     onFocus={() => handleFocus("mothersOccupation")}
                                                     onBlur={() => handleBlur("mothersOccupation")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1271,9 +1335,10 @@ const StudentForm = () => {
                                     {/* Local Guardian Information */}
                                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-10">
                                         <div>
-                                            <label className="block font-medium">Local Guardian's Name <span className="text-red-500">*</span></label>
+                                            <label htmlFor="localGuardianName" className="block font-medium">Local Guardian's Name <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="localGuardianName"
                                                     type="text"
                                                     {...register("localGuardianName", {
                                                         required: "Local guardian name is required"
@@ -1282,6 +1347,7 @@ const StudentForm = () => {
                                                     placeholder={focusedFields.localGuardianName ? "" : "Enter guardian's name"}
                                                     onFocus={() => handleFocus("localGuardianName")}
                                                     onBlur={() => handleBlur("localGuardianName")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1291,9 +1357,10 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
+                                            <label htmlFor="localGuardianNumber" className="block font-medium">Mobile Number <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="localGuardianNumber"
                                                     type="text"
                                                     {...register("localGuardianNumber", {
                                                         required: "Local guardian number is required",
@@ -1306,6 +1373,7 @@ const StudentForm = () => {
                                                     placeholder={focusedFields.localGuardianNumber ? "" : "01XXXXXXXXX"}
                                                     onFocus={() => handleFocus("localGuardianNumber")}
                                                     onBlur={() => handleBlur("localGuardianNumber")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaPhone className="text-teal-800" />
                                             </div>
@@ -1315,15 +1383,17 @@ const StudentForm = () => {
                                         </div>
 
                                         <div>
-                                            <label className="block font-medium">Local Guardian's Occupation <span className="text-red-500">*</span></label>
+                                            <label htmlFor="localGuardianOccupation" className="block font-medium">Local Guardian's Occupation <span className="text-red-500">*</span></label>
                                             <div className="flex items-center border-b border-teal-800">
                                                 <input
+                                                    id="localGuardianOccupation"
                                                     type="text"
                                                     {...register("localGuardianOccupation", { required: "Local guardian's occupation is required" })}
                                                     className="w-full py-2 focus:outline-none bg-transparent"
                                                     placeholder={focusedFields.localGuardianOccupation ? "" : "Enter father's occupation"}
                                                     onFocus={() => handleFocus("localGuardianOccupation")}
                                                     onBlur={() => handleBlur("localGuardianOccupation")}
+                                                    autoComplete="off"
                                                 />
                                                 <FaUser className="text-teal-800" />
                                             </div>
@@ -1350,8 +1420,8 @@ const StudentForm = () => {
                                 <div className="p-4">
                                     {/* NID Image Upload */}
                                     <div>
-                                        <label className="block font-medium mb-2">NID/Birth Certificate Upload <span className="text-red-500">*</span></label>
-                                        <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-600 rounded-lg cursor-pointer bg-gray-50 hover:bg-teal-50">
+                                        <label htmlFor="nidImage" className="block font-medium mb-2">NID/Birth Certificate Upload <span className="text-red-500">*</span></label>
+                                        <label htmlFor="nidImage" className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-teal-600 rounded-lg cursor-pointer bg-gray-50 hover:bg-teal-50">
                                             <div className="flex flex-col items-center justify-center pt-5 pb-6">
                                                 <FaCloudUploadAlt className="w-8 h-8 mb-3 text-teal-800" />
                                                 <p className="text-sm text-center space-y-2">
@@ -1366,17 +1436,21 @@ const StudentForm = () => {
                                                 </p>
                                             </div>
                                             <input
-                                                type="file"
                                                 id="nidImage"
+                                                name="nidImage"
+                                                type="file"
                                                 onChange={handleFileChange}
                                                 className="hidden"
                                                 accept="image/*"
-                                            />
-                                            <input
-                                                type="hidden"
-                                                {...register("nidImage", { required: "NID/Birth Certificate is required" })}
+                                                aria-label="Upload NID or Birth Certificate"
+                                                autoComplete="off"
                                             />
                                         </label>
+                                        <input
+                                            type="hidden"
+                                            {...register("nidImage", { required: "NID/Birth Certificate is required" })}
+                                            autoComplete="off"
+                                        />
                                         {errors.nidImage && (
                                             <p className="text-red-500 text-sm mt-1">{errors.nidImage.message}</p>
                                         )}
@@ -1410,8 +1484,3 @@ const StudentForm = () => {
 };
 
 export default StudentForm;
-
-
-
-
-
