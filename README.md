@@ -8,7 +8,7 @@
 
 The **Smart Mentoring System (SMS)** is a comprehensive web-based platform designed to facilitate seamless communication, mentorship, and academic collaboration between students and faculty. This modern application streamlines course management, student counseling, and real-time discussions while providing analytics and insights through interactive dashboards.
 
-**Live Application:** [https://smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app)
+**Live Link:** [Smart Mentoring System](https://smart-mentoring-system.netlify.app)
 
 ## Key Features
 
