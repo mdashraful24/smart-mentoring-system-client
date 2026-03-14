@@ -110,7 +110,10 @@ const Login = () => {
         setUserId("");
         setEmail("");
         setPassword("");
-        toast.success("Successfully Login!");
+        toast.success("Successfully Login!", {
+          position: "top-center",
+          autoClose: 3000
+        });
         navigate("/");
       } else {
         loginSwal.close();

@@ -54,16 +54,19 @@ const Navbar = () => {
         try {
             const result = await logout();
             if (result?.success) {
-                toast.success("Logout Successful!");
+                toast.success("Logout Successful!", {
+                    position: "top-center",
+                    autoClose: 3000
+                });
                 navigate("/login");
-                // Remove window.location.reload() - React will handle the UI update
+                // Remove window.location.reload()
             } else {
                 toast.error(result?.error || "Logout Failed. Please try again.");
             }
         } catch (error) {
             console.error("Logout Error:", error);
             toast.error("Logout Failed. Please try again.");
-            localStorage.removeItem("token");
+            sessionStorage.removeItem("token"); // Changed from localStorage
             navigate("/login");
             // Remove window.location.reload()
         }
