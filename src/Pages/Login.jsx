@@ -1,11 +1,19 @@
-import { useContext, useState, useEffect } from "react";
+import { useContext, useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
+import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope, FaClock } from "react-icons/fa";
 import { AuthContext } from "../Providers/AuthProviders";
 import toast from "react-hot-toast";
 import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
 import Swal from "sweetalert2";
 import { Helmet } from "react-helmet-async";
+import * as yup from "yup";
+
+// Validation schema
+const loginSchema = yup.object().shape({
+  userId: yup.string().required("Employee or Student ID is required"),
+  email: yup.string().email("Invalid email format").required("Email is required"),
+  password: yup.string().required("Password is required")
+});
 
 const Login = () => {
   const { login } = useContext(AuthContext);
@@ -19,6 +27,86 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
   const [rememberMe, setRememberMe] = useState(false);
+
+  // Rate limit state
+  const [isRateLimited, setIsRateLimited] = useState(false);
+  const [rateLimitTimer, setRateLimitTimer] = useState(0);
+
+  // Refs for input fields
+  const userIdRef = useRef(null);
+  const emailRef = useRef(null);
+  const passwordRef = useRef(null);
+
+  // Field errors state (keeping for validation logic but not displaying messages)
+  const [fieldErrors, setFieldErrors] = useState({
+    userId: { error: false, message: "" },
+    email: { error: false, message: "" },
+    password: { error: false, message: "" }
+  });
+
+  // Check for existing rate limit on component mount
+  useEffect(() => {
+    const checkRateLimit = () => {
+      const rateLimitData = localStorage.getItem("rateLimitData");
+      if (rateLimitData) {
+        const { expiryTime, message } = JSON.parse(rateLimitData);
+        const now = Date.now();
+
+        if (now < expiryTime) {
+          const remainingSeconds = Math.ceil((expiryTime - now) / 1000);
+          setIsRateLimited(true);
+          setRateLimitTimer(remainingSeconds);
+          setError(message || "Too many login attempts"); // Set error message
+          startCountdown(expiryTime);
+        } else {
+          localStorage.removeItem("rateLimitData");
+        }
+      }
+    };
+
+    checkRateLimit();
+  }, []);
+
+  // Start countdown timer
+  const startCountdown = (expiryTime) => {
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const remaining = expiryTime - now;
+
+      if (remaining <= 0) {
+        clearInterval(interval);
+        setIsRateLimited(false);
+        setRateLimitTimer(0);
+        setError(""); // Clear error when rate limit expires
+        localStorage.removeItem("rateLimitData");
+      } else {
+        setRateLimitTimer(Math.ceil(remaining / 1000));
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  };
+
+  // Format time for display
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  // Set rate limit
+  const setRateLimit = (message, minutes = 15) => {
+    const expiryTime = Date.now() + (minutes * 60 * 1000);
+    localStorage.setItem("rateLimitData", JSON.stringify({
+      expiryTime,
+      message
+    }));
+
+    setIsRateLimited(true);
+    setRateLimitTimer(minutes * 60);
+    setError(message); // Set error message with rate limit info
+    startCountdown(expiryTime);
+  };
 
   // Set initial values from registration if available
   useEffect(() => {
@@ -42,8 +130,37 @@ const Login = () => {
     }
   }, [location.state]);
 
+  // Validate single field
+  const validateField = async (field, value) => {
+    try {
+      await yup.reach(loginSchema, field).validate(value);
+      setFieldErrors(prev => ({
+        ...prev,
+        [field]: { error: false, message: "" }
+      }));
+      return true;
+    } catch (err) {
+      setFieldErrors(prev => ({
+        ...prev,
+        [field]: { error: true, message: err.message }
+      }));
+      return false;
+    }
+  };
+
+  // Handle field blur validation
+  const handleFieldBlur = (field, value) => {
+    validateField(field, value);
+    setFocusedField(null);
+  };
+
   const handleFocus = (field) => {
     setFocusedField(field);
+    // Clear field error when focusing
+    setFieldErrors(prev => ({
+      ...prev,
+      [field]: { error: false, message: "" }
+    }));
   };
 
   const handleBlur = () => {
@@ -54,12 +171,66 @@ const Login = () => {
     setRememberMe(e.target.checked);
   };
 
+  const validateForm = async () => {
+    try {
+      await loginSchema.validate(
+        { userId, email, password },
+        { abortEarly: false }
+      );
+
+      // Clear all field errors on success
+      setFieldErrors({
+        userId: { error: false, message: "" },
+        email: { error: false, message: "" },
+        password: { error: false, message: "" }
+      });
+      return true;
+    } catch (err) {
+      // Set field errors
+      const errors = {
+        userId: { error: false, message: "" },
+        email: { error: false, message: "" },
+        password: { error: false, message: "" }
+      };
+
+      err.inner.forEach((validationError) => {
+        if (validationError.path === 'userId') {
+          errors.userId = { error: true, message: validationError.message };
+        } else if (validationError.path === 'email') {
+          errors.email = { error: true, message: validationError.message };
+        } else if (validationError.path === 'password') {
+          errors.password = { error: true, message: validationError.message };
+        }
+      });
+
+      setFieldErrors(errors);
+
+      // Focus the first field with error
+      if (errors.userId.error) {
+        userIdRef.current?.focus();
+      } else if (errors.email.error) {
+        emailRef.current?.focus();
+      } else if (errors.password.error) {
+        passwordRef.current?.focus();
+      }
+
+      return false;
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!userId || !email || !password) {
-      toast.error("Please fill in all fields.");
+    // Check if rate limited
+    if (isRateLimited) {
+      toast.error(`Please wait ${formatTime(rateLimitTimer)} before trying again`);
       return;
+    }
+
+    // Validate form first
+    const isValid = await validateForm();
+    if (!isValid) {
+      return; // Don't proceed if validation fails
     }
 
     setError("");
@@ -117,18 +288,58 @@ const Login = () => {
         navigate("/");
       } else {
         loginSwal.close();
-        toast.error(result.error || "Login failed");
-        setError(result.error || "Login failed");
+
+        // Check if it's a rate limit error
+        if (result.error?.includes('Too many login attempts')) {
+          setRateLimit(result.error, 15);
+        } else {
+          setError(result.error || "Login failed");
+        }
       }
     } catch (error) {
-      console.error("Login error:", error);
+      console.error("Invalid credentials");
       loginSwal.close();
+
+      // Check for rate limit error in response
       const errorMsg = error.response?.data?.error || "Login failed. Please try again.";
-      toast.error(errorMsg);
-      setError(errorMsg);
+
+      if (errorMsg.includes('Too many login attempts') || error.response?.status === 429) {
+        setRateLimit(errorMsg, 15);
+      } else {
+        toast.error(errorMsg);
+        setError(errorMsg);
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  // Get border color class based on field state
+  const getBorderColorClass = (fieldName) => {
+    if (isRateLimited) {
+      return "border-gray-300 bg-gray-100";
+    }
+    if (fieldErrors[fieldName].error) {
+      return "border-red-500";
+    }
+    if (focusedField === fieldName) {
+      return "border-teal-500";
+    }
+    return "border-slate-400";
+  };
+
+  // Get icon color class
+  const getIconColorClass = (fieldName) => {
+    if (isRateLimited) {
+      return "text-gray-400";
+    }
+    if (fieldErrors[fieldName].error) {
+      return "text-red-500";
+    }
+    if (focusedField === fieldName) {
+      return "text-teal-700";
+    }
+    return "text-gray-700";
   };
 
   return (
@@ -173,127 +384,163 @@ const Login = () => {
 
           <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
 
+          {/* Regular Error Message */}
           {error && (
             <div
-              className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-2 mt-5 rounded"
+              className="bg-red-50 border-l-4 border-red-500 text-sm font-medium text-red-700 p-2 mt-5 rounded-md rounded-l-lg"
               role="alert"
             >
               <p>{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="mt-8">
+          <form onSubmit={handleSubmit} className="mt-8" noValidate>
             {/* Employee / Student ID */}
             <div className="relative group">
               <label
                 htmlFor="userId"
-                className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
-                  ? "-top-2 text-sm text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+                className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId || focusedField === "userId"
+                  ? "-top-2 text-sm font-medium"
+                  : "top-4 text-gray-700"
+                  } ${isRateLimited
+                    ? "text-gray-400"
+                    : fieldErrors.userId.error
+                      ? "text-red-500"
+                      : focusedField === "userId"
+                        ? "text-teal-700"
+                        : "text-gray-700"
                   }`}
               >
                 Employee or Student ID
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                <div className={`flex items-center border-b-2 pt-2 transition-colors duration-300 ${getBorderColorClass("userId")}`}>
                   <input
+                    ref={userIdRef}
                     type="text"
                     id="userId"
                     name="userId"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
+                    className={`w-full py-1.5 focus:outline-none bg-transparent ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                      }`}
                     value={userId}
                     onChange={(e) => setUserId(e.target.value)}
-                    onFocus={() => handleFocus("userId")}
-                    onBlur={handleBlur}
+                    onFocus={() => !isRateLimited && handleFocus("userId")}
+                    onBlur={() => !isRateLimited && handleFieldBlur("userId", userId)}
                     aria-label="Employee or Student ID"
                     autoComplete="username"
+                    disabled={isRateLimited}
                   />
-                  <FaUser className="ml-2 group-focus-within:text-teal-700" />
+                  <FaUser className={`ml-2 transition-colors duration-300 ${getIconColorClass("userId")}`} />
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" && !fieldErrors.userId.error && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
+              {/* Bottom error message removed */}
             </div>
 
             {/* Email */}
             <div className="relative mt-6 group">
               <label
                 htmlFor="email"
-                className={`absolute left-0 transition-all duration-300 pointer-events-none ${email
-                  ? "-top-2 text-sm text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+                className={`absolute left-0 transition-all duration-300 pointer-events-none ${email || focusedField === "email"
+                  ? "-top-2 text-sm font-medium"
+                  : "top-4 text-gray-700"
+                  } ${isRateLimited
+                    ? "text-gray-400"
+                    : fieldErrors.email.error
+                      ? "text-red-500"
+                      : focusedField === "email"
+                        ? "text-teal-700"
+                        : "text-gray-700"
                   }`}
               >
                 Email
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                <div className={`flex items-center border-b-2 pt-2 transition-colors duration-300 ${getBorderColorClass("email")}`}>
                   <input
+                    ref={emailRef}
                     type="email"
                     id="email"
                     name="email"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
+                    className={`w-full py-1.5 focus:outline-none bg-transparent ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                      }`}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    onFocus={() => handleFocus("email")}
-                    onBlur={handleBlur}
+                    onFocus={() => !isRateLimited && handleFocus("email")}
+                    onBlur={() => !isRateLimited && handleFieldBlur("email", email)}
                     aria-label="Email"
                     autoComplete="email"
+                    disabled={isRateLimited}
                   />
-                  <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
+                  <FaEnvelope className={`ml-2 transition-colors duration-300 ${getIconColorClass("email")}`} />
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" && !fieldErrors.email.error && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
+              {/* Bottom error message removed */}
             </div>
 
             {/* Password */}
             <div className="relative mt-6 group">
               <label
                 htmlFor="password"
-                className={`absolute left-0 transition-all duration-300 pointer-events-none ${password
-                  ? "-top-2 text-sm text-teal-700 font-medium"
-                  : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+                className={`absolute left-0 transition-all duration-300 pointer-events-none ${password || focusedField === "password"
+                  ? "-top-2 text-sm font-medium"
+                  : "top-4 text-gray-700"
+                  } ${isRateLimited
+                    ? "text-gray-400"
+                    : fieldErrors.password.error
+                      ? "text-red-500"
+                      : focusedField === "password"
+                        ? "text-teal-700"
+                        : "text-gray-700"
                   }`}
               >
                 Password
               </label>
               <div className="relative">
-                <div className="flex items-center border-b-2 border-slate-400 pt-2">
+                <div className={`flex items-center border-b-2 pt-2 transition-colors duration-300 ${getBorderColorClass("password")}`}>
                   <input
+                    ref={passwordRef}
                     type={showPassword ? "text" : "password"}
                     id="password"
                     name="password"
-                    className="w-full py-1.5 focus:outline-none bg-transparent"
+                    className={`w-full py-1.5 focus:outline-none bg-transparent ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                      }`}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    onFocus={() => handleFocus("password")}
-                    onBlur={handleBlur}
+                    onFocus={() => !isRateLimited && handleFocus("password")}
+                    onBlur={() => !isRateLimited && handleFieldBlur("password", password)}
                     aria-label="Password"
                     autoComplete="current-password"
+                    disabled={isRateLimited}
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="ml-2 focus:outline-none"
+                    onClick={() => !isRateLimited && setShowPassword(!showPassword)}
+                    className={`ml-2 focus:outline-none ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                      }`}
                     aria-label={showPassword ? "Hide password" : "Show password"}
+                    disabled={isRateLimited}
                   >
                     {showPassword ? (
-                      <FaEyeSlash className="group-focus-within:text-teal-700" />
+                      <FaEyeSlash className={`transition-colors duration-300 ${getIconColorClass("password")}`} />
                     ) : (
-                      <FaEye className="group-focus-within:text-teal-700" />
+                      <FaEye className={`transition-colors duration-300 ${getIconColorClass("password")}`} />
                     )}
                   </button>
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" && !fieldErrors.password.error && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
+              {/* Bottom error message removed */}
             </div>
 
             {/* Remember Me and Forgot Password */}
@@ -305,33 +552,45 @@ const Login = () => {
                   name="rememberMe"
                   checked={rememberMe}
                   onChange={handleRememberMeChange}
-                  className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+                  className={`h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                    }`}
+                  disabled={isRateLimited}
                 />
-                <label htmlFor="rememberMe" className="ml-2 block text-[0.8rem] md:text-sm">
+                <label htmlFor="rememberMe" className={`ml-2 block text-[0.8rem] md:text-sm ${isRateLimited ? "text-gray-400" : ""
+                  }`}>
                   Remember me
                 </label>
               </div>
               <Link
                 to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                className="text-[0.8rem] md:text-sm font-medium text-teal-800 hover:underline transition-all duration-300"
+                className={`text-[0.8rem] md:text-sm font-medium text-teal-800 hover:underline transition-all duration-300 ${isRateLimited ? "pointer-events-none opacity-50" : ""
+                  }`}
+                onClick={(e) => isRateLimited && e.preventDefault()}
               >
                 Forgot Password?
               </Link>
             </div>
 
-            {/* Submit */}
+            {/* Submit Button */}
             <button
-              className={`w-full font-semibold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
-                ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed"
+              className={`w-full font-semibold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading || isRateLimited
+                ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed opacity-50"
                 : "bg-gradient-to-b from-teal-800 to-gray-900 hover:shadow-lg"
                 } text-white`}
               type="submit"
-              disabled={loading}
+              disabled={loading || isRateLimited}
             >
-              {loading ? "Logging in..." : "Login"}{" "}
-              <span>
-                <FaLocationArrow />
-              </span>
+              {loading ? (
+                "Logging in..."
+              ) : isRateLimited ? (
+                <span className="flex items-center gap-2">
+                  <FaClock className="animate-pulse" /> Wait {formatTime(rateLimitTimer)}
+                </span>
+              ) : (
+                <>
+                  Login <FaLocationArrow />
+                </>
+              )}
             </button>
           </form>
 
@@ -339,7 +598,9 @@ const Login = () => {
             <span>Don't have an account? Go to </span>
             <Link
               to="/register"
-              className="text-red-600 hover:underline transition-colors duration-300"
+              className={`text-red-600 hover:underline transition-colors duration-300 ${isRateLimited ? "pointer-events-none opacity-50" : ""
+                }`}
+              onClick={(e) => isRateLimited && e.preventDefault()}
             >
               Register
             </Link>
@@ -351,6 +612,367 @@ const Login = () => {
 };
 
 export default Login;
+
+
+
+
+
+
+// // 🔴🔴 Final Code (without time countdown)
+// import { useContext, useState, useEffect } from "react";
+// import { Link, useLocation, useNavigate } from "react-router-dom";
+// import { FaUser, FaEye, FaEyeSlash, FaLocationArrow, FaEnvelope } from "react-icons/fa";
+// import { AuthContext } from "../Providers/AuthProviders";
+// import toast from "react-hot-toast";
+// import diuLogo from "../../src/assets/diuLogo/diuLogo.png";
+// import Swal from "sweetalert2";
+// import { Helmet } from "react-helmet-async";
+
+// const Login = () => {
+//   const { login } = useContext(AuthContext);
+//   const location = useLocation();
+//   const navigate = useNavigate();
+//   const [showPassword, setShowPassword] = useState(false);
+//   const [userId, setUserId] = useState("");
+//   const [email, setEmail] = useState("");
+//   const [password, setPassword] = useState("");
+//   const [error, setError] = useState("");
+//   const [loading, setLoading] = useState(false);
+//   const [focusedField, setFocusedField] = useState(null);
+//   const [rememberMe, setRememberMe] = useState(false);
+
+//   // Set initial values from registration if available
+//   useEffect(() => {
+//     // Check if we have data from registration
+//     if (location.state?.registeredId && location.state?.registeredEmail) {
+//       setUserId(location.state.registeredId);
+//       setEmail(location.state.registeredEmail);
+
+//       // Clear the state so it doesn't persist on refresh
+//       window.history.replaceState({}, document.title);
+//     } else {
+//       // Load saved credentials from localStorage
+//       const savedUserId = localStorage.getItem("rememberedUserId");
+//       const savedEmail = localStorage.getItem("rememberedEmail");
+
+//       if (savedUserId && savedEmail) {
+//         setUserId(savedUserId);
+//         setEmail(savedEmail);
+//         setRememberMe(true);
+//       }
+//     }
+//   }, [location.state]);
+
+//   const handleFocus = (field) => {
+//     setFocusedField(field);
+//   };
+
+//   const handleBlur = () => {
+//     setFocusedField(null);
+//   };
+
+//   const handleRememberMeChange = (e) => {
+//     setRememberMe(e.target.checked);
+//   };
+
+//   const handleSubmit = async (event) => {
+//     event.preventDefault();
+
+//     if (!userId || !email || !password) {
+//       toast.error("Please fill in all fields.");
+//       return;
+//     }
+
+//     setError("");
+//     setLoading(true);
+
+//     const loginSwal = Swal.fire({
+//       title: '<span id="deleting-text" class="text-xl text-white text-center">Logging in<span class="dot-animate inline-block w-[1.5ch] text-white text-left">.</span></span>',
+//       allowOutsideClick: false,
+//       showConfirmButton: false,
+//       background: 'none',
+//       backdrop: `
+//         url("/images/confetti-teal.svg")
+//         rgba(0,0,0,0.6)
+//         no-repeat
+//         center top
+//       `,
+//       didOpen: () => {
+//         const dotSpan = document.querySelector('.dot-animate');
+//         if (!dotSpan) return;
+//         let dots = 1;
+//         const interval = setInterval(() => {
+//           dots = (dots % 3) + 1;
+//           dotSpan.textContent = '.'.repeat(dots);
+//         }, 400);
+//         loginSwal.interval = interval;
+//       },
+//       willClose: () => {
+//         if (loginSwal.interval) {
+//           clearInterval(loginSwal.interval);
+//         }
+//       },
+//     });
+
+//     try {
+//       const result = await login(userId, email, password);
+
+//       if (result.success) {
+//         // Handle remember me functionality
+//         if (rememberMe) {
+//           localStorage.setItem("rememberedUserId", userId);
+//           localStorage.setItem("rememberedEmail", email);
+//         } else {
+//           localStorage.removeItem("rememberedUserId");
+//           localStorage.removeItem("rememberedEmail");
+//         }
+
+//         loginSwal.close();
+//         setUserId("");
+//         setEmail("");
+//         setPassword("");
+//         toast.success("Successfully Login!", {
+//           position: "top-center",
+//           autoClose: 3000
+//         });
+//         navigate("/");
+//       } else {
+//         loginSwal.close();
+//         // toast.error(result.error || "Login failed");
+//         setError(result.error || "Login failed");
+//       }
+//     } catch (error) {
+//       // console.error("Login error:", error);
+//       console.error("Invalid credentials");
+//       loginSwal.close();
+//       const errorMsg = error.response?.data?.error || "Login failed. Please try again.";
+//       toast.error(errorMsg);
+//       setError(errorMsg);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   return (
+//     <div className="min-h-screen md:flex md:items-center md:justify-center bg-gradient-to-br from-blue-100 via-blue-50 to-white relative overflow-hidden pt-4 md:pt-0">
+//       <Helmet>
+//         <title>Login | Smart Mentoring System</title>
+//       </Helmet>
+
+//       {/* Decorative blurred circles */}
+//       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
+//       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
+
+//       <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 place-items-center px-4">
+//         {/* Left / Branding Panel */}
+//         <div className="hidden md:flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
+//           <img
+//             src={diuLogo}
+//             alt="Daffodil International University"
+//             className="h-12 md:h-14 drop-shadow"
+//           />
+//           <h1 className="text-2xl md:text-3xl font-bold">
+//             Welcome back
+//           </h1>
+//           <p className="lg:max-w-sm">
+//             Log in to access your account, continue your progress, and stay connected.
+//           </p>
+//         </div>
+
+//         {/* Right / Form Card */}
+//         <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-lg frosted-card w-full lg:max-w-md mx-auto">
+//           <div className="flex justify-center md:hidden mb-4">
+//             <img
+//               src={diuLogo}
+//               alt="Daffodil International University"
+//               className="h-10"
+//             />
+//           </div>
+
+//           <h2 className="text-center text-xl md:text-2xl font-bold text-teal-800 mb-2">
+//             Login Panel
+//           </h2>
+
+//           <div className="h-[2px] w-full bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
+
+//           {error && (
+//             <div
+//               className="bg-red-50 border-l-4 border-red-500 text-sm text-red-700 p-2 mt-5 rounded"
+//               role="alert"
+//             >
+//               <p>{error}</p>
+//             </div>
+//           )}
+
+//           <form onSubmit={handleSubmit} className="mt-8">
+//             {/* Employee / Student ID */}
+//             <div className="relative group">
+//               <label
+//                 htmlFor="userId"
+//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${userId
+//                   ? "-top-2 text-sm text-teal-700 font-medium"
+//                   : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+//                   }`}
+//               >
+//                 Employee or Student ID
+//               </label>
+//               <div className="relative">
+//                 <div className="flex items-center border-b-2 border-slate-400 pt-2">
+//                   <input
+//                     type="text"
+//                     id="userId"
+//                     name="userId"
+//                     className="w-full py-1.5 focus:outline-none bg-transparent"
+//                     value={userId}
+//                     onChange={(e) => setUserId(e.target.value)}
+//                     onFocus={() => handleFocus("userId")}
+//                     onBlur={handleBlur}
+//                     aria-label="Employee or Student ID"
+//                     autoComplete="username"
+//                   />
+//                   <FaUser className="ml-2 group-focus-within:text-teal-700" />
+//                 </div>
+//                 <div
+//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" ? "w-full" : "w-0"
+//                     }`}
+//                 ></div>
+//               </div>
+//             </div>
+
+//             {/* Email */}
+//             <div className="relative mt-6 group">
+//               <label
+//                 htmlFor="email"
+//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${email
+//                   ? "-top-2 text-sm text-teal-700 font-medium"
+//                   : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+//                   }`}
+//               >
+//                 Email
+//               </label>
+//               <div className="relative">
+//                 <div className="flex items-center border-b-2 border-slate-400 pt-2">
+//                   <input
+//                     type="email"
+//                     id="email"
+//                     name="email"
+//                     className="w-full py-1.5 focus:outline-none bg-transparent"
+//                     value={email}
+//                     onChange={(e) => setEmail(e.target.value)}
+//                     onFocus={() => handleFocus("email")}
+//                     onBlur={handleBlur}
+//                     aria-label="Email"
+//                     autoComplete="email"
+//                   />
+//                   <FaEnvelope className="ml-2 group-focus-within:text-teal-700" />
+//                 </div>
+//                 <div
+//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" ? "w-full" : "w-0"
+//                     }`}
+//                 ></div>
+//               </div>
+//             </div>
+
+//             {/* Password */}
+//             <div className="relative mt-6 group">
+//               <label
+//                 htmlFor="password"
+//                 className={`absolute left-0 transition-all duration-300 pointer-events-none ${password
+//                   ? "-top-2 text-sm text-teal-700 font-medium"
+//                   : "top-4 text-gray-700 group-focus-within:-top-2 group-focus-within:text-sm group-focus-within:text-teal-800 group-focus-within:font-medium"
+//                   }`}
+//               >
+//                 Password
+//               </label>
+//               <div className="relative">
+//                 <div className="flex items-center border-b-2 border-slate-400 pt-2">
+//                   <input
+//                     type={showPassword ? "text" : "password"}
+//                     id="password"
+//                     name="password"
+//                     className="w-full py-1.5 focus:outline-none bg-transparent"
+//                     value={password}
+//                     onChange={(e) => setPassword(e.target.value)}
+//                     onFocus={() => handleFocus("password")}
+//                     onBlur={handleBlur}
+//                     aria-label="Password"
+//                     autoComplete="current-password"
+//                   />
+//                   <button
+//                     type="button"
+//                     onClick={() => setShowPassword(!showPassword)}
+//                     className="ml-2 focus:outline-none"
+//                     aria-label={showPassword ? "Hide password" : "Show password"}
+//                   >
+//                     {showPassword ? (
+//                       <FaEyeSlash className="group-focus-within:text-teal-700" />
+//                     ) : (
+//                       <FaEye className="group-focus-within:text-teal-700" />
+//                     )}
+//                   </button>
+//                 </div>
+//                 <div
+//                   className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" ? "w-full" : "w-0"
+//                     }`}
+//                 ></div>
+//               </div>
+//             </div>
+
+//             {/* Remember Me and Forgot Password */}
+//             <div className="mt-3 mb-8 flex items-center justify-between">
+//               <div className="flex items-center">
+//                 <input
+//                   type="checkbox"
+//                   id="rememberMe"
+//                   name="rememberMe"
+//                   checked={rememberMe}
+//                   onChange={handleRememberMeChange}
+//                   className="h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded"
+//                 />
+//                 <label htmlFor="rememberMe" className="ml-2 block text-[0.8rem] md:text-sm">
+//                   Remember me
+//                 </label>
+//               </div>
+//               <Link
+//                 to={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
+//                 className="text-[0.8rem] md:text-sm font-medium text-teal-800 hover:underline transition-all duration-300"
+//               >
+//                 Forgot Password?
+//               </Link>
+//             </div>
+
+//             {/* Submit */}
+//             <button
+//               className={`w-full font-semibold py-2 rounded flex justify-center items-center gap-2 transition-all duration-300 ${loading
+//                 ? "bg-gradient-to-b from-teal-900 to-gray-950 cursor-not-allowed"
+//                 : "bg-gradient-to-b from-teal-800 to-gray-900 hover:shadow-lg"
+//                 } text-white`}
+//               type="submit"
+//               disabled={loading}
+//             >
+//               {loading ? "Logging in..." : "Login"}{" "}
+//               <span>
+//                 <FaLocationArrow />
+//               </span>
+//             </button>
+//           </form>
+
+//           <div className="text-sm md:text-base font-medium text-center mt-4">
+//             <span>Don't have an account? Go to </span>
+//             <Link
+//               to="/register"
+//               className="text-red-600 hover:underline transition-colors duration-300"
+//             >
+//               Register
+//             </Link>
+//           </div>
+//         </div>
+//       </div>
+//     </div>
+//   );
+// };
+
+// export default Login;
 
 
 

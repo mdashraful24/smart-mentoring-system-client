@@ -75,7 +75,8 @@ const AuthProvider = ({ children }) => {
       }
       return { success: false, error: res.data.error || "No token received" };
     } catch (error) {
-      console.error("Login error:", error);
+      // console.error("Login error:", error);
+      console.error("Invalid credentials");
       return {
         success: false,
         error: error.response?.data?.error || "Login failed"
