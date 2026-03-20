@@ -204,7 +204,7 @@ const AnnouncementDetails = () => {
                             <span className='font-medium'>{announcement.announcer_department}</span>
                         </div>
                         <div className="flex flex-row justify-between items-center gap-3 mt-3">
-                            {announcement.priority && (
+                            {announcement.priority && announcement.announcer_email === user.email && (
                                 <div>
                                     <span className={`inline-flex items-center px-1 md:px-3 py-1 text-xs font-bold rounded-full capitalize drop-shadow 
                                 ${announcement.priority === 'urgent' ? 'bg-red-100 text-red-700' :

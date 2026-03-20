@@ -167,7 +167,7 @@ const AnnouncementEdit = () => {
             queryClient.invalidateQueries(['announcer-announcements']);
             showAlert.success("Success!", "Announcement updated successfully!");
             setTimeout(() => {
-                navigate('/announcements-list');
+                navigate('/dashboard');
                 window.location.reload();
             }, 2000);
         },
