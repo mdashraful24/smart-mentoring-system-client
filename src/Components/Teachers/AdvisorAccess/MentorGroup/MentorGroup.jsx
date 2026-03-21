@@ -11,11 +11,13 @@ import { IoIosSend } from 'react-icons/io';
 import { MdGroups } from 'react-icons/md';
 import { format, isToday } from "date-fns";
 import { toast } from 'react-hot-toast';
-import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { ArrowBigLeft, PanelLeftClose, PanelLeftOpen, Menu, X } from 'lucide-react';
+import { FiLogOut } from "react-icons/fi";
 import useDataFetch from '../../../../Hooks/useDataFetch';
 import Notification from '../../../../Shared/Notification/Notification';
 import avatar from "../../../../assets/Users/default-avatar.jpg";
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import UsersLayout from "../../../../Layouts/UsersLayout";
 
 // Debounce utility function
 const debounce = (func, wait) => {
@@ -111,10 +113,11 @@ const groupConsecutiveMessages = (messages) => {
 };
 
 const MentorGroup = () => {
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
     const axiosSecure = useAxiosSecure();
     const { profileImage, profileInitials, unreadGroupMessagesCount } = useDataFetch();
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
     const messagesEndRef = useRef(null);
     const messagesContainerRef = useRef(null);
     const sidebarRef = useRef(null);
@@ -143,9 +146,56 @@ const MentorGroup = () => {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isTabletSidebarOpen, setIsTabletSidebarOpen] = useState(false);
 
+    // New state for menu sidebar (navbar style)
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const menuHoverTimeoutRef = useRef(null);
+
     // Skeleton loading state
     const [showSkeleton, setShowSkeleton] = useState(true);
     const [hasDataLoaded, setHasDataLoaded] = useState(false);
+
+    // Menu hover handlers
+    const handleMenuHover = () => {
+        if (menuHoverTimeoutRef.current) {
+            clearTimeout(menuHoverTimeoutRef.current);
+        }
+        setIsMenuOpen(true);
+    };
+
+    const handleMenuLeave = () => {
+        menuHoverTimeoutRef.current = setTimeout(() => {
+            setIsMenuOpen(false);
+        }, 300);
+    };
+
+    const toggleMenuClick = () => {
+        setIsMenuOpen(!isMenuOpen);
+    };
+
+    const closeMenu = () => {
+        setIsMenuOpen(false);
+    };
+
+    const handleLogout = async () => {
+        closeMenu();
+        try {
+            const result = await logout();
+            if (result?.success) {
+                toast.success("Logout Successful!", {
+                    position: "top-center",
+                    autoClose: 3000
+                });
+                navigate("/login");
+            } else {
+                toast.error(result?.error || "Logout Failed. Please try again.");
+            }
+        } catch (error) {
+            console.error("Logout Error:", error);
+            toast.error("Logout Failed. Please try again.");
+            sessionStorage.removeItem("token");
+            navigate("/login");
+        }
+    };
 
     // Helper function to parse read_by field
     const parseReadBy = (readBy) => {
@@ -666,18 +716,6 @@ const MentorGroup = () => {
         }
     }, [mentorGroups]);
 
-    // // Performance monitoring in development
-    // useEffect(() => {
-    //     if (process.env.NODE_ENV === 'development') {
-    //         console.log('MentorGroup performance:', {
-    //             messagesCount: allMessages.length,
-    //             optimisticCount: optimisticMessages.length,
-    //             groupsCount: mentorGroups.length,
-    //             selectedGroup: selectedGroup?.id
-    //         });
-    //     }
-    // }, [allMessages.length, optimisticMessages.length, mentorGroups.length, selectedGroup]);
-
     // Send message function
     const sendMessage = async (e) => {
         e?.preventDefault();
@@ -772,6 +810,8 @@ const MentorGroup = () => {
         if (screenSize.isTablet) {
             setIsTabletSidebarOpen(false);
         }
+        // Close menu sidebar when selecting a group
+        closeMenu();
 
         // Immediately mark all messages as read when selecting a group
         if (user && allMessages && allMessages.length > 0) {
@@ -834,8 +874,23 @@ const MentorGroup = () => {
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center">
-                            <div className="w-10 h-10 rounded-full bg-gray-300 animate-pulse"></div>
-                            <div className="ml-3">
+                            {/* Menu Icon - Working during skeleton */}
+                            <div
+                                className="relative"
+                                onMouseEnter={handleMenuHover}
+                                onMouseLeave={handleMenuLeave}
+                            >
+                                <button
+                                    onClick={toggleMenuClick}
+                                    className="text-white p-1.5 mr-3"
+                                    aria-label="Open menu"
+                                    aria-expanded={isMenuOpen}
+                                    title='Open menu'
+                                >
+                                    <Menu className="h-6 w-6" />
+                                </button>
+                            </div>
+                            <div>
                                 <div className="h-4 w-40 bg-gray-300 rounded animate-pulse mb-2"></div>
                                 <div className="h-3 w-32 bg-gray-400 rounded animate-pulse"></div>
                             </div>
@@ -852,9 +907,58 @@ const MentorGroup = () => {
                             </button>
                         </div>
                     </div>
+
+                    {/* Menu Sidebar - Navbar Style (visible during skeleton) */}
+                    <motion.div
+                        initial={{ x: '-100%' }}
+                        animate={{ x: isMenuOpen ? 0 : '-100%' }}
+                        transition={{
+                            type: 'tween',
+                            ease: 'easeInOut',
+                            duration: 0.3,
+                        }}
+                        className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+                        onMouseEnter={handleMenuHover}
+                        onMouseLeave={handleMenuLeave}
+                        aria-modal="true"
+                        role="dialog"
+                    >
+                        <div className="p-4 flex justify-between items-center border-b border-teal-300">
+                            <p className="text-lg font-semibold">Smart Mentoring System</p>
+                            <button
+                                onClick={closeMenu}
+                                className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
+                                aria-label="Close menu"
+                                title='Collapse menu'
+                            >
+                                <X size={24} />
+                            </button>
+                        </div>
+
+                        <div className="flex-1 overflow-y-auto">
+                            <ul className="space-y-5 p-4 pt-2.5">
+                                <UsersLayout
+                                    user={user}
+                                    handleLogout={handleLogout}
+                                    closeMenu={closeMenu}
+                                />
+                            </ul>
+                        </div>
+
+                        {/* Logout button - Same style as Navbar */}
+                        <div className="mt-auto p-4 border-t border-teal-700">
+                            <button
+                                onClick={handleLogout}
+                                className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
+                            >
+                                <FiLogOut /> Logout
+                            </button>
+                        </div>
+                    </motion.div>
+
                     <div className="flex-1 flex bg-white">
                         {/* Sidebar Skeleton */}
-                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/5'} border-r border-gray-200 bg-white flex flex-col`}>
+                        <div className={`${screenSize.isMobile || screenSize.isTablet ? 'w-full' : 'w-1/6'} border-r border-gray-200 bg-white flex flex-col`}>
                             <div className="p-3 border-b border-gray-200">
                                 <div className="h-10 bg-gray-300 rounded animate-pulse"></div>
                                 <div className="w-20 h-6 bg-gray-300 rounded animate-pulse mt-3"></div>
@@ -900,11 +1004,34 @@ const MentorGroup = () => {
                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
                         <div className="flex items-center gap-3">
-                            <MdGroups className="text-4xl" />
+                            <div
+                                className="relative"
+                                onMouseEnter={handleMenuHover}
+                                onMouseLeave={handleMenuLeave}
+                            >
+                                <button
+                                    onClick={toggleMenuClick}
+                                    className="text-white p-1.5"
+                                    aria-label="Open menu"
+                                    aria-expanded={isMenuOpen}
+                                    title='Open menu'
+                                >
+                                    <Menu />
+                                </button>
+                            </div>
                             <h3 className="text-lg font-semibold">Mentor Group</h3>
                         </div>
                         <div className='flex justify-between items-center gap-2'>
-                            <div className="w-[2.2rem] h-[2.2rem] rounded-full bg-gray-300 animate-pulse"></div>
+                            <img
+                                src={profileImage}
+                                alt={profileInitials}
+                                className="w-[2.2rem] h-[2.2rem] rounded-full object-cover border-2"
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.src = avatar;
+                                }}
+                                title={`${user?.first_name}`}
+                            />
                             <Notification />
                             <button
                                 onClick={() => window.history.back()}
@@ -953,6 +1080,54 @@ const MentorGroup = () => {
                         </motion.div>
                     </div>
                 </div>
+
+                {/* Menu Sidebar - Navbar Style */}
+                <motion.div
+                    initial={{ x: '-100%' }}
+                    animate={{ x: isMenuOpen ? 0 : '-100%' }}
+                    transition={{
+                        type: 'tween',
+                        ease: 'easeInOut',
+                        duration: 0.3,
+                    }}
+                    className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+                    onMouseEnter={handleMenuHover}
+                    onMouseLeave={handleMenuLeave}
+                    aria-modal="true"
+                    role="dialog"
+                >
+                    <div className="p-4 flex justify-between items-center border-b border-teal-300">
+                        <p className="text-lg font-semibold">Smart Mentoring System</p>
+                        <button
+                            onClick={closeMenu}
+                            className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
+                            aria-label="Close menu"
+                            title='Collapse menu'
+                        >
+                            <X size={24} />
+                        </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto">
+                        <ul className="space-y-5 p-4 pt-2.5">
+                            <UsersLayout
+                                user={user}
+                                handleLogout={handleLogout}
+                                closeMenu={closeMenu}
+                            />
+                        </ul>
+                    </div>
+
+                    {/* Logout button - Same style as Navbar */}
+                    <div className="mt-auto p-4 border-t border-teal-700">
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
+                        >
+                            <FiLogOut /> Logout
+                        </button>
+                    </div>
+                </motion.div>
             </div>
         );
     }
@@ -981,14 +1156,22 @@ const MentorGroup = () => {
                 {/* Main header */}
                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
                     <div className="flex items-center drop-shadow">
-                        {/* <Link
-                            to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
-                            className="hover:text-teal-300 transition-colors"
-                            title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
+                        {/* Menu Icon */}
+                        <div
+                            className="relative"
+                            onMouseEnter={handleMenuHover}
+                            onMouseLeave={handleMenuLeave}
                         >
-                            <MdGroups className="text-4xl mr-3" />
-                        </Link> */}
-                        <MdGroups className="text-4xl mr-3" />
+                            <button
+                                onClick={toggleMenuClick}
+                                className="text-white p-1.5 mr-3"
+                                aria-label="Open menu"
+                                aria-expanded={isMenuOpen}
+                                title='Open menu'
+                            >
+                                <Menu className="h-6 w-6" />
+                            </button>
+                        </div>
 
                         <div>
                             <h3 className="font-semibold">Mentor Group</h3>
@@ -1019,6 +1202,54 @@ const MentorGroup = () => {
                     </div>
                 </div>
 
+                {/* Menu Sidebar - Navbar Style */}
+                <motion.div
+                    initial={{ x: '-100%' }}
+                    animate={{ x: isMenuOpen ? 0 : '-100%' }}
+                    transition={{
+                        type: 'tween',
+                        ease: 'easeInOut',
+                        duration: 0.3,
+                    }}
+                    className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
+                    onMouseEnter={handleMenuHover}
+                    onMouseLeave={handleMenuLeave}
+                    aria-modal="true"
+                    role="dialog"
+                >
+                    <div className="p-4 flex justify-between items-center border-b border-teal-300">
+                        <p className="text-lg font-semibold">Smart Mentoring System</p>
+                        <button
+                            onClick={closeMenu}
+                            className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
+                            aria-label="Close menu"
+                            title='Collapse menu'
+                        >
+                            <X size={24} />
+                        </button>
+                    </div>
+
+                    <div className="flex-1 overflow-y-auto">
+                        <ul className="space-y-5 p-4 pt-2.5">
+                            <UsersLayout
+                                user={user}
+                                handleLogout={handleLogout}
+                                closeMenu={closeMenu}
+                            />
+                        </ul>
+                    </div>
+
+                    {/* Logout button - Same style as Navbar */}
+                    <div className="mt-auto p-4 border-t border-teal-700">
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
+                        >
+                            <FiLogOut /> Logout
+                        </button>
+                    </div>
+                </motion.div>
+
                 <div className="flex-1 flex min-h-0 relative">
                     {/* Overlay for mobile/tablet sidebar */}
                     {(isSidebarOpen || isTabletSidebarOpen) && isMobileOrTablet && (
@@ -1042,7 +1273,7 @@ const MentorGroup = () => {
                                 ref={sidebarRef}
                                 className={`flex flex-col bg-white lg:bg-none customized-shadow ${isMobileOrTablet
                                     ? 'fixed inset-y-0 left-0 z-50 w-80 shadow-xl'
-                                    : 'w-1/5'
+                                    : 'w-1/6'
                                     }`}
                                 initial={isMobileOrTablet ? { x: -320, opacity: 0 } : { opacity: 0 }}
                                 animate={isMobileOrTablet ? { x: 0, opacity: 1 } : { opacity: 1 }}
@@ -1100,7 +1331,7 @@ const MentorGroup = () => {
                                     ) : (
                                         <div className="p-2">
                                             {filteredGroups.map((group) => {
-                                                const unreadCount = group.unread_count; // Use the calculated unread count
+                                                const unreadCount = group.unread_count;
 
                                                 // Use the display_last_message which combines API and derived data
                                                 const lastMessage = group.display_last_message;
@@ -1120,8 +1351,6 @@ const MentorGroup = () => {
                                                 return (
                                                     <motion.div
                                                         key={group.id}
-                                                        // whileHover={{ scale: 1.01 }}
-                                                        // whileTap={{ scale: 0.99 }}
                                                         className={`px-3 py-2 rounded-lg cursor-pointer transition-colors mb-2 ${selectedGroup?.id === group.id
                                                             ? 'bg-teal-50 border border-teal-300 customized-shadow'
                                                             : 'hover:bg-teal-50'
@@ -1187,12 +1416,12 @@ const MentorGroup = () => {
                                                             </div>
 
                                                             {/* Unread message count badge */}
-                                                            {unreadGroupMessagesCount > 0 && ( //unreadCount
+                                                            {unreadGroupMessagesCount > 0 && (
                                                                 <motion.span
                                                                     initial={{ scale: 0 }}
                                                                     animate={{ scale: 1 }}
                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-                                                                    className="absolute -top-1.5 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
+                                                                    className="absolute -top-1.5 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600"
                                                                 >
                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
                                                                 </motion.span>
@@ -1301,7 +1530,7 @@ const MentorGroup = () => {
                                                                 );
                                                             } else if (item.type === 'message-group') {
                                                                 const isCurrentUser = item.sender_id === user.user_id;
-                                                                const showAvatar = !isCurrentUser; // Only show avatar for other users
+                                                                const showAvatar = !isCurrentUser;
 
                                                                 return (
                                                                     <motion.div
@@ -1312,7 +1541,6 @@ const MentorGroup = () => {
                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
                                                                     >
-                                                                        {/* Avatar - only show for first message group from other users */}
                                                                         {showAvatar && (
                                                                             <div className="flex flex-col items-center gap-1 flex-shrink-0">
                                                                                 <img
@@ -1326,10 +1554,8 @@ const MentorGroup = () => {
                                                                             </div>
                                                                         )}
 
-                                                                        {/* Spacer for current user's messages to align properly */}
                                                                         {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
-                                                                        {/* Messages in this group */}
                                                                         <div className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'} flex-1`}>
                                                                             {item.messages.map((message, messageIndex) => {
                                                                                 const isOptimistic = message.isOptimistic;
@@ -1342,7 +1568,6 @@ const MentorGroup = () => {
                                                                                         key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
                                                                                         className={`max-w-xs md:max-w-sm lg:max-w-xl mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
                                                                                         onViewportEnter={() => {
-                                                                                            // Mark as read when message comes into view
                                                                                             const readByArray = safeParseReadBy(message.read_by);
                                                                                             const userIdStr = user.user_id.toString();
                                                                                             const readByStrings = readByArray.map(id => id.toString());
@@ -1367,7 +1592,6 @@ const MentorGroup = () => {
                                                                                                     : '0 1px 1px rgba(0,0,0,0.25)'
                                                                                             }}
                                                                                         >
-                                                                                            {/* Sender name - only show for first message in group from other users */}
                                                                                             {!isCurrentUser && isFirstInGroup && (
                                                                                                 <span className="font-semibold text-xs text-teal-800 block mb-1">
                                                                                                     {message.sender_name}
@@ -1386,7 +1610,6 @@ const MentorGroup = () => {
                                                                                                     {format(new Date(message.created_at), 'h:mm a')}
                                                                                                 </p>
 
-                                                                                                {/* Message status for current user's messages */}
                                                                                                 {isCurrentUser && (
                                                                                                     <div className="flex items-center gap-1">
                                                                                                         {message.sending && (
@@ -1399,19 +1622,16 @@ const MentorGroup = () => {
 
                                                                                                         {!message.sending && !message.failed && (
                                                                                                             <>
-                                                                                                                {/* Single gray tick for sent but not seen by anyone else */}
                                                                                                                 {messageStatus === 'sent' && (
                                                                                                                     <PiCheckBold className="text-gray-600 text-sm -ml-1" />
                                                                                                                 )}
 
-                                                                                                                {/* Only count for delivered (seen by some but not all) - no tick */}
                                                                                                                 {messageStatus === 'delivered' && (
                                                                                                                     <span className="text-[10px] font-medium">
                                                                                                                         Seen by {safeParseReadBy(message.read_by).length - 1}
                                                                                                                     </span>
                                                                                                                 )}
 
-                                                                                                                {/* Blue double tick for seen by all */}
                                                                                                                 {messageStatus === 'seen' && (
                                                                                                                     <div className="flex items-center">
                                                                                                                         <PiChecksBold className="text-green-600 -ml-1" />
@@ -1585,10 +1805,7 @@ export default MentorGroup;
 
 
 
-
-
-
-// // 🔴 Reserve code (without grouping same time send messages)
+// // 🔴 Reserve code (without menu sidebar)
 // import { useState, useRef, useEffect, useCallback } from 'react';
 // import { useQuery, useQueryClient } from '@tanstack/react-query';
 // import useAuth from '../../../../Hooks/useAuth';
@@ -1637,6 +1854,68 @@ export default MentorGroup;
 //             throw error;
 //         }
 //     }
+// };
+
+// // Function to group consecutive messages from the same user
+// const groupConsecutiveMessages = (messages) => {
+//     if (!messages || messages.length === 0) return [];
+
+//     const grouped = [];
+//     let currentGroup = [];
+
+//     messages.forEach((message, index) => {
+//         if (message.type === 'date') {
+//             // If we have a current group, push it before handling the date separator
+//             if (currentGroup.length > 0) {
+//                 grouped.push({
+//                     type: 'message-group',
+//                     messages: currentGroup,
+//                     sender_id: currentGroup[0].sender_id,
+//                     sender_name: currentGroup[0].sender_name,
+//                     sender_image: currentGroup[0].sender_image
+//                 });
+//                 currentGroup = [];
+//             }
+//             grouped.push(message);
+//         } else {
+//             const isSameSender = currentGroup.length > 0 &&
+//                 currentGroup[currentGroup.length - 1].sender_id === message.sender_id;
+
+//             // Check if there's a time gap (more than 5 minutes)
+//             const previousMessage = currentGroup[currentGroup.length - 1];
+//             const timeGap = previousMessage ?
+//                 (new Date(message.created_at) - new Date(previousMessage.created_at)) / (1000 * 60) :
+//                 Infinity;
+
+//             const shouldStartNewGroup = !isSameSender || timeGap > 5; // 5 minutes gap
+
+//             if (shouldStartNewGroup && currentGroup.length > 0) {
+//                 grouped.push({
+//                     type: 'message-group',
+//                     messages: currentGroup,
+//                     sender_id: currentGroup[0].sender_id,
+//                     sender_name: currentGroup[0].sender_name,
+//                     sender_image: currentGroup[0].sender_image
+//                 });
+//                 currentGroup = [];
+//             }
+
+//             currentGroup.push(message);
+//         }
+//     });
+
+//     // Push the last group
+//     if (currentGroup.length > 0) {
+//         grouped.push({
+//             type: 'message-group',
+//             messages: currentGroup,
+//             sender_id: currentGroup[0].sender_id,
+//             sender_name: currentGroup[0].sender_name,
+//             sender_image: currentGroup[0].sender_image
+//         });
+//     }
+
+//     return grouped;
 // };
 
 // const MentorGroup = () => {
@@ -1967,27 +2246,29 @@ export default MentorGroup;
 
 //     const { grouped, dateMessageMap } = groupMessagesByDate(allMessages);
 
-//     // Fixed unread count function
+//     // Group consecutive messages from the same user
+//     const groupedMessages = groupConsecutiveMessages(grouped);
+
+//     // Correct unread count function
 //     const getUnreadCount = useCallback((groupId) => {
 //         if (!user || !allMessages || allMessages.length === 0) return 0;
 
-//         return allMessages.filter(message => {
-//             // Ensure we're checking messages from the correct group
+//         const unreadMessages = allMessages.filter(message => {
+//             // Only count messages from this group
 //             if (message.group_id !== groupId) return false;
 
 //             // Don't count user's own messages
 //             if (message.sender_id === user.user_id) return false;
 
-//             // Parse read_by field to handle different formats
+//             // Check if message is read by current user
 //             const readBy = safeParseReadBy(message.read_by);
-
-//             // If user hasn't read this message, it's unread
-//             // Ensure both IDs are strings for comparison
 //             const userIdStr = user.user_id.toString();
 //             const readByStrings = readBy.map(id => id.toString());
 
 //             return !readByStrings.includes(userIdStr);
-//         }).length;
+//         });
+
+//         return unreadMessages.length;
 //     }, [user, allMessages]);
 
 //     // Improved message status function
@@ -2044,7 +2325,10 @@ export default MentorGroup;
 //                 })
 //             );
 
+//             // Force refresh of messages and groups
 //             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+//             queryClient.invalidateQueries(['mentor-groups', user?.user_id, user?.role, user?.mentor_id]);
+
 //         } catch (error) {
 //             console.error('Error marking messages as read:', error);
 //             // Don't show toast for network errors during background operations
@@ -2073,7 +2357,7 @@ export default MentorGroup;
 //                 const messageIds = unreadMessages.map(msg => msg.id);
 //                 await markMessagesAsRead(messageIds);
 //             }
-//         }, 1000)
+//         }, 500) // Reduced debounce time for faster updates
 //     ).current;
 
 //     // Derive groups with last messages from actual messages data
@@ -2092,7 +2376,9 @@ export default MentorGroup;
 //         return {
 //             ...group,
 //             derived_last_message: lastMessageFromData,
-//             display_last_message: lastMessageFromData || group.last_message
+//             display_last_message: lastMessageFromData || group.last_message,
+//             // Calculate unread count for each group
+//             unread_count: getUnreadCount(group.id)
 //         };
 //     });
 
@@ -2161,7 +2447,7 @@ export default MentorGroup;
 //         if (selectedGroup && allMessages && allMessages.length > 0 && user) {
 //             markAllMessagesAsRead(user.user_id, selectedGroup, allMessages);
 //         }
-//     }, [selectedGroup, allMessages, user]);
+//     }, [selectedGroup, allMessages, user, markAllMessagesAsRead]);
 
 //     // Auto-scroll for messages
 //     useEffect(() => {
@@ -2254,6 +2540,7 @@ export default MentorGroup;
 //             setTimeout(() => setSendNotice(null), 1200);
 
 //             queryClient.invalidateQueries(['mentor-group-messages', selectedGroup.id]);
+//             queryClient.invalidateQueries(['mentor-groups', user?.user_id, user?.role, user?.mentor_id]);
 //         } catch (error) {
 //             console.error('Error sending message:', error);
 //             toast.error('Failed to send message');
@@ -2292,6 +2579,11 @@ export default MentorGroup;
 //         // Close sidebar on tablet after selecting a group
 //         if (screenSize.isTablet) {
 //             setIsTabletSidebarOpen(false);
+//         }
+
+//         // Immediately mark all messages as read when selecting a group
+//         if (user && allMessages && allMessages.length > 0) {
+//             markAllMessagesAsRead(user.user_id, group, allMessages);
 //         }
 //     };
 
@@ -2346,7 +2638,7 @@ export default MentorGroup;
 //     if (showSkeleton) {
 //         return (
 //             <div>
-//                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+//                 <Helmet><title>Mentor Group | Advisor Access | Smart Mentoring System</title></Helmet>
 //                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
 //                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
 //                         <div className="flex items-center">
@@ -2412,7 +2704,7 @@ export default MentorGroup;
 //     if (isStudentWithoutMentor) {
 //         return (
 //             <div>
-//                 <Helmet><title>Mentor Group | Smart Mentoring System</title></Helmet>
+//                 <Helmet><title>Mentor Group | Advisor Access | Smart Mentoring System</title></Helmet>
 //                 <div className="flex flex-col h-screen md:h-[calc(100vh)] customized-shadow overflow-hidden">
 //                     <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm">
 //                         <div className="flex items-center gap-3">
@@ -2476,7 +2768,7 @@ export default MentorGroup;
 //     return (
 //         <div>
 //             <Helmet>
-//                 <title>Mentor Groups | Smart Mentoring System</title>
+//                 <title>Mentor Groups | Advisor Access | Smart Mentoring System</title>
 //             </Helmet>
 
 //             {/* Show send popup */}
@@ -2497,13 +2789,14 @@ export default MentorGroup;
 //                 {/* Main header */}
 //                 <div className="p-3 bg-gradient-to-b from-teal-800 to-gray-950 text-white border-b border-gray-200 flex items-center justify-between shadow-sm flex-shrink-0">
 //                     <div className="flex items-center drop-shadow">
-//                         <Link
+//                         {/* <Link
 //                             to={user?.role === 'teacher' ? "/advisorAccess" : "/dashboard"}
 //                             className="hover:text-teal-300 transition-colors"
 //                             title={user?.role === 'teacher' ? "Back to Advisor Access" : "Dashboard"}
 //                         >
 //                             <MdGroups className="text-4xl mr-3" />
-//                         </Link>
+//                         </Link> */}
+//                         <MdGroups className="text-4xl mr-3" />
 
 //                         <div>
 //                             <h3 className="font-semibold">Mentor Group</h3>
@@ -2615,7 +2908,7 @@ export default MentorGroup;
 //                                     ) : (
 //                                         <div className="p-2">
 //                                             {filteredGroups.map((group) => {
-//                                                 const unreadCount = getUnreadCount(group.id);
+//                                                 const unreadCount = group.unread_count; // Use the calculated unread count
 
 //                                                 // Use the display_last_message which combines API and derived data
 //                                                 const lastMessage = group.display_last_message;
@@ -2707,7 +3000,7 @@ export default MentorGroup;
 //                                                                     initial={{ scale: 0 }}
 //                                                                     animate={{ scale: 1 }}
 //                                                                     transition={{ type: "spring", stiffness: 500, damping: 20 }}
-//                                                                     className="absolute -top-2 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
+//                                                                     className="absolute -top-1.5 left-7 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-md border border-red-600" //flex-shrink-0 ml-2
 //                                                                 >
 //                                                                     {unreadGroupMessagesCount > 9 ? "9+" : unreadGroupMessagesCount}
 //                                                                 </motion.span>
@@ -2785,15 +3078,15 @@ export default MentorGroup;
 //                                                         <MessageSkeleton key={i} isIncoming={i % 2 === 0} />
 //                                                     ))}
 //                                                 </div>
-//                                             ) : grouped && grouped.length > 0 ? (
+//                                             ) : groupedMessages && groupedMessages.length > 0 ? (
 //                                                 <AnimatePresence>
 //                                                     <div>
-//                                                         {grouped.map((item) => {
+//                                                         {groupedMessages.map((item, groupIndex) => {
 //                                                             if (item.type === 'date') {
 //                                                                 return (
 //                                                                     <div
 //                                                                         key={item.id}
-//                                                                         className="w-[8.4rem] mx-auto flex justify-center my-4"
+//                                                                         className="mx-auto flex justify-center my-4"
 //                                                                         onMouseEnter={() => setHoveredDate(item.id)}
 //                                                                         onMouseLeave={() => setHoveredDate(null)}
 //                                                                     >
@@ -2803,7 +3096,7 @@ export default MentorGroup;
 //                                                                             transition={{ delay: 0.05 }}
 //                                                                         >
 //                                                                             <div
-//                                                                                 className={`bg-gray-300 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu border border-gray-300`}
+//                                                                                 className={`bg-gradient-to-b from-teal-700 to-teal-950 text-white border border-teal-700 bg-opacity-70 text-xs font-semibold px-2 py-1 rounded-full transition-all duration-200 cursor-context-menu`}
 //                                                                                 style={hoveredDate === item.id
 //                                                                                     ? { boxShadow: hoveredDate ? '0 2px 6px rgba(0,0,0,0.50)' : 'none' }
 //                                                                                     : {}
@@ -2814,116 +3107,138 @@ export default MentorGroup;
 //                                                                         </motion.div>
 //                                                                     </div>
 //                                                                 );
-//                                                             } else {
-//                                                                 const message = item;
-//                                                                 const isCurrentUser = message.sender_email === user.email;
-//                                                                 const isOptimistic = message.isOptimistic;
-//                                                                 const isHovered = hoveredDate === message.dateGroupId;
-//                                                                 const messageStatus = getMessageStatus(message, user.user_id);
+//                                                             } else if (item.type === 'message-group') {
+//                                                                 const isCurrentUser = item.sender_id === user.user_id;
+//                                                                 const showAvatar = !isCurrentUser; // Only show avatar for other users
 
 //                                                                 return (
 //                                                                     <motion.div
-//                                                                         key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
+//                                                                         key={`group-${groupIndex}`}
 //                                                                         initial={{ y: 20, opacity: 0 }}
-//                                                                         animate={{ y: 0, opacity: isOptimistic ? 0.8 : 1 }}
+//                                                                         animate={{ y: 0, opacity: 1 }}
 //                                                                         transition={{ delay: 0.05 }}
 //                                                                         className={`${isMobileOrTablet ? 'max-w-full' : 'max-w-6xl'
-//                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-end' : 'justify-start'} items-end gap-2`}
-//                                                                         onViewportEnter={() => {
-//                                                                             // Mark as read when message comes into view
-//                                                                             const readByArray = safeParseReadBy(message.read_by);
-//                                                                             const userIdStr = user.user_id.toString();
-//                                                                             const readByStrings = readByArray.map(id => id.toString());
-//                                                                             const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
-//                                                                             if (isUnread && !isOptimistic) {
-//                                                                                 markMessagesAsRead([message.id]);
-//                                                                             }
-//                                                                         }}
+//                                                                             } mx-auto mb-4 flex ${isCurrentUser ? 'justify-start' : 'justify-start'} items-start gap-2`}
 //                                                                     >
-//                                                                         {!isCurrentUser && (
-//                                                                             <img
-//                                                                                 src={message.sender_image || getImageSrc(message)}
-//                                                                                 alt={message.sender_name}
-//                                                                                 className="w-8 h-8 rounded-full object-cover flex-shrink-0 border-2 border-gray-300"
-//                                                                                 onError={(e) => {
-//                                                                                     e.target.src = getImageSrc(message);
-//                                                                                 }}
-//                                                                             />
+//                                                                         {/* Avatar - only show for first message group from other users */}
+//                                                                         {showAvatar && (
+//                                                                             <div className="flex flex-col items-center gap-1 flex-shrink-0">
+//                                                                                 <img
+//                                                                                     src={item.sender_image || getImageSrc({ user_id: item.sender_id })}
+//                                                                                     alt={item.sender_name}
+//                                                                                     className="w-8 h-8 rounded-full object-cover border-2 border-gray-300"
+//                                                                                     onError={(e) => {
+//                                                                                         e.target.src = getImageSrc({ user_id: item.sender_id });
+//                                                                                     }}
+//                                                                                 />
+//                                                                             </div>
 //                                                                         )}
 
-//                                                                         <motion.div
-//                                                                             className={`max-w-xs md:max-w-sm lg:max-w-xl p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
-//                                                                                 ? isOptimistic
-//                                                                                     ? 'bg-gray-200 rounded-br-none'
-//                                                                                     : 'bg-gray-100 border rounded-br-none'
-//                                                                                 : isOptimistic
-//                                                                                     ? 'bg-gray-100 rounded-bl-none border border-gray-200'
-//                                                                                     : 'bg-white rounded-bl-none border border-gray-200'
-//                                                                                 } ${message.failed ? 'border border-red-300' : ''}`}
-//                                                                             style={{
-//                                                                                 boxShadow: isHovered
-//                                                                                     ? '0 2px 6px rgba(0,0,0,0.50)'
-//                                                                                     : '0 1px 1px rgba(0,0,0,0.25)'
-//                                                                             }}
-//                                                                         >
-//                                                                             {!isCurrentUser && (
-//                                                                                 <span className="font-medium text-xs text-teal-700 block">
-//                                                                                     {message.sender_name}
-//                                                                                 </span>
-//                                                                             )}
+//                                                                         {/* Spacer for current user's messages to align properly */}
+//                                                                         {isCurrentUser && <div className="w-8 flex-shrink-0" />}
 
-//                                                                             <p className="text-sm whitespace-pre-wrap break-words">
-//                                                                                 <span className='font-medium'>{message.message_content}</span>
-//                                                                                 {message.failed && (
-//                                                                                     <span className="text-red-500 text-xs ml-1"> (failed)</span>
-//                                                                                 )}
-//                                                                             </p>
+//                                                                         {/* Messages in this group */}
+//                                                                         <div className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'} flex-1`}>
+//                                                                             {item.messages.map((message, messageIndex) => {
+//                                                                                 const isOptimistic = message.isOptimistic;
+//                                                                                 const isHovered = hoveredDate === message.dateGroupId;
+//                                                                                 const messageStatus = getMessageStatus(message, user.user_id);
+//                                                                                 const isFirstInGroup = messageIndex === 0;
 
-//                                                                             <div className="flex justify-end items-center mt-1 gap-2">
-//                                                                                 <p className="text-[11px] font-medium">
-//                                                                                     {format(new Date(message.created_at), 'h:mm a')}
-//                                                                                 </p>
+//                                                                                 return (
+//                                                                                     <motion.div
+//                                                                                         key={isOptimistic ? `opt-${message.id}` : `msg-${message.id}`}
+//                                                                                         className={`max-w-xs md:max-w-sm lg:max-w-xl mb-1 ${isCurrentUser ? 'ml-auto' : ''}`}
+//                                                                                         onViewportEnter={() => {
+//                                                                                             // Mark as read when message comes into view
+//                                                                                             const readByArray = safeParseReadBy(message.read_by);
+//                                                                                             const userIdStr = user.user_id.toString();
+//                                                                                             const readByStrings = readByArray.map(id => id.toString());
+//                                                                                             const isUnread = !isCurrentUser && !readByStrings.includes(userIdStr);
+//                                                                                             if (isUnread && !isOptimistic) {
+//                                                                                                 markMessagesAsRead([message.id]);
+//                                                                                             }
+//                                                                                         }}
+//                                                                                     >
+//                                                                                         <motion.div
+//                                                                                             className={`p-2 rounded-lg relative transition-all duration-200 ${isCurrentUser
+//                                                                                                 ? isOptimistic
+//                                                                                                     ? 'bg-gray-200 rounded-br-none'
+//                                                                                                     : 'bg-gray-100 border rounded-br-none'
+//                                                                                                 : isOptimistic
+//                                                                                                     ? 'bg-gray-100 rounded-tl-none border border-gray-200'
+//                                                                                                     : 'bg-white rounded-tl-none border border-gray-200'
+//                                                                                                 } ${message.failed ? 'border border-red-300' : ''}`}
+//                                                                                             style={{
+//                                                                                                 boxShadow: isHovered
+//                                                                                                     ? '0 2px 6px rgba(0,0,0,0.50)'
+//                                                                                                     : '0 1px 1px rgba(0,0,0,0.25)'
+//                                                                                             }}
+//                                                                                         >
+//                                                                                             {/* Sender name - only show for first message in group from other users */}
+//                                                                                             {!isCurrentUser && isFirstInGroup && (
+//                                                                                                 <span className="font-semibold text-xs text-teal-800 block mb-1">
+//                                                                                                     {message.sender_name}
+//                                                                                                 </span>
+//                                                                                             )}
 
-//                                                                                 {/* Message status for current user's messages */}
-//                                                                                 {isCurrentUser && (
-//                                                                                     <div className="flex items-center gap-1">
-//                                                                                         {message.sending && (
-//                                                                                             <span className="text-[10px]">(sending...)</span>
-//                                                                                         )}
-
-//                                                                                         {message.failed && (
-//                                                                                             <span className="text-[10px] text-red-500">(failed)</span>
-//                                                                                         )}
-
-//                                                                                         {!message.sending && !message.failed && (
-//                                                                                             <>
-//                                                                                                 {/* Single gray tick for sent but not seen by anyone else */}
-//                                                                                                 {messageStatus === 'sent' && (
-//                                                                                                     <PiCheckBold className="text-gray-600 text-sm -ml-1" />
+//                                                                                             <p className="text-sm whitespace-pre-wrap break-words">
+//                                                                                                 <span className='font-medium'>{message.message_content}</span>
+//                                                                                                 {message.failed && (
+//                                                                                                     <span className="text-red-500 text-xs ml-1"> (failed)</span>
 //                                                                                                 )}
+//                                                                                             </p>
 
-//                                                                                                 {/* Only count for delivered (seen by some but not all) - no tick */}
-//                                                                                                 {messageStatus === 'delivered' && (
-//                                                                                                     <span className="text-[10px] font-medium">
-//                                                                                                         Seen by {safeParseReadBy(message.read_by).length - 1}
-//                                                                                                     </span>
-//                                                                                                 )}
+//                                                                                             <div className="flex justify-end items-center mt-1 gap-2">
+//                                                                                                 <p className="text-[11px] font-medium">
+//                                                                                                     {format(new Date(message.created_at), 'h:mm a')}
+//                                                                                                 </p>
 
-//                                                                                                 {/* Blue double tick for seen by all */}
-//                                                                                                 {messageStatus === 'seen' && (
-//                                                                                                     <div className="flex items-center">
-//                                                                                                         <PiChecksBold className="text-green-600 -ml-1" />
+//                                                                                                 {/* Message status for current user's messages */}
+//                                                                                                 {isCurrentUser && (
+//                                                                                                     <div className="flex items-center gap-1">
+//                                                                                                         {message.sending && (
+//                                                                                                             <span className="text-[10px]">(sending...)</span>
+//                                                                                                         )}
+
+//                                                                                                         {message.failed && (
+//                                                                                                             <span className="text-[10px] text-red-500">(failed)</span>
+//                                                                                                         )}
+
+//                                                                                                         {!message.sending && !message.failed && (
+//                                                                                                             <>
+//                                                                                                                 {/* Single gray tick for sent but not seen by anyone else */}
+//                                                                                                                 {messageStatus === 'sent' && (
+//                                                                                                                     <PiCheckBold className="text-gray-600 text-sm -ml-1" />
+//                                                                                                                 )}
+
+//                                                                                                                 {/* Only count for delivered (seen by some but not all) - no tick */}
+//                                                                                                                 {messageStatus === 'delivered' && (
+//                                                                                                                     <span className="text-[10px] font-medium">
+//                                                                                                                         Seen by {safeParseReadBy(message.read_by).length - 1}
+//                                                                                                                     </span>
+//                                                                                                                 )}
+
+//                                                                                                                 {/* Blue double tick for seen by all */}
+//                                                                                                                 {messageStatus === 'seen' && (
+//                                                                                                                     <div className="flex items-center">
+//                                                                                                                         <PiChecksBold className="text-green-600 -ml-1" />
+//                                                                                                                     </div>
+//                                                                                                                 )}
+//                                                                                                             </>
+//                                                                                                         )}
 //                                                                                                     </div>
 //                                                                                                 )}
-//                                                                                             </>
-//                                                                                         )}
-//                                                                                     </div>
-//                                                                                 )}
-//                                                                             </div>
-//                                                                         </motion.div>
+//                                                                                             </div>
+//                                                                                         </motion.div>
+//                                                                                     </motion.div>
+//                                                                                 );
+//                                                                             })}
+//                                                                         </div>
 //                                                                     </motion.div>
 //                                                                 );
 //                                                             }
+//                                                             return null;
 //                                                         })}
 //                                                     </div>
 //                                                 </AnimatePresence>

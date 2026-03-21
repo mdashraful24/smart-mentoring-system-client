@@ -95,9 +95,9 @@ const TeachersProfile = () => {
     const axiosSecure = useAxiosSecure();
     const [showImageModal, setShowImageModal] = useState(false);
 
-    useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
-    }, []);
+    // useEffect(() => {
+    //     window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+    // }, []);
 
     const {
         data: teacherData,

@@ -3,10 +3,15 @@ import StudentProfile from "./UserRole/StudentProfile";
 import TeachersProfile from "./UserRole/TeachersProfile";
 import useHiddenFeatures from "../../../../Hooks/useHiddenFeatures";
 import useDataFetch from "../../../../Hooks/useDataFetch";
+import { useEffect } from "react";
 
 const MyProfile = () => {
     const { isTeacher, isStudent } = useHiddenFeatures();
     const { profileName } = useDataFetch();
+
+    // useEffect(() => {
+    //     window.scrollTo(0, 0);
+    // }, []);
 
     return (
         <>

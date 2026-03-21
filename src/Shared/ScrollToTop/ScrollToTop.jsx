@@ -6,7 +6,8 @@ export default function ScrollToTop() {
 
     useEffect(() => {
         // Only scroll on route change
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        // window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo(0, 0);
     }, [pathname]);
 
     return null;
