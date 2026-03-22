@@ -44,6 +44,13 @@ const Login = () => {
     password: { error: false, message: "" }
   });
 
+  // Track which fields have been touched
+  const [touchedFields, setTouchedFields] = useState({
+    userId: false,
+    email: false,
+    password: false
+  });
+
   // Check for existing rate limit on component mount
   useEffect(() => {
     const checkRateLimit = () => {
@@ -56,7 +63,7 @@ const Login = () => {
           const remainingSeconds = Math.ceil((expiryTime - now) / 1000);
           setIsRateLimited(true);
           setRateLimitTimer(remainingSeconds);
-          setError(message || "Too many login attempts"); // Set error message
+          setError(message || "Too many login attempts");
           startCountdown(expiryTime);
         } else {
           localStorage.removeItem("rateLimitData");
@@ -77,7 +84,7 @@ const Login = () => {
         clearInterval(interval);
         setIsRateLimited(false);
         setRateLimitTimer(0);
-        setError(""); // Clear error when rate limit expires
+        setError("");
         localStorage.removeItem("rateLimitData");
       } else {
         setRateLimitTimer(Math.ceil(remaining / 1000));
@@ -104,7 +111,7 @@ const Login = () => {
 
     setIsRateLimited(true);
     setRateLimitTimer(minutes * 60);
-    setError(message); // Set error message with rate limit info
+    setError(message);
     startCountdown(expiryTime);
   };
 
@@ -132,6 +139,15 @@ const Login = () => {
 
   // Validate single field
   const validateField = async (field, value) => {
+    // If field is empty and not touched yet, don't show error
+    if (!value && !touchedFields[field]) {
+      setFieldErrors(prev => ({
+        ...prev,
+        [field]: { error: false, message: "" }
+      }));
+      return true;
+    }
+
     try {
       await yup.reach(loginSchema, field).validate(value);
       setFieldErrors(prev => ({
@@ -148,19 +164,28 @@ const Login = () => {
     }
   };
 
+  // Helper function to determine if field error should be shown
+  const shouldShowError = (fieldName) => {
+    return fieldErrors[fieldName].error && touchedFields[fieldName];
+  };
+
   // Handle field blur validation
   const handleFieldBlur = (field, value) => {
-    validateField(field, value);
+    // Mark field as touched when user leaves it
+    setTouchedFields(prev => ({
+      ...prev,
+      [field]: true
+    }));
+
+    // Only validate if the field has a value or has been touched
+    if (value || touchedFields[field]) {
+      validateField(field, value);
+    }
     setFocusedField(null);
   };
 
   const handleFocus = (field) => {
     setFocusedField(field);
-    // Clear field error when focusing
-    setFieldErrors(prev => ({
-      ...prev,
-      [field]: { error: false, message: "" }
-    }));
   };
 
   const handleBlur = () => {
@@ -172,6 +197,13 @@ const Login = () => {
   };
 
   const validateForm = async () => {
+    // Mark all fields as touched
+    setTouchedFields({
+      userId: true,
+      email: true,
+      password: true
+    });
+
     try {
       await loginSchema.validate(
         { userId, email, password },
@@ -227,10 +259,17 @@ const Login = () => {
       return;
     }
 
+    // Mark all fields as touched before validation
+    setTouchedFields({
+      userId: true,
+      email: true,
+      password: true
+    });
+
     // Validate form first
     const isValid = await validateForm();
     if (!isValid) {
-      return; // Don't proceed if validation fails
+      return;
     }
 
     setError("");
@@ -319,7 +358,7 @@ const Login = () => {
     if (isRateLimited) {
       return "border-gray-300 bg-gray-100";
     }
-    if (fieldErrors[fieldName].error) {
+    if (shouldShowError(fieldName)) {
       return "border-red-500";
     }
     if (focusedField === fieldName) {
@@ -333,7 +372,7 @@ const Login = () => {
     if (isRateLimited) {
       return "text-gray-400";
     }
-    if (fieldErrors[fieldName].error) {
+    if (shouldShowError(fieldName)) {
       return "text-red-500";
     }
     if (focusedField === fieldName) {
@@ -404,7 +443,7 @@ const Login = () => {
                   : "top-4 text-gray-700"
                   } ${isRateLimited
                     ? "text-gray-400"
-                    : fieldErrors.userId.error
+                    : shouldShowError("userId")
                       ? "text-red-500"
                       : focusedField === "userId"
                         ? "text-teal-700"
@@ -433,11 +472,10 @@ const Login = () => {
                   <FaUser className={`ml-2 transition-colors duration-300 ${getIconColorClass("userId")}`} />
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" && !fieldErrors.userId.error && !isRateLimited ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "userId" && !shouldShowError("userId") && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
-              {/* Bottom error message removed */}
             </div>
 
             {/* Email */}
@@ -449,7 +487,7 @@ const Login = () => {
                   : "top-4 text-gray-700"
                   } ${isRateLimited
                     ? "text-gray-400"
-                    : fieldErrors.email.error
+                    : shouldShowError("email")
                       ? "text-red-500"
                       : focusedField === "email"
                         ? "text-teal-700"
@@ -478,11 +516,10 @@ const Login = () => {
                   <FaEnvelope className={`ml-2 transition-colors duration-300 ${getIconColorClass("email")}`} />
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" && !fieldErrors.email.error && !isRateLimited ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "email" && !shouldShowError("email") && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
-              {/* Bottom error message removed */}
             </div>
 
             {/* Password */}
@@ -494,7 +531,7 @@ const Login = () => {
                   : "top-4 text-gray-700"
                   } ${isRateLimited
                     ? "text-gray-400"
-                    : fieldErrors.password.error
+                    : shouldShowError("password")
                       ? "text-red-500"
                       : focusedField === "password"
                         ? "text-teal-700"
@@ -536,11 +573,10 @@ const Login = () => {
                   </button>
                 </div>
                 <div
-                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" && !fieldErrors.password.error && !isRateLimited ? "w-full" : "w-0"
+                  className={`absolute bottom-0 left-0 h-[2.6px] bg-gradient-to-r from-teal-500 to-teal-700 transition-all duration-500 ease-out ${focusedField === "password" && !shouldShowError("password") && !isRateLimited ? "w-full" : "w-0"
                     }`}
                 ></div>
               </div>
-              {/* Bottom error message removed */}
             </div>
 
             {/* Remember Me and Forgot Password */}
