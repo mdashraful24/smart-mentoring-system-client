@@ -19,7 +19,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -41,7 +41,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -63,7 +63,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -85,7 +85,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -107,7 +107,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -129,7 +129,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -151,7 +151,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -173,7 +173,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -195,7 +195,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -217,7 +217,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -239,7 +239,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ],
         [
@@ -261,7 +261,7 @@
             },
             {
                 "key": "minLength",
-                "message": "At least more 7 characters"
+                "message": "At least more 5 characters"
             }
         ]
     ]

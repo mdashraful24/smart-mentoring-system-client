@@ -61,6 +61,9 @@ const Register = () => {
   // Track password field focus
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
+  // Track if password success message was shown
+  const [showPasswordSuccess, setShowPasswordSuccess] = useState(false);
+
   // Role selection state
   const [role, setRole] = useState("");
   const [isRoleDropdownOpen, setIsRoleDropdownOpen] = useState(false);
@@ -117,7 +120,7 @@ const Register = () => {
 
     const newRequirements = {
       length: value.length >= 7,
-      minLength: value.length >= 12,
+      minLength: value.length >= 10,
       uppercase: /[A-Z]/.test(value),
       lowercase: /[a-z]/.test(value),
       number: (value.match(/[0-9]/g) || []).length >= 2,
@@ -126,6 +129,23 @@ const Register = () => {
     };
 
     setPasswordRequirements(newRequirements);
+
+    // Check if all requirements are met
+    const allMet = newRequirements.minLength &&
+      newRequirements.lowercase &&
+      newRequirements.uppercase &&
+      newRequirements.number &&
+      newRequirements.specialChar;
+
+    if (allMet && value.length > 0) {
+      setShowPasswordSuccess(true);
+      // Hide success message after 3 seconds
+      setTimeout(() => {
+        setShowPasswordSuccess(false);
+      }, 3000);
+    } else {
+      setShowPasswordSuccess(false);
+    }
   };
 
   const handlePasswordFocus = () => {
@@ -178,18 +198,22 @@ const Register = () => {
       passwordRequirements.number &&
       passwordRequirements.specialChar;
 
-    if (allMet) {
+    if (allMet && showPasswordSuccess) {
       return (
-        <div className="mt-2 text-sm text-green-700 font-medium flex items-center">
+        <div className="text-[0.8rem] mt-1 text-green-800 font-medium flex items-center">
           <FaCheck className="mr-1" />
           Password meets all requirements
         </div>
       );
     }
 
+    if (allMet && !showPasswordSuccess) {
+      return null;
+    }
+
     if (isPasswordFocused && !passwordRequirements.hasValue) {
       return (
-        <div className="mt-2 text-sm text-blue-700 font-medium flex items-center">
+        <div className="text-[0.8rem] mt-1 text-blue-700 font-medium flex items-center">
           {requirementSequence[0]?.message || 'Start typing your password'}
         </div>
       );
@@ -204,7 +228,7 @@ const Register = () => {
     }
 
     return (
-      <div className="mt-2 text-sm text-blue-700 font-medium flex items-center">
+      <div className="text-[0.8rem] mt-1 text-blue-700 font-medium flex items-center">
         {currentRequirement?.message || ''}
       </div>
     );
@@ -272,10 +296,10 @@ const Register = () => {
         setConfirmPasswordError("Passwords do not match.");
         isValid = false;
       }
-      if (password.length < 12) {
-        setPasswordError("Password must be at least 12 characters long.");
+      if (password.length < 10) {
+        setPasswordError("Password must be at least 10 characters long.");
         isValid = false;
-      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{12,}$/.test(password)) {
+      } else if (!/^(?=.*[a-z])(?=.*[A-Z])(?=(.*\d){2})(?=.*[!@#$%^&*(),.?":{}|<>]).{10,}$/.test(password)) {
         setPasswordError(
           "Password must contain: 1 uppercase, 1 lowercase, 2 numbers, 1 special character"
         );
@@ -339,7 +363,7 @@ const Register = () => {
       const basicFieldsValid = firstName && id && role && phone && password && confirmPassword && /^[A-Za-z0-9._%+-]+@diu\.edu\.bd$/.test(email);
 
       const passwordValid =
-        password.length >= 12 &&
+        password.length >= 10 &&
         /[A-Z]/.test(password) &&
         /[a-z]/.test(password) &&
         (password.match(/[0-9]/g) || []).length >= 2 &&
@@ -800,7 +824,7 @@ const Register = () => {
                     {showPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
-                <span className="italic">
+                <span>
                   {(isPasswordFocused || passwordRequirements.hasValue) && renderCurrentRequirement()}
                 </span>
                 {passwordError && (
@@ -838,6 +862,21 @@ const Register = () => {
                     {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
                   </button>
                 </div>
+                {confirmPassword && (
+                  <p className={`text-[0.8rem] mt-1 flex items-center gap-1 ${password === confirmPassword ? 'text-green-700' : 'text-red-500'}`}>
+                    {password === confirmPassword ? (
+                      <>
+                        <FaCheck className="h-3 w-3" />
+                        Passwords match
+                      </>
+                    ) : (
+                      <>
+                        <span>✗</span>
+                        Passwords do not match
+                      </>
+                    )}
+                  </p>
+                )}
                 {confirmPasswordError && (
                   <p className="text-red-500 text-xs mt-1">{confirmPasswordError}</p>
                 )}
