@@ -260,7 +260,7 @@ const AIRecommendations = () => {
     }, [heatmapContainer, selectedYear]);
 
     const getColorIntensity = (count) => {
-        if (count === 0) return 'bg-gray-100';
+        if (count === 0) return 'bg-gray-100 border';
         if (count <= 5) return 'bg-green-200';
         if (count <= 10) return 'bg-green-400';
         if (count <= 15) return 'bg-green-600';
@@ -399,13 +399,13 @@ const AIRecommendations = () => {
                                         </div>
                                         <div className="flex gap-1.5 min-w-max pl-1 pr-1 pb-1">
                                             {heatmapGrid.map((week, weekIndex) => (
-                                                <div key={weekIndex} className="flex flex-col gap-1.5 drop-shadow">
+                                                <div key={weekIndex} className="flex flex-col gap-1.5">
                                                     {week.map((dateObj, dayIndex) => {
                                                         const count = contributions[dateObj.date] || 0;
                                                         return (
                                                             <div
                                                                 key={dateObj.date}
-                                                                className={`w-4 h-4 ${getColorIntensity(count)} rounded-sm relative group transition-all duration-200 hover:scale-105 hover:shadow-lg hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
+                                                                className={`w-4 h-4 ${getColorIntensity(count)} rounded relative group transition-all duration-200 hover:scale-105 hover:shadow-md hover:z-10 ${dateObj.isPlaceholder ? 'opacity-0' : 'cursor-pointer'}`}
                                                                 title={getTooltipText(dateObj.date, count)}
                                                             />
                                                         );
@@ -470,10 +470,11 @@ const AIRecommendations = () => {
             </div>
 
             {/* Legend */}
-            <div className="flex justify-center lg:justify-between mt-5 gap-6 font-medium border-t border-gray-200 pt-5 drop-shadow rounded-t-md">
+            <div className="flex flex-col-reverse lg:flex-row items-center justify-center lg:justify-between mt-5 gap-3 font-medium border-t border-gray-200 pt-5 drop-shadow rounded-t-md">
                 {/* Usage guidance */}
-                <div className="hidden lg:block text-sm text-center font-medium">
+                <div className="text-sm text-center font-medium">
                     Hover over squares to see details<strong className="mx-1.5">•</strong>Click on years to switch between them
+                    <span className="lg:hidden inline-block"><strong className="mx-1.5">•</strong>Scroll horizontally to navigate</span>
                 </div>
 
                 {/* Legend container */}
@@ -487,17 +488,11 @@ const AIRecommendations = () => {
                         { color: 'bg-green-800', label: '15+', title: 'Very high recommendations' },
                     ].map((item, index) => (
                         <div key={index} className="flex flex-col items-center gap-1" title={item.title}>
-                            <div className={`w-4 h-4 ${item.color} rounded-sm transition-all duration-200 hover:scale-110 hover:shadow-sm cursor-pointer drop-shadow`} />
-                            <span className="text-sm">{item.label}</span>
+                            <div className={`w-4 h-4 ${item.color} rounded transition-all duration-200 hover:scale-110 cursor-pointer`} />
+                            <span className="text-xs">{item.label}</span>
                         </div>
                     ))}
                 </div>
-            </div>
-
-            {/* Usage guidance */}
-            <div className="block lg:hidden text-sm text-center font-medium mt-3">
-                Hover over squares to see details<strong className="mx-1.5">•</strong>Click on years to switch between them
-                <span className="lg:hidden inline-block"><strong className="mx-1.5">•</strong>Scroll horizontally to navigate</span>
             </div>
         </div>
     );

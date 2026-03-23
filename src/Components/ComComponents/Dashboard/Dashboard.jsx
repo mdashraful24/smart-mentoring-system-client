@@ -270,7 +270,7 @@ const Dashboard = () => {
       </div>
 
       <div className="px-3.5">
-        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-8`}>
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-5`}>
           {/* Teacher-specific stats */}
           {isTeacher && (
             <>
@@ -377,6 +377,12 @@ const Dashboard = () => {
           )}
         </div>
 
+        {isMentor &&
+          <div className="pb-5">
+            <AIRecommendations />
+          </div>
+        }
+
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <ChartCard
@@ -384,12 +390,6 @@ const Dashboard = () => {
           />
           <TinyLineChart data={lineChartData} />
         </div>
-
-        {isMentor &&
-          <div className="pt-5">
-            <AIRecommendations />
-          </div>
-        }
       </div>
     </div>
   );
