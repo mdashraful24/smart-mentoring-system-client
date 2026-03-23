@@ -312,7 +312,7 @@ const AIRecommendations = () => {
         <div className="bg-white rounded-xl shadow-md border border-gray-100 p-4 md:p-6">
             <div className="mb-3 md:mb-5 drop-shadow">
                 <div>
-                    <h3 className="md:text-lg font-semibold">SMS Recommendations Activity</h3>
+                    <h3 className="md:text-lg font-semibold">SMS Recommendations Heatmap</h3>
                     <div className="md:flex justify-between items-center gap-3">
                         <p className="text-sm">Visualization of your daily AI-generated recommendations</p>
                         <div className="flex items-center gap-4">
