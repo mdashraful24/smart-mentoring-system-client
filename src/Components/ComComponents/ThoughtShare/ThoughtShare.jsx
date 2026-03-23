@@ -188,21 +188,21 @@ const ThoughtShare = () => {
     const mainContainerRef = useRef(null);
 
     // Effect to hide body/html scrollbar on mount
-    useEffect(() => {
-        // Store original styles
-        const originalBodyOverflow = document.body.style.overflow;
-        const originalHtmlOverflow = document.documentElement.style.overflow;
+    // useEffect(() => {
+    //     // Store original styles
+    //     const originalBodyOverflow = document.body.style.overflow;
+    //     const originalHtmlOverflow = document.documentElement.style.overflow;
 
-        // Hide scrollbar on body and html
-        document.body.style.overflow = 'hidden';
-        document.documentElement.style.overflow = 'hidden';
+    //     // Hide scrollbar on body and html
+    //     document.body.style.overflow = 'hidden';
+    //     document.documentElement.style.overflow = 'hidden';
 
-        // Cleanup on unmount - restore original styles
-        return () => {
-            document.body.style.overflow = originalBodyOverflow;
-            document.documentElement.style.overflow = originalHtmlOverflow;
-        };
-    }, []);
+    //     // Cleanup on unmount - restore original styles
+    //     return () => {
+    //         document.body.style.overflow = originalBodyOverflow;
+    //         document.documentElement.style.overflow = originalHtmlOverflow;
+    //     };
+    // }, []);
 
     // Scroll event listener for sticky header
     useEffect(() => {
