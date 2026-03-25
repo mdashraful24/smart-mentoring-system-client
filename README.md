@@ -1,264 +1,214 @@
 # Smart Mentoring System (SMS)
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/your-badge-id/deploy-status)](https://app.netlify.com/sites/smart-mentoring-system/deploys)
-[![React](https://img.shields.io/badge/React-18.2.0-61DAFB?logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-5.0.0-646CFF?logo=vite)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.0-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.2.0-646CFF?logo=vite)](https://vitejs.dev/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.17-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=nodedotjs)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express.js-4.x-000000?logo=express)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.x-4169E1?logo=postgresql)](https://www.postgresql.org/)
+[![Netlify](https://img.shields.io/badge/Netlify-Ubuntu%2024.04-61DAFB?logo=netlify)](https://app.netlify.com/projects/smart-mentoring-system/deploys)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 <div align="center">
-  <img height="400" src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System Architecture" />
+  <img height="500" src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System" />
 </div>
 
-## **Enterprise Overview**
+## Project Title
+**Developing An Ai-Integrated Smart Mentoring System (SMS) With A Recommendation System Architecture**
 
-The **Smart Mentoring System (SMS)** is a mission-critical, role-based academic management platform engineered to bridge the communication gap between students and faculty. It provides a centralized ecosystem for course management, structured mentorship, and data-driven insights.
+## Overview
 
-Designed with a modular architecture, SMS leverages modern web technologies to deliver a secure, scalable, and high-performance experience. It replaces fragmented communication channels (email, spreadsheets) with a unified, auditable workflow.
+The **Smart Mentoring System (SMS)** is a sophisticated web platform designed to revolutionize academic mentorship and collaboration. Moving beyond simple communication, SMS leverages an intelligent recommendation system architecture to provide data-driven insights, personalized guidance, and proactive support for students and faculty. It streamlines academic management, facilitates structured counseling, and fosters a collaborative learning environment through real-time engagement and advanced analytics.
 
-**Live Demo:** [https://smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app)
+**Live Demo:** [Smart Mentoring System](https://smart-mentoring-system.netlify.app)
 
----
+## Key Features
 
-## **Core Business Capabilities**
+- **🧠 Intelligent Recommendation System**: Core architecture providing personalized suggestions for courses, mentors, and academic resources.
+- **🔐 Granular Authentication**: Secure, role-based access control (Student, Teacher, Advisor, Head of Department) powered by JWT.
+- **💬 Real-time Communication**: Direct messaging and structured discussion forums for effective student-mentor interaction.
+- **📊 Advanced Analytics & Dashboards**: Interactive dashboards with dynamic charts (Recharts, Chart.js) for tracking performance, engagement, and counseling outcomes.
+- **📚 Comprehensive Academic Management**: Tools for course enrollment, teacher assignment, and tracking academic progress.
+- **📝 Structured Counseling System**: Integrated meeting scheduling, report generation, and history tracking for systematic student guidance.
+- **📢 Centralized Announcements**: A marquee notification system for broadcasting important updates and news.
+- **💡 Collaborative Thought Sharing**: A community board for sharing academic insights, resources, and fostering peer learning.
+- **✉️ Automated Notifications**: Proactive email alerts using EmailJS to keep users informed about meetings, announcements, and updates.
+- **💾 Persistent & Resilient Storage**: Combines secure API communication with local data management via LocalForage for offline capabilities and performance.
+- **📱 Fully Responsive Interface**: Optimized for seamless use across desktops, tablets, and mobile devices.
 
-*   **🔐 Granular Role-Based Access Control (RBAC):** Implements a strict hierarchical permission model (Student, Teacher, Advisor, Associate Head, Head) secured by JWT.
-*   **💬 Asynchronous & Synchronous Communication:** Facilitates real-time discussions, structured counseling reports, and broadcast announcements with persistent audit trails.
-*   **📊 Executive Dashboards & Analytics:** Delivers role-specific, interactive data visualizations using Recharts, enabling performance monitoring and strategic decision-making.
-*   **📚 Curriculum & Course Management:** Provides a centralized repository for course materials, teacher assignments, and student enrollment tracking.
-*   **📅 Structured Mentorship Workflow:** Manages the complete lifecycle of student counseling—from meeting scheduling and report generation to historical trend analysis.
-*   **📢 Institutional Notification System:** Distributes critical updates via a marquee ticker and targeted announcements, integrated with EmailJS for automated communication.
+## Technology Stack
 
----
+### Core Frontend
+- **React 18**: Modern UI library for building a component-based, reactive interface.
+- **Vite**: Next-generation frontend tooling for rapid development and optimized builds.
 
-## **Technology Stack**
+### State Management & Data Fetching
+- **TanStack Query (React Query)**: Powerful server-state management for caching, synchronization, and background updates.
+- **Axios**: Promise-based HTTP client for making robust API requests.
 
-| Category | Technology | Purpose |
-| :--- | :--- | :--- |
-| **Core** | React 18, Vite, Node.js | High-performance UI library and build toolchain. |
-| **State & Data** | React Query, Axios | Server-state synchronization, caching, and HTTP client. |
-| **Routing** | React Router DOM v7 | Client-side routing with lazy loading. |
-| **Styling** | Tailwind CSS, DaisyUI, SCSS | Utility-first styling with a pre-built component system. |
-| **UI/UX** | React Hook Form, SweetAlert2, React Toastify | Performant form handling and user feedback mechanisms. |
-| **Visualization** | Recharts, react-chartjs-2 | Dynamic, responsive data visualization for dashboards. |
-| **Authentication** | JWT, Cookies, LocalStorage | Stateless authentication with secure session management. |
-| **Utilities** | Lodash, Match Sorter, LocalForage | Advanced data manipulation, filtering, and persistent storage. |
-| **Communication** | EmailJS | Automated email notifications and alerts. |
-| **DevOps** | Netlify, Git | CI/CD pipeline and version control. |
+### Form Handling & Validation
+- **React Hook Form**: Performant and flexible form management.
+- **Yup**: Schema-based validation for robust data integrity.
 
----
+### Visualization & Analytics
+- **Recharts**: Composable charting library built on React components.
+- **react-chartjs-2**: React wrapper for Chart.js, offering a wide range of chart types.
+- **Chart.js Plugins**: Extended capabilities like matrix charts and data labels for complex data representation.
 
-## **System Architecture**
+### UI & Styling
+- **Tailwind CSS**: Utility-first CSS framework for rapid, custom UI development.
+- **DaisyUI**: Popular component library for Tailwind CSS, providing accessible and themeable UI components.
+- **SCSS**: Advanced CSS preprocessor for complex styling needs.
 
-The project follows a **feature-based modular architecture**, ensuring separation of concerns and maintainability.
+### User Experience
+- **React Toastify & react-hot-toast**: For non-intrusive, real-time notifications.
+- **SweetAlert2**: For beautiful, customizable modal dialogs and alerts.
+- **Lottie-react**: Seamless integration of high-quality animations.
+- **Lucide-react & React Icons**: Comprehensive icon libraries.
+- **React Fast Marquee**: For smooth announcement tickers.
 
-```text
-src/
-├── assets/                 # Static assets (images, fonts, icons)
-├── components/             # Reusable UI components organized by domain
-│   ├── common/             # Shared components (Modals, Buttons, Loaders)
-│   ├── dashboard/          # Role-specific dashboard views
-│   ├── communication/      # Messaging, announcements, discussions
-│   ├── management/         # Course, user, and meeting management
-│   └── reports/            # Counseling and performance reports
-├── hooks/                  # Custom React hooks for business logic
-├── layouts/                # Page layout structures (Auth, Dashboard)
-├── pages/                  # Top-level route components
-├── providers/              # Context providers (Auth, Theme, QueryClient)
-├── routes/                 # Application routing configuration
-├── services/               # API service layer (Axios instances, endpoints)
-├── types/                  # TypeScript type definitions and interfaces
-├── utils/                  # Helper functions, constants, formatters
-└── main.jsx                # Application entry point
+### Routing & Navigation
+- **React Router DOM v7**: Declarative routing for a single-page application (SPA) experience.
+
+### Authentication & Security
+- **JWT (JSON Web Tokens)**: Secure, stateless authentication.
+- **HTTP-only Cookies**: For enhanced security, storing tokens to prevent XSS attacks.
+- **Axios Interceptors**: For automatic token injection and refresh token handling.
+
+### Utilities & Helpers
+- **date-fns**: Modern JavaScript date utility library.
+- **lodash**: Utility library for common programming tasks.
+- **match-sorter**: Simple but powerful sorting and filtering.
+- **localforage**: Offline storage API for better persistence and performance.
+- **sort-by**: Utility for sorting collections by property.
+
+## System Architecture
+
+The system employs a modern, modular architecture based on the principles of the **Recommendation System Architecture**. The frontend is structured to consume RESTful APIs, with the AI/recommendation logic residing on a separate backend service. Key architectural layers include:
+
+1.  **Presentation Layer**: React components, layouts, and pages, styled with Tailwind CSS/DaisyUI.
+2.  **State Management Layer**: Combines server-state (TanStack Query) with client-state (React hooks) and persistent local storage (LocalForage).
+3.  **Data Fetching & Authentication Layer**: Axios interceptors manage JWT tokens and API communication, ensuring secure data flow.
+4.  **Routing & Authorization Layer**: React Router v7, integrated with role-based checks to guard routes and render specific components based on user privileges.
+5.  **External Services Integration**: EmailJS for transactional emails, with hooks for future AI model integration.
+
+## Project Structure
+
+```
+smart-mentoring-system/
+├── public/                      # Static assets
+├── src/
+│   ├── assets/                  # Images, icons, and media
+│   ├── Components/              # Feature-based components
+│   │   ├── common/              # Reusable UI elements (buttons, modals, forms)
+│   │   ├── dashboard/           # Role-specific dashboard components
+│   │   ├── discussion/          # Forums and messaging
+│   │   ├── announcements/       # Notification and news components
+│   │   ├── counselling/         # Meeting scheduling and reports
+│   │   ├── courses/             # Course and enrollment management
+│   │   └── profile/             # User profile and settings
+│   ├── hooks/                   # Custom React hooks for logic reuse
+│   ├── layouts/                 # Layout components (e.g., MainLayout, AuthLayout)
+│   ├── pages/                   # Route-level components
+│   ├── providers/               # Context providers (Auth, Theme, etc.)
+│   ├── routers/                 # Route definitions and guards
+│   ├── services/                # API service layers (axios instances)
+│   ├── store/                   # Client-side state (if any)
+│   ├── utils/                   # Helper functions, constants, formatters
+│   ├── App.jsx                  # Main application component
+│   └── main.jsx                 # Application entry point
+├── .env.local                   # Environment variables (not committed)
+├── index.html                   # Main HTML file
+├── package.json                 # Project dependencies
+├── vite.config.js               # Vite configuration
+├── tailwind.config.js           # Tailwind CSS configuration
+├── postcss.config.js            # PostCSS configuration
+└── eslint.config.js             # ESLint configuration
 ```
 
----
+## Getting Started
 
-## **Prerequisites**
+### Prerequisites
 
-*   **Node.js:** v18.0.0 or higher
-*   **Package Manager:** npm v9.0+ or yarn v1.22+
-*   **Git:** Latest stable version
+- **Node.js** (v18.0 or higher)
+- **npm** or **yarn**
 
----
+### Installation & Setup
 
-## **Deployment & Setup Guide**
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/sabbirsolid/smart-mentoring-system.git
+    cd smart-mentoring-system
+    ```
 
-### **1. Clone the Repository**
-```bash
-git clone https://github.com/sabbirsolid/smart-mentoring-system.git
-cd smart-mentoring-system
-```
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    yarn install
+    ```
 
-### **2. Install Dependencies**
-```bash
-npm install
-# or
-yarn install
-```
+3.  **Configure Environment Variables**
+    Create a `.env.local` file in the project root and add the required variable:
+    ```env
+    VITE_API_URL=https://your-api-backend-url.com
+    ```
+    *Note: The application relies on this variable to communicate with your backend API, which houses the AI recommendation engine and core business logic.*
 
-### **3. Environment Configuration**
-Create a `.env.local` file in the root directory. This project uses **Vite's environment variable system** (prefix `VITE_`).
+4.  **Start the development server**
+    ```bash
+    npm run dev
+    # or
+    yarn dev
+    ```
+    The application will be available at `http://localhost:5173`.
 
-```env
-# API Configuration (Required)
-VITE_API_URL=https://api.yourdomain.com/v1
+## Available Scripts
 
-# Optional: EmailJS Integration (for automated notifications)
-VITE_EMAILJS_SERVICE_ID=your_service_id
-VITE_EMAILJS_TEMPLATE_ID=your_template_id
-VITE_EMAILJS_PUBLIC_KEY=your_public_key
-```
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Starts the Vite development server. |
+| `npm run build` | Bundles the app for production into the `dist` folder. |
+| `npm run preview` | Locally previews the production build. |
+| `npm run lint` | Runs ESLint to identify problematic patterns in the code. |
 
-> **Note:** Only `VITE_API_URL` is mandatory for basic functionality. EmailJS variables are optional and only required if email notifications are enabled.
+## Deployment
 
-### **4. Run Development Server**
-```bash
-npm run dev
-```
-The application will be served at `http://localhost:5173`.
+The application is configured for deployment on static hosting platforms like Netlify or Vercel.
 
-### **5. Production Build**
-```bash
-npm run build
-# Outputs to the 'dist' directory, optimized for production.
-```
+**Deploy to Netlify:**
+1.  Connect your GitHub repository to Netlify.
+2.  Set the build command to `npm run build`.
+3.  Set the publish directory to `dist`.
+4.  Add the environment variable `VITE_API_URL` in Netlify's dashboard.
+5.  Deploy.
 
-### **6. Preview Production Build**
-```bash
-npm run preview
-```
+The `public/_redirects` file is included to handle client-side routing on Netlify.
 
----
+## Security & Performance
 
-## **CI/CD Pipeline (Netlify)**
+- **JWT Authentication**: Stateless and secure user verification.
+- **Route Guards**: Role-based access control at the router level.
+- **Environment Variables**: Sensitive configuration is kept outside the codebase.
+- **Code Splitting**: Lazy loading is implemented at the route level for optimal performance.
+- **Optimized Assets**: Images are optimized, and fonts are loaded efficiently.
 
-This project is configured for seamless deployment to Netlify with the following settings:
+## Future Roadmap
 
-*   **Build Command:** `npm run build`
-*   **Publish Directory:** `dist`
-*   **Environment Variables:** Configured via Netlify's UI for security.
+- **AI Recommendation Engine Deep Integration**: Fully implement and refine the recommendation algorithms for courses and mentors based on user data.
+- **Natural Language Processing (NLP)**: Integrate NLP for sentiment analysis in counseling reports and discussion forums.
+- **Advanced Analytics**: Provide predictive analytics for student performance and retention risks.
+- **Mobile Application**: Develop a dedicated mobile app using React Native for enhanced accessibility.
 
-The `public/_redirects` file ensures that all routes are handled by the React Router for single-page application (SPA) functionality.
+## Support & Contact
 
----
+For issues, feature requests, or contributions, please reach out:
 
-## **API Integration**
-
-The application communicates with the backend REST API through a centralized service layer. All API requests are routed through the base URL defined in `VITE_API_URL`.
-
-### **Service Layer Structure**
-```javascript
-// Example API service structure
-src/services/
-├── api.js          # Axios instance with interceptors
-├── auth.js         # Authentication endpoints
-├── users.js        # User management endpoints
-├── courses.js      # Course-related endpoints
-├── counseling.js   # Counseling and meeting endpoints
-└── announcements.js # Announcement management endpoints
-```
-
-### **Authentication Flow**
-1. User credentials are sent to the authentication endpoint
-2. Server validates credentials and returns a JWT
-3. Token is stored in HTTP-only cookies for enhanced security
-4. Subsequent requests include the token in the Authorization header
-5. Token is automatically refreshed when expired
+- **Email**: [smartmentoringsystem@gmail.com](mailto:smartmentoringsystem@gmail.com)
+- **GitHub Issues**: [Report an issue](https://github.com/sabbirsolid/smart-mentoring-system/issues)
 
 ---
 
-## **Code Quality & Standards**
-
-To maintain a high-quality codebase, we enforce strict linting and formatting rules.
-
-### **Linting**
-Run ESLint to analyze code for potential errors and stylistic issues:
-```bash
-npm run lint
-```
-Automatically fix fixable issues:
-```bash
-npm run lint -- --fix
-```
-
-### **Commit Conventions**
-We follow the [Conventional Commits](https://www.conventionalcommits.org/) specification for clear, machine-readable commit history.
-*   `feat:` A new feature
-*   `fix:` A bug fix
-*   `docs:` Documentation only changes
-*   `style:` Code style changes (formatting, semicolons)
-*   `refactor:` Code change that neither fixes a bug nor adds a feature
-*   `test:` Adding missing or correcting existing tests
-*   `chore:` Changes to the build process or auxiliary tools
-
----
-
-## **Security Architecture**
-
-*   **Authentication:** JWT stored in HTTP-only cookies to mitigate XSS attacks.
-*   **Authorization:** Middleware layer on all protected API routes validates role-based permissions.
-*   **Input Validation:** All user inputs are sanitized both on the client (React Hook Form) and server-side.
-*   **CORS:** Strictly configured to allow requests only from the designated frontend domains.
-*   **Dependency Scanning:** Regular audits with `npm audit` to identify and patch vulnerabilities.
-
----
-
-## **Performance Optimizations**
-
-*   **Code Splitting:** Route-based lazy loading with `React.lazy()` and Suspense.
-*   **Asset Optimization:** Vite's build process includes tree-shaking, minification, and image optimization.
-*   **State Management:** React Query intelligently caches and de-duplicates API requests, reducing network overhead.
-*   **CSS Efficiency:** Tailwind's JIT engine generates only the styles used in production, resulting in a minimal CSS bundle.
-
----
-
-## **Troubleshooting**
-
-| Issue | Diagnostic Steps | Solution |
-| :--- | :--- | :--- |
-| **Port 5173 already in use** | `lsof -i :5173` | `npm run dev -- --port 3000` |
-| **Environment variables not loaded** | Check `.env.local` file exists and variables are prefixed with `VITE_`. | Restart the dev server after changes. |
-| **API calls failing** | Check network tab for CORS errors or 401/403 status codes. | Verify `VITE_API_URL` and ensure API server is running. |
-| **Build failing with memory errors** | Node process running out of memory. | Increase Node memory limit: `NODE_OPTIONS="--max-old-space-size=4096" npm run build` |
-| **Email notifications not sending** | EmailJS configuration missing or incorrect. | Verify EmailJS variables are set in `.env.local` or Netlify environment. |
-
----
-
-## **Browser Support**
-
-We support the last two versions of the following browsers to ensure a modern, secure experience:
-*   **Google Chrome** (Latest)
-*   **Mozilla Firefox** (Latest)
-*   **Apple Safari** (Latest)
-*   **Microsoft Edge** (Latest)
-
----
-
-## **Contributing**
-
-We welcome contributions from the community. To contribute, please follow the GitHub Flow:
-
-1.  **Fork** the repository.
-2.  Create a **feature branch**: `git checkout -b feature/amazing-feature`.
-3.  **Commit** your changes following the commit convention.
-4.  **Push** to the branch: `git push origin feature/amazing-feature`.
-5.  Open a **Pull Request** to the `main` branch.
-
----
-
-## **License**
-
-Distributed under the MIT License. See `LICENSE` for more information.
-
----
-
-## **Contact & Support**
-
-For technical support, feature requests, or bug reports:
-*   **Email:** [smartmentoringsystem@gmail.com](mailto:smartmentoringsystem@gmail.com)
-*   **Issue Tracker:** [GitHub Issues](https://github.com/sabbirsolid/smart-mentoring-system/issues)
-
----
-
-**Last Updated:** March 2026
+**Version:** 1.0.0  
+**Last Updated:** February 2026  
+**License:** MIT
