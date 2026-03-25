@@ -14,13 +14,13 @@
 </div>
 
 ## Project Title
-**Developing An Ai-Integrated Smart Mentoring System (SMS) With A Recommendation System Architecture**
+**Developing An Ai-Integrated Smart Mentoring System (SMS) With A Recommendation System Architecture.**
 
 ## Overview
 
 The **Smart Mentoring System (SMS)** is a sophisticated web platform designed to revolutionize academic mentorship and collaboration. Moving beyond simple communication, SMS leverages an intelligent recommendation system architecture to provide data-driven insights, personalized guidance, and proactive support for students and faculty. It streamlines academic management, facilitates structured counseling, and fosters a collaborative learning environment through real-time engagement and advanced analytics.
 
-**Live Demo:** [Smart Mentoring System](https://smart-mentoring-system.netlify.app)
+<p><strong>Live Demo:</strong> <a href="https://smart-mentoring-system.netlify.app" target="_blank" rel="noopener noreferrer">Smart Mentoring System</a></p>
 
 ## Key Features
 
@@ -210,5 +210,5 @@ For issues, feature requests, or contributions, please reach out:
 ---
 
 **Version:** 1.0.0  
-**Last Updated:** February 2026  
+**Last Updated:** March 2026  
 **License:** MIT
