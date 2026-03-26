@@ -100,20 +100,11 @@ smart-mentoring-system/
 ├── src/
 │   ├── assets/                  # Images, icons, and media
 │   ├── Components/              # Feature-based components
-│   │   ├── common/              # Reusable UI elements (buttons, modals, forms)
-│   │   ├── dashboard/           # Role-specific dashboard components
-│   │   ├── discussion/          # Forums and messaging
-│   │   ├── announcements/       # Notification and news components
-│   │   ├── counselling/         # Meeting scheduling and reports
-│   │   ├── courses/             # Course and enrollment management
-│   │   └── profile/             # User profile and settings
 │   ├── hooks/                   # Custom React hooks for logic reuse
 │   ├── layouts/                 # Layout components (e.g., MainLayout, AuthLayout)
 │   ├── pages/                   # Route-level components
 │   ├── providers/               # Context providers (Auth, Theme, etc.)
 │   ├── routers/                 # Route definitions and guards
-│   ├── services/                # API service layers (axios instances)
-│   ├── store/                   # Client-side state (if any)
 │   ├── utils/                   # Helper functions, constants, formatters
 │   ├── App.jsx                  # Main application component
 │   └── main.jsx                 # Application entry point
