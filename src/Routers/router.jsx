@@ -18,7 +18,6 @@ import HeadAccess from "../Components/Teachers/HeadAccess/HeadAccess";
 import StudentMonitoring from "../Components/Teachers/AdvisorAccess/StudentsMonitor/StudentMonitoring";
 import MeetingWithGuardian from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithGuardian";
 import MeetingWithStudent from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithStudent";
-import AssociateHeadAccess from "../Components/Teachers/AssociateHeadAccess/AssociateHeadAccess";
 import MeetingWithCourseTeacher from "../Components/Teachers/AdvisorAccess/StudentsMonitor/Meeting/MeetingWithCourseTeacher";
 import CounsellingRequestToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/CounsellingRequestToMentor";
 import HistoryToMentor from "../Components/Teachers/Counselling/RequestMentor/ToMentor/HistoryToMentor";
@@ -173,12 +172,8 @@ const router = createBrowserRouter([
         element: <PrivateRoute><TeacherRoute><CounsellingRequestFromMentor /></TeacherRoute></PrivateRoute>
       },
       {
-        path: "headAccess",
+        path: "management-access",
         element: <PrivateRoute><TeacherRoute><HeadAccess /></TeacherRoute></PrivateRoute>
-      },
-      {
-        path: "associateHeadAccess",
-        element: <PrivateRoute><TeacherRoute><AssociateHeadAccess /></TeacherRoute></PrivateRoute>
       },
       {
         path: "allStudents",

@@ -135,27 +135,29 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     const renderTeacherSpecificItems = () => (
         <>
             {isHead && (
-                <>
-                    <li>
-                        <NavLink to="/allStudents" onClick={closeMenu} className={navItemClass}>
-                            <FaUsers className="text-lg" />
-                            <span>All Students</span>
-                        </NavLink>
-                    </li>
-                    <li>
-                        <NavLink to="/headAccess" onClick={closeMenu} className={navItemClass}>
-                            <FaUserShield className="text-lg" />
-                            <span>Head Access</span>
-                        </NavLink>
-                    </li>
-                </>
+                <li>
+                    <NavLink to="/allStudents" onClick={closeMenu} className={navItemClass}>
+                        <FaUsers className="text-lg" />
+                        <span>All Students</span>
+                    </NavLink>
+                </li>
             )}
 
-            {isAssociateHead && (
+            {(isHead || isAssociateHead) && (
                 <li>
-                    <NavLink to="/associateHeadAccess" onClick={closeMenu} className={navItemClass}>
-                        <FaUserTie className="text-lg" />
-                        <span>Associate Head Access</span>
+                    <NavLink
+                        to="/management-access"
+                        onClick={closeMenu}
+                        className={navItemClass}
+                    >
+                        {isHead ? (
+                            <FaUserShield className="text-lg" />
+                        ) : (
+                            <FaUserTie className="text-lg" />
+                        )}
+                        <span>
+                            {isHead ? "Head Access" : "Associate Head Access"}
+                        </span>
                     </NavLink>
                 </li>
             )}
