@@ -265,16 +265,19 @@ const UsersLayout = ({ user, handleLogout, closeMenu }) => {
     );
 
     const renderCommonItems = () => (
-        <><li>
-            <NavLink
-                to={"/mentorGroup"}
-                onClick={closeMenu}
-                className={navItemClass}
-            >
-                <FaUserFriends className="text-lg" />
-                <span>Mentor Group</span>
-            </NavLink>
-        </li>
+        <>
+            {(isStudent || isMentor) && (
+                <li>
+                    <NavLink
+                        to={"/mentorGroup"}
+                        onClick={closeMenu}
+                        className={navItemClass}
+                    >
+                        <FaUserFriends className="text-lg" />
+                        <span>Mentor Group</span>
+                    </NavLink>
+                </li>
+            )}
             <li>
                 <NavLink to="/courses-group" onClick={closeMenu} className={navItemClass}>
                     <SiCoursera className="text-lg" />
