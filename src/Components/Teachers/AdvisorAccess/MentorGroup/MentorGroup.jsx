@@ -946,7 +946,7 @@ const MentorGroup = () => {
                         </div>
 
                         {/* Logout button - Same style as Navbar */}
-                        <div className="mt-auto p-4 border-t border-teal-700">
+                        <div className="hidden md:block mt-auto p-4 border-t border-teal-700">
                             <button
                                 onClick={handleLogout}
                                 className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
@@ -1119,7 +1119,7 @@ const MentorGroup = () => {
                     </div>
 
                     {/* Logout button - Same style as Navbar */}
-                    <div className="mt-auto p-4 border-t border-teal-700">
+                    <div className="hidden md:block mt-auto p-4 border-t border-teal-700">
                         <button
                             onClick={handleLogout}
                             className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
@@ -1240,7 +1240,7 @@ const MentorGroup = () => {
                     </div>
 
                     {/* Logout button - Same style as Navbar */}
-                    <div className="mt-auto p-4 border-t border-teal-700">
+                    <div className="hidden md:block mt-auto p-4 border-t border-teal-700">
                         <button
                             onClick={handleLogout}
                             className="flex items-center gap-2 w-full px-5 py-2 bg-gradient-to-b from-teal-900 to-gray-950 hover:from-red-700 hover:to-red-900 text-white font-medium rounded-lg transition-colors"
