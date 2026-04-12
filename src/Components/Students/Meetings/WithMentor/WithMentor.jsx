@@ -14,6 +14,7 @@ const WithMentor = () => {
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState("");
+    const [searchFocused, setSearchFocused] = useState(false);
     const [previewFile, setPreviewFile] = useState(null);
     const [expandedRow, setExpandedRow] = useState(null);
     const [isSmallScreen, setIsSmallScreen] = useState(false);
@@ -231,7 +232,20 @@ const WithMentor = () => {
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className={`relative transition-all duration-300 ${searchFocused ? 'w-full md:w-[21.5rem]' : 'w-full md:w-64'}`}>
+                            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
+                            <input
+                                type="text"
+                                placeholder="Search by semester, reason, or student"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onFocus={() => setSearchFocused(true)}
+                                onBlur={() => setSearchFocused(false)}
+                                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-xl placeholder:text-gray-600 focus:outline-none focus:border-teal-600"
+                            />
+                        </div>
+
+                        {/* <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
                                 <div className="absolute left-3 top-3 flex items-center cursor-pointer">
                                     <FaSearch className="text-gray-600" />
@@ -244,7 +258,7 @@ const WithMentor = () => {
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {isLoading ? (
@@ -336,10 +350,10 @@ const WithMentor = () => {
                                                                         e.stopPropagation();
                                                                         handleDownloadFile(meeting.id, meeting.file_name);
                                                                     }}
-                                                                    className="text-teal-800 flex items-center gap-1"
+                                                                    className="text-teal-800 flex items-center gap-1 transform transition duration-150 active:scale-95"
                                                                     title={meeting.file_name}
                                                                 >
-                                                                    <FaDownload />
+                                                                    <Download className="w-4 h-4" />
                                                                     <span className="font-semibold">Download</span>
                                                                 </button>
                                                             ) : 'N/A'}
@@ -421,7 +435,7 @@ const WithMentor = () => {
                                                                                                 e.stopPropagation();
                                                                                                 handleDownloadFile(meeting.id, meeting.file_name);
                                                                                             }}
-                                                                                            className="relative inline-flex items-center gap-1 p-2 rounded-lg bg-black/10 backdrop-blur-md text-sm font-semibold shadow-md hover:bg-teal-500/20 hover:shadow-lg"
+                                                                                            className="relative inline-flex items-center gap-1 p-2 rounded-lg bg-black/10 backdrop-blur-md text-sm font-semibold shadow-md hover:bg-teal-500/20 hover:shadow-lg transform transition duration-150 active:scale-95"
                                                                                             title={meeting.file_name}
                                                                                         >
                                                                                             <Download className="w-4 h-4 transition-transform duration-300 group-hover:scale-110" />
