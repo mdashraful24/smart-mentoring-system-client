@@ -281,7 +281,7 @@ const CounsellingReports = () => {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 onFocus={() => setSearchFocused(true)}
                                 onBlur={() => setSearchFocused(false)}
-                                className="w-full pl-9 pr-4 py-2 bg-white border border-gray-400 rounded-xl placeholder:text-gray-600 focus:outline-none focus:border-teal-500/80"
+                                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-xl placeholder:text-gray-600 focus:outline-none focus:border-teal-600"
                             />
                         </div>
                     </div>
