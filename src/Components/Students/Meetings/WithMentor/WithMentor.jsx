@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
-import { Download } from "lucide-react";
+import { Download, Search } from "lucide-react";
 import useAuth from "../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
@@ -233,10 +233,10 @@ const WithMentor = () => {
 
                         {/* Search Box */}
                         <div className={`relative transition-all duration-300 ${searchFocused ? 'w-full md:w-[21.5rem]' : 'w-full md:w-64'}`}>
-                            <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
                             <input
                                 type="text"
-                                placeholder="Search by semester, reason, or student"
+                                placeholder="Search by semester, reason or student"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 onFocus={() => setSearchFocused(true)}
