@@ -7,12 +7,14 @@ import { format } from "date-fns";
 import useAuth from "../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import Swal from "sweetalert2";
+import { Search } from "lucide-react";
 
 const MyNextMeeting = () => {
     const { user } = useAuth();
     const axiosSecure = useAxiosSecure();
     const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = useState("");
+    const [searchFocused, setSearchFocused] = useState(false);
     const [expandedRow, setExpandedRow] = useState(null);
     const [isSmallScreen, setIsSmallScreen] = useState(false);
 
@@ -191,7 +193,20 @@ const MyNextMeeting = () => {
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:w-5/12 lg:w-3/12">
+                        <div className={`relative transition-all duration-300 ${searchFocused ? 'w-full md:w-[21.2rem]' : 'w-full md:w-64'}`}>
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
+                            <input
+                                type="text"
+                                placeholder="Search by semester, mentor or reason"
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onFocus={() => setSearchFocused(true)}
+                                onBlur={() => setSearchFocused(false)}
+                                className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-xl placeholder:text-gray-600 focus:outline-none focus:border-teal-600"
+                            />
+                        </div>
+
+                        {/* <div className="w-full md:w-5/12 lg:w-3/12">
                             <div className="relative w-full">
                                 <div className="absolute left-3 top-3 flex items-center cursor-pointer">
                                     <FaSearch className="text-gray-500" />
@@ -204,7 +219,7 @@ const MyNextMeeting = () => {
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                 />
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {isLoading ? (
