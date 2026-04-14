@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import useAuth from "../../../Hooks/useAuth";
 import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { CircleCheckBig, X } from "lucide-react";
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const AllStudents = () => {
     const { user } = useAuth();
@@ -239,10 +240,10 @@ const AllStudents = () => {
                     </div>
                 </div>
 
-                {/* Search */}
+                {/* Search & Filters */}
                 <div className="block md:hidden max-w-3xl mx-auto bg-white rounded-xl customized-shadow p-3">
                     <div className="grid grid-cols-1 gap-4">
-                        {/* Search Input */}
+                        {/* Search Bar */}
                         <div>
                             <div className="relative">
                                 <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
@@ -280,8 +281,18 @@ const AllStudents = () => {
                         <h3 className="text-lg font-semibold">
                             Students List
                         </h3>
-                        {/* Search Input */}
-                        <div className="hidden md:block relative max-w-sm w-full">
+                        {/* Search Bar */}
+                        <div className="hidden md:block">
+                            <SearchBar
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                                placeholder="Search by id, name, email, or mentor"
+                                width="w-full md:w-64"
+                                focusWidth="w-full md:w-[21rem]"
+                            />
+                        </div>
+
+                        {/* <div className="hidden md:block relative max-w-sm w-full">
                             <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500" />
                             <input
                                 type="text"
@@ -290,7 +301,7 @@ const AllStudents = () => {
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
-                        </div>
+                        </div> */}
                     </div>
 
                     <div className="overflow-hidden">

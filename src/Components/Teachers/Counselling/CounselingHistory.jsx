@@ -357,7 +357,7 @@ const CounselingHistory = () => {
               onChange={handleSearchChange}
               placeholder="Search by id, name or semesters"
               width="w-full md:w-64"
-              focusWidth="w-full md:w-[18.2rem]"
+              focusWidth="w-full md:w-[20rem]"
             />
           </div>
 

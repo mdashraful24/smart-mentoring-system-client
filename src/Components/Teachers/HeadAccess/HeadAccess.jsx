@@ -10,6 +10,7 @@ import { IoArrowRedoCircle } from "react-icons/io5";
 import { GiCheckMark } from "react-icons/gi";
 import { motion, AnimatePresence } from "framer-motion";
 import Swal from 'sweetalert2';
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const HeadAccess = () => {
     const { user } = useAuth();
@@ -555,7 +556,18 @@ const HeadAccess = () => {
                                 <h3>Total Available Teachers:</h3>
                                 <span className="font-bold">{unassignedTeachersCount}</span>
                             </div>
-                            <div className="relative w-full md:w-auto">
+
+                            {/* Search Bar */}
+                            <SearchBar
+                                value={teacherSearch}
+                                onChange={(e) => setTeacherSearch(e.target.value)}
+                                disabled={totalAvailableTeachers === 0}
+                                placeholder="Search by id or name"
+                                width="w-full md:w-56"
+                                focusWidth="w-full md:w-[17rem] lg:w-[18rem]"
+                            />
+
+                            {/* <div className="relative w-full md:w-auto">
                                 <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600" />
                                 <input
                                     type="text"
@@ -565,7 +577,7 @@ const HeadAccess = () => {
                                     onChange={(e) => setTeacherSearch(e.target.value)}
                                     disabled={totalAvailableTeachers === 0}
                                 />
-                            </div>
+                            </div> */}
                         </div>
 
                         <div className="overflow-x-auto">
@@ -674,7 +686,7 @@ const HeadAccess = () => {
                                 {/* Semester Selector Button */}
                                 <button
                                     onClick={() => setShowSemesterModal(true)}
-                                    className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-lg flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
+                                    className="w-full md:w-40 p-2 border border-gray-500 focus:outline-none focus:ring-1 focus:ring-teal-600 rounded-xl flex items-center justify-between bg-white hover:bg-gray-50 transition-colors"
                                     disabled={totalAvailableStudents === 0}
                                 >
                                     <span className="truncate font-medium">{selectedSemester}</span>
@@ -683,8 +695,17 @@ const HeadAccess = () => {
                                     </svg>
                                 </button>
 
-                                {/* Search Input */}
-                                <div className="relative w-full md:w-72">
+                                {/* Search Bar */}
+                                <SearchBar
+                                    value={studentSearch}
+                                    onChange={(e) => setStudentSearch(e.target.value)}
+                                    disabled={totalAvailableStudents === 0}
+                                    placeholder="Search by id, name, semester"
+                                    width="w-full md:w-56"
+                                    focusWidth="w-full md:w-[17rem]"
+                                />
+
+                                {/* <div className="relative w-full md:w-72">
                                     <FaSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600" />
                                     <input
                                         type="text"
@@ -694,7 +715,7 @@ const HeadAccess = () => {
                                         onChange={(e) => setStudentSearch(e.target.value)}
                                         disabled={totalAvailableStudents === 0}
                                     />
-                                </div>
+                                </div> */}
                             </div>
                         </div>
 

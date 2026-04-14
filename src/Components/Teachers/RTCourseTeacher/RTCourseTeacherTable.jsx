@@ -361,7 +361,7 @@ const RTCourseTeacherTable = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search by ID or request title"
                             width="w-full md:w-64"
-                            focusWidth="w-full md:w-72"
+                            focusWidth="w-full md:w-80"
                         />
                         
                         {/* <div className="w-full md:max-w-xs">

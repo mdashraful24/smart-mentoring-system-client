@@ -419,7 +419,7 @@ const CourseTeachersMeetings = () => {
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search by id, name or course"
                             width="w-full md:w-64"
-                            focusWidth="w-full md:w-[18rem]"
+                            focusWidth="w-full md:w-[20rem]"
                         />
 
                         {/* <div className="w-full md:max-w-xs">

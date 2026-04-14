@@ -342,8 +342,8 @@ const AnnouncementsList = () => {
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     placeholder="Search by announcements title or priority"
-                                    width="w-full lg:w-72"
-                                    focusWidth="w-full lg:w-[23rem]"
+                                    width="w-full md:w-8/12 lg:w-[23rem]"
+                                    focusWidth="w-full md:w-10/12 lg:w-[30rem]"
                                 />
                                 {/* <div className="w-full md:w-8/12 lg:w-6/12">
                                     <div className="relative">
