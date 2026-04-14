@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import toast from "react-hot-toast";
 import { GiCheckMark } from "react-icons/gi";
 import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal, X } from "lucide-react";
+import SearchBar from "../../../../../Shared/SearchBar/SearchBar";
 
 // Utility function to convert UTC to Bangladesh time (UTC+6)
 const convertToBangladeshTime = (utcDate) => {
@@ -584,7 +585,15 @@ const HistoryToMentor = () => {
                     </div>
 
                     {/* Search Box */}
-                    <div className="w-full md:max-w-xs">
+                    <SearchBar
+                        value={searchText}
+                        onChange={handleSearchChange}
+                        placeholder="Search by ID, name or semester"
+                        width="w-full md:w-64"
+                        focusWidth="w-full md:w-[18.5rem]"
+                    />
+
+                    {/* <div className="w-full md:max-w-xs">
                         <div className="relative">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <FaSearch className="text-gray-700" />
@@ -597,7 +606,7 @@ const HistoryToMentor = () => {
                                 className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-700 focus:border-teal-700"
                             />
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 {/* Table */}

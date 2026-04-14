@@ -9,6 +9,7 @@ import useAxiosSecure from "../../../Hooks/useAxiosSecure";
 import { FiMessageSquare, FiX } from "react-icons/fi";
 import { showAlert } from "../../../Utilities/alertConfig";
 import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHorizontal } from "lucide-react";
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const RTCourseTeacherTable = () => {
     const { user } = useAuth();
@@ -355,7 +356,15 @@ const RTCourseTeacherTable = () => {
                         </div>
 
                         {/* Search Box */}
-                        <div className="w-full md:max-w-xs">
+                        <SearchBar
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                            placeholder="Search by ID or request title"
+                            width="w-full md:w-64"
+                            focusWidth="w-full md:w-72"
+                        />
+                        
+                        {/* <div className="w-full md:max-w-xs">
                             <div className="relative w-full">
                                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                     <FaSearch className="text-gray-600" />
@@ -379,7 +388,7 @@ const RTCourseTeacherTable = () => {
                                     </motion.button>
                                 )}
                             </div>
-                        </div>
+                        </div> */}
                     </div>
 
                     {requestsLoading ? (

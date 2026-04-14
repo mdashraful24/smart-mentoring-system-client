@@ -10,6 +10,7 @@ import { UserPen, ArrowUpDown, ChevronLeft, ChevronRight, ChevronsUpDown, MoreHo
 import useAuth from "../../../../Hooks/useAuth";
 import useAxiosSecure from "../../../../Hooks/useAxiosSecure";
 import { showAlert } from "../../../../Utilities/alertConfig";
+import SearchBar from "../../../../Shared/SearchBar/SearchBar";
 
 const CourseTeacher = () => {
     const { user } = useAuth();
@@ -363,7 +364,15 @@ const CourseTeacher = () => {
                     </div>
 
                     {/* Search Box */}
-                    <div className="w-full md:max-w-sm">
+                    <SearchBar
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search by ID, course code, titles"
+                        width="w-full md:w-64"
+                        focusWidth="w-full md:w-[18.5rem]"
+                    />
+
+                    {/* <div className="w-full md:max-w-sm">
                         <div className="relative w-full">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <FaSearch className="text-gray-600" />
@@ -387,7 +396,7 @@ const CourseTeacher = () => {
                                 </motion.button>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 {/* Table Content */}

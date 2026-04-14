@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { format } from "date-fns";
 import { FaSearch, FaTimes } from "react-icons/fa";
 import { MessagesSquare, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, ArrowUpDown, X } from "lucide-react";
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const CounselingHistory = () => {
   const { user } = useContext(AuthContext);
@@ -336,7 +337,7 @@ const CounselingHistory = () => {
             </div>
 
             {/* Search Box */}
-            <div className="w-full md:max-w-xs">
+            {/* <div className="w-full md:max-w-xs">
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                   <FaSearch className="text-gray-600" />
@@ -349,7 +350,15 @@ const CounselingHistory = () => {
                   className="w-full pl-10 pr-4 py-2 border border-gray-400 rounded-lg placeholder:text-black focus:outline-none focus:ring-1 focus:ring-teal-600 focus:border-teal-600"
                 />
               </div>
-            </div>
+            </div> */}
+
+            <SearchBar
+              value={searchText}
+              onChange={handleSearchChange}
+              placeholder="Search by id, name or semesters"
+              width="w-full md:w-64"
+              focusWidth="w-full md:w-[18.2rem]"
+            />
           </div>
 
           {/* Table */}

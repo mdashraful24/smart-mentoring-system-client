@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { FaSearch } from 'react-icons/fa';
 import { useNavigate, useOutletContext } from 'react-router-dom';
+import SearchBar from '../../../../Shared/SearchBar/SearchBar';
 
 const MentoringStudents = () => {
     const [searchTerm, setSearchTerm] = useState('');
@@ -31,7 +32,16 @@ const MentoringStudents = () => {
 
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-3">
                 <h2 className="text-lg font-semibold">Mentoring Student List</h2>
-                <div className="relative w-full md:max-w-xs">
+
+                <SearchBar
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search by ID or name..."
+                    width="w-full md:w-56"
+                    focusWidth="w-full md:w-72"
+                />
+                
+                {/* <div className="relative w-full md:max-w-xs">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center cursor-pointer">
                         <FaSearch className="text-gray-600" />
                     </div>
@@ -42,7 +52,7 @@ const MentoringStudents = () => {
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
-                </div>
+                </div> */}
             </div>
 
             {filteredStudents.length === 0 ? (

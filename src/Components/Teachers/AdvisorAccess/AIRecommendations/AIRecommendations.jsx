@@ -6,6 +6,7 @@ import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { Helmet } from 'react-helmet-async';
 import { showAlert } from '../../../../Utilities/alertConfig';
+import SearchBar from '../../../../Shared/SearchBar/SearchBar';
 
 // Priority badges showing control
 const PRIORITY_BADGE_CONFIG = {
@@ -702,7 +703,7 @@ const AIRecommendationsTable = () => {
                         <div className='w-full'>
                             <h4 className="text-sm font-semibold mb-2"> Search by Student ID </h4>
                             <div className="flex gap-2">
-                                <div className="relative lg:w-52 w-full">
+                                {/* <div className="relative lg:w-52 w-full">
                                     <input
                                         type="text"
                                         placeholder="Searching..."
@@ -711,7 +712,16 @@ const AIRecommendationsTable = () => {
                                         onKeyPress={handleSearchKeyPress}
                                         className="px-3 py-1.5 bg-gray-50 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-black w-full"
                                     />
-                                </div>
+                                </div> */}
+
+                                <SearchBar
+                                    value={searchInput}
+                                    onChange={e => handleSearchChange(e.target.value)}
+                                    onKeyPress={handleSearchKeyPress}
+                                    placeholder="Searching..."
+                                    width="w-full lg:w-44"
+                                    focusWidth="w-full lg:w-52"
+                                />
                                 <button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}
@@ -836,7 +846,7 @@ const AIRecommendationsTable = () => {
                         <div className='w-full'>
                             <h4 className="text-sm font-semibold mb-2"> Search by Student ID </h4>
                             <div className="flex gap-2">
-                                <div className="relative lg:w-52 w-full">
+                                {/* <div className="relative lg:w-52 w-full">
                                     <input
                                         type="text"
                                         placeholder="Searching..."
@@ -845,7 +855,16 @@ const AIRecommendationsTable = () => {
                                         onKeyPress={handleSearchKeyPress}
                                         className="px-3 py-1.5 bg-gray-50 border border-gray-500 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-600 placeholder:text-black w-full"
                                     />
-                                </div>
+                                </div> */}
+
+                                <SearchBar
+                                    value={searchInput}
+                                    onChange={e => handleSearchChange(e.target.value)}
+                                    onKeyPress={handleSearchKeyPress}
+                                    placeholder="Searching..."
+                                    width="w-full lg:w-44"
+                                    focusWidth="w-full lg:w-52"
+                                />
                                 <button
                                     onClick={handleSearchSubmit}
                                     disabled={!searchInput.trim()}

@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Swal from "sweetalert2";
 import { format } from "date-fns";
 import { useNavigate } from "react-router-dom";
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const AnnouncementsList = () => {
     const { user } = useAuth();
@@ -256,20 +257,20 @@ const AnnouncementsList = () => {
 
                         {allAnnouncements.length > 0 && (
                             <div className="flex flex-col md:flex-row justify-end items-center gap-5 w-full lg:w-5/12">
-                                <div className="w-full md:w-4/12 lg:max-w-56">
+                                <div className="w-full md:w-4/12 lg:max-w-52">
                                     <div className="relative">
                                         <button
                                             onClick={() => setDropdownOpen(!dropdownOpen)}
-                                            className={`w-full flex items-center justify-between px-4 py-2 rounded-lg text-left border 
+                                            className={`w-full flex items-center justify-between px-4 py-2 rounded-xl text-left border 
                                             ${dropdownOpen ? 'border-teal-600 ring-1 ring-teal-600'
-                                                    : 'border-gray-400'} ${priorityFilter ? 'bg-gray-50'
-                                                        : 'bg-white'} transition-all duration-200 
+                                                    : 'border-gray-500'} ${priorityFilter ? 'bg-gray-50'
+                                                        : 'bg-gray-50'} transition-all duration-200 
                                                 `}
                                         >
                                             {priorityFilter ? (
                                                 <span className="capitalize font-medium">{priorityFilter} Priority</span>
                                             ) : (
-                                                <span>Filter by priority</span>
+                                                <span className="text-gray-600">Filter by priority</span>
                                             )}
                                             <FaChevronDown className={`ml-2 text-gray-600 transition-transform ${dropdownOpen ? 'transform rotate-180' : ''}`} />
                                         </button>
@@ -281,7 +282,7 @@ const AnnouncementsList = () => {
                                                     animate={{ opacity: 1, y: 0 }}
                                                     exit={{ opacity: 0, y: -10 }}
                                                     transition={{ duration: 0.2, ease: "easeOut" }}
-                                                    className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] overflow-hidden">
+                                                    className="absolute z-20 mt-1 w-full bg-white border border-gray-200 rounded-xl shadow-[0_8px_8px_1px_rgba(0,0,0,0.2)] overflow-hidden">
                                                     <div
                                                         className={`px-4 py-2.5 hover:bg-teal-50 cursor-pointer flex items-center justify-between ${!priorityFilter ? "bg-gradient-to-r from-teal-100/80 to-teal-50/80 text-teal-800 font-semibold" : "text-gray-800"}`}
                                                         onClick={() => {
@@ -336,7 +337,15 @@ const AnnouncementsList = () => {
                                     </div>
                                 </div>
 
-                                <div className="w-full md:w-8/12 lg:w-6/12">
+                                {/* Search Bar */}
+                                <SearchBar
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    placeholder="Search by announcements title or priority"
+                                    width="w-full lg:w-72"
+                                    focusWidth="w-full lg:w-[23rem]"
+                                />
+                                {/* <div className="w-full md:w-8/12 lg:w-6/12">
                                     <div className="relative">
                                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                             <FaSearch className="text-gray-600" />
@@ -357,7 +366,7 @@ const AnnouncementsList = () => {
                                             </button>
                                         )}
                                     </div>
-                                </div>
+                                </div> */}
                             </div>
                         )}
                     </div>

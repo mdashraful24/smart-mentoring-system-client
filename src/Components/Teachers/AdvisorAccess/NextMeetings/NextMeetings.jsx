@@ -12,6 +12,7 @@ import toast from "react-hot-toast";
 import { Helmet } from "react-helmet-async";
 import { X } from "react-feather";
 import { GiCheckMark } from "react-icons/gi";
+import SearchBar from "../../../../Shared/SearchBar/SearchBar";
 
 // Custom SweetAlert2 configuration
 const showAlert = {
@@ -648,7 +649,15 @@ const NextMeetings = () => {
                     </div>
 
                     {/* Search Box */}
-                    <div className="w-full md:w-5/12 lg:w-3/12">
+                    <SearchBar
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search by ID or meetings title"
+                        width="w-full md:w-64"
+                        focusWidth="w-full md:w-[18rem]"
+                    />
+
+                    {/* <div className="w-full md:w-5/12 lg:w-3/12">
                         <div className="relative w-full">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <FaSearch className="text-gray-600" />
@@ -669,7 +678,7 @@ const NextMeetings = () => {
                                 </button>
                             )}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 {isLoadingNextMeetings ? (

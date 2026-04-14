@@ -11,6 +11,7 @@ import { FaSearch, FaTimes, FaTimesCircle } from "react-icons/fa";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import toast from "react-hot-toast";
+import SearchBar from "../../../../../Shared/SearchBar/SearchBar";
 
 // Customize showAlert configuration
 const showAlert = {
@@ -620,7 +621,15 @@ const DeptHead = () => {
                     </div>
 
                     {/* Search Box */}
-                    <div className="w-full md:max-w-xs">
+                    <SearchBar
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        placeholder="Search by ID or requests title"
+                        width="w-full md:w-64"
+                        focusWidth="w-full md:w-[18rem]"
+                    />
+
+                    {/* <div className="w-full md:max-w-xs">
                         <div className="relative w-full">
                             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <FaSearch className="text-gray-600" />
@@ -632,16 +641,16 @@ const DeptHead = () => {
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
-                            {/* {searchTerm && (
+                            {searchTerm && (
                                 <button
                                     onClick={() => setSearchTerm("")}
                                     className="absolute inset-y-0 right-0 pr-3 flex items-center"
                                 >
                                     <FaTimes className="text-gray-400 hover:text-gray-600" />
                                 </button>
-                            )} */}
+                            )}
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 {isLoadingRequests ? (

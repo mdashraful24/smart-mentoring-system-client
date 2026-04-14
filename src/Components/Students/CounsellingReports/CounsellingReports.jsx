@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import MessageComponent from "../../../Shared/MessageCom/MessageComponent";
 import { format } from "date-fns";
 import { MessagesSquare, X, ChevronLeft, ChevronRight, MoreHorizontal, ChevronsUpDown, Search, ArrowUpDown } from "lucide-react";
+import SearchBar from "../../../Shared/SearchBar/SearchBar";
 
 const CounsellingReports = () => {
     const { user } = useContext(AuthContext);
@@ -19,7 +20,7 @@ const CounsellingReports = () => {
     const [itemsPerPage, setItemsPerPage] = useState(12);
     const [showDropdown, setShowDropdown] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
-    const [searchFocused, setSearchFocused] = useState(false);
+    // const [searchFocused, setSearchFocused] = useState(false);
     const [statusFilter, setStatusFilter] = useState('all');
     const tableRef = useRef(null);
     const rowRefs = useRef({});
@@ -271,7 +272,16 @@ const CounsellingReports = () => {
                     </div>
 
                     {/* Search Bar */}
-                    <div className="flex items-center gap-3">
+                    <SearchBar
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        // onFocusChange={setSearchFocused}
+                        placeholder="Search by teacher ID, name, email"
+                        width="w-full md:w-64"
+                        focusWidth="w-full md:w-[19.1rem]"
+                    />
+
+                    {/* <div className="flex items-center gap-3">
                         <div className={`relative transition-all duration-300 ${searchFocused ? 'w-full md:w-[19.1rem]' : 'w-full md:w-64'}`}>
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600" />
                             <input
@@ -284,7 +294,7 @@ const CounsellingReports = () => {
                                 className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-500 rounded-xl placeholder:text-gray-600 focus:outline-none focus:border-teal-600"
                             />
                         </div>
-                    </div>
+                    </div> */}
 
                     {/* <div className="w-full md:max-w-sm">
                         <label htmlFor="search-reports" className="sr-only">
