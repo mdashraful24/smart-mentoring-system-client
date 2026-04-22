@@ -397,6 +397,47 @@ const Register = () => {
           <p className="max-w-xs lg:max-w-sm">Join our <span className="font-medium">Smart Mentoring System (SMS)</span> of students and teachers</p>
         </div>
 
+        {/* <div className="hidden lg:flex flex-col justify-center space-y-6 p-8 bg-gradient-to-br from-teal-600 to-teal-800 rounded-2xl text-white shadow-2xl">
+          <div className="flex items-center gap-3">
+            <img src={diuLogo} alt="DIU Logo" className="h-12 w-12 object-contain bg-white rounded-full p-1" />
+            <div>
+              <h2 className="text-xl font-bold">DIU</h2>
+              <p className="text-xs text-teal-100">Daffodil International University</p>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <h1 className="text-3xl font-bold leading-tight">Welcome to<br />Smart Mentoring System</h1>
+            <p className="text-teal-100 leading-relaxed">
+              Join our innovative platform connecting students and mentors for academic excellence and professional growth.
+            </p>
+          </div>
+
+          <div className="space-y-3 pt-4">
+            {[
+              "Personalized mentorship matching",
+              "Real-time progress tracking",
+              "Resource sharing & collaboration",
+              "24/7 learning support"
+            ].map((feature, idx) => (
+              <div key={idx} className="flex items-center gap-2 text-sm">
+                <FaCheckCircle className="text-teal-300 text-xs" />
+                <span>{feature}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-8">
+            <div className="flex items-center gap-2 text-sm text-teal-100">
+              <FaGraduationCap />
+              <span>Already have an account?</span>
+              <Link to="/login" className="text-white font-semibold hover:underline flex items-center gap-1">
+                Login <FaArrowRight className="text-xs" />
+              </Link>
+            </div>
+          </div>
+        </div> */}
+
         {/* Right Side */}
         <div className="bg-white/90 backdrop-blur-md p-5 md:p-8 rounded-lg frosted-card w-full">
           <div className="lg:hidden flex justify-center">
