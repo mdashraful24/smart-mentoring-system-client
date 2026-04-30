@@ -1317,7 +1317,15 @@ const ThoughtShare = () => {
                                                                             <div className="flex-1">
                                                                                 <div className="flex justify-between items-start">
                                                                                     <span className="text-xs lg:text-sm font-semibold">{comment.user_name}</span>
-                                                                                    <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
+                                                                                    <div className="flex items-center gap-2">
+                                                                                        <span className="text-xs">{formatDateSafely(comment.updated_at)}</span>
+                                                                                        {/* Permanent note for each comment */}
+                                                                                        <div className="text-xs text-gray-500">
+                                                                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                                                            </svg>
+                                                                                        </div>
+                                                                                    </div>
                                                                                 </div>
                                                                                 <p className="text-xs lg:text-sm">{comment.comment}</p>
                                                                             </div>
@@ -1351,7 +1359,7 @@ const ThoughtShare = () => {
                                                                 type="text"
                                                                 value={commentText}
                                                                 onChange={(e) => setCommentText(e.target.value)}
-                                                                placeholder="Write a comment..."
+                                                                placeholder="Write your comment here... (Note: Comments cannot be edited or deleted.)"
                                                                 className="block w-full pl-4 pr-3 py-2.5 text-sm md:text-base rounded-l-full placeholder:text-gray-600 shadow-[0_4px_6px_-1px_rgba(0,0,0,0.2)] transition-shadow duration-300 focus:outline-none focus:ring-0 border-2 border-r-0 border-gray-400 focus:border-teal-700 focus:shadow-[0_10px_25px_-5px_rgba(16,185,129,0.1)]"
                                                                 disabled={addCommentMutation.isLoading}
                                                                 autoFocus

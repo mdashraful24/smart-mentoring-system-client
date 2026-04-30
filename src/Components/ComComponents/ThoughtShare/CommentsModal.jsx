@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { FaPaperPlane, FaSpinner, FaTimes, FaRegComment } from "react-icons/fa";
 import { format, isValid } from "date-fns";
-import { X } from "lucide-react";
+import { CircleAlert, TriangleAlert, X } from "lucide-react";
 
 // Compress image
 const compressImage = async (base64Data, mimetype, maxDimension = 100, quality = 0.7) => {
@@ -249,8 +249,15 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                     </button>
                 </div>
 
+                {/* Permanent Note Banner */}
+                <div className="mx-4 mt-3 mb-2 p-2 bg-red-50 border-l-4 border-red-500 rounded-r-md">
+                    <div className="text-sm text-red-800">
+                        <span className="font-semibold">Note:</span> Comments cannot be edited or deleted once posted. Please review before submitting.
+                    </div>
+                </div>
+
                 {/* Modal Body */}
-                <div className="flex-1 overflow-y-auto p-5 modal-body-scroll">
+                <div className="flex-1 overflow-y-auto px-4 pb-4 modal-body-scroll">
                     {localComments.length > 0 ? (
                         <div className="space-y-6">
                             {/* Display comments grouped by date */}
@@ -287,13 +294,19 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-start justify-between">
                                                             <span className="font-semibold text-sm">{comment.user_name}</span>
-                                                            <div className="flex items-center gap-2">
+                                                            <div className="flex items-center justify-center gap-2">
                                                                 {tempComment && (
                                                                     <FaSpinner className="animate-spin text-blue-500 text-xs" />
                                                                 )}
                                                                 <span className="text-xs font-medium whitespace-nowrap">
                                                                     {formatDateSafely(comment.updated_at, 'Just now')}
                                                                 </span>
+                                                                {/* Permanent note for each comment */}
+                                                                <div className="text-xs text-gray-500">
+                                                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                                    </svg>
+                                                                </div>
                                                             </div>
                                                         </div>
                                                         <p className={`text-sm ${tempComment
@@ -302,6 +315,13 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                                                             }`}>
                                                             {comment.comment}
                                                         </p>
+                                                        {/* Permanent note for each comment */}
+                                                        {/* <div className="mt-1 text-xs text-gray-400 flex items-center gap-1">
+                                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                                            </svg>
+                                                            <span>Permanent - cannot be edited or deleted</span>
+                                                        </div> */}
                                                     </div>
                                                 </motion.div>
                                             );
@@ -331,7 +351,7 @@ const CommentsModal = ({ isOpen, onClose, thought, onAddComment, currentUser }) 
                             type="text"
                             value={commentText}
                             onChange={(e) => setCommentText(e.target.value)}
-                            placeholder="Write your comment here..."
+                            placeholder="Write your comment here... (Note: Comments cannot be edited or deleted)"
                             className="block w-full pl-4 pr-3 py-2.5 text-sm md:text-base rounded-l-full placeholder:text-gray-600 focus:outline-none focus:ring-0 border-2 border-r-0 border-gray-400 focus:border-teal-700"
                             disabled={isSubmitting}
                             autoFocus
