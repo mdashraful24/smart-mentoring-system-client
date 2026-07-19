@@ -1,14 +1,5 @@
 # Smart Mentoring System (SMS)
 
-[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react)](https://reactjs.org/)
-[![Vite](https://img.shields.io/badge/Vite-6.2.0-646CFF?logo=vite)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.17-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
-[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=nodedotjs)](https://nodejs.org/)
-[![Express](https://img.shields.io/badge/Express.js-4.x-000000?logo=express)](https://expressjs.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.x-4169E1?logo=postgresql)](https://www.postgresql.org/)
-[![Netlify](https://img.shields.io/badge/Netlify-Ubuntu%2024.04-61DAFB?logo=netlify)](https://app.netlify.com/projects/smart-mentoring-system/deploys)
-[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
 <div align="center">
   <img height="500" src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System" />
 </div>
@@ -81,6 +72,64 @@ The **Smart Mentoring System (SMS)** is a sophisticated web platform designed to
 - **match-sorter**: Simple but powerful sorting and filtering.
 - **localforage**: Offline storage API for better persistence and performance.
 - **sort-by**: Utility for sorting collections by property.
+
+## Dependencies
+
+### Runtime Dependencies
+
+| Package | Version | Description |
+|---------|---------|-------------|
+| `react` | ^18.3.1 | Core UI library |
+| `react-dom` | ^18.3.1 | React DOM rendering |
+| `react-router-dom` | ^7.2.0 | Client-side routing |
+| `@tanstack/react-query` | ^5.67.1 | Server-state management & caching |
+| `axios` | ^1.8.4 | HTTP client for API requests |
+| `react-hook-form` | ^7.56.0 | Performant form management |
+| `@hookform/resolvers` | ^5.2.1 | Validation resolvers for React Hook Form |
+| `yup` | ^1.7.0 | Schema-based form validation |
+| `recharts` | ^3.2.1 | Composable charting library |
+| `react-chartjs-2` | ^5.3.0 | React wrapper for Chart.js |
+| `chartjs-chart-matrix` | ^3.0.0 | Matrix chart type for Chart.js |
+| `chartjs-plugin-datalabels` | ^2.2.0 | Data label plugin for Chart.js |
+| `react-calendar-heatmap` | ^1.10.0 | GitHub-style calendar heatmap |
+| `react-countup` | ^6.5.3 | Animated number counter |
+| `sweetalert2` | ^11.19.1 | Customizable modal dialogs |
+| `react-toastify` | ^11.0.5 | Toast notifications |
+| `react-hot-toast` | ^2.5.2 | Lightweight toast notifications |
+| `lottie-react` | ^2.4.1 | Lottie animation integration |
+| `lucide-react` | ^0.540.0 | Icon library |
+| `react-icons` | ^5.5.0 | Comprehensive icon library |
+| `react-feather` | ^2.0.10 | Feather icon set for React |
+| `react-fast-marquee` | ^1.6.5 | Smooth marquee/ticker component |
+| `react-tooltip` | ^5.28.0 | Tooltip component |
+| `react-helmet-async` | ^2.0.5 | Document `<head>` manager |
+| `motion` | ^12.9.2 | Animation library |
+| `@emailjs/browser` | ^4.4.1 | Client-side email sending via EmailJS |
+| `date-fns` | ^4.1.0 | Date utility library |
+| `lodash` | ^4.17.21 | General-purpose utility library |
+| `match-sorter` | ^8.0.0 | Sorting and filtering utility |
+| `sort-by` | ^1.2.0 | Collection sorting helper |
+| `localforage` | ^1.10.0 | Offline/local storage API |
+
+### Dev Dependencies
+
+| Package | Version | Description |
+|---------|---------|-------------|
+| `vite` | ^6.2.0 | Frontend build tool & dev server |
+| `@vitejs/plugin-react` | ^4.3.4 | Vite plugin for React Fast Refresh |
+| `tailwindcss` | ^3.4.17 | Utility-first CSS framework |
+| `daisyui` | ^5.0.0 | Tailwind CSS component library |
+| `sass-embedded` | ^1.87.0 | SCSS preprocessor |
+| `postcss` | ^8.5.3 | CSS transformation tool |
+| `autoprefixer` | ^10.4.20 | CSS vendor prefix automation |
+| `@tailwindcss/typography` | ^0.5.16 | Typography plugin for Tailwind |
+| `eslint` | ^9.21.0 | JavaScript linter |
+| `eslint-plugin-react-hooks` | ^5.1.0 | ESLint rules for React Hooks |
+| `eslint-plugin-react-refresh` | ^0.4.19 | ESLint plugin for React Refresh |
+| `@eslint/js` | ^9.21.0 | ESLint core JS rules |
+| `globals` | ^15.15.0 | Global variable definitions for ESLint |
+| `@types/react` | ^19.0.10 | TypeScript types for React |
+| `@types/react-dom` | ^19.0.4 | TypeScript types for React DOM |
 
 ## System Architecture
 
@@ -190,6 +239,14 @@ The `public/_redirects` file is included to handle client-side routing on Netlif
 - **Natural Language Processing (NLP)**: Integrate NLP for sentiment analysis in counseling reports and discussion forums.
 - **Advanced Analytics**: Provide predictive analytics for student performance and retention risks.
 - **Mobile Application**: Develop a dedicated mobile app using React Native for enhanced accessibility.
+
+## 🔗 Other Links
+
+| Resource | URL |
+|----------|-----|
+| 🌐 **Live Demo** | [smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app) |
+| 🐛 **Report an Issue** | [GitHub Issues](https://github.com/sabbirsolid/smart-mentoring-system/issues) |
+| 📦 **Netlify Deploys** | [Netlify Dashboard](https://app.netlify.com/projects/smart-mentoring-system/deploys) |
 
 ## Support & Contact
 
