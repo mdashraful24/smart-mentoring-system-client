@@ -4,14 +4,41 @@
   <img height="500" src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System" />
 </div>
 
-## Project Title
-**Developing An Ai-Integrated Smart Mentoring System (SMS) With A Recommendation System Architecture.**
+> 🎓 **Developing An AI-Integrated Smart Mentoring System (SMS) With A Recommendation System Architecture** is an **Engineering Final Year Capstone Project** that demonstrates collaborative software engineering practices, system design, academic research, and modern web application development. This team-based project involved contributions across analysis, architecture design, implementation, testing, and documentation.
 
 ## Overview
 
-The **Smart Mentoring System (SMS)** is a sophisticated web platform designed to revolutionize academic mentorship and collaboration. Moving beyond simple communication, SMS leverages an intelligent recommendation system architecture to provide data-driven insights, personalized guidance, and proactive support for students and faculty. It streamlines academic management, facilitates structured counseling, and fosters a collaborative learning environment through real-time engagement and advanced analytics.
+The **Smart Mentoring System (SMS)** is an AI-integrated mentoring platform designed to enhance academic collaboration through real-time communication and intelligent recommendations. It provides secure user registration and login with JWT authentication, real-time messaging for mentor groups, course groups, and discussions, automated email and SMS notifications for scheduled meetings, dynamic role-based dashboards with data visualization and analytics, and an AI-powered heatmap-based mentor recommendation system.
 
-<p><strong>Live Demo:</strong> <a href="https://smart-mentoring-system.netlify.app" target="_blank" rel="noopener noreferrer">Smart Mentoring System</a></p>
+## 🔗 Live & Other Links
+
+| Resource | URL |
+|----------|-----|
+| 🌐 **Live Demo** | [smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app) |
+| 🐛 **Report an Issue** | [GitHub Issues](https://github.com/sabbirsolid/smart-mentoring-system/issues) |
+
+## 👥 Project Team
+
+This project was developed as a **Engineering Final Year Capstone Project** by a collaborative team.
+
+| Name | Role | GitHub |
+|--------|--------|--------|
+| Ashraful Islam Ratul | Team Lead / Full Stack Development | [@mdashraful24](https://github.com/mdashraful24) |
+| Piash Islam | Full Stack Development | [@Piash2K](https://github.com/Piash2K) |
+| Sabbir Ahmed | Full Stack Developer | [@sabbirsolid](https://github.com/sabbirsolid) |
+
+### Contributions
+
+The project was completed through collaborative efforts involving:
+
+- System Analysis & Requirements Engineering
+- UI/UX Design
+- Frontend Development (React)
+- Backend API Development
+- Recommendation System Research & Design
+- Database Design & Management
+- Testing & Quality Assurance
+- Documentation & Project Reporting
 
 ## Key Features
 
@@ -240,19 +267,16 @@ The `public/_redirects` file is included to handle client-side routing on Netlif
 - **Advanced Analytics**: Provide predictive analytics for student performance and retention risks.
 - **Mobile Application**: Develop a dedicated mobile app using React Native for enhanced accessibility.
 
-## 🔗 Other Links
-
-| Resource | URL |
-|----------|-----|
-| 🌐 **Live Demo** | [smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app) |
-| 🐛 **Report an Issue** | [GitHub Issues](https://github.com/sabbirsolid/smart-mentoring-system/issues) |
-
 ## Support & Contact
 
 For issues, feature requests, or contributions, please reach out:
 
 - **Email**: [smartmentoringsystem@gmail.com](mailto:smartmentoringsystem@gmail.com)
 - **GitHub Issues**: [Report an issue](https://github.com/sabbirsolid/smart-mentoring-system/issues)
+
+## 📄 License
+
+This project is licensed under the MIT License.
 
 ---
 
