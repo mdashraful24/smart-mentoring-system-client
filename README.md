@@ -230,6 +230,12 @@ smart-mentoring-system/
     ```
     The application will be available at `http://localhost:5173`.
 
+## Sample Testing Credentials
+
+| User ID     | Email           | Password    |
+|-------------|-----------------|-------------|
+| 111-111-111 | test@diu.edu.bd | test@User12 |
+
 ## Available Scripts
 
 | Command | Description |
