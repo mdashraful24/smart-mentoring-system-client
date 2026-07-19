@@ -246,7 +246,6 @@ The `public/_redirects` file is included to handle client-side routing on Netlif
 |----------|-----|
 | 🌐 **Live Demo** | [smart-mentoring-system.netlify.app](https://smart-mentoring-system.netlify.app) |
 | 🐛 **Report an Issue** | [GitHub Issues](https://github.com/sabbirsolid/smart-mentoring-system/issues) |
-| 📦 **Netlify Deploys** | [Netlify Dashboard](https://app.netlify.com/projects/smart-mentoring-system/deploys) |
 
 ## Support & Contact
 
