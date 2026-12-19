@@ -249,7 +249,7 @@ const PostThought = () => {
                     .then(() => {
                         reset();
                         setUploadedFile(null);
-                        navigate('/thought-share');
+                        navigate('/knowledge-hub');
                         window.location.reload(true);
                     });
             } else {
@@ -272,13 +272,13 @@ const PostThought = () => {
         toast.success("Post discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
-        navigate('/thought-share');
+        navigate('/knowledge-hub');
     };
 
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
-                <title>Post Thought | Smart Mentoring System</title>
+                <title>Create Post | Smart Mentoring System</title>
             </Helmet>
 
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
@@ -321,7 +321,7 @@ const PostThought = () => {
                             <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                                 <FiUser className="text-teal-600" />
                             </span>
-                            Share Your Thoughts
+                            Create a Post
                         </h3>
 
                         <form onSubmit={handleSubmit(onSubmit)}>
@@ -844,7 +844,7 @@ export default PostThought;
 //                     .then(() => {
 //                         reset();
 //                         setUploadedFile(null);
-//                         navigate('/thought-share');
+//                         navigate('/knowledge-hub');
 //                     });
 //             } else {
 //                 setError("Failed to share your thought");
@@ -866,7 +866,7 @@ export default PostThought;
 //         toast.success("Post discarded", {
 //             icon: <FaTrash className="text-red-600 text-lg" />
 //         });
-//         navigate('/thought-share');
+//         navigate('/knowledge-hub');
 //     };
 
 //     // Create data URL for preview if image data is available

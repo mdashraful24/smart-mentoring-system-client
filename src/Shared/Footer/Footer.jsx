@@ -11,7 +11,7 @@ const Footer = () => {
             <p className="text-xs">&copy; {new Date().getFullYear()}. All rights reserved.</p>
             <p className="text-xs">Designed, developed, and maintained by students of the ICE dept of DIU.</p> */}
 
-            <p className="text-xs">&copy; {new Date().getFullYear()}. Developed by students of the ICE department of DIU.</p>
+            <p className="text-xs">&copy; {new Date().getFullYear()}. Developed & Maintained by AsynTrio.</p>
         </div>
     );
 };

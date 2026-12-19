@@ -269,7 +269,7 @@ const EditThought = () => {
                 .then(() => {
                     queryClient.invalidateQueries(['thoughts', user?.department]);
                     queryClient.invalidateQueries(['thought', id]);
-                    navigate('/thought-share');
+                    navigate('/knowledge-hub');
                 });
         },
         onError: (err) => {
@@ -355,7 +355,7 @@ const EditThought = () => {
         toast.success("Changes discarded", {
             icon: <FaTrash className="text-red-600 text-lg" />
         });
-        navigate('/thought-share');
+        navigate('/knowledge-hub');
     };
 
     // Show loading state
@@ -363,7 +363,7 @@ const EditThought = () => {
         return (
             <div className="pt-20 pb-8 px-3 min-h-screen">
                 <Helmet>
-                    <title>Edit Thought | Smart Mentoring System</title>
+                    <title>Edit Post | Smart Mentoring System</title>
                 </Helmet>
 
                 <div className="container mx-auto">
@@ -486,7 +486,7 @@ const EditThought = () => {
     return (
         <div className='container w-full mx-auto pt-20 pb-8 px-3 min-h-screen'>
             <Helmet>
-                <title>Edit Thought | Smart Mentoring System</title>
+                <title>Edit Post | Smart Mentoring System</title>
             </Helmet>
 
             <div>
@@ -520,7 +520,7 @@ const EditThought = () => {
                                 <span className="bg-teal-100/50 p-2 rounded-lg mr-3 backdrop-blur-sm">
                                     <FiUser className="text-teal-600" />
                                 </span>
-                                Edit Your Thought
+                                Edit Post
                             </h3>
 
                             <form onSubmit={handleSubmit(onSubmit)}>
@@ -669,7 +669,7 @@ const EditThought = () => {
                                         ) : (
                                             <>
                                                 <FaSave className="hidden md:block mr-2" />
-                                                Update Thought
+                                                Update Post
                                             </>
                                         )}
                                     </motion.button>

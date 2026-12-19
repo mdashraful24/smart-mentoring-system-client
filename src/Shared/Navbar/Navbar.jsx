@@ -1,4 +1,4 @@
-import { useState, useContext, useRef } from "react";
+import { useState, useContext } from "react";
 import { X, Menu } from "react-feather";
 import { FiLogOut } from "react-icons/fi";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -12,41 +12,16 @@ import Notification from "../Notification/Notification";
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isHovered, setIsHovered] = useState(false);
     const { user, logout } = useContext(AuthContext);
     const { isProfileLoading, profileImage, profileName, profileInitials } = useDataFetch();
     const navigate = useNavigate();
-    const menuHoverTimeoutRef = useRef(null);
 
     const closeMenu = () => {
         setIsOpen(false);
-        setIsHovered(false);
-    };
-
-    const handleMenuHover = () => {
-        if (menuHoverTimeoutRef.current) {
-            clearTimeout(menuHoverTimeoutRef.current);
-        }
-        setIsHovered(true);
-        setIsOpen(true);
-    };
-
-    const handleMenuLeave = () => {
-        menuHoverTimeoutRef.current = setTimeout(() => {
-            setIsHovered(false);
-            if (!isOpen) {
-                setIsOpen(false);
-            }
-        }, 300);
     };
 
     const toggleMenuClick = () => {
-        if (isOpen) {
-            closeMenu();
-        } else {
-            setIsOpen(true);
-            setIsHovered(false);
-        }
+        setIsOpen((prev) => !prev);
     };
 
     const handleLogout = async () => {
@@ -78,17 +53,13 @@ const Navbar = () => {
                 {/* Left Contents */}
                 <div className="flex items-center gap-1.5 md:gap-3">
                     {user && (
-                        <div
-                            className="relative"
-                            onMouseEnter={handleMenuHover}
-                            onMouseLeave={handleMenuLeave}
-                        >
+                        <div className="relative">
                             <button
                                 onClick={toggleMenuClick}
                                 className="text-white p-1.5"
                                 aria-label="Open menu"
                                 aria-expanded={isOpen}
-                                title='Open menu'
+                                title={isOpen ? "Close menu" : "Open menu"}
                             >
                                 <Menu className="h-6 w-6" />
                             </button>
@@ -186,12 +157,10 @@ const Navbar = () => {
                     animate={{ x: isOpen ? 0 : '-100%' }}
                     transition={{
                         type: 'tween',
-                        ease: isHovered ? 'easeOut' : 'easeInOut',
-                        duration: isHovered ? 0.2 : 0.3,
+                        ease: 'easeInOut',
+                        duration: 0.2,
                     }}
                     className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
-                    onMouseEnter={handleMenuHover}
-                    onMouseLeave={handleMenuLeave}
                     aria-modal="true"
                     role="dialog"
                 >
@@ -201,7 +170,7 @@ const Navbar = () => {
                             onClick={closeMenu}
                             className="text-white hover:bg-teal-900 transition-colors rounded p-0.5 md:p-1"
                             aria-label="Close menu"
-                            title='Collapse menu'
+                            title="Collapse menu"
                         >
                             <X size={24} />
                         </button>

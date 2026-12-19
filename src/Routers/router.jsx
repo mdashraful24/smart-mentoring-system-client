@@ -100,15 +100,15 @@ const router = createBrowserRouter([
         element: <PrivateRoute><RoleBasedRoute><OpenDiscussion /></RoleBasedRoute></PrivateRoute>
       },
       {
-        path: "thought-share",
+        path: "knowledge-hub",
         element: <PrivateRoute><RoleBasedRoute><ThoughtShare /></RoleBasedRoute></PrivateRoute>
       },
       {
-        path: "thought-share/post-thought",
+        path: "knowledge-hub/create-post",
         element: <PrivateRoute><RoleBasedRoute><PostThought /></RoleBasedRoute></PrivateRoute>
       },
       {
-        path: "thought-share/edit-thought/:id",
+        path: "knowledge-hub/edit-post/:id",
         element: <PrivateRoute><RoleBasedRoute><EditThought /></RoleBasedRoute></PrivateRoute>
       },
       {

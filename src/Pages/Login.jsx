@@ -393,18 +393,20 @@ const Login = () => {
 
       <div className="w-full max-w-6xl grid md:grid-cols-2 gap-5 place-items-center px-4">
         {/* Left / Branding Panel */}
-        <div className="hidden md:flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
+        <div className="hidden md:flex flex-col items-center lg:items-start text-center lg:text-left gap-6">
           <img
             src={diuLogo}
             alt="Daffodil International University"
             className="h-12 md:h-14 drop-shadow"
           />
-          <h1 className="text-2xl md:text-3xl font-bold">
-            Welcome back
-          </h1>
-          <p className="lg:max-w-sm">
-            Log in to access your account, continue your progress, and stay connected.
-          </p>
+          <div className="flex flex-col gap-2">
+            <h1 className="text-2xl md:text-3xl font-bold">
+              Welcome back
+            </h1>
+            <p className="lg:max-w-sm text-lg">
+              Log in to access your account, continue your progress, and stay connected.
+            </p>
+          </div>
         </div>
 
         {/* Right / Form Card */}
@@ -588,7 +590,7 @@ const Login = () => {
                   name="rememberMe"
                   checked={rememberMe}
                   onChange={handleRememberMeChange}
-                  className={`h-4 w-4 text-teal-600 focus:ring-teal-500 border-gray-300 rounded ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
+                  className={`h-4 w-4 accent-teal-800 border-gray-300 rounded cursor-pointer ${isRateLimited ? "cursor-not-allowed opacity-50" : ""
                     }`}
                   disabled={isRateLimited}
                 />

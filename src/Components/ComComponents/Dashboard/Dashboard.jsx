@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { FaChartLine, FaHandshake, FaUserFriends, FaComments, FaUserGraduate } from "react-icons/fa";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from 'chart.js';
 import useDataFetch from "../../../Hooks/useDataFetch";
-import ChartCard from "./Others/ChartCard";
 import StatCard from "./Others/StatCard";
-import TinyLineChart from "./Others/TinyLineChart";
 import { Helmet } from "react-helmet-async";
 import NewsMarquee from "../Announcement/NewsMarquee";
 import useHiddenFeatures from "../../../Hooks/useHiddenFeatures";
 import AIRecommendations from "./Others/AIRecommendations";
+import HBarChart from "./Others/HBarChart";
+import VBarChart from "./Others/VBarChart";
+import LineChart from "./Others/LineChart";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -60,42 +61,43 @@ const Dashboard = () => {
   };
 
   // Prepare counseling data for chart based on user role and screen size
-  const getCounselingData = () => {
+  const getVBarChartData = () => {
     if (isTeacher) {
       if (isMediumLargeScreen) {
         // Medium & Large screens - show all datasets
         return {
           labels: [
-            'Course Counselling', ' ',
+            'Course Counselling',
             ...(isMentor ? [
-              'SMS Recommendations', ' ',
-              'Request To Mentor', ' ',
-              'Response From Mentor', ' ',
+              'SMS Recommendations',
+              'Request To Mentor',
+              'Response From Mentor',
             ] : []),
-            'Guardian Meetings', ' ',
-            'Messages Sent (CC)', ' ',
-            'Messages Received (CC)', ' ',
-            // 'Messages Sent (OD)', ' ',
-            // 'Messages Received (OD)',
+            'Guardian Meetings',
+            'Messages Sent (CC)',
+            'Messages Received (CC)',
+            'Messages Sent (OD)',
+            'Messages Received (OD)',
           ],
           datasets: [
             {
               label: 'Monthly Activities',
               data: [
-                lastMonthCounselledCount, ' ',
+                lastMonthCounselledCount,
                 ...(isMentor ? [
-                  lastMonthAiRecommendationsCount, ' ',
-                  lastMonthMentorRequestsToCounselCount, ' ',
-                  lastMonthMentorResponsesFromCounselCount, ' ',
+                  lastMonthAiRecommendationsCount,
+                  lastMonthMentorRequestsToCounselCount,
+                  lastMonthMentorResponsesFromCounselCount,
                 ] : []),
-                lastMonthGuardianMeetingsCount, ' ',
-                lastMonthCounselingMessagesSentCount, ' ',
-                lastMonthCounselingMessagesReceivedCount, ' ',
-                // lastMonthOpenDiscussionMessagesSentCount, ' ',
-                // lastMonthOpenDiscussionMessagesReceivedCount,
+                lastMonthGuardianMeetingsCount,
+                lastMonthCounselingMessagesSentCount,
+                lastMonthCounselingMessagesReceivedCount,
+                lastMonthOpenDiscussionMessagesSentCount,
+                lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
-                '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
+                '#115e59', '#115e59', '#115e59', '#115e59', '#115e59', '#115e59',
+                // '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
               ],
               borderRadius: 6
             }
@@ -111,7 +113,11 @@ const Dashboard = () => {
               'Request To Mentor', ' ',
               'Response From Mentor', ' ',
             ] : []),
-            'Guardian Meetings',
+            'Guardian Meetings', ' ',
+            'Messages Sent (CC)', ' ',
+            'Messages Received (CC)', ' ',
+            'Messages Sent (OD)', ' ',
+            'Messages Received (OD)',
           ],
           datasets: [
             {
@@ -123,10 +129,15 @@ const Dashboard = () => {
                   lastMonthMentorRequestsToCounselCount, ' ',
                   lastMonthMentorResponsesFromCounselCount, ' ',
                 ] : []),
-                lastMonthGuardianMeetingsCount,
+                lastMonthGuardianMeetingsCount, ' ',
+                lastMonthCounselingMessagesSentCount, ' ',
+                lastMonthCounselingMessagesReceivedCount, ' ',
+                lastMonthOpenDiscussionMessagesSentCount, ' ',
+                lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
-                '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF'
+                '#115e59', null, '#115e59', null, '#115e59', null, '#115e59', null, '#115e59', null, '#115e59', null,
+                // '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#FB923C', null, '#2DD4BF', null, '#818CF8', null,
               ],
               borderRadius: 6
             }
@@ -157,7 +168,8 @@ const Dashboard = () => {
                 lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
-                '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF', null, '#FB923C',
+                '#115e59', null, '#115e59', null, '#115e59', null, '#115e59', null, '#115e59', null, '#115e59',
+                // '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8', null, '#2DD4BF', null, '#FB923C',
               ],
               borderRadius: 6
             }
@@ -181,7 +193,8 @@ const Dashboard = () => {
                 lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
-                '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8'
+                '#115e59', null, '#115e59', null, '#115e59', null, '#115e59'
+                // '#60A5FA', null, '#34D399', null, '#FBBF24', null, '#818CF8'
               ],
               borderRadius: 6
             }
@@ -192,7 +205,7 @@ const Dashboard = () => {
   };
 
   // Line chart data based on user role and screen size
-  const getLineChartData = () => {
+  const getHBarChartData = () => {
     if (isTeacher) {
       if (isMediumLargeScreen) {
         // Medium & Large screens - show all data
@@ -207,8 +220,8 @@ const Dashboard = () => {
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
           { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
-          // { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
-          // { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
+          { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+          { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
         ];
       } else {
         // Small screens - show limited data
@@ -221,6 +234,10 @@ const Dashboard = () => {
             { name: 'Response From Mentor', sessions: [lastMonthMentorResponsesFromCounselCount] },
           ] : []),
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+          { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
+          { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+          { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
+          { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
         ];
       }
     } else {
@@ -247,8 +264,8 @@ const Dashboard = () => {
     }
   };
 
-  const counselingData = getCounselingData();
-  const lineChartData = getLineChartData();
+  const vBarChartData = getVBarChartData();
+  const hBarChartData = getHBarChartData();
 
   useEffect(() => {
     setIsVisible(true);
@@ -270,7 +287,7 @@ const Dashboard = () => {
       </div>
 
       <div className="px-3.5">
-        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-5" : "lg:grid-cols-4"} gap-5 mb-5`}>
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-6" : "lg:grid-cols-4"} gap-5 mb-5`}>
           {/* Teacher-specific stats */}
           {isTeacher && (
             <>
@@ -385,10 +402,14 @@ const Dashboard = () => {
 
         {/* Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <ChartCard
-            data={counselingData}
+          <VBarChart
+            data={vBarChartData}
           />
-          <TinyLineChart data={lineChartData} />
+          <HBarChart data={hBarChartData} />
+        </div>
+
+        <div className="mt-5">
+          <LineChart data={hBarChartData} />
         </div>
       </div>
     </div>

@@ -148,28 +148,14 @@ const MentorGroup = () => {
 
     // New state for menu sidebar (navbar style)
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const menuHoverTimeoutRef = useRef(null);
 
     // Skeleton loading state
     const [showSkeleton, setShowSkeleton] = useState(true);
     const [hasDataLoaded, setHasDataLoaded] = useState(false);
 
-    // Menu hover handlers
-    const handleMenuHover = () => {
-        if (menuHoverTimeoutRef.current) {
-            clearTimeout(menuHoverTimeoutRef.current);
-        }
-        setIsMenuOpen(true);
-    };
-
-    const handleMenuLeave = () => {
-        menuHoverTimeoutRef.current = setTimeout(() => {
-            setIsMenuOpen(false);
-        }, 300);
-    };
 
     const toggleMenuClick = () => {
-        setIsMenuOpen(!isMenuOpen);
+        setIsMenuOpen((prev) => !prev);
     };
 
     const closeMenu = () => {
@@ -877,8 +863,6 @@ const MentorGroup = () => {
                             {/* Menu Icon - Working during skeleton */}
                             <div
                                 className="relative"
-                                onMouseEnter={handleMenuHover}
-                                onMouseLeave={handleMenuLeave}
                             >
                                 <button
                                     onClick={toggleMenuClick}
@@ -918,8 +902,6 @@ const MentorGroup = () => {
                             duration: 0.3,
                         }}
                         className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
-                        onMouseEnter={handleMenuHover}
-                        onMouseLeave={handleMenuLeave}
                         aria-modal="true"
                         role="dialog"
                     >
@@ -1006,8 +988,6 @@ const MentorGroup = () => {
                         <div className="flex items-center gap-3">
                             <div
                                 className="relative"
-                                onMouseEnter={handleMenuHover}
-                                onMouseLeave={handleMenuLeave}
                             >
                                 <button
                                     onClick={toggleMenuClick}
@@ -1091,8 +1071,6 @@ const MentorGroup = () => {
                         duration: 0.3,
                     }}
                     className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
-                    onMouseEnter={handleMenuHover}
-                    onMouseLeave={handleMenuLeave}
                     aria-modal="true"
                     role="dialog"
                 >
@@ -1159,8 +1137,6 @@ const MentorGroup = () => {
                         {/* Menu Icon */}
                         <div
                             className="relative"
-                            onMouseEnter={handleMenuHover}
-                            onMouseLeave={handleMenuLeave}
                         >
                             <button
                                 onClick={toggleMenuClick}
@@ -1212,8 +1188,6 @@ const MentorGroup = () => {
                         duration: 0.3,
                     }}
                     className="fixed top-0 left-0 h-screen max-w-xs w-full bg-gradient-to-br from-teal-900 to-gray-950 text-white shadow-lg z-50 flex flex-col"
-                    onMouseEnter={handleMenuHover}
-                    onMouseLeave={handleMenuLeave}
                     aria-modal="true"
                     role="dialog"
                 >

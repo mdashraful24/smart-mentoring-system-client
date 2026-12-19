@@ -86,7 +86,7 @@ html {
 } */
 
 /* Custom styles for this component's scrollable container */
-.thought-share-container {
+.knowledge-hub-container {
     overflow-y: auto;
     height: 100vh;
     scrollbar-width: thin;
@@ -94,22 +94,22 @@ html {
 }
 
 /* Keep default scrollbar for other elements */
-.thought-share-container::-webkit-scrollbar {
+.knowledge-hub-container::-webkit-scrollbar {
     width: 8px;
     height: 8px;
 }
 
-.thought-share-container::-webkit-scrollbar-track {
+.knowledge-hub-container::-webkit-scrollbar-track {
     background: #f1f5f9;
     border-radius: 4px;
 }
 
-.thought-share-container::-webkit-scrollbar-thumb {
+.knowledge-hub-container::-webkit-scrollbar-thumb {
     background: #cbd5e1;
     border-radius: 4px;
 }
 
-.thought-share-container::-webkit-scrollbar-thumb:hover {
+.knowledge-hub-container::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
 }
 

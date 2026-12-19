@@ -771,11 +771,11 @@ const ThoughtShare = () => {
 
     return (
         <div
-            className={`${isHeaderSticky ? "pt-16" : "pt-20"} pb-8 px-3 min-h-screen thought-share-container`}
+            className={`${isHeaderSticky ? "pt-16" : "pt-20"} pb-8 px-3 min-h-screen knowledge-hub-container`}
             ref={mainContainerRef}
         >
             <Helmet>
-                <title>Think & Share | Smart Mentoring System</title>
+                <title>Knowledge Hub | Smart Mentoring System</title>
             </Helmet>
 
             <div className="max-w-6xl w-full mx-auto">
@@ -787,7 +787,7 @@ const ThoughtShare = () => {
                     className={`flex flex-row sm:items-center justify-between gap-2 md:gap-4 mb-6 transition-all duration-300 z-10 ${isHeaderSticky ? 'sticky top-0 p-3 bg-white/90 backdrop-blur-lg shadow-lg rounded-b-xl sticky-header sticky-active' : 'relative sticky-header'}`}
                 >
                     <div>
-                        <h1 className="text-xl md:text-2xl font-bold">Think & Share</h1>
+                        <h1 className="text-xl md:text-2xl font-bold">Knowledge Hub</h1>
                     </div>
                     <div className="flex flex-row flex-wrap items-center gap-2 md:gap-3 lg:gap-5">
                         <button
@@ -816,7 +816,7 @@ const ThoughtShare = () => {
                         )}
 
                         <Link
-                            to="/thought-share/post-thought"
+                            to="/knowledge-hub/create-post"
                             className="px-3 py-2 bg-gradient-to-t from-teal-700 to-gray-800 text-white font-medium rounded-lg transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:shadow-lg hover:from-teal-800 hover:to-teal-950"
                         >
                             <SquarePen className="w-4 h-4" />
@@ -972,7 +972,7 @@ const ThoughtShare = () => {
                                                         {isThoughtAuthor && (
                                                             <div className="flex gap-1">
                                                                 <Link
-                                                                    to={`/thought-share/edit-thought/${thought.id}`}
+                                                                    to={`/knowledge-hub/edit-post/${thought.id}`}
                                                                     className="p-1.5 hover:text-blue-600 transition-colors rounded-md hover:bg-blue-50"
                                                                     title="Edit thought"
                                                                 >
