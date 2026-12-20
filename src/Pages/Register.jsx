@@ -389,9 +389,9 @@ const Register = () => {
       <div className="absolute w-72 h-72 bg-teal-100/30 rounded-full blur-3xl top-10 left-10"></div>
       <div className="absolute w-96 h-96 bg-teal-200/20 rounded-full blur-3xl bottom-10 right-10"></div>
 
-      <div className="w-full max-w-7xl grid lg:grid-cols-2 gap-5 items-center lg:px-0">
+      <div className="w-full max-w-2xl lg:max-w-7xl grid lg:grid-cols-2 gap-5 items-center lg:px-0">
         {/* Left Side */}
-        <div className="hidden md:flex flex-col items-center lg:items-start text-center lg:text-left gap-6">
+        <div className="hidden lg:flex flex-col items-center lg:items-start text-center lg:text-left gap-6">
           <img
             src={diuLogo}
             alt="Daffodil International University"
@@ -449,9 +449,14 @@ const Register = () => {
           <div className="lg:hidden flex justify-center">
             <img src={diuLogo} alt="Daffodil International University" className="h-10 drop-shadow mb-4" />
           </div>
-          <div className="text-center mb-6">
-            <h2 className="text-xl md:text-2xl font-bold text-teal-800 mb-1.5">Create a New Account</h2>
-            <div className="h-[2px] max-w-xs mx-auto bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
+          <div className="text-center mb-10">
+            <h2 className="text-xl md:text-2xl font-bold text-teal-800 tracking-tight">
+              Create a New Account
+            </h2>
+            <p className="mt-1">
+              Join the Daffodil International University mentoring community.
+            </p>
+            <div className="max-w-sm h-[3px] mx-auto mt-3 bg-gradient-to-r from-teal-600 via-teal-500 to-teal-700 rounded-full" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6 md:space-y-7">
