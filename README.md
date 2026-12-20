@@ -1,17 +1,24 @@
-# Smart Mentoring System — Client
+# Smart Mentoring System (SMS)
 
-[![React](https://img.shields.io/badge/React-18.3-61DAFB?logo=react&logoColor=white)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38B2AC?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![Bun](https://img.shields.io/badge/Bun-1.x-000000?logo=bun&logoColor=white)](https://bun.sh/)
+[![React](https://img.shields.io/badge/React-18.3.1-61DAFB?logo=react)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-6.2.0-646CFF?logo=vite)](https://vitejs.dev/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4.17-06B6D4?logo=tailwindcss)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=nodedotjs)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express.js-4.x-000000?logo=express)](https://expressjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16.x-4169E1?logo=postgresql)](https://www.postgresql.org/)
+[![Netlify](https://img.shields.io/badge/Netlify-Ubuntu%2024.04-61DAFB?logo=netlify)](https://app.netlify.com/projects/smart-mentoring-system/deploys)
+[![MIT License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 <div align="center">
-  <img src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System dashboard" />
+  <img src="https://drive.google.com/uc?export=view&id=1EOJngcAepnzqyxQON_-7TTlLfKND65mR" alt="Smart Mentoring System dashboard" />
 </div>
+<!-- <div align="center">
+  <img src="https://drive.google.com/uc?export=view&id=1dNlYY2yVwD_p-3cKRSNlxtr7wHcPOiX2" alt="Smart Mentoring System dashboard" />
+</div> -->
 
-The React client for **Smart Mentoring System (SMS)**, a role-based academic mentoring platform for students and teachers. It provides dashboards, mentoring groups, counseling workflows, meetings, announcements, course discussions, knowledge sharing, and AI recommendation data.
+The **Smart Mentoring System (SMS)** is a sophisticated web platform designed to revolutionize academic mentorship and collaboration. Moving beyond simple communication, SMS leverages an intelligent recommendation system architecture to provide data-driven insights, personalized guidance, and proactive support for students and faculty. It streamlines academic management, facilitates structured counseling, and fosters a collaborative learning environment through real-time engagement and advanced analytics.
 
-**Live application:** https://smart-mentoring-system.netlify.app
+<p><strong>Live Demo:</strong> <a href="https://smart-mentoring-system.netlify.app" target="_blank" rel="noopener noreferrer">Smart Mentoring System</a></p>
 
 ## Features
 
@@ -186,5 +193,4 @@ No automated test script is currently defined in `package.json`.
 
 ## Support
 
-- Repository: https://github.com/sabbirsolid/smart-mentoring-system
-- Issues: https://github.com/sabbirsolid/smart-mentoring-system/issues
+- Repository: https://github.com/mdashraful24/smart-mentoring-system-client

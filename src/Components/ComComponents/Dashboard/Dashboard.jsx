@@ -107,32 +107,32 @@ const Dashboard = () => {
         // Small screens - show limited datasets
         return {
           labels: [
-            'Course Counselling', ' ',
+            'Course Counselling',
             ...(isMentor ? [
-              'SMS Recommendations', ' ',
-              'Request To Mentor', ' ',
-              'Response From Mentor', ' ',
+              'SMS Recommendations',
+              'Request To Mentor',
+              'Response From Mentor',
             ] : []),
-            'Guardian Meetings', ' ',
-            'Messages Sent (CC)', ' ',
-            'Messages Received (CC)', ' ',
-            'Messages Sent (OD)', ' ',
+            'Guardian Meetings',
+            'Messages Sent (CC)',
+            'Messages Received (CC)',
+            'Messages Sent (OD)',
             'Messages Received (OD)',
           ],
           datasets: [
             {
               label: 'Monthly Activities',
               data: [
-                lastMonthCounselledCount, ' ',
+                lastMonthCounselledCount,
                 ...(isMentor ? [
-                  lastMonthAiRecommendationsCount, ' ',
-                  lastMonthMentorRequestsToCounselCount, ' ',
-                  lastMonthMentorResponsesFromCounselCount, ' ',
+                  lastMonthAiRecommendationsCount,
+                  lastMonthMentorRequestsToCounselCount,
+                  lastMonthMentorResponsesFromCounselCount,
                 ] : []),
-                lastMonthGuardianMeetingsCount, ' ',
-                lastMonthCounselingMessagesSentCount, ' ',
-                lastMonthCounselingMessagesReceivedCount, ' ',
-                lastMonthOpenDiscussionMessagesSentCount, ' ',
+                lastMonthGuardianMeetingsCount,
+                lastMonthCounselingMessagesSentCount,
+                lastMonthCounselingMessagesReceivedCount,
+                lastMonthOpenDiscussionMessagesSentCount,
                 lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
@@ -149,22 +149,22 @@ const Dashboard = () => {
       if (isMediumLargeScreen) {
         return {
           labels: [
-            'Course Counselling', ' ',
-            'Guardian Meetings', ' ',
-            'Messages Sent (CC)', ' ',
-            'Messages Received (CC)', ' ',
-            'Messages Sent (OD)', ' ',
+            'Course Counselling',
+            'Guardian Meetings',
+            'Messages Sent (CC)',
+            'Messages Received (CC)',
+            'Messages Sent (OD)',
             'Messages Received (OD)',
           ],
           datasets: [
             {
               label: 'Monthly Activities',
               data: [
-                lastMonthCounselledCount, ' ',
-                lastMonthGuardianMeetingsCount, ' ',
-                lastMonthCounselingMessagesSentCount, ' ',
-                lastMonthCounselingMessagesReceivedCount, ' ',
-                lastMonthOpenDiscussionMessagesSentCount, ' ',
+                lastMonthCounselledCount,
+                lastMonthGuardianMeetingsCount,
+                lastMonthCounselingMessagesSentCount,
+                lastMonthCounselingMessagesReceivedCount,
+                lastMonthOpenDiscussionMessagesSentCount,
                 lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
@@ -178,18 +178,22 @@ const Dashboard = () => {
       } else {
         return {
           labels: [
-            'Course Counselling', ' ',
-            'Guardian Meetings', ' ',
-            'Messages Received (CC)', ' ',
+            'Course Counselling',
+            'Guardian Meetings',
+            'Messages Sent (CC)',
+            'Messages Received (CC)',
+            'Messages Sent (OD)',
             'Messages Received (OD)',
           ],
           datasets: [
             {
               label: 'Monthly Activities',
               data: [
-                lastMonthCounselledCount, ' ',
-                lastMonthGuardianMeetingsCount, ' ',
-                lastMonthCounselingMessagesReceivedCount, ' ',
+                lastMonthCounselledCount,
+                lastMonthGuardianMeetingsCount,
+                lastMonthCounselingMessagesSentCount,
+                lastMonthCounselingMessagesReceivedCount,
+                lastMonthOpenDiscussionMessagesSentCount,
                 lastMonthOpenDiscussionMessagesReceivedCount,
               ],
               backgroundColor: [
@@ -257,7 +261,9 @@ const Dashboard = () => {
           { name: '', sessions: 0 },
           { name: 'Course Counselling', sessions: [lastMonthCounselledCount] },
           { name: 'Guardian Meetings', sessions: [lastMonthGuardianMeetingsCount] },
+          { name: 'Course Counselling Messages Sent', sessions: [lastMonthCounselingMessagesSentCount] },
           { name: 'Course Counselling Messages Received', sessions: [lastMonthCounselingMessagesReceivedCount] },
+          { name: 'Open Discussion Messages Sent', sessions: [lastMonthOpenDiscussionMessagesSentCount] },
           { name: 'Open Discussion Messages Received', sessions: [lastMonthOpenDiscussionMessagesReceivedCount] },
         ];
       }
@@ -287,7 +293,7 @@ const Dashboard = () => {
       </div>
 
       <div className="px-3.5">
-        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-6" : "lg:grid-cols-4"} gap-5 mb-5`}>
+        <div className={`grid grid-cols-1 md:grid-cols-2 ${isTeacher ? "lg:grid-cols-6" : "lg:grid-cols-6"} gap-5 mb-5`}>
           {/* Teacher-specific stats */}
           {isTeacher && (
             <>
