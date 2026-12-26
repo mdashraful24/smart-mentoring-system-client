@@ -268,7 +268,7 @@ const AIRecommendations = () => {
     };
 
     const getTooltipText = (date, count) => {
-        const formattedDate = format(new Date(date), 'MMMM d, yyyy');
+        const formattedDate = format(new Date(date), 'MMM d, yyyy');
 
         if (count === 0) {
             return `No recommendations on ${formattedDate}`;
@@ -792,7 +792,7 @@ export default AIRecommendations;
 //     };
 
 //     const getTooltipText = (date, count) => {
-//         const formattedDate = format(new Date(date), 'MMMM d, yyyy');
+//         const formattedDate = format(new Date(date), 'MMM d, yyyy');
 
 //         if (count === 0) {
 //             return `No recommendations on ${formattedDate}`;
@@ -1284,7 +1284,7 @@ export default AIRecommendations;
 //     };
 
 //     const getTooltipText = (date, count) => {
-//         const formattedDate = format(new Date(date), 'MMMM d, yyyy');
+//         const formattedDate = format(new Date(date), 'MMM d, yyyy');
 
 //         if (count === 0) {
 //             return `No recommendations on ${formattedDate}`;
@@ -1817,7 +1817,7 @@ export default AIRecommendations;
 //     };
 
 //     const getTooltipText = (date, count) => {
-//         const formattedDate = format(new Date(date), 'MMMM d, yyyy');
+//         const formattedDate = format(new Date(date), 'MMM d, yyyy');
 
 //         if (count === 0) {
 //             return `No recommendations on ${formattedDate}`;

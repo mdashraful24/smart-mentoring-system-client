@@ -552,7 +552,7 @@ const CourseTeachersMeetings = () => {
                                                             <td className="px-6 py-3 font-medium">{meeting.course_title || 'N/A'}</td>
                                                             <td className="px-6 py-3 max-w-xs truncate">{meeting.reason || 'N/A'}</td>
                                                             <td className="px-6 py-3 text-center">
-                                                                {format(new Date(meeting.created_at), 'MMMM d, yyyy')}
+                                                                {format(new Date(meeting.created_at), 'MMM d, yyyy')}
                                                             </td>
                                                             <td className="px-6 py-3 text-center">
                                                                 {getStatusBadge(meeting.status)}
@@ -631,7 +631,7 @@ const CourseTeachersMeetings = () => {
                                                                                     )}
                                                                                     <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(meeting.status)}</p>
                                                                                     <p><span className="font-semibold mr-1">Course:</span> {meeting.course_code} - {meeting.course_title}</p>
-                                                                                    <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                                    <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                                     {meeting.file_name && (
                                                                                         <div className="flex items-center justify-between mt-2">
                                                                                             <div>
@@ -854,7 +854,7 @@ const CourseTeachersMeetings = () => {
                                                 )}
                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(selectedMeeting.status)}</p>
                                                 <p><span className="font-semibold mr-1">Course:</span> {selectedMeeting.course_code} - {selectedMeeting.course_title}</p>
-                                                <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(selectedMeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                <p><span className="font-semibold mr-1">Sending Date:</span> {format(new Date(selectedMeeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                 {selectedMeeting.file_name && (
                                                     <div className="flex items-center justify-between mt-2">
                                                         <div>
@@ -1366,11 +1366,11 @@ export default CourseTeachersMeetings;
 //                                                                                     </div>
 //                                                                                 )}
 //                                                                                 <div>
-//                                                                                     <span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}
+//                                                                                     <span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}
 //                                                                                 </div>
 //                                                                                 {/* {meeting.updated_at && meeting.updated_at !== meeting.created_at && (
 //                                                                                     <div>
-//                                                                                         <span className="font-semibold">Last updated:</span> {format(new Date(meeting.updated_at), "MMMM d, yyyy 'at' h:mm a")}
+//                                                                                         <span className="font-semibold">Last updated:</span> {format(new Date(meeting.updated_at), "MMM d, yyyy 'at' h:mm a")}
 //                                                                                     </div>
 //                                                                                 )} */}
 //                                                                             </div>

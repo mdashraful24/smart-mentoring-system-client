@@ -1078,7 +1078,7 @@ const MeetingWithGuardian = () => {
                                                                             {meeting.remarks && (
                                                                                 <p><span className="font-semibold">Remarks:</span> {meeting.remarks}</p>
                                                                             )}
-                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1270,7 +1270,7 @@ const MeetingWithGuardian = () => {
                                                 {selectedMeeting.remarks && (
                                                     <p><span className="font-semibold mr-1">Remarks:</span> {selectedMeeting.remarks}</p>
                                                 )}
-                                                <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(selectedMeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(selectedMeeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -2121,7 +2121,7 @@ export default MeetingWithGuardian;
 //                                                                             <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
 //                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
 //                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-//                                                                             <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+//                                                                             <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMM d, yyyy - h:mm a')}</p>
 //                                                                         </div>
 //                                                                         <div>
 //                                                                             <div>

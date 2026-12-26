@@ -304,7 +304,7 @@ const MyNextMeeting = () => {
                                                         <td className="px-6 py-3 whitespace-nowrap">{nextmeeting.last_meet_reason}</td>
                                                         <td className="px-6 py-3 whitespace-nowrap">
                                                             {nextmeeting.next_meeting_date ?
-                                                                format(new Date(nextmeeting.next_meeting_date), 'MMMM d, yyyy')
+                                                                format(new Date(nextmeeting.next_meeting_date), 'MMM d, yyyy')
                                                                 : 'N/A'
                                                             }
                                                         </td>
@@ -372,14 +372,14 @@ const MyNextMeeting = () => {
                                                                                     </span>
                                                                                 </div>
                                                                                 <div>
-                                                                                    <span className="font-semibold">Created at:</span> {format(new Date(nextmeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}
+                                                                                    <span className="font-semibold">Created at:</span> {format(new Date(nextmeeting.created_at), "MMM d, yyyy 'at' h:mm a")}
                                                                                 </div>
                                                                             </div>
                                                                             <div className="space-y-2">
                                                                                 <h4 className="font-bold text-teal-800">Next Meeting:</h4>
                                                                                 <div>
                                                                                     <span className="font-semibold">Date:</span> {nextmeeting.next_meeting_date ?
-                                                                                        format(new Date(nextmeeting.next_meeting_date), 'MMMM d, yyyy')
+                                                                                        format(new Date(nextmeeting.next_meeting_date), 'MMM d, yyyy')
                                                                                         : 'Not scheduled'
                                                                                     }
                                                                                 </div>

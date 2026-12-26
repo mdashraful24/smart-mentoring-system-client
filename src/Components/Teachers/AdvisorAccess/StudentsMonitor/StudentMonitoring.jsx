@@ -285,7 +285,7 @@ const StudentMonitoring = () => {
                                         <dd className="text-sm font-semibold">
                                             {new Date(combinedData.date_of_birth).toLocaleDateString('en-US', {
                                                 year: 'numeric',
-                                                month: 'long',
+                                                month: 'short',
                                                 day: 'numeric'
                                             })}
                                         </dd>

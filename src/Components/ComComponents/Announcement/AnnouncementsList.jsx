@@ -443,10 +443,10 @@ const AnnouncementsList = () => {
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-2">
-                                                    {format(new Date(announcement.created_at), "MMMM d, yyyy")}
+                                                    {format(new Date(announcement.created_at), "MMM d, yyyy")}
                                                 </td>
                                                 <td className="px-6 py-2">
-                                                    {format(new Date(announcement.updated_at), "MMMM d, yyyy")}
+                                                    {format(new Date(announcement.updated_at), "MMM d, yyyy")}
                                                 </td>
                                                 <td className="px-6 py-2">
                                                     <button
@@ -499,8 +499,8 @@ const AnnouncementsList = () => {
                                                                                 {announcement.priority}
                                                                             </span>
                                                                         </p>
-                                                                        <p><span className="font-semibold">Created:</span> {format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
-                                                                        <p><span className="font-semibold">Last Updated:</span> {format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Created:</span> {format(new Date(announcement.created_at), 'MMM d, yyyy - h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Last Updated:</span> {format(new Date(announcement.updated_at), 'MMM d, yyyy - h:mm a')}</p>
                                                                     </div>
                                                                     <div>
                                                                         <div className="max-w-none lg:-mt-7">
@@ -520,7 +520,7 @@ const AnnouncementsList = () => {
                                                                         }
 
                                                                         <div>
-                                                                            <p><span className="font-semibold">Expiration Date:</span> {format(new Date(announcement?.last_date), 'MMMM d, yyyy')}</p>
+                                                                            <p><span className="font-semibold">Expiration Date:</span> {format(new Date(announcement?.last_date), 'MMM d, yyyy')}</p>
                                                                         </div>
                                                                     </div>
                                                                 </div>

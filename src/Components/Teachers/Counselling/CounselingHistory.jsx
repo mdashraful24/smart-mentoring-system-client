@@ -373,6 +373,7 @@ const CounselingHistory = () => {
                   <th className="px-4 py-3 text-center">Semester</th>
                   <th className="px-4 py-3">Reason</th>
                   <th className="px-4 py-3">Session</th>
+                  <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3 text-center cursor-pointer select-none hover:bg-teal-900 transition-colors duration-200 relative"
                     onClick={handleStatusFilter}
                     title="Click to filter: All → Pending → Read → All"
@@ -396,7 +397,7 @@ const CounselingHistory = () => {
               <tbody>
                 {(isLoading || isTyping) ? (
                   <tr>
-                    <td colSpan="10" className="text-center py-20">
+                    <td colSpan="11" className="text-center py-20">
                       <div className="flex flex-col justify-center items-center gap-3">
                         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                       </div>
@@ -428,6 +429,9 @@ const CounselingHistory = () => {
                           </td>
                           <td className="px-4 py-2.5 font-semibold border-b">{history.reason}</td>
                           <td className="px-4 py-2.5 border-b max-w-xs truncate">{history.counselling_title}</td>
+                          <td className="px-4 py-2.5 border-b">
+                            {history.created_at ? format(new Date(history.created_at), "MMM d, yyyy") : '—'}
+                          </td>
                           <td className="px-4 py-2.5 border-b text-center">
                             <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-sm ${statusDisplay.style}`}>
                               {statusDisplay.text}
@@ -463,7 +467,7 @@ const CounselingHistory = () => {
                         {/* Row Expansion for Large Screens */}
                         {!isSmallScreen && !isMediumScreen && expandedRow === history.id && (
                           <tr className="bg-teal-50">
-                            <td colSpan="9" className="px-3 py-3 border">
+                            <td colSpan="10" className="px-3 py-3 border">
                               <motion.div
                                 initial={{ opacity: 0, height: 0 }}
                                 animate={{ opacity: 1, height: 'auto' }}
@@ -501,7 +505,7 @@ const CounselingHistory = () => {
                                       <p><span className="font-semibold">Reason:</span> <span className="ml-0.5">{history.reason}</span></p>
                                       <p><span className="font-semibold">Title:</span> <span className="ml-0.5">{history.counselling_title}</span></p>
                                       <p><span className="font-semibold">Details:</span> <span className="ml-0.5">{history.counselling_details}</span></p>
-                                      <p><span className="font-semibold">Requested Send:</span> <span className="ml-0.5">{format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                      <p><span className="font-semibold">Requested Send:</span> <span className="ml-0.5">{format(new Date(history.created_at), "MMM d, yyyy 'at' h:mm a")}</span></p>
                                       <p className="flex items-center">
                                         <span className="font-semibold">Status:</span>
                                         <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${statusDisplay.style}`}>
@@ -520,7 +524,7 @@ const CounselingHistory = () => {
                   })
                 ) : (
                   <tr>
-                    <td colSpan="10" className="text-base text-center font-semibold py-20">
+                    <td colSpan="11" className="text-base text-center font-semibold py-20">
                       {statusFilter === 'all'
                         ? 'No counseling history found.'
                         : `No ${statusFilter} counseling history found.`
@@ -689,7 +693,7 @@ const CounselingHistory = () => {
                         <p><span className="font-semibold mr-1">Reason:</span> {selectedHistory.reason}</p>
                         <p><span className="font-semibold mr-1">Title:</span> {selectedHistory.counselling_title}</p>
                         <p><span className="font-semibold mr-1">Details:</span> {selectedHistory.counselling_details}</p>
-                        <p><span className="font-semibold mr-1">Requested Send:</span> {format(new Date(selectedHistory.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                        <p><span className="font-semibold mr-1">Requested Send:</span> {format(new Date(selectedHistory.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                         <p className="flex items-center">
                           <span className="font-semibold mr-1">Status:</span>
                           <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${getStatusDisplay(selectedHistory.status).style}`}>
@@ -1094,7 +1098,7 @@ export default CounselingHistory;
 //                                     <p><span className="font-semibold">Reason:</span> {history.reason}</p>
 //                                     <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
 //                                     <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
-//                                     <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                     <p><span className="font-semibold">Requested Timestamp:</span> {format(new Date(history.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
 //                                   </div>
 //                                 </div>
 //                               </div>

@@ -492,7 +492,7 @@ const RTCourseTeacherTable = () => {
                                                             {getStatusBadge(request.status)}
                                                         </td>
                                                         <td className="px-6 py-3 text-center">
-                                                            {format(new Date(request.created_at), 'MMMM d, yyyy')}
+                                                            {format(new Date(request.created_at), 'MMM d, yyyy')}
                                                         </td>
                                                     </tr>
 
@@ -554,9 +554,9 @@ const RTCourseTeacherTable = () => {
                                                                                 <p><span className="font-semibold mr-1">Request Reason:</span> {request.request_reason}</p>
                                                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(request.status)}</p>
                                                                                 <p><span className="font-semibold mr-1">Submitted By:</span> {request.submitted_by_name} ({request.submitted_by_designation})</p>
-                                                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                                                 {/* {request.received_date && (
-                                                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(request.received_date), 'MMM d, yyyy, h:mm a')}</p>
                                                                                 )} */}
                                                                                 <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                                 <p className="bg-teal-100 shadow-md p-2 rounded-md border border-teal-400">{request.request_details}</p>
@@ -586,7 +586,7 @@ const RTCourseTeacherTable = () => {
                                                                                         </div>
                                                                                     </div>
                                                                                     <p className="text-xs mt-3">
-                                                                                        Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy - h:mm a')}
+                                                                                        Responded on: {format(new Date(request.response_date), 'MMM d, yyyy - h:mm a')}
                                                                                     </p>
                                                                                 </div>
                                                                             )}
@@ -778,9 +778,9 @@ const RTCourseTeacherTable = () => {
                                                 <p><span className="font-semibold mr-1">Request Title:</span> {selectedRequest.request_title}</p>
                                                 <p><span className="font-semibold mr-1">Request Reason:</span> {selectedRequest.request_reason}</p>
                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(selectedRequest.status)}</p>
-                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(selectedRequest.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(selectedRequest.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                 {/* {selectedRequest.received_date && (
-                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(selectedRequest.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+                                                    <p><span className="font-semibold mr-1">Received Date:</span> {format(new Date(selectedRequest.received_date), 'MMM d, yyyy, h:mm a')}</p>
                                                 )} */}
                                                 <p><span className="font-semibold mr-1">Submitted By:</span> {selectedRequest.submitted_by_name} ({selectedRequest.submitted_by_designation})</p>
                                                 <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
@@ -808,7 +808,7 @@ const RTCourseTeacherTable = () => {
                                                         {selectedRequest?.teacher_response}
                                                     </p>
                                                     <p className="text-xs mt-3">
-                                                        Responded on: {format(new Date(selectedRequest.response_date), 'MMMM d, yyyy - h:mm a')}
+                                                        Responded on: {format(new Date(selectedRequest.response_date), 'MMM d, yyyy - h:mm a')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1064,7 +1064,7 @@ export default RTCourseTeacherTable;
 //                                                         {getStatusBadge(request.status)}
 //                                                     </td>
 //                                                     <td className="px-6 py-3 whitespace-nowrap">
-//                                                         {format(new Date(request.created_at), 'MMMM d, yyyy')}
+//                                                         {format(new Date(request.created_at), 'MMM d, yyyy')}
 //                                                     </td>
 //                                                 </tr>
 
@@ -1102,9 +1102,9 @@ export default RTCourseTeacherTable;
 //                                                                             <p><span className="font-semibold">Request Title:</span> {request.request_title}</p>
 //                                                                             <p><span className="font-semibold">Request Reason:</span> {request.request_reason}</p>
 //                                                                             <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(request.status)}</p>
-//                                                                             <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                             <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                             {request.received_date && (
-//                                                                                 <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                                 <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                             )}
 //                                                                             <p><span className="font-semibold">Submitted By:</span> {request.submitted_by_name} ({request.submitted_by_designation})</p>
 //                                                                             <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
@@ -1134,7 +1134,7 @@ export default RTCourseTeacherTable;
 //                                                                                         {request?.teacher_response}
 //                                                                                     </p>
 //                                                                                     <p className="text-xs mt-2">
-//                                                                                         Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy - h:mm a')}
+//                                                                                         Responded on: {format(new Date(request.response_date), 'MMM d, yyyy - h:mm a')}
 //                                                                                     </p>
 //                                                                                 </div>
 //                                                                             </div>
@@ -1173,9 +1173,9 @@ export default RTCourseTeacherTable;
 //                                                                             <p><span className="font-semibold">Request Title:</span> {request.request_title}</p>
 //                                                                             <p><span className="font-semibold">Request Reason:</span> {request.request_reason}</p>
 //                                                                             <p><span className="font-semibold">Status:</span> {getStatusBadge(request.status)}</p>
-//                                                                             <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                             <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                             {request.received_date && (
-//                                                                                 <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                                 <p><span className="font-semibold">Received Date:</span> {format(new Date(request.received_date), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                             )}
 //                                                                             <p className="mt-2"><span className="font-semibold">Details:</span></p>
 //                                                                             <p className="bg-teal-100 shadow p-2 rounded">{request.request_details}</p>
@@ -1204,7 +1204,7 @@ export default RTCourseTeacherTable;
 //                                                                                         {request?.teacher_response}
 //                                                                                     </p>
 //                                                                                     <p className="text-xs mt-2">
-//                                                                                         Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy - h:mm a')}
+//                                                                                         Responded on: {format(new Date(request.response_date), 'MMM d, yyyy - h:mm a')}
 //                                                                                     </p>
 //                                                                                 </div>
 //                                                                             </div>

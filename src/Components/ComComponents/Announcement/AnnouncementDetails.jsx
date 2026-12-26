@@ -62,12 +62,12 @@ const AnnouncementDetails = () => {
         if (announcement?.updated_at && updated > created) {
             return {
                 // label: 'Last Updated',
-                value: format(updated, "MMMM d, yyyy 'at' h:mm a"),
+                value: format(updated, "MMM d, yyyy 'at' h:mm a"),
             };
         }
         return {
             // label: 'Created At',
-            value: format(created, "MMMM d, yyyy 'at' h:mm a"),
+            value: format(created, "MMM d, yyyy 'at' h:mm a"),
         };
     };
 

@@ -582,7 +582,7 @@ const CourseTeacher = () => {
                                                                             <p><span className="font-semibold mr-1">Request Title:</span> {request.request_title}</p>
                                                                             <p><span className="font-semibold mr-1">Request Reason:</span> {request.request_reason}</p>
                                                                             <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(request.status)}</p>
-                                                                            <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                            <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                                             <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                             <p className="bg-teal-100 shadow-md p-2 rounded-md border border-teal-400">{request.request_details}</p>
                                                                         </div>
@@ -611,7 +611,7 @@ const CourseTeacher = () => {
                                                                                     </div>
                                                                                 </div>
                                                                                 <p className="text-xs mt-3">
-                                                                                    Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy - h:mm a')}
+                                                                                    Responded on: {format(new Date(request.response_date), 'MMM d, yyyy - h:mm a')}
                                                                                 </p>
                                                                             </div>
                                                                         )}
@@ -802,7 +802,7 @@ const CourseTeacher = () => {
                                                 <p><span className="font-semibold mr-1">Request Title:</span> {selectedRequest.request_title}</p>
                                                 <p><span className="font-semibold mr-1">Request Reason:</span> {selectedRequest.request_reason}</p>
                                                 <p><span className="font-semibold mr-1">Status:</span> {getStatusBadge(selectedRequest.status)}</p>
-                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(selectedRequest.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                <p><span className="font-semibold mr-1">Submitted Date:</span> {format(new Date(selectedRequest.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                 <p className="md:col-span-2 flex flex-col gap-2">
                                                     <span className="font-semibold">Request Details:</span>
                                                     <span className="bg-teal-50 shadow p-2 rounded-lg border border-teal-500">{selectedRequest.request_details}</span>
@@ -830,7 +830,7 @@ const CourseTeacher = () => {
                                                         {selectedRequest?.teacher_response}
                                                     </p>
                                                     <p className="text-xs mt-3">
-                                                        Responded on: {format(new Date(selectedRequest.response_date), 'MMMM d, yyyy - h:mm a')}
+                                                        Responded on: {format(new Date(selectedRequest.response_date), 'MMM d, yyyy - h:mm a')}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1496,7 +1496,7 @@ export default CourseTeacher;
 //                                                                             <div className="flex gap-2">
 //                                                                                 <span className="font-semibold">Request Send:</span>
 //                                                                                 <span>
-//                                                                                     {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}
+//                                                                                     {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}
 //                                                                                 </span>
 //                                                                             </div>
 //                                                                         </div>
@@ -1519,7 +1519,7 @@ export default CourseTeacher;
 //                                                                             <p className="leading-relaxed font-medium">{request.teacher_response}</p>
 //                                                                             {request.response_date && (
 //                                                                                 <p className="text-xs mt-2">
-//                                                                                     Responded on: {format(new Date(request.response_date), 'MMMM d, yyyy, h:mm a')}
+//                                                                                     Responded on: {format(new Date(request.response_date), 'MMM d, yyyy, h:mm a')}
 //                                                                                 </p>
 //                                                                             )}
 //                                                                         </div>

@@ -745,7 +745,7 @@ const NextMeetings = () => {
                                                         <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
                                                     </td>
                                                     <td className="px-6 py-2.5">
-                                                        {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
+                                                        {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}
                                                     </td>
                                                 </tr>
 
@@ -773,7 +773,7 @@ const NextMeetings = () => {
                                                                             <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
                                                                             <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
                                                                             <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
-                                                                            <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
+                                                                            <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}</p>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -961,7 +961,7 @@ const NextMeetings = () => {
                                                 <div className="flex gap-2">
                                                     <span>Next Meeting Date:</span>
                                                     <span className="font-semibold">
-                                                        {format(new Date(selectedMeetingForModal.next_meeting_date), 'MMMM d, yyyy')}
+                                                        {format(new Date(selectedMeetingForModal.next_meeting_date), 'MMM d, yyyy')}
                                                     </span>
                                                 </div>
                                             </div>
@@ -1483,7 +1483,7 @@ export default NextMeetings;
 //                                                     <span className="w-40 line-clamp-1">{meeting.last_meet_title}</span>
 //                                                 </td>
 //                                                 <td className="px-6 py-2.5 whitespace-nowrap">
-//                                                     {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
+//                                                     {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}
 //                                                 </td>
 //                                             </tr>
 
@@ -1510,7 +1510,7 @@ export default NextMeetings;
 //                                                                         <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
 //                                                                         <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
 //                                                                         <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
-//                                                                         <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
+//                                                                         <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}</p>
 //                                                                     </div>
 //                                                                 </div>
 //                                                             </div>
@@ -1983,7 +1983,7 @@ export default NextMeetings;
 //                                                 </td>
 //                                                 <td className="px-6 py-2.5 whitespace-nowrap">
 //                                                     {/* {new Date(meeting.next_meeting_date).toLocaleDateString()} */}
-//                                                     {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}
+//                                                     {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}
 //                                                 </td>
 //                                             </tr>
 
@@ -2010,8 +2010,8 @@ export default NextMeetings;
 //                                                                         <h4 className="font-bold text-teal-800 mb-1">Meeting Details:</h4>
 //                                                                         <p><span className="font-semibold">Last Meeting Title:</span> {meeting.last_meet_title}</p>
 //                                                                         <p><span className="font-semibold">Meeting Reason:</span> {meeting.last_meet_reason || 'N/A'}</p>
-//                                                                         <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMMM d, yyyy')}</p>
-//                                                                         {/* <p><span className="font-semibold">Scheduled On:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy')}</p> */}
+//                                                                         <p><span className="font-semibold">Next Meeting Date:</span> {format(new Date(meeting.next_meeting_date), 'MMM d, yyyy')}</p>
+//                                                                         {/* <p><span className="font-semibold">Scheduled On:</span> {format(new Date(meeting.created_at), 'MMM d, yyyy')}</p> */}
 //                                                                     </div>
 //                                                                 </div>
 //                                                             </div>

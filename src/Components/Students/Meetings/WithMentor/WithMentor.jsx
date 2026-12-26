@@ -432,7 +432,7 @@ const WithMentor = () => {
                                                                                     </span>
                                                                                 </div>
                                                                                 <div>
-                                                                                    <span className="font-semibold">Created at:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}
+                                                                                    <span className="font-semibold">Created at:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}
                                                                                 </div>
                                                                             </div>
                                                                             <div className="space-y-2">

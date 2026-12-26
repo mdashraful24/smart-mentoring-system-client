@@ -751,7 +751,7 @@ const CounsellingRequestFromMentor = () => {
                                                 </td>
                                                 <td className="px-4 py-2.5 border-b font-semibold">{request.counselling_reason}</td>
                                                 <td className="px-4 py-2.5 border-b">
-                                                    {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
+                                                    {format(new Date(request.request_date || request.updated_at), 'MMM d, yyyy')}
                                                 </td>
                                                 <td className="px-4 py-2.5 border-b text-center">
                                                     {request.status === 'pending' && (
@@ -841,9 +841,9 @@ const CounsellingRequestFromMentor = () => {
                                                                                 {request.status === 'pending' ? 'Pending' : 'Accepted & Responded'}
                                                                             </span>
                                                                         </p>
-                                                                        <p><span className="font-semibold mr-1">Request Date:</span> {format(new Date(request.request_date), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        <p><span className="font-semibold mr-1">Request Date:</span> {format(new Date(request.request_date), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                         {request.updated_at && (
-                                                                            <p><span className="font-semibold mr-1">Last Updated:</span> {format(new Date(request.updated_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                            <p><span className="font-semibold mr-1">Last Updated:</span> {format(new Date(request.updated_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                         )}
                                                                         <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                         <p className="bg-teal-50 shadow-md p-2 rounded-lg border border-teal-400">{request.counselling_details}</p>
@@ -872,7 +872,7 @@ const CounsellingRequestFromMentor = () => {
                                                                                 </div>
                                                                             </div>
                                                                             <p className="text-xs mt-3">
-                                                                                Responded on: {format(new Date(responsesData[request.id].created_at), 'MMMM d, yyyy - h:mm a')}
+                                                                                Responded on: {format(new Date(responsesData[request.id].created_at), 'MMM d, yyyy - h:mm a')}
                                                                             </p>
                                                                         </div>
                                                                     )}
@@ -1086,7 +1086,7 @@ const CounsellingRequestFromMentor = () => {
                                                 <p>
                                                     <span className="font-semibold">Request Date:</span>
                                                     <span className="ml-1">
-                                                        {format(new Date(selectedRequest.request_date), "MMMM d, yyyy 'at' h:mm a")}
+                                                        {format(new Date(selectedRequest.request_date), "MMM d, yyyy 'at' h:mm a")}
                                                     </span>
                                                 </p>
 
@@ -1096,7 +1096,7 @@ const CounsellingRequestFromMentor = () => {
                                                         <p>
                                                             <span className="font-semibold">Last Updated:</span>
                                                             <span className="ml-1">
-                                                                {format(new Date(selectedRequest.updated_at), "MMMM d, yyyy 'at' h:mm a")}
+                                                                {format(new Date(selectedRequest.updated_at), "MMM d, yyyy 'at' h:mm a")}
                                                             </span>
                                                         </p>
                                                     )}
@@ -1132,7 +1132,7 @@ const CounsellingRequestFromMentor = () => {
                                                         {responsesData[selectedRequest.id].counselling_details}
                                                     </p>
                                                     <p className="text-xs mt-2">
-                                                        Responded on: {format(new Date(responsesData[selectedRequest.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
+                                                        Responded on: {format(new Date(responsesData[selectedRequest.id].created_at), "MMM d, yyyy 'at' h:mm a")}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1798,7 +1798,7 @@ export default CounsellingRequestFromMentor;
 //                                             <td className="px-4 py-3 border-b">{request.counselling_reason}</td>
 //                                             <td className="px-4 py-3 border-b">
 //                                                 {/* {formatBangladeshDate(request.request_date || request.updated_at)} */}
-//                                                 {format(new Date(request.request_date || request.updated_at), 'MMMM d, yyyy')}
+//                                                 {format(new Date(request.request_date || request.updated_at), 'MMM d, yyyy')}
 //                                             </td>
 //                                             <td className="px-4 py-3 border-b font-semibold text-center">
 //                                                 {request.status === 'pending' && (
@@ -1873,11 +1873,11 @@ export default CounsellingRequestFromMentor;
 //                                                                     <p><span className="font-semibold">Details:</span> {request.counselling_details}</p>
 //                                                                     <p><span className="font-semibold">Request Date:
 //                                                                         {/* </span> {formatBangladeshDate(request.request_date)} at {formatBangladeshTime(request.request_date)} */}
-//                                                                     </span> {format(new Date(request.request_date), "MMMM d, yyyy 'at' h:mm a")}
+//                                                                     </span> {format(new Date(request.request_date), "MMM d, yyyy 'at' h:mm a")}
 //                                                                     </p>
 //                                                                     {request.updated_at && (
 //                                                                         // <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(request.updated_at)} at {formatBangladeshTime(request.updated_at)}</p>
-//                                                                         <p><span className="font-semibold">Last Updated:</span> {format(new Date(request.updated_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                                                         <p><span className="font-semibold">Last Updated:</span> {format(new Date(request.updated_at), "MMM d, yyyy 'at' h:mm a")}</p>
 //                                                                     )}
 //                                                                 </div>
 //                                                             </div>
@@ -1896,7 +1896,7 @@ export default CounsellingRequestFromMentor;
 //                                                                             </p>
 //                                                                             <p className="text-xs mt-2">
 //                                                                                 {/* Responded on: {formatBangladeshDate(responsesData[request.id].created_at)} at {formatBangladeshTime(responsesData[request.id].created_at)} */}
-//                                                                                 <span className="font-medium">Responded on:</span> {format(new Date(responsesData[request.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
+//                                                                                 <span className="font-medium">Responded on:</span> {format(new Date(responsesData[request.id].created_at), "MMM d, yyyy 'at' h:mm a")}
 //                                                                             </p>
 //                                                                         </div>
 //                                                                     </div>

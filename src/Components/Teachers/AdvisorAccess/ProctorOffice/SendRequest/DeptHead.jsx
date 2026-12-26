@@ -712,7 +712,7 @@ const DeptHead = () => {
                                                 <td className="px-6 py-2.5 max-w-20 truncate">{request.query_title}</td>
                                                 <td className="px-6 py-2.5 max-w-20 truncate">{request.query_reason}</td>
                                                 <td className="px-6 py-2.5">
-                                                    {format(new Date(request.created_at), 'MMMM d, yyyy')}
+                                                    {format(new Date(request.created_at), 'MMM d, yyyy')}
                                                 </td>
                                             </tr>
 
@@ -750,7 +750,7 @@ const DeptHead = () => {
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
                                                                         <p><span className="font-semibold">Request Title:</span> {request.query_title}</p>
                                                                         <p><span className="font-semibold">Request Reason:</span> {request.query_reason}</p>
-                                                                        <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                                         <p className="mt-2"><span className="font-semibold">Details:</span></p>
                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.query_details}</p>
                                                                     </div>
@@ -791,7 +791,7 @@ const DeptHead = () => {
                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
                                                                         <p><span className="font-semibold">Request Title:</span> {request.query_title}</p>
                                                                         <p><span className="font-semibold">Request Reason:</span> {request.query_reason}</p>
-                                                                        <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                        <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                                         <p className="mt-2"><span className="font-semibold">Details:</span></p>
                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.query_details}</p>
                                                                     </div>

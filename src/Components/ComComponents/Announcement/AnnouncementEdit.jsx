@@ -571,16 +571,16 @@ const AnnouncementEdit = () => {
                                 </div>
                                 <div>
                                     <p className="font-semibold">Created At</p>
-                                    <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p>{format(new Date(announcement.created_at), 'MMM d, yyyy - h:mm a')}</p>
                                 </div>
                                 <div>
                                     <p className="font-semibold">Last Updated</p>
-                                    <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+                                    <p>{format(new Date(announcement.updated_at), 'MMM d, yyyy - h:mm a')}</p>
                                 </div>
                                 {announcement.last_date && (
                                     <div>
                                         <p className="font-semibold">Current Last Date</p>
-                                        <p>{format(new Date(announcement.last_date), 'MMMM d, yyyy - h:mm a')}</p>
+                                        <p>{format(new Date(announcement.last_date), 'MMM d, yyyy - h:mm a')}</p>
                                     </div>
                                 )}
                             </div>
@@ -1201,11 +1201,11 @@ export default AnnouncementEdit;
 //                                 </div>
 //                                 <div>
 //                                     <p className="font-semibold">Created At</p>
-//                                     <p>{format(new Date(announcement.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+//                                     <p>{format(new Date(announcement.created_at), 'MMM d, yyyy - h:mm a')}</p>
 //                                 </div>
 //                                 <div>
 //                                     <p className="font-semibold">Last Updated</p>
-//                                     <p>{format(new Date(announcement.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+//                                     <p>{format(new Date(announcement.updated_at), 'MMM d, yyyy - h:mm a')}</p>
 //                                 </div>
 //                             </div>
 //                         </div>

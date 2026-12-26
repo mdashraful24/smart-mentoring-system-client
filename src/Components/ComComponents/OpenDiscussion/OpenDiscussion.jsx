@@ -175,7 +175,7 @@ const OpenDiscussion = () => {
 
         // For older dates, use a more readable format
         return messageDate.toLocaleDateString('en-US', {
-            month: 'long',
+            month: 'short',
             day: 'numeric',
             year: 'numeric'
         });
@@ -1059,7 +1059,7 @@ export default OpenDiscussion;
 
 //         // For older dates, use a more readable format
 //         return messageDate.toLocaleDateString('en-US', {
-//             month: 'long',
+//             month: 'short',
 //             day: 'numeric',
 //             year: 'numeric'
 //         });

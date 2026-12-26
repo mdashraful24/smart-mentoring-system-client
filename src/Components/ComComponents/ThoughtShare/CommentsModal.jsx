@@ -60,7 +60,7 @@ const formatDateForGrouping = (dateString) => {
 
     try {
         const date = new Date(dateString);
-        return isValid(date) ? format(date, 'MMMM d, yyyy') : 'Unknown Date';
+        return isValid(date) ? format(date, 'MMM d, yyyy') : 'Unknown Date';
     } catch (error) {
         return 'Unknown Date';
     }

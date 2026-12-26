@@ -823,7 +823,7 @@ const Mentor = () => {
                                                         <span className="w-40 line-clamp-1">{request.query_reason}</span>
                                                     </td>
                                                     <td className="px-6 py-2.5">
-                                                        {format(new Date(request.created_at), 'MMMM d, yyyy')}
+                                                        {format(new Date(request.created_at), 'MMM d, yyyy')}
                                                     </td>
                                                 </tr>
 
@@ -861,7 +861,7 @@ const Mentor = () => {
                                                                             <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
                                                                             <p><span className="font-semibold">Request Title:</span> {request.query_title}</p>
                                                                             <p><span className="font-semibold">Request Reason:</span> {request.query_reason}</p>
-                                                                            <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+                                                                            <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
                                                                             <p className="mt-2"><span className="font-semibold">Details:</span></p>
                                                                             <p className="bg-teal-100 shadow p-2 rounded">{request.query_details}</p>
                                                                         </div>
@@ -1082,7 +1082,7 @@ const Mentor = () => {
                                                 </div>
                                                 <div className="flex gap-2">
                                                     <span className="font-semibold">Submitted Date:</span>
-                                                    <span>{format(new Date(selectedRequestForModal.created_at), 'MMMM d, yyyy, h:mm a')}</span>
+                                                    <span>{format(new Date(selectedRequestForModal.created_at), 'MMM d, yyyy, h:mm a')}</span>
                                                 </div>
                                                 <div>
                                                     <p className="font-semibold mb-1">Details:</p>
@@ -1838,7 +1838,7 @@ export default Mentor;
 //                                                 <td className="px-6 py-2.5 max-w-20 truncate">{request.query_title}</td>
 //                                                 <td className="px-6 py-2.5 max-w-20 truncate">{request.query_reason}</td>
 //                                                 <td className="px-6 py-2.5">
-//                                                     {format(new Date(request.created_at), 'MMMM d, yyyy')}
+//                                                     {format(new Date(request.created_at), 'MMM d, yyyy')}
 //                                                 </td>
 //                                             </tr>
 
@@ -1876,7 +1876,7 @@ export default Mentor;
 //                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
 //                                                                         <p><span className="font-semibold">Request Title:</span> {request.query_title}</p>
 //                                                                         <p><span className="font-semibold">Request Reason:</span> {request.query_reason}</p>
-//                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                         <p className="mt-2"><span className="font-semibold">Details:</span></p>
 //                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.query_details}</p>
 //                                                                     </div>
@@ -1915,7 +1915,7 @@ export default Mentor;
 //                                                                         <h4 className="font-bold text-teal-800 mb-1">Request Details:</h4>
 //                                                                         <p><span className="font-semibold">Request Title:</span> {request.query_title}</p>
 //                                                                         <p><span className="font-semibold">Request Reason:</span> {request.query_reason}</p>
-//                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMMM d, yyyy, h:mm a')}</p>
+//                                                                         <p><span className="font-semibold">Submitted Date:</span> {format(new Date(request.created_at), 'MMM d, yyyy, h:mm a')}</p>
 //                                                                         <p className="mt-2"><span className="font-semibold">Details:</span></p>
 //                                                                         <p className="bg-teal-100 shadow p-2 rounded">{request.query_details}</p>
 //                                                                     </div>

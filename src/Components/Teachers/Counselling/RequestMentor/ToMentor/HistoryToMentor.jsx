@@ -620,6 +620,7 @@ const HistoryToMentor = () => {
                                 <th className="px-4 py-3 border-b">Student Email</th>
                                 <th className="px-4 py-3 border-b">Student Phone</th>
                                 <th className="px-4 py-3 border-b">Reason Title</th>
+                                <th className="px-4 py-3 border-b">Date</th>
                                 <th
                                     className="relative px-4 py-3 border-b cursor-pointer hover:bg-teal-900 transition-colors duration-200 text-center"
                                     onClick={handleStatusHeaderClick}
@@ -644,7 +645,7 @@ const HistoryToMentor = () => {
                         <tbody>
                             {(isLoading || isTyping) ? (
                                 <tr>
-                                    <td colSpan="8" className="text-center py-32">
+                                    <td colSpan="9" className="text-center py-32">
                                         <div className="flex flex-col justify-center items-center gap-3">
                                             <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-teal-700"></div>
                                         </div>
@@ -672,6 +673,11 @@ const HistoryToMentor = () => {
                                             <td className="px-4 py-2.5 border-b">{history.student_email}</td>
                                             <td className="px-4 py-2.5 border-b">{history.student_phone}</td>
                                             <td className="px-4 py-2.5 border-b font-medium max-w-xs truncate">{history.counselling_reason}</td>
+                                            <td className="px-4 py-2.5 border-b">
+                                                {history.request_date || history.created_at
+                                                    ? format(new Date(history.request_date || history.created_at), "MMM d, yyyy")
+                                                    : '—'}
+                                            </td>
                                             <td className="px-4 py-2.5 border-b text-center">
                                                 {history.status === 'pending' && (
                                                     <span className="px-2 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-400">
@@ -723,7 +729,7 @@ const HistoryToMentor = () => {
                                         {/* Row Expansion for Large Screens */}
                                         {!isSmallScreen && !isMediumScreen && expandedRow === history.id && (
                                             <tr className="bg-teal-50">
-                                                <td colSpan="8" className="px-3 py-3 border">
+                                                <td colSpan="9" className="px-3 py-3 border">
                                                     <motion.div
                                                         initial={{ opacity: 0, height: 0 }}
                                                         animate={{ opacity: 1, height: 'auto' }}
@@ -779,9 +785,9 @@ const HistoryToMentor = () => {
                                                                             {history.status === 'pending' ? 'Pending' : 'Completed'}
                                                                         </span>
                                                                     </p>
-                                                                    <p><span className="font-semibold mr-1">Request Date:</span> {format(new Date(history.request_date), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                    <p><span className="font-semibold mr-1">Request Date:</span> {format(new Date(history.request_date), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                     {history.updated_at && (
-                                                                        <p><span className="font-semibold mr-1">Last Updated:</span> {format(new Date(history.updated_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                        <p><span className="font-semibold mr-1">Last Updated:</span> {format(new Date(history.updated_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                     )}
                                                                     <p className="mt-2"><span className="font-semibold">Request Details:</span></p>
                                                                     <p className="bg-teal-50 shadow-md p-2 rounded-lg border border-teal-400">{history.counselling_details}</p>
@@ -810,7 +816,7 @@ const HistoryToMentor = () => {
                                                                             </div>
                                                                         </div>
                                                                         <p className="text-xs mt-3">
-                                                                            Responded on: {format(new Date(responsesData[history.id].created_at), 'MMMM d, yyyy - h:mm a')}
+                                                                            Responded on: {format(new Date(responsesData[history.id].created_at), 'MMM d, yyyy - h:mm a')}
                                                                         </p>
                                                                     </div>
                                                                 )}
@@ -824,7 +830,7 @@ const HistoryToMentor = () => {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan="8" className="text-center py-20">
+                                    <td colSpan="9" className="text-center py-20">
                                         <div className="text-lg font-medium">
                                             {statusFilter === 'pending'
                                                 ? "No pending counseling requests found."
@@ -1248,9 +1254,9 @@ const HistoryToMentor = () => {
                                                 </p>
                                                 <p className="mt-2"><span className="font-semibold">Details:</span></p>
                                                 <p className="bg-teal-50 shadow p-2 rounded-lg border border-teal-400">{selectedHistory.counselling_details}</p>
-                                                <p><span className="font-semibold">Sending Date:</span> <span className="ml-1">{format(new Date(selectedHistory.request_date), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                                <p><span className="font-semibold">Sending Date:</span> <span className="ml-1">{format(new Date(selectedHistory.request_date), "MMM d, yyyy 'at' h:mm a")}</span></p>
                                                 {selectedHistory.updated_at && (
-                                                    <p><span className="font-semibold">Last Updated:</span> <span className="ml-1">{format(new Date(selectedHistory.updated_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                                    <p><span className="font-semibold">Last Updated:</span> <span className="ml-1">{format(new Date(selectedHistory.updated_at), "MMM d, yyyy 'at' h:mm a")}</span></p>
                                                 )}
                                             </div>
                                         </div>
@@ -1275,7 +1281,7 @@ const HistoryToMentor = () => {
                                                         {responsesData[selectedHistory.id].counselling_details}
                                                     </p>
                                                     <p className="text-xs mt-3">
-                                                        Responded on: {format(new Date(responsesData[selectedHistory.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
+                                                        Responded on: {format(new Date(responsesData[selectedHistory.id].created_at), "MMM d, yyyy 'at' h:mm a")}
                                                     </p>
                                                 </div>
                                             </div>
@@ -1879,10 +1885,10 @@ export default HistoryToMentor;
 //                                                                         <p><span className="font-semibold">Title:</span> {history.counselling_title}</p>
 //                                                                         <p><span className="font-semibold">Details:</span> {history.counselling_details}</p>
 //                                                                         {/* <p><span className="font-semibold">Request Date & Time:</span> {formatBangladeshDate(history.request_date)} at {formatBangladeshTime(history.request_date)}</p> */}
-//                                                                         <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.request_date), 'MMMM d, yyyy - h:mm a')}</p>
+//                                                                         <p><span className="font-semibold">Request Date & Time:</span> {format(new Date(history.request_date), 'MMM d, yyyy - h:mm a')}</p>
 //                                                                         {history.updated_at && (
 //                                                                             // <p><span className="font-semibold">Last Updated:</span> {formatBangladeshDate(history.updated_at)} at {formatBangladeshTime(history.updated_at)}</p>
-//                                                                             <p><span className="font-semibold">Last Updated:</span> {format(new Date(history.updated_at), 'MMMM d, yyyy - h:mm a')}</p>
+//                                                                             <p><span className="font-semibold">Last Updated:</span> {format(new Date(history.updated_at), 'MMM d, yyyy - h:mm a')}</p>
 //                                                                         )}
 //                                                                     </div>
 //                                                                 </div>
@@ -1915,7 +1921,7 @@ export default HistoryToMentor;
 //                                                                                 </p>
 //                                                                                 <p className="text-xs mt-2">
 //                                                                                     {/* Responded on: {formatBangladeshDate(responsesData[history.id].created_at)} at {formatBangladeshTime(responsesData[history.id].created_at)} */}
-//                                                                                     Responded on: {format(new Date(responsesData[history.id].created_at), "MMMM d, yyyy 'at' h:mm a")}
+//                                                                                     Responded on: {format(new Date(responsesData[history.id].created_at), "MMM d, yyyy 'at' h:mm a")}
 //                                                                                 </p>
 //                                                                             </div>
 //                                                                         </div>

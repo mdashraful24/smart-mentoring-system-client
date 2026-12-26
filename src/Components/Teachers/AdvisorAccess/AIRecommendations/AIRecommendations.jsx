@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import useAuth from '../../../../Hooks/useAuth';
 import useAxiosSecure from '../../../../Hooks/useAxiosSecure';
 import { Helmet } from 'react-helmet-async';
+import { format } from 'date-fns';
 import { showAlert } from '../../../../Utilities/alertConfig';
 import SearchBar from '../../../../Shared/SearchBar/SearchBar';
 
@@ -245,7 +246,7 @@ const AIRecommendationsTable = () => {
             message: r.message || 'No message available',
             suggestion: r.suggestion || 'No suggestion provided',
             type: r.recommendation_type || 'general',
-            createdAt: r.created_at || r.created_date || new Date().toISOString(),
+            createdAt: r.created_at || r.created_date || r.generated_at || new Date().toISOString(),
             is_resolved: r.is_resolved || false
         }));
     }, [recommendationsData]);
@@ -574,6 +575,7 @@ const AIRecommendationsTable = () => {
                                     <th className="px-4 py-3.5"> Title </th>
                                     <th className="px-4 py-3.5"> Recommendation </th>
                                     <th className="px-4 py-3.5"> Status </th>
+                                    <th className="px-4 py-3.5"> Date </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -604,6 +606,9 @@ const AIRecommendationsTable = () => {
                                             <SkeletonLoader className="w-full h-6" />
                                         </td>
                                         <td className="px-4 py-3.5 max-w-[220px]">
+                                            <SkeletonLoader className="w-full h-6" />
+                                        </td>
+                                        <td className="px-4 py-3.5">
                                             <SkeletonLoader className="w-full h-6" />
                                         </td>
                                     </tr>
@@ -919,6 +924,7 @@ const AIRecommendationsTable = () => {
                                     <th className="px-4 py-3.5"> Title </th>
                                     <th className="px-4 py-3.5"> Recommendation </th>
                                     <th className="px-4 py-3.5 text-center"> Status </th>
+                                    <th className="px-4 py-3.5"> Date </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -949,6 +955,7 @@ const AIRecommendationsTable = () => {
                                                 {r.is_resolved ? 'Resolved' : 'New'}
                                             </span>
                                         </td>
+                                        <td className="px-4 py-3.5"> {format(new Date(r.createdAt), "MMM d, yyyy")} </td>
                                     </tr>
                                 ))}
                             </tbody>

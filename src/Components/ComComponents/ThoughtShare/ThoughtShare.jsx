@@ -139,7 +139,7 @@ const formatDateSafely = (dateString, fallback = 'Recently') => {
 
     try {
         const date = new Date(dateString);
-        return isValid(date) ? format(date, 'MMMM d, yyyy, h:mm a') : fallback;
+        return isValid(date) ? format(date, 'MMM d, yyyy, h:mm a') : fallback;
     } catch (error) {
         return fallback;
     }

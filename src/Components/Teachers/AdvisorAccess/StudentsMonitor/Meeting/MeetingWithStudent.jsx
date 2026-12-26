@@ -839,7 +839,7 @@ const MeetingWithStudent = () => {
                                                                             <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                            <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                         <div>
                                                                             <div>
@@ -1798,7 +1798,7 @@ export default MeetingWithStudent;
 //                                                                             <p><span className="font-semibold">Semester:</span> {meeting.semester}</p>
 //                                                                             <p><span className="font-semibold">Title:</span> {meeting.title}</p>
 //                                                                             <p><span className="font-semibold">Reason:</span> {meeting.reason}</p>
-//                                                                             <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMMM d, yyyy - h:mm a')}</p>
+//                                                                             <p><span className="font-semibold">Date:</span> {format(new Date(meeting.created_at), 'MMM d, yyyy - h:mm a')}</p>
 //                                                                         </div>
 //                                                                         <div>
 //                                                                             <div>

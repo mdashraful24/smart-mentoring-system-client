@@ -370,7 +370,7 @@ const MessageComponent = ({ receiverEmail, counselingId, onClose, updateUnreadCo
         }
 
         return dateBD.toLocaleDateString('en-US', {
-            month: 'long',
+            month: 'short',
             day: 'numeric',
             year: 'numeric'
         });
@@ -1053,7 +1053,7 @@ export default MessageComponent;
 //         }
 
 //         return dateBD.toLocaleDateString('en-US', {
-//             month: 'long',
+//             month: 'short',
 //             day: 'numeric',
 //             year: 'numeric'
 //         });
@@ -1707,7 +1707,7 @@ export default MessageComponent;
 //         }
 
 //         return dateBD.toLocaleDateString('en-US', {
-//             month: 'long',
+//             month: 'short',
 //             day: 'numeric',
 //             year: 'numeric'
 //         });

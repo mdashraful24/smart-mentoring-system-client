@@ -1394,7 +1394,7 @@ const MeetingWithCourseTeacher = () => {
                                                                                     </button>
                                                                                 </div>
                                                                             )}
-                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                                            <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                                                         </div>
                                                                     </div>
                                                                 </div>
@@ -1597,7 +1597,7 @@ const MeetingWithCourseTeacher = () => {
                                                         </button>
                                                     </div>
                                                 )}
-                                                <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(selectedMeeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+                                                <p><span className="font-semibold mr-1">Requested on:</span> {format(new Date(selectedMeeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -2901,7 +2901,7 @@ export default MeetingWithCourseTeacher;
 //                                                                                     </button>
 //                                                                                 </div>
 //                                                                             )}
-//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
 //                                                                         </div>
 //                                                                     </div>
 //                                                                 </div>
@@ -2958,7 +2958,7 @@ export default MeetingWithCourseTeacher;
 //                                                                                     </button>
 //                                                                                 </div>
 //                                                                             )}
-//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
 //                                                                         </div>
 //                                                                     </div>
 //                                                                 </div>
@@ -3015,7 +3015,7 @@ export default MeetingWithCourseTeacher;
 //                                                                                     </button>
 //                                                                                 </div>
 //                                                                             )}
-//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMMM d, yyyy 'at' h:mm a")}</p>
+//                                                                             <p><span className="font-semibold">Requested on:</span> {format(new Date(meeting.created_at), "MMM d, yyyy 'at' h:mm a")}</p>
 //                                                                         </div>
 //                                                                     </div>
 //                                                                 </div>

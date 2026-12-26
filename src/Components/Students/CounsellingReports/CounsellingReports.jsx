@@ -498,7 +498,7 @@ const CounsellingReports = () => {
                                                         <p><span className="font-semibold">Reason:</span> <span className="ml-0.5">{history.reason}</span></p>
                                                         <p><span className="font-semibold">Title:</span> <span className="ml-0.5">{history.counselling_title}</span></p>
                                                         <p><span className="font-semibold">Details:</span> <span className="ml-0.5">{history.counselling_details}</span></p>
-                                                        <p><span className="font-semibold">Requested Send:</span> <span className="ml-0.5">{format(new Date(history.created_at), "MMMM d, yyyy 'at' h:mm a")}</span></p>
+                                                        <p><span className="font-semibold">Requested Send:</span> <span className="ml-0.5">{format(new Date(history.created_at), "MMM d, yyyy 'at' h:mm a")}</span></p>
                                                         <p className="flex items-center">
                                                             <span className="font-semibold">Status:</span>
                                                             <span className={`ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold shadow-sm ${history.status === 'pending'
