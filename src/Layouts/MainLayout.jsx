@@ -2,6 +2,7 @@ import Footer from "../Shared/Footer/Footer";
 import Navbar from "../Shared/Navbar/Navbar";
 import { Outlet, useLocation } from "react-router-dom";
 import ScrollToTop from "../Shared/ScrollToTop/ScrollToTop";
+import SmoothScroll from "../Shared/SmoothScroll/SmoothScroll";
 
 const MainLayout = () => {
   const location = useLocation();
@@ -13,7 +14,7 @@ const MainLayout = () => {
   const noBottomFooter = location.pathname.includes('login') || location.pathname.includes('register') || location.pathname.includes('forgot-password') || location.pathname.includes('reset-password') || location.pathname.includes('open-discussion') || location.pathname.includes('mentorGroup') || location.pathname.includes('advisorAccess/my-mentoring-group') || location.pathname.includes('courses-group');
 
   return (
-    <>
+    <SmoothScroll>
       <ScrollToTop />
       <header>
         {noHeaderNavbar || <Navbar />}
@@ -22,7 +23,7 @@ const MainLayout = () => {
       <footer>
         {noBottomFooter || <Footer />}
       </footer>
-    </>
+    </SmoothScroll>
   );
 };
 
